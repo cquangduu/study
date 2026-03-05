@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 4: Hàm (Functions) trong C++ - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week04_Hàm_(Functions)_trong_C++.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item active" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="01_OOP_CPP_ROADMAP.html">💻 OOP C++</a> / 
+                    Week 4: Hàm (Functions) trong C++
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-object-oriented-programming-c-tuần-4"><strong>📚 Object-Oriented Programming (C++) - Tuần 4</strong></a></li>
+  <li><a href="#hàm-functions-trong-c">Hàm (Functions) trong C++</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</a></li>
+<li><a href="#-tuần-4-hàm-functions-trong-c"><strong>🚀 Tuần 4: Hàm (Functions) trong C++</strong></a></li>
+  <li><a href="#1-lý-thuyết-về-hàm-trong-c">1. 📚 Lý Thuyết Về Hàm Trong C++</a></li>
+    <li><a href="#11-khai-báo-declaration-vs-định-nghĩa-definition-prototype">1.1. 📝 Khai Báo (Declaration) vs Định Nghĩa (Definition) & Prototype</a></li>
+    <li><a href="#12-các-kiểu-trả-về-return-types">1.2. ↩️ Các Kiểu Trả Về (Return Types)</a></li>
+    <li><a href="#13-tham-số-parameters">1.3. 📝 Tham Số (Parameters)</a></li>
+    <li><a href="#14-tham-số-mặc-định-default-parameters-nạp-chồng-hàm-function-overloading">1.4. ⚙️ Tham Số Mặc Định (Default Parameters) & Nạp Chồng Hàm (Function Overloading)</a></li>
+    <li><a href="#15-hàm-nội-tuyến-inline-functions-hàm-hằng-số-constexpr-functions">1.5. 🚀 Hàm Nội Tuyến (Inline Functions) & Hàm Hằng Số (Constexpr Functions)</a></li>
+    <li><a href="#16-hàm-đệ-quy-recursive-functions">1.6. 🔄 Hàm Đệ Quy (Recursive Functions)</a></li>
+    <li><a href="#17-con-trỏ-hàm-function-pointers-stdfunction-callbacks">1.7. 📌 Con Trỏ Hàm (Function Pointers), `std::function`, Callbacks</a></li>
+    <li><a href="#18-biểu-thức-lambda-lambda-expressions-c11">1.8. 📝 Biểu Thức Lambda (Lambda Expressions) (C++11)</a></li>
+    <li><a href="#19-header-files-hhpp-và-implementation-files-cpp">1.9. 📁 Header Files (.h/.hpp) và Implementation Files (.cpp)</a></li>
+    <li><a href="#110-cấu-trúc-dự-án-nhiều-file-multi-file-project-structure">1.10. 🏢 Cấu Trúc Dự Án Nhiều File (Multi-file Project Structure)</a></li>
+    <li><a href="#111-phạm-vi-scope">1.11. 🌐 Phạm Vi (Scope)</a></li>
+  <li><a href="#2-code-mẫu-18-ví-dụ">2. 💻 Code Mẫu (18+ Ví Dụ)</a></li>
+    <li><a href="#21-swap-3-cách-value-ref-pointer-so-sánh-hiệu-năng">2.1. 🔄 Swap 3 Cách (Value, Ref, Pointer) + So Sánh Hiệu Năng</a></li>
+    <li><a href="#22-đệ-quy-giai-thừa-fibonacci-tháp-hà-nội-tìm-kiếm-nhị-phân-quick-sort">2.2. 🔄 Đệ Quy: Giai Thừa, Fibonacci, Tháp Hà Nội, Tìm Kiếm Nhị Phân, Quick Sort</a></li>
+    <li><a href="#23-nạp-chồng-hàm-print-cho-int-double-string-array">2.3. ➕ Nạp Chồng Hàm: `print()` cho `int`, `double`, `string`, `array`</a></li>
+    <li><a href="#24-lambda-sắp-xếp-với-comparator-tùy-chỉnh-biến-đổi-transform-lọc-filter">2.4. 📝 Lambda: Sắp Xếp với Comparator Tùy Chỉnh, Biến Đổi (Transform), Lọc (Filter)</a></li>
+    <li><a href="#25-dự-án-nhiều-file-multi-file-project-example">2.5. 📁 Dự Án Nhiều File (Multi-file Project Example)</a></li>
+  <li><a href="#3-bài-tập-15-bài-mini-project-math-library-multi-file">3. 📝 Bài Tập (15 Bài) + MINI PROJECT: "Math Library" (multi-file)</a></li>
+    <li><a href="#31-bài-tập">3.1. Bài Tập</a></li>
+    <li><a href="#32-mini-project-math-library-multi-file">3.2. Mini Project: "Math Library" (multi-file)</a></li>
+  <li><a href="#4-lời-khuyên-và-lưu-ý">4. 💡 Lời Khuyên và Lưu Ý</a></li>
+  <li><a href="#5-tài-liệu-tham-khảo">5. 📚 Tài Liệu Tham Khảo</a></li>
+</ul>
+</div>
+
+            <h1 id="-object-oriented-programming-c-tuần-4">📚 Object-Oriented Programming (C++) - Tuần 4</h1>
+<h2 id="hàm-functions-trong-c">Hàm (Functions) trong C++</h2>
+<blockquote><strong>Môn:</strong> Object-Oriented Programming (C++)<br><strong>Giáo trình:</strong> 명품 C++ Programming - Saengneung, 2025<br><strong>Tuần:</strong> 4<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>객체지향 프로그래밍</td><td>Object-Oriented Programming (OOP)</td><td>Lập trình hướng đối tượng</td><td>gaekcheji-hyang peurogeuraeming</td></tr>
+<tr><td>함수</td><td>Function</td><td>Hàm</td><td>ham-su</td></tr>
+<tr><td>선언</td><td>Declaration</td><td>Khai báo</td><td>seon-eon</td></tr>
+<tr><td>정의</td><td>Definition</td><td>Định nghĩa</td><td>jeong-ui</td></tr>
+<tr><td>호출</td><td>Call</td><td>Gọi (hàm)</td><td>ho-chul</td></tr>
+<tr><td>매개변수</td><td>Parameter</td><td>Tham số</td><td>mae-gae-byeon-su</td></tr>
+<tr><td>전달</td><td>Passing</td><td>Truyền (tham số)</td><td>jeon-dal</td></tr>
+<tr><td>값</td><td>Value</td><td>Giá trị</td><td>gap</td></tr>
+<tr><td>참조</td><td>Reference</td><td>Tham chiếu</td><td>cham-jo</td></tr>
+<tr><td>포인터</td><td>Pointer</td><td>Con trỏ</td><td>po-in-teo</td></tr>
+<tr><td>값에 의한 전달</td><td>Pass by Value</td><td>Truyền bằng giá trị</td><td>gap-e ui-han jeon-dal</td></tr>
+<tr><td>참조에 의한 전달</td><td>Pass by Reference</td><td>Truyền bằng tham chiếu</td><td>cham-jo-e ui-han jeon-dal</td></tr>
+<tr><td>포인터에 의한 전달</td><td>Pass by Pointer</td><td>Truyền bằng con trỏ</td><td>po-in-teo-e ui-han jeon-dal</td></tr>
+<tr><td>함수 오버로딩</td><td>Function Overloading</td><td>Nạp chồng hàm</td><td>ham-su o-beo-ro-ding</td></tr>
+<tr><td>디폴트 인자</td><td>Default Argument</td><td>Đối số mặc định</td><td>di-pol-teu in-ja</td></tr>
+<tr><td>반환형</td><td>Return Type</td><td>Kiểu trả về</td><td>ban-hwan-hyeong</td></tr>
+<tr><td>인자</td><td>Argument</td><td>Đối số</td><td>in-ja</td></tr>
+<tr><td>자료형</td><td>Data Type</td><td>Kiểu dữ liệu</td><td>ja-ryo-hyeong</td></tr>
+<tr><td>변수</td><td>Variable</td><td>Biến</td><td>byeon-su</td></tr>
+<tr><td>상수</td><td>Constant</td><td>Hằng</td><td>sang-su</td></tr>
+<tr><td>연산자</td><td>Operator</td><td>Toán tử</td><td>yeon-san-ja</td></tr>
+<tr><td>조건문</td><td>Conditional Statement</td><td>Câu lệnh điều kiện</td><td>jo-geon-mun</td></tr>
+<tr><td>반복문</td><td>Loop Statement</td><td>Vòng lặp</td><td>ban-bok-mun</td></tr>
+<tr><td>코드</td><td>Code</td><td>Mã (lệnh)</td><td>ko-deu</td></tr>
+<tr><td>컴파일</td><td>Compile</td><td>Biên dịch</td><td>keom-pa-il</td></tr>
+<tr><td>실행</td><td>Execute</td><td>Thực thi</td><td>sil-haeng</td></tr>
+<tr><td>에러</td><td>Error</td><td>Lỗi</td><td>e-reo</td></tr>
+<tr><td>예외 처리</td><td>Exception Handling</td><td>Xử lý ngoại lệ</td><td>ye-oe cheo-ri</td></tr>
+<tr><td>클래스</td><td>Class</td><td>Lớp</td><td>keul-lae-seu</td></tr>
+<tr><td>객체</td><td>Object</td><td>Đối tượng</td><td>gaek-che</td></tr>
+<tr><td>멤버 변수</td><td>Member Variable</td><td>Biến thành viên</td><td>mem-beo byeon-su</td></tr>
+<tr><td>멤버 함수</td><td>Member Function</td><td>Hàm thành viên</td><td>mem-beo ham-su</td></tr>
+<tr><td>접근 제어</td><td>Access Control</td><td>Kiểm soát truy cập</td><td>jeop-geun je-eo</td></tr>
+<tr><td>상속</td><td>Inheritance</td><td>Kế thừa</td><td>sang-sok</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</h3>
+<ul>
+<li>함수를 선언하고 정의하는 방법을 배우겠습니다. → (Chúng ta sẽ học cách khai báo và định nghĩa hàm.)</li>
+<li>매개변수를 어떻게 전달하는지 살펴보겠습니다. → (Chúng ta sẽ xem xét cách truyền tham số.)</li>
+<li>값에 의한 전달과 참조에 의한 전달의 차이점을 이해해야 합니다. → (Bạn cần hiểu sự khác biệt giữa truyền bằng giá trị và truyền bằng tham chiếu.)</li>
+<li>함수 오버로딩은 매우 유용한 기능입니다. → (Nạp chồng hàm là một tính năng rất hữu ích.)</li>
+<li>디폴트 인자를 사용하면 코드를 더 간결하게 만들 수 있습니다. → (Sử dụng đối số mặc định có thể làm cho code ngắn gọn hơn.)</li>
+<li>이 코드를 컴파일하고 실행해 보세요. → (Hãy biên dịch và thực thi đoạn code này.)</li>
+<li>에러가 발생하면 디버깅해야 합니다. → (Nếu xảy ra lỗi, bạn cần debug.)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음 주제로 넘어가겠습니다. → (Chúng ta sẽ chuyển sang chủ đề tiếp theo.)</li>
+<li>이 부분은 시험에 나올 수 있습니다. → (Phần này có thể xuất hiện trong bài thi.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</h3>
+<ul>
+<li>다음 함수 선언 중 올바른 것은 무엇입니까? (Chọn khai báo hàm đúng trong các khai báo sau?)</li>
+<li>함수 오버로딩의 장점을 설명하시오. (Hãy giải thích ưu điểm của việc nạp chồng hàm.)</li>
+<li>값에 의한 전달과 참조에 의한 전달의 차이점을 코드를 사용하여 설명하시오. (Hãy giải thích sự khác biệt giữa truyền bằng giá trị và truyền bằng tham chiếu bằng cách sử dụng code.)</li>
+<li>다음 코드의 출력 결과를 예측하시오. (Hãy dự đoán kết quả output của đoạn code sau.)</li>
+<li>디폴트 인자를 사용하는 함수의 예시를 작성하시오. (Hãy viết một ví dụ về hàm sử dụng đối số mặc định.)</li>
+<li>다음 코드에서 에러를 찾고 수정하시오. (Hãy tìm và sửa lỗi trong đoạn code sau.)</li>
+<li>포인터 변수를 사용하는 이유를 설명하시오. (Hãy giải thích lý do sử dụng biến con trỏ.)</li>
+<li>다음 중 참조에 의한 전달을 사용하는 경우는? (Trường hợp nào sau đây sử dụng truyền bằng tham chiếu?)</li>
+<li>함수의 반환형이 void인 경우, 함수는 어떤 값을 반환합니까? (Nếu kiểu trả về của hàm là void, hàm sẽ trả về giá trị nào?)</li>
+<li>객체지향 프로그래밍에서 함수의 역할은 무엇입니까? (Vai trò của hàm trong lập trình hướng đối tượng là gì?)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</h3>
+<ul>
+<li>함수는 특정 작업을 수행하는 코드 블록입니다. 함수를 사용하면 코드의 재사용성을 높일 수 있습니다.</li>
+</ul>
+<p>    → (Hàm là một khối code thực hiện một tác vụ cụ thể. Sử dụng hàm có thể tăng khả năng tái sử dụng code.)</p>
+<ul>
+<li>매개변수는 함수에 전달되는 값입니다. 매개변수를 사용하면 함수가 다양한 입력에 대해 작동할 수 있습니다.</li>
+</ul>
+<p>    → (Tham số là giá trị được truyền cho hàm. Sử dụng tham số cho phép hàm hoạt động với nhiều đầu vào khác nhau.)</p>
+<ul>
+<li>함수 오버로딩은 같은 이름의 함수를 여러 개 정의하는 것입니다. 각 함수는 매개변수의 타입이나 개수가 달라야 합니다.</li>
+</ul>
+<p>    → (Nạp chồng hàm là định nghĩa nhiều hàm có cùng tên. Mỗi hàm phải có kiểu hoặc số lượng tham số khác nhau.)</p>
+<ul>
+<li>디폴트 인자는 함수 호출 시 인자가 생략될 경우 사용되는 기본값입니다. 디폴트 인자를 사용하면 함수 호출을 더 유연하게 만들 수 있습니다.</li>
+</ul>
+<p>    → (Đối số mặc định là giá trị mặc định được sử dụng khi đối số bị bỏ qua khi gọi hàm. Sử dụng đối số mặc định có thể làm cho việc gọi hàm linh hoạt hơn.)</p>
+<ul>
+<li>값에 의한 전달은 매개변수의 값을 복사하여 함수에 전달하는 것입니다. 참조에 의한 전달은 매개변수의 주소를 함수에 전달하는 것입니다.</li>
+</ul>
+<p>    → (Truyền bằng giá trị là sao chép giá trị của tham số và truyền cho hàm. Truyền bằng tham chiếu là truyền địa chỉ của tham số cho hàm.)</p>
+<hr>
+<h1 id="-tuần-4-hàm-functions-trong-c">🚀 Tuần 4: Hàm (Functions) trong C++</h1>
+<p>Chào mừng các bạn đến với tuần học thứ 4 của môn Lập trình hướng đối tượng C++! Trong tuần này, chúng ta sẽ đi sâu vào một khái niệm vô cùng quan trọng và được sử dụng rộng rãi: <strong>Hàm (Functions)</strong>. Hàm là nền tảng của mọi chương trình C++, giúp chúng ta chia nhỏ các tác vụ phức tạp thành các phần nhỏ hơn, dễ quản lý và tái sử dụng hơn.</p>
+<h2 id="1-lý-thuyết-về-hàm-trong-c">1. 📚 Lý Thuyết Về Hàm Trong C++</h2>
+<h3 id="11-khai-báo-declaration-vs-định-nghĩa-definition-prototype">1.1. 📝 Khai Báo (Declaration) vs Định Nghĩa (Definition) & Prototype</h3>
+<ul>
+<li><strong>Khai báo (Declaration):</strong> Cho trình biên dịch biết tên, kiểu trả về và danh sách tham số của hàm. Nó không chứa phần thân (body) của hàm.</li>
+</ul>
+<pre><code class="language-c++">    // Khai báo hàm
+    int add(int a, int b);</code></pre>
+<ul>
+<li><strong>Định nghĩa (Definition):</strong> Cung cấp phần thân (body) của hàm, tức là đoạn code thực hiện các hành động của hàm.</li>
+</ul>
+<pre><code class="language-c++">    // Định nghĩa hàm
+    int add(int a, int b) {
+        return a + b;
+    }</code></pre>
+<ul>
+<li><strong>Prototype:</strong> Tương đương với khai báo hàm. Nó báo cho compiler biết về sự tồn tại của hàm trước khi hàm được sử dụng.</li>
+</ul>
+<pre><code class="language-c++">    // Prototype của hàm
+    int multiply(int x, int y);</code></pre>
+<p><strong>Tại sao cần khai báo trước định nghĩa?</strong></p>
+<p>Trong C++, trình biên dịch đọc code từ trên xuống dưới. Nếu bạn sử dụng một hàm trước khi định nghĩa nó, trình biên dịch sẽ không biết về hàm đó và báo lỗi. Khai báo (hoặc prototype) giúp giải quyết vấn đề này.</p>
+<h3 id="12-các-kiểu-trả-về-return-types">1.2. ↩️ Các Kiểu Trả Về (Return Types)</h3>
+<p>Hàm có thể trả về nhiều kiểu dữ liệu khác nhau, bao gồm:</p>
+<ul>
+<li><code>void</code>: Hàm không trả về giá trị nào.</li>
+</ul>
+<pre><code class="language-c++">    void printMessage(std::string message) {
+        std::cout &lt;&lt; message &lt;&lt; std::endl;
+    }</code></pre>
+<ul>
+<li><code>int</code>, <code>float</code>, <code>double</code>, <code>char</code>, <code>bool</code>: Các kiểu dữ liệu cơ bản.</li>
+</ul>
+<pre><code class="language-c++">    int calculateSum(int a, int b) {
+        return a + b;
+    }</code></pre>
+<ul>
+<li><code>std::string</code>: Trả về một chuỗi ký tự.</li>
+</ul>
+<pre><code class="language-c++">    std::string getName() {
+        return &quot;John Doe&quot;;
+    }</code></pre>
+<ul>
+<li><code>auto</code> (C++14): Trình biên dịch tự động suy luận kiểu trả về dựa trên biểu thức <code>return</code>. (Rất hữu ích nhưng cần cẩn thận, tránh lạm dụng).</li>
+</ul>
+<pre><code class="language-c++">    auto multiply(int a, double b) {
+        return a * b; // Kiểu trả về sẽ là double
+    }</code></pre>
+<h3 id="13-tham-số-parameters">1.3. 📝 Tham Số (Parameters)</h3>
+<p>Tham số là các giá trị được truyền vào hàm khi gọi hàm. C++ hỗ trợ nhiều cách truyền tham số:</p>
+<ul>
+<li><strong>Truyền theo giá trị (Pass by Value):</strong> Bản sao của biến được truyền vào hàm. Thay đổi trong hàm không ảnh hưởng đến biến gốc.</li>
+</ul>
+<pre><code class="language-c++">    void increment(int x) {
+        x++; // Chỉ tăng bản sao của x
+    }
+
+    int main() {
+        int num = 5;
+        increment(num);
+        std::cout &lt;&lt; num &lt;&lt; std::endl; // Output: 5
+        return 0;
+    }</code></pre>
+<ul>
+<li><strong>Truyền theo tham chiếu (Pass by Reference):</strong> Tham chiếu (reference) của biến được truyền vào hàm. Thay đổi trong hàm sẽ ảnh hưởng đến biến gốc. Ký hiệu <code>&amp;</code>.</li>
+</ul>
+<pre><code class="language-c++">    void increment(int&amp; x) {
+        x++; // Tăng giá trị của biến x gốc
+    }
+
+    int main() {
+        int num = 5;
+        increment(num);
+        std::cout &lt;&lt; num &lt;&lt; std::endl; // Output: 6
+        return 0;
+    }</code></pre>
+<ul>
+<li><strong>Truyền theo tham chiếu hằng (Pass by Const Reference):</strong> Tương tự như truyền theo tham chiếu, nhưng hàm không thể thay đổi giá trị của biến gốc. Sử dụng <code>const&amp;</code>.  Đây là cách thường dùng khi muốn truyền một đối tượng lớn vào hàm mà không muốn sao chép nó, đồng thời đảm bảo hàm không sửa đổi đối tượng đó.</li>
+</ul>
+<pre><code class="language-c++">    void printValue(const int&amp; x) {
+        std::cout &lt;&lt; x &lt;&lt; std::endl; // Chỉ đọc giá trị của x
+        // x++; // Lỗi: không thể thay đổi x
+    }</code></pre>
+<ul>
+<li><strong>Truyền theo con trỏ (Pass by Pointer):</strong> Địa chỉ của biến được truyền vào hàm. Hàm có thể thay đổi giá trị của biến gốc thông qua con trỏ.</li>
+</ul>
+<pre><code class="language-c++">    void increment(int* x) {
+        (*x)++; // Tăng giá trị tại địa chỉ được trỏ bởi x
+    }
+
+    int main() {
+        int num = 5;
+        increment(&amp;num);
+        std::cout &lt;&lt; num &lt;&lt; std::endl; // Output: 6
+        return 0;
+    }</code></pre>
+<p><strong>Khi nào nên dùng cách truyền nào?</strong></p>
+<ul>
+<li><strong>Truyền theo giá trị:</strong> Khi bạn không muốn hàm thay đổi biến gốc.</li>
+<li><strong>Truyền theo tham chiếu/tham chiếu hằng:</strong> Khi bạn muốn hàm có thể thay đổi biến gốc (tham chiếu) hoặc khi bạn muốn tránh việc sao chép đối tượng lớn (tham chiếu hằng).</li>
+<li><strong>Truyền theo con trỏ:</strong> Tương tự như tham chiếu, nhưng cần kiểm tra con trỏ có <code>nullptr</code> hay không trước khi sử dụng.</li>
+</ul>
+<h3 id="14-tham-số-mặc-định-default-parameters-nạp-chồng-hàm-function-overloading">1.4. ⚙️ Tham Số Mặc Định (Default Parameters) & Nạp Chồng Hàm (Function Overloading)</h3>
+<ul>
+<li><strong>Tham số mặc định:</strong> Cho phép bạn gán giá trị mặc định cho một hoặc nhiều tham số của hàm. Nếu khi gọi hàm, bạn không truyền giá trị cho tham số đó, giá trị mặc định sẽ được sử dụng.</li>
+</ul>
+<pre><code class="language-c++">    void printMessage(std::string message = &quot;Hello, world!&quot;) {
+        std::cout &lt;&lt; message &lt;&lt; std::endl;
+    }
+
+    int main() {
+        printMessage(); // Output: Hello, world!
+        printMessage(&quot;Goodbye!&quot;); // Output: Goodbye!
+        return 0;
+    }</code></pre>
+<p><strong>Lưu ý:</strong> Các tham số mặc định phải nằm ở cuối danh sách tham số.</p>
+<ul>
+<li><strong>Nạp chồng hàm (Function Overloading):</strong> Cho phép bạn định nghĩa nhiều hàm có cùng tên nhưng khác nhau về số lượng hoặc kiểu dữ liệu của tham số.</li>
+</ul>
+<pre><code class="language-c++">    int add(int a, int b) {
+        return a + b;
+    }
+
+    double add(double a, double b) {
+        return a + b;
+    }
+
+    int main() {
+        std::cout &lt;&lt; add(2, 3) &lt;&lt; std::endl; // Gọi hàm add(int, int)
+        std::cout &lt;&lt; add(2.5, 3.5) &lt;&lt; std::endl; // Gọi hàm add(double, double)
+        return 0;
+    }</code></pre>
+<h3 id="15-hàm-nội-tuyến-inline-functions-hàm-hằng-số-constexpr-functions">1.5. 🚀 Hàm Nội Tuyến (Inline Functions) & Hàm Hằng Số (Constexpr Functions)</h3>
+<ul>
+<li><strong>Hàm nội tuyến (Inline Functions):</strong> Yêu cầu trình biên dịch thay thế lời gọi hàm bằng mã của hàm trực tiếp tại nơi gọi. Điều này có thể cải thiện hiệu suất bằng cách loại bỏ chi phí gọi hàm. Sử dụng từ khóa <code>inline</code>.</li>
+</ul>
+<pre><code class="language-c++">    inline int square(int x) {
+        return x * x;
+    }
+
+    int main() {
+        int num = 5;
+        int result = square(num); // Trình biên dịch có thể thay thế bằng result = 5 * 5;
+        std::cout &lt;&lt; result &lt;&lt; std::endl;
+        return 0;
+    }</code></pre>
+<p><strong>Lưu ý:</strong> Inline function chỉ là một gợi ý cho trình biên dịch. Trình biên dịch có thể bỏ qua nếu hàm quá phức tạp.</p>
+<ul>
+<li><strong>Hàm hằng số (Constexpr Functions):</strong> Hàm có thể được đánh giá tại thời điểm biên dịch nếu tất cả các tham số đầu vào là hằng số. Sử dụng từ khóa <code>constexpr</code>.  Điều này cho phép thực hiện các tính toán tại thời điểm biên dịch, giúp cải thiện hiệu suất.</li>
+</ul>
+<pre><code class="language-c++">    constexpr int square(int x) {
+        return x * x;
+    }
+
+    int main() {
+        constexpr int result = square(5); // Tính toán tại thời điểm biên dịch
+        std::cout &lt;&lt; result &lt;&lt; std::endl;
+        return 0;
+    }</code></pre>
+<h3 id="16-hàm-đệ-quy-recursive-functions">1.6. 🔄 Hàm Đệ Quy (Recursive Functions)</h3>
+<p>Hàm đệ quy là hàm tự gọi chính nó.</p>
+<ul>
+<li><strong>Base Case:</strong> Điều kiện dừng đệ quy. Nếu không có base case, hàm sẽ gọi chính nó vô hạn và gây ra stack overflow.</li>
+<li><strong>Stack Overflow:</strong> Lỗi xảy ra khi stack bộ nhớ bị tràn do quá nhiều lời gọi hàm đệ quy.</li>
+<li><strong>Tail Recursion:</strong> Dạng đệ quy mà lời gọi đệ quy là thao tác cuối cùng trong hàm. Trình biên dịch có thể tối ưu hóa tail recursion thành vòng lặp, tránh stack overflow.</li>
+</ul>
+<pre><code class="language-c++">    // Hàm tính giai thừa bằng đệ quy
+    int factorial(int n) {
+        if (n == 0) { // Base case
+            return 1;
+        } else {
+            return n * factorial(n - 1); // Lời gọi đệ quy
+        }
+    }
+
+    // Tail recursion (có thể tối ưu hóa)
+    int factorial_tail(int n, int accumulator = 1) {
+        if (n == 0) {
+            return accumulator;
+        } else {
+            return factorial_tail(n - 1, n * accumulator);
+        }
+    }
+
+    int main() {
+        std::cout &lt;&lt; factorial(5) &lt;&lt; std::endl;
+        std::cout &lt;&lt; factorial_tail(5) &lt;&lt; std::endl;
+        return 0;
+    }</code></pre>
+<h3 id="17-con-trỏ-hàm-function-pointers-stdfunction-callbacks">1.7. 📌 Con Trỏ Hàm (Function Pointers), <code>std::function</code>, Callbacks</h3>
+<ul>
+<li><strong>Con trỏ hàm (Function Pointers):</strong> Biến lưu trữ địa chỉ của một hàm.</li>
+</ul>
+<pre><code class="language-c++">    int add(int a, int b) {
+        return a + b;
+    }
+
+    int subtract(int a, int b) {
+        return a - b;
+    }
+
+    int main() {
+        // Khai báo con trỏ hàm
+        int (*operation)(int, int);
+
+        // Gán địa chỉ của hàm cho con trỏ
+        operation = add;
+        std::cout &lt;&lt; operation(5, 3) &lt;&lt; std::endl; // Output: 8
+
+        operation = subtract;
+        std::cout &lt;&lt; operation(5, 3) &lt;&lt; std::endl; // Output: 2
+        return 0;
+    }</code></pre>
+<ul>
+<li><code>std::function</code>: Một template class để lưu trữ các callable entities (hàm, lambda expression, function object). Linh hoạt hơn con trỏ hàm.</li>
+</ul>
+<pre><code class="language-c++">    #include &lt;functional&gt;
+
+    int add(int a, int b) {
+        return a + b;
+    }
+
+    int main() {
+        std::function&lt;int(int, int)&gt; operation = add;
+        std::cout &lt;&lt; operation(5, 3) &lt;&lt; std::endl; // Output: 8
+        return 0;
+    }</code></pre>
+<ul>
+<li><strong>Callbacks:</strong> Hàm được truyền làm tham số cho một hàm khác. Hàm thứ hai sẽ gọi hàm callback khi cần thiết.</li>
+</ul>
+<pre><code class="language-c++">    void processArray(int arr[], int size, std::function&lt;void(int)&gt; callback) {
+        for (int i = 0; i &lt; size; i++) {
+            callback(arr[i]);
+        }
+    }
+
+    void printNumber(int num) {
+        std::cout &lt;&lt; num &lt;&lt; &quot; &quot;;
+    }
+
+    int main() {
+        int numbers[] = {1, 2, 3, 4, 5};
+        processArray(numbers, 5, printNumber); // Output: 1 2 3 4 5
+        return 0;
+    }</code></pre>
+<h3 id="18-biểu-thức-lambda-lambda-expressions-c11">1.8. 📝 Biểu Thức Lambda (Lambda Expressions) (C++11)</h3>
+<p>Lambda expressions là các hàm vô danh (anonymous functions) được định nghĩa tại chỗ.</p>
+<ul>
+<li><strong>Capture List:</strong> Xác định các biến từ môi trường bên ngoài mà lambda expression có thể truy cập.</li>
+<li><code>[]</code>: Không capture bất kỳ biến nào.</li>
+<li><code>[&amp;]</code>: Capture tất cả các biến theo tham chiếu.</li>
+<li><code>[=]</code>: Capture tất cả các biến theo giá trị.</li>
+<li><code>[this]</code>: Capture con trỏ <code>this</code> (chỉ dùng trong class).</li>
+<li><code>[x, &amp;y]</code>: Capture <code>x</code> theo giá trị và <code>y</code> theo tham chiếu.</li>
+<li><strong>Parameters:</strong> Danh sách tham số của lambda expression.</li>
+<li><strong>Return Type:</strong> Kiểu trả về của lambda expression. Có thể được suy luận tự động hoặc chỉ định rõ ràng.</li>
+<li><strong>Mutable:</strong> Cho phép lambda expression thay đổi các biến được capture theo giá trị.</li>
+</ul>
+<pre><code class="language-c++">    #include &lt;iostream&gt;
+    #include &lt;algorithm&gt;
+    #include &lt;vector&gt;
+
+    int main() {
+        std::vector&lt;int&gt; numbers = {5, 2, 8, 1, 9};
+
+        // Sắp xếp vector theo thứ tự tăng dần bằng lambda expression
+        std::sort(numbers.begin(), numbers.end(), [](int a, int b) {
+            return a &lt; b;
+        });
+
+        // In ra các số đã sắp xếp
+        for (int num : numbers) {
+            std::cout &lt;&lt; num &lt;&lt; &quot; &quot;;
+        }
+        std::cout &lt;&lt; std::endl; // Output: 1 2 5 8 9
+
+        // Capture biến theo giá trị và thay đổi nó (cần mutable)
+        int offset = 10;
+        std::for_each(numbers.begin(), numbers.end(), [offset](int&amp; num) mutable {
+            num += offset;
+            offset++; // Thay đổi offset, nhưng chỉ ảnh hưởng đến bản sao
+        });
+
+        // In ra các số sau khi cộng offset
+        for (int num : numbers) {
+            std::cout &lt;&lt; num &lt;&lt; &quot; &quot;;
+        }
+        std::cout &lt;&lt; std::endl; // Output: 11 13 16 20 25
+
+        return 0;
+    }</code></pre>
+<h3 id="19-header-files-hhpp-và-implementation-files-cpp">1.9. 📁 Header Files (.h/.hpp) và Implementation Files (.cpp)</h3>
+<ul>
+<li><strong>.h/.hpp (Header Files):</strong> Chứa khai báo (declaration) của các hàm, class, biến, etc.</li>
+<li><strong>.cpp (Implementation Files):</strong> Chứa định nghĩa (definition) của các hàm, class, etc.</li>
+</ul>
+<p><strong>Lợi ích:</strong></p>
+<ul>
+<li><strong>Tổ chức code:</strong> Giúp code dễ đọc, dễ quản lý hơn.</li>
+<li><strong>Tái sử dụng code:</strong> Có thể include header file vào nhiều file .cpp khác nhau.</li>
+<li><strong>Biên dịch nhanh hơn:</strong> Chỉ cần biên dịch lại các file .cpp đã thay đổi.</li>
+</ul>
+<h3 id="110-cấu-trúc-dự-án-nhiều-file-multi-file-project-structure">1.10. 🏢 Cấu Trúc Dự Án Nhiều File (Multi-file Project Structure)</h3>
+<p>Một dự án C++ thường được chia thành nhiều file:</p>
+<pre><code>my_project/
+├── include/          # Thư mục chứa các header files (.h/.hpp)
+│   ├── my_library.h
+│   └── utils.hpp
+├── src/              # Thư mục chứa các implementation files (.cpp)
+│   ├── my_library.cpp
+│   └── main.cpp
+├── CMakeLists.txt    # File cấu hình CMake
+└── README.md</code></pre>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><strong>my_library.h:</strong></li>
+</ul>
+<pre><code class="language-c++">    #ifndef MY_LIBRARY_H
+    #define MY_LIBRARY_H
+
+    int add(int a, int b);
+
+    #endif</code></pre>
+<ul>
+<li><strong>my_library.cpp:</strong></li>
+</ul>
+<pre><code class="language-c++">    #include &quot;my_library.h&quot;
+
+    int add(int a, int b) {
+        return a + b;
+    }</code></pre>
+<ul>
+<li><strong>main.cpp:</strong></li>
+</ul>
+<pre><code class="language-c++">    #include &lt;iostream&gt;
+    #include &quot;my_library.h&quot;
+
+    int main() {
+        std::cout &lt;&lt; add(5, 3) &lt;&lt; std::endl;
+        return 0;
+    }</code></pre>
+<h3 id="111-phạm-vi-scope">1.11. 🌐 Phạm Vi (Scope)</h3>
+<p>Phạm vi xác định nơi mà một biến hoặc hàm có thể được truy cập.</p>
+<ul>
+<li><strong>Local Scope:</strong> Biến được khai báo bên trong một hàm hoặc một block code. Chỉ có thể truy cập bên trong hàm hoặc block đó.</li>
+<li><strong>Global Scope:</strong> Biến được khai báo bên ngoài tất cả các hàm. Có thể truy cập từ bất kỳ đâu trong chương trình. (Nên hạn chế sử dụng biến global).</li>
+<li><strong>Static Scope:</strong></li>
+<li><strong>Biến static trong hàm:</strong> Giá trị của biến được giữ lại giữa các lần gọi hàm.</li>
+<li><strong>Biến static trong file:</strong> Chỉ có thể truy cập bên trong file đó.</li>
+<li><strong>Namespace:</strong> Tạo một không gian tên để tránh xung đột tên giữa các biến và hàm.</li>
+</ul>
+<pre><code class="language-c++">    namespace MyNamespace {
+        int myVariable = 10;
+
+        int myFunction(int x) {
+            return x * 2;
+        }
+    }
+
+    int main() {
+        std::cout &lt;&lt; MyNamespace::myVariable &lt;&lt; std::endl;
+        std::cout &lt;&lt; MyNamespace::myFunction(5) &lt;&lt; std::endl;
+        return 0;
+    }</code></pre>
+<h2 id="2-code-mẫu-18-ví-dụ">2. 💻 Code Mẫu (18+ Ví Dụ)</h2>
+<h3 id="21-swap-3-cách-value-ref-pointer-so-sánh-hiệu-năng">2.1. 🔄 Swap 3 Cách (Value, Ref, Pointer) + So Sánh Hiệu Năng</h3>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+#include &lt;chrono&gt;
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+
+// Swap by value
+void swapValue(int a, int b) {
+    int temp = a;
+    a = b;
+    b = temp;
+}
+
+// Swap by reference
+void swapReference(int&amp; a, int&amp; b) {
+    int temp = a;
+    a = b;
+    b = temp;
+}
+
+// Swap by pointer
+void swapPointer(int* a, int* b) {
+    int temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+int main() {
+    int x = 5, y = 10;
+
+    // Swap by value (doesn&#x27;t work)
+    int x1 = x, y1 = y;
+    swapValue(x1, y1);
+    std::cout &lt;&lt; &quot;Swap by value: x1 = &quot; &lt;&lt; x1 &lt;&lt; &quot;, y1 = &quot; &lt;&lt; y1 &lt;&lt; std::endl; // x1 = 5, y1 = 10
+
+    // Swap by reference (works)
+    int x2 = x, y2 = y;
+    swapReference(x2, y2);
+    std::cout &lt;&lt; &quot;Swap by reference: x2 = &quot; &lt;&lt; x2 &lt;&lt; &quot;, y2 = &quot; &lt;&lt; y2 &lt;&lt; std::endl; // x2 = 10, y2 = 5
+
+    // Swap by pointer (works)
+    int x3 = x, y3 = y;
+    swapPointer(&amp;x3, &amp;y3);
+    std::cout &lt;&lt; &quot;Swap by pointer: x3 = &quot; &lt;&lt; x3 &lt;&lt; &quot;, y3 = &quot; &lt;&lt; y3 &lt;&lt; std::endl; // x3 = 10, y3 = 5
+
+    // Performance comparison (reference is generally faster)
+    int numSwaps = 1000000;
+    std::vector&lt;int&gt; vec1(numSwaps, 1), vec2(numSwaps, 2);
+
+    // Time swap by reference
+    auto startRef = std::chrono::high_resolution_clock::now();
+    for (int i = 0; i &lt; numSwaps; ++i) {
+        swapReference(vec1[i], vec2[i]);
+    }
+    auto endRef = std::chrono::high_resolution_clock::now();
+    auto durationRef = std::chrono::duration_cast&lt;std::chrono::microseconds&gt;(endRef - startRef);
+    std::cout &lt;&lt; &quot;Swap by reference took &quot; &lt;&lt; durationRef.count() &lt;&lt; &quot; microseconds&quot; &lt;&lt; std::endl;
+
+    // Reset vectors
+    std::fill(vec1.begin(), vec1.end(), 1);
+    std::fill(vec2.begin(), vec2.end(), 2);
+
+    // Time swap by pointer
+    auto startPtr = std::chrono::high_resolution_clock::now();
+    for (int i = 0; i &lt; numSwaps; ++i) {
+        swapPointer(&amp;vec1[i], &amp;vec2[i]);
+    }
+    auto endPtr = std::chrono::high_resolution_clock::now();
+    auto durationPtr = std::chrono::duration_cast&lt;std::chrono::microseconds&gt;(endPtr - startPtr);
+    std::cout &lt;&lt; &quot;Swap by pointer took &quot; &lt;&lt; durationPtr.count() &lt;&lt; &quot; microseconds&quot; &lt;&lt; std::endl;
+
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><strong>Swap by value:</strong> Không thay đổi giá trị của biến gốc vì chỉ thao tác trên bản sao.</li>
+<li><strong>Swap by reference/pointer:</strong> Thay đổi giá trị của biến gốc.</li>
+<li><strong>So sánh hiệu năng:</strong> Truyền tham chiếu thường nhanh hơn truyền con trỏ (vì không cần dereference). Tuy nhiên, sự khác biệt thường rất nhỏ.</li>
+</ul>
+<h3 id="22-đệ-quy-giai-thừa-fibonacci-tháp-hà-nội-tìm-kiếm-nhị-phân-quick-sort">2.2. 🔄 Đệ Quy: Giai Thừa, Fibonacci, Tháp Hà Nội, Tìm Kiếm Nhị Phân, Quick Sort</h3>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+// Giai thừa
+int factorial(int n) {
+    if (n == 0) {
+        return 1;
+    } else {
+        return n * factorial(n - 1);
+    }
+}
+
+// Fibonacci
+int fibonacci(int n) {
+    if (n &lt;= 1) {
+        return n;
+    } else {
+        return fibonacci(n - 1) + fibonacci(n - 2);
+    }
+}
+
+// Tháp Hà Nội
+void towerOfHanoi(int n, char source, char destination, char auxiliary) {
+    if (n == 1) {
+        std::cout &lt;&lt; &quot;Move disk 1 from &quot; &lt;&lt; source &lt;&lt; &quot; to &quot; &lt;&lt; destination &lt;&lt; std::endl;
+        return;
+    }
+    towerOfHanoi(n - 1, source, auxiliary, destination);
+    std::cout &lt;&lt; &quot;Move disk &quot; &lt;&lt; n &lt;&lt; &quot; from &quot; &lt;&lt; source &lt;&lt; &quot; to &quot; &lt;&lt; destination &lt;&lt; std::endl;
+    towerOfHanoi(n - 1, auxiliary, destination, source);
+}
+
+// Tìm kiếm nhị phân (Binary Search)
+int binarySearch(const std::vector&lt;int&gt;&amp; arr, int target, int low, int high) {
+    if (low &gt; high) {
+        return -1; // Không tìm thấy
+    }
+
+    int mid = low + (high - low) / 2; // Tránh overflow
+
+    if (arr[mid] == target) {
+        return mid;
+    } else if (arr[mid] &lt; target) {
+        return binarySearch(arr, target, mid + 1, high);
+    } else {
+        return binarySearch(arr, target, low, mid - 1);
+    }
+}
+
+// Quick Sort
+int partition(std::vector&lt;int&gt;&amp; arr, int low, int high) {
+    int pivot = arr[high];
+    int i = (low - 1);
+
+    for (int j = low; j &lt;= high - 1; j++) {
+        if (arr[j] &lt; pivot) {
+            i++;
+            std::swap(arr[i], arr[j]);
+        }
+    }
+    std::swap(arr[i + 1], arr[high]);
+    return (i + 1);
+}
+
+void quickSort(std::vector&lt;int&gt;&amp; arr, int low, int high) {
+    if (low &lt; high) {
+        int pi = partition(arr, low, high);
+
+        quickSort(arr, low, pi - 1);
+        quickSort(arr, pi + 1, high);
+    }
+}
+
+int main() {
+    std::cout &lt;&lt; &quot;Factorial of 5: &quot; &lt;&lt; factorial(5) &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Fibonacci of 10: &quot; &lt;&lt; fibonacci(10) &lt;&lt; std::endl;
+
+    std::cout &lt;&lt; &quot;Tower of Hanoi with 3 disks:&quot; &lt;&lt; std::endl;
+    towerOfHanoi(3, &#x27;A&#x27;, &#x27;C&#x27;, &#x27;B&#x27;);
+
+    std::vector&lt;int&gt; sortedArray = {2, 5, 7, 8, 11, 12};
+    int target = 13;
+    int result = binarySearch(sortedArray, target, 0, sortedArray.size() - 1);
+    if (result == -1)
+        std::cout &lt;&lt; &quot;Element is not found in the array&quot; &lt;&lt; std::endl;
+    else
+        std::cout &lt;&lt; &quot;Element is found at index &quot; &lt;&lt; result &lt;&lt; std::endl;
+
+    std::vector&lt;int&gt; unsortedArray = {10, 7, 8, 9, 1, 5};
+    quickSort(unsortedArray, 0, unsortedArray.size() - 1);
+    std::cout &lt;&lt; &quot;Sorted array: &quot;;
+    for (int num : unsortedArray)
+        std::cout &lt;&lt; num &lt;&lt; &quot; &quot;;
+    std::cout &lt;&lt; std::endl;
+
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li>Mỗi ví dụ đều có base case và lời gọi đệ quy.</li>
+<li>Tháp Hà Nội minh họa cách giải quyết bài toán phức tạp bằng đệ quy.</li>
+<li>Tìm kiếm nhị phân là một thuật toán tìm kiếm hiệu quả trên mảng đã sắp xếp.</li>
+<li>Quick Sort là một thuật toán sắp xếp nhanh.</li>
+</ul>
+<h3 id="23-nạp-chồng-hàm-print-cho-int-double-string-array">2.3. ➕ Nạp Chồng Hàm: <code>print()</code> cho <code>int</code>, <code>double</code>, <code>string</code>, <code>array</code></h3>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;array&gt;
+
+void print(int value) {
+    std::cout &lt;&lt; &quot;Integer: &quot; &lt;&lt; value &lt;&lt; std::endl;
+}
+
+void print(double value) {
+    std::cout &lt;&lt; &quot;Double: &quot; &lt;&lt; value &lt;&lt; std::endl;
+}
+
+void print(const std::string&amp; value) {
+    std::cout &lt;&lt; &quot;String: &quot; &lt;&lt; value &lt;&lt; std::endl;
+}
+
+template &lt;typename T, size_t N&gt;
+void print(const std::array&lt;T, N&gt;&amp; arr) {
+    std::cout &lt;&lt; &quot;Array: &quot;;
+    for (const auto&amp; element : arr) {
+        std::cout &lt;&lt; element &lt;&lt; &quot; &quot;;
+    }
+    std::cout &lt;&lt; std::endl;
+}
+
+int main() {
+    print(10);
+    print(3.14);
+    print(&quot;Hello, world!&quot;);
+    std::array&lt;int, 5&gt; myArray = {1, 2, 3, 4, 5};
+    print(myArray);
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li>Các hàm <code>print()</code> có cùng tên nhưng khác nhau về kiểu tham số.</li>
+<li>Template function <code>print()</code> cho phép in ra mảng với bất kỳ kiểu dữ liệu nào.</li>
+</ul>
+<h3 id="24-lambda-sắp-xếp-với-comparator-tùy-chỉnh-biến-đổi-transform-lọc-filter">2.4. 📝 Lambda: Sắp Xếp với Comparator Tùy Chỉnh, Biến Đổi (Transform), Lọc (Filter)</h3>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+int main() {
+    std::vector&lt;int&gt; numbers = {5, 2, 8, 1, 9};
+
+    // Sắp xếp vector theo thứ tự giảm dần bằng lambda expression
+    std::sort(numbers.begin(), numbers.end(), [](int a, int b) {
+        return a &gt; b;
+    });
+
+    std::cout &lt;&lt; &quot;Sorted in descending order: &quot;;
+    for (int num : numbers) {
+        std::cout &lt;&lt; num &lt;&lt; &quot; &quot;;
+    }
+    std::cout &lt;&lt; std::endl;
+
+    // Biến đổi (transform) vector bằng lambda expression
+    std::vector&lt;int&gt; squaredNumbers(numbers.size());
+    std::transform(numbers.begin(), numbers.end(), squaredNumbers.begin(), [](int num) {
+        return num * num;
+    });
+
+    std::cout &lt;&lt; &quot;Squared numbers: &quot;;
+    for (int num : squaredNumbers) {
+        std::cout &lt;&lt; num &lt;&lt; &quot; &quot;;
+    }
+    std::cout &lt;&lt; std::endl;
+
+    // Lọc (filter) vector bằng lambda expression
+    std::vector&lt;int&gt; evenNumbers;
+    std::copy_if(numbers.begin(), numbers.end(), std::back_inserter(evenNumbers), [](int num) {
+        return num % 2 == 0;
+    });
+
+    std::cout &lt;&lt; &quot;Even numbers: &quot;;
+    for (int num : evenNumbers) {
+        std::cout &lt;&lt; num &lt;&lt; &quot; &quot;;
+    }
+    std::cout &lt;&lt; std::endl;
+
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li>Lambda expression được sử dụng làm comparator cho <code>std::sort</code>.</li>
+<li>Lambda expression được sử dụng để biến đổi các phần tử của vector bằng <code>std::transform</code>.</li>
+<li>Lambda expression được sử dụng để lọc các phần tử của vector bằng <code>std::copy_if</code>.</li>
+</ul>
+<h3 id="25-dự-án-nhiều-file-multi-file-project-example">2.5. 📁 Dự Án Nhiều File (Multi-file Project Example)</h3>
+<p><strong>Cấu trúc thư mục:</strong></p>
+<pre><code>calculator/
+├── include/
+│   └── calculator.h
+├── src/
+│   ├── calculator.cpp
+│   └── main.cpp
+└── CMakeLists.txt</code></pre>
+<ul>
+<li><strong>include/calculator.h:</strong></li>
+</ul>
+<pre><code class="language-c++">    #ifndef CALCULATOR_H
+    #define CALCULATOR_H
+
+    namespace Calculator {
+        int add(int a, int b);
+        int subtract(int a, int b);
+        int multiply(int a, int b);
+        double divide(int a, int b);
+    }
+
+    #endif</code></pre>
+<ul>
+<li><strong>src/calculator.cpp:</strong></li>
+</ul>
+<pre><code class="language-c++">    #include &quot;calculator.h&quot;
+
+    namespace Calculator {
+        int add(int a, int b) {
+            return a + b;
+        }
+
+        int subtract(int a, int b) {
+            return a - b;
+        }
+
+        int multiply(int a, int b) {
+            return a * b;
+        }
+
+        double divide(int a, int b) {
+            if (b == 0) {
+                return 0; // Handle division by zero
+            }
+            return static_cast&lt;double&gt;(a) / b;
+        }
+    }</code></pre>
+<ul>
+<li><strong>src/main.cpp:</strong></li>
+</ul>
+<pre><code class="language-c++">    #include &lt;iostream&gt;
+    #include &quot;calculator.h&quot;
+
+    int main() {
+        int x = 10, y = 5;
+
+        std::cout &lt;&lt; &quot;Addition: &quot; &lt;&lt; Calculator::add(x, y) &lt;&lt; std::endl;
+        std::cout &lt;&lt; &quot;Subtraction: &quot; &lt;&lt; Calculator::subtract(x, y) &lt;&lt; std::endl;
+        std::cout &lt;&lt; &quot;Multiplication: &quot; &lt;&lt; Calculator::multiply(x, y) &lt;&lt; std::endl;
+        std::cout &lt;&lt; &quot;Division: &quot; &lt;&lt; Calculator::divide(x, y) &lt;&lt; std::endl;
+
+        return 0;
+    }</code></pre>
+<ul>
+<li><strong>CMakeLists.txt:</strong></li>
+</ul>
+<pre><code class="language-cmake">    cmake_minimum_required(VERSION 3.0)
+    project(calculator)
+
+    set(CMAKE_CXX_STANDARD 14)
+
+    include_directories(include)
+
+    add_executable(calculator src/main.cpp src/calculator.cpp)</code></pre>
+<p><strong>Cách biên dịch và chạy:</strong></p>
+<ol>
+<li>Tạo thư mục <code>build</code>: <code>mkdir build</code></li>
+<li>Di chuyển vào thư mục <code>build</code>: <code>cd build</code></li>
+<li>Chạy CMake: <code>cmake ..</code></li>
+<li>Biên dịch: <code>make</code></li>
+<li>Chạy chương trình: <code>./calculator</code></li>
+</ol>
+<h2 id="3-bài-tập-15-bài-mini-project-math-library-multi-file">3. 📝 Bài Tập (15 Bài) + MINI PROJECT: "Math Library" (multi-file)</h2>
+<h3 id="31-bài-tập">3.1. Bài Tập</h3>
+<p><strong>Level 1 (Beginner):</strong></p>
+<ol>
+<li>Viết hàm tính diện tích hình tròn với bán kính là tham số.</li>
+<li>Viết hàm kiểm tra một số có phải là số nguyên tố hay không.</li>
+<li>Viết hàm in ra bảng cửu chương của một số cho trước.</li>
+<li>Viết hàm tìm số lớn nhất trong một mảng các số nguyên.</li>
+<li>Viết hàm đảo ngược một chuỗi ký tự.</li>
+</ol>
+<p><strong>Level 2 (Intermediate):</strong></p>
+<ol>
+<li>Viết hàm tính tổng các chữ số của một số nguyên.</li>
+<li>Viết hàm kiểm tra một chuỗi có phải là palindrome hay không (bỏ qua khoảng trắng và phân biệt hoa thường).</li>
+<li>Viết hàm sắp xếp một mảng các số nguyên theo thứ tự tăng dần (sử dụng thuật toán bubble sort hoặc selection sort).</li>
+<li>Viết hàm tìm kiếm một phần tử trong một mảng đã sắp xếp (sử dụng thuật toán binary search).</li>
+<li>Viết hàm chuyển đổi một số nguyên thành chuỗi nhị phân.</li>
+</ol>
+<p><strong>Level 3 (Advanced):</strong></p>
+<ol>
+<li>Viết hàm tính định thức của một ma trận vuông (sử dụng đệ quy).</li>
+<li>Viết hàm giải phương trình bậc hai.</li>
+<li>Viết hàm tìm đường đi ngắn nhất giữa hai đỉnh trong một đồ thị (sử dụng thuật toán Dijkstra).</li>
+<li>Viết hàm thực hiện phép nhân ma trận.</li>
+<li>Viết hàm tính tích phân số (numerical integration) bằng phương pháp hình thang (trapezoidal rule).</li>
+</ol>
+<h3 id="32-mini-project-math-library-multi-file">3.2. Mini Project: "Math Library" (multi-file)</h3>
+<p><strong>Yêu cầu:</strong></p>
+<p>Tạo một thư viện toán học (Math Library) gồm các hàm thực hiện các phép toán cơ bản và nâng cao. Thư viện phải được tổ chức thành nhiều file (.h và .cpp) và sử dụng namespace.</p>
+<p><strong>Các hàm cần có:</strong></p>
+<ul>
+<li><code>add(int a, int b)</code>: Cộng hai số nguyên.</li>
+<li><code>subtract(int a, int b)</code>: Trừ hai số nguyên.</li>
+<li><code>multiply(int a, int b)</code>: Nhân hai số nguyên.</li>
+<li><code>divide(int a, int b)</code>: Chia hai số nguyên (xử lý trường hợp chia cho 0).</li>
+<li><code>power(double base, int exponent)</code>: Tính lũy thừa.</li>
+<li><code>factorial(int n)</code>: Tính giai thừa.</li>
+<li><code>sqrt(double x)</code>: Tính căn bậc hai.</li>
+<li><code>sin(double x)</code>: Tính sin của một góc (radian).</li>
+<li><code>cos(double x)</code>: Tính cos của một góc (radian).</li>
+</ul>
+<p><strong>Cấu trúc thư mục:</strong></p>
+<pre><code>math_library/
+├── include/
+│   └── math_utils.h
+├── src/
+│   ├── math_utils.cpp
+│   └── main.cpp
+└── CMakeLists.txt</code></pre>
+<ul>
+<li><strong>include/math_utils.h:</strong></li>
+</ul>
+<pre><code class="language-c++">#ifndef MATH_UTILS_H
+#define MATH_UTILS_H
+
+#include &lt;cmath&gt; // For sqrt, sin, cos, pow
+
+namespace MathUtils {
+    int add(int a, int b);
+    int subtract(int a, int b);
+    int multiply(int a, int b);
+    double divide(int a, int b);
+    double power(double base, int exponent);
+    long long factorial(int n);
+    double sqrt(double x);
+    double sin(double x);
+    double cos(double x);
+}
+
+#endif</code></pre>
+<ul>
+<li><strong>src/math_utils.cpp:</strong></li>
+</ul>
+<pre><code class="language-c++">#include &quot;math_utils.h&quot;
+#include &lt;stdexcept&gt; // For exceptions
+
+namespace MathUtils {
+    int add(int a, int b) { return a + b; }
+    int subtract(int a, int b) { return a - b; }
+    int multiply(int a, int b) { return a * b; }
+    double divide(int a, int b) {
+        if (b == 0) {
+            throw std::invalid_argument(&quot;Division by zero!&quot;);
+        }
+        return static_cast&lt;double&gt;(a) / b;
+    }
+    double power(double base, int exponent) { return pow(base, exponent); }
+    long long factorial(int n) {
+        if (n &lt; 0) {
+            throw std::invalid_argument(&quot;Factorial is not defined for negative numbers.&quot;);
+        }
+        if (n == 0) return 1;
+        long long result = 1;
+        for (int i = 1; i &lt;= n; ++i) {
+            result *= i;
+        }
+        return result;
+    }
+    double sqrt(double x) {
+        if (x &lt; 0) {
+            throw std::invalid_argument(&quot;Cannot take square root of a negative number.&quot;);
+        }
+        return std::sqrt(x);
+    }
+    double sin(double x) { return std::sin(x); }
+    double cos(double x) { return std::cos(x); }
+}</code></pre>
+<ul>
+<li><strong>src/main.cpp:</strong></li>
+</ul>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+#include &quot;math_utils.h&quot;
+
+int main() {
+    try {
+        std::cout &lt;&lt; &quot;Addition: &quot; &lt;&lt; MathUtils::add(5, 3) &lt;&lt; std::endl;
+        std::cout &lt;&lt; &quot;Division: &quot; &lt;&lt; MathUtils::divide(10, 2) &lt;&lt; std::endl;
+        std::cout &lt;&lt; &quot;Factorial: &quot; &lt;&lt; MathUtils::factorial(5) &lt;&lt; std::endl;
+        std::cout &lt;&lt; &quot;Square root: &quot; &lt;&lt; MathUtils::sqrt(25) &lt;&lt; std::endl;
+        std::cout &lt;&lt; &quot;Sin(0): &quot; &lt;&lt; MathUtils::sin(0) &lt;&lt; std::endl;
+    } catch (const std::invalid_argument&amp; e) {
+        std::cerr &lt;&lt; &quot;Error: &quot; &lt;&lt; e.what() &lt;&lt; std::endl;
+        return 1;
+    }
+    return 0;
+}</code></pre>
+<ul>
+<li><strong>CMakeLists.txt:</strong></li>
+</ul>
+<pre><code class="language-cmake">cmake_minimum_required(VERSION 3.0)
+project(math_library)
+
+set(CMAKE_CXX_STANDARD 14)
+
+include_directories(include)
+
+add_executable(math_library src/main.cpp src/math_utils.cpp)</code></pre>
+<p><strong>Hướng dẫn:</strong></p>
+<p>Tương tự như ví dụ trước, bạn cần tạo thư mục <code>build</code>, di chuyển vào đó, chạy <code>cmake ..</code>, <code>make</code>, và cuối cùng là <code>./math_library</code> để chạy chương trình.  Hãy nhớ xử lý các ngoại lệ có thể xảy ra (ví dụ: chia cho 0, căn bậc hai của số âm).</p>
+<h2 id="4-lời-khuyên-và-lưu-ý">4. 💡 Lời Khuyên và Lưu Ý</h2>
+<ul>
+<li><strong>Tái sử dụng code:</strong> Hàm giúp bạn tránh lặp lại code. Khi bạn cần thực hiện một tác vụ nhiều lần, hãy viết một hàm và gọi nó thay vì viết lại code.</li>
+<li><strong>Đọc hiểu code:</strong> Hàm giúp code dễ đọc và dễ hiểu hơn. Khi bạn chia chương trình thành các hàm nhỏ, mỗi hàm thực hiện một tác vụ cụ thể, bạn sẽ dễ dàng hiểu được chương trình làm gì.</li>
+<li><strong>Kiểm tra lỗi:</strong> Luôn kiểm tra các trường hợp lỗi có thể xảy ra trong hàm của bạn và xử lý chúng một cách thích hợp (ví dụ: sử dụng <code>if</code> để kiểm tra giá trị đầu vào hợp lệ).</li>
+<li><strong>Sử dụng const:</strong> Sử dụng <code>const</code> cho các tham số của hàm khi bạn không muốn hàm thay đổi giá trị của chúng.  Điều này giúp ngăn ngừa các lỗi không mong muốn.</li>
+<li><strong>Đặt tên hàm:</strong> Đặt tên hàm một cách rõ ràng và mô tả những gì hàm làm.</li>
+<li><strong>Viết comment:</strong> Viết comment để giải thích mục đích và cách sử dụng của hàm.</li>
+<li><strong>Refactoring:</strong> Thường xuyên xem lại và cải thiện code của bạn. Chia các hàm lớn thành các hàm nhỏ hơn, dễ quản lý hơn.</li>
+</ul>
+<h2 id="5-tài-liệu-tham-khảo">5. 📚 Tài Liệu Tham Khảo</h2>
+<ul>
+<li><a href="https://www.w3schools.com/cpp/cpp_functions.asp">C++ Functions - W3Schools</a></li>
+<li><a href="https://www.geeksforgeeks.org/functions-in-cpp/">Functions in C++ - GeeksforGeeks</a></li>
+<li><a href="https://www.tutorialspoint.com/cplusplus/cpp_functions.htm">C++ Function Tutorial - Tutorialspoint</a></li>
+</ul>
+<p>Chúc bạn học tốt và thành công với lập trình C++! Hãy thực hành thật nhiều để nắm vững kiến thức về hàm.</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 3: Cấu trúc điều khiển và Vòng lặp</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 5: Mảng, Con trỏ và Chuỗi</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

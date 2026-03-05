@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Analysis Roadmap - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="04_DATA_ANALYSIS_ROADMAP.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item active" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="04_DATA_ANALYSIS_ROADMAP.html">📊 Data Analysis</a> / 
+                    Data Analysis Roadmap
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-lộ-trình-chi-tiết-데이터분석-기초-fundamentals-of-data-analysis"><strong>📊 LỘ TRÌNH CHI TIẾT: 데이터분석 기초 (Fundamentals of Data Analysis)</strong></a></li>
+  <li><a href="#-mục-tiêu-môn-học">🎯 MỤC TIÊU MÔN HỌC</a></li>
+  <li><a href="#-công-cụ-cần-cài-đặt">🔧 CÔNG CỤ CẦN CÀI ĐẶT</a></li>
+<li><a href="#hoặc-cài-anaconda-khuyến-nghị"><strong>Hoặc cài Anaconda (khuyến nghị)</strong></a></li>
+  <li><a href="#-phần-1-nền-tảng-python-cho-data-tuần-1-4">📚 PHẦN 1: NỀN TẢNG PYTHON CHO DATA (Tuần 1-4)</a></li>
+    <li><a href="#-tuần-1-python-cơ-bản-cho-data-science">📖 Tuần 1: Python cơ bản cho Data Science</a></li>
+<li><a href="#bài-1-list-comprehension"><strong>Bài 1: List comprehension</strong></a></li>
+<li><a href="#tạo-list-các-số-chẵn-từ-1-100"><strong>Tạo list các số chẵn từ 1-100</strong></a></li>
+<li><a href="#bài-2-dictionary-operations"><strong>Bài 2: Dictionary operations</strong></a></li>
+<li><a href="#đếm-tần-suất-từ-trong-văn-bản"><strong>Đếm tần suất từ trong văn bản</strong></a></li>
+<li><a href="#bài-3-đọc-file-csv-và-tính-thống-kê-cơ-bản-không-dùng-pandas"><strong>Bài 3: Đọc file CSV và tính thống kê cơ bản (không dùng pandas)</strong></a></li>
+<li><a href="#bài-4-lambda-mapfilterreduce"><strong>Bài 4: Lambda + map/filter/reduce</strong></a></li>
+<li><a href="#bài-5-generator-functions-cho-dữ-liệu-lớn"><strong>Bài 5: Generator functions cho dữ liệu lớn</strong></a></li>
+    <li><a href="#-tuần-2-numpy-nền-tảng-tính-toán-số">📖 Tuần 2: NumPy - Nền tảng tính toán số</a></li>
+<li><a href="#bài-1-tạo-ma-trận-55-ngẫu-nhiên-tìm-min-max-mean-theo-hàngcột"><strong>Bài 1: Tạo ma trận 5×5 ngẫu nhiên, tìm min, max, mean theo hàng/cột</strong></a></li>
+<li><a href="#bài-2-normalize-một-array-min-max-scaling"><strong>Bài 2: Normalize một array (min-max scaling)</strong></a></li>
+<li><a href="#bài-3-tính-khoảng-cách-euclidean-giữa-2-vectors"><strong>Bài 3: Tính khoảng cách Euclidean giữa 2 vectors</strong></a></li>
+<li><a href="#bài-4-matrix-multiplication-performance-test"><strong>Bài 4: Matrix multiplication performance test</strong></a></li>
+<li><a href="#bài-5-implement-linear-regression-bằng-numpy-thuần"><strong>Bài 5: Implement linear regression bằng NumPy thuần</strong></a></li>
+<li><a href="#bài-6-image-as-array-đọc-ảnh-thay-đổi-brightness-flip"><strong>Bài 6: Image as array - đọc ảnh, thay đổi brightness, flip</strong></a></li>
+<li><a href="#bài-7-monte-carlo-simulation-ước-lượng-π"><strong>Bài 7: Monte Carlo simulation - ước lượng π</strong></a></li>
+    <li><a href="#-tuần-3-pandas-xử-lý-dữ-liệu-bảng-phần-1">📖 Tuần 3: Pandas - Xử lý dữ liệu bảng (Phần 1)</a></li>
+<li><a href="#sử-dụng-titanic-dataset"><strong>Sử dụng Titanic dataset</strong></a></li>
+<li><a href="#bài-1-khám-phá-dữ-liệu"><strong>Bài 1: Khám phá dữ liệu</strong></a></li>
+<li><a href="#bài-2-filtering"><strong>Bài 2: Filtering</strong></a></li>
+<li><a href="#tìm-tất-cả-hành-khách-nữ-sống-sót-ở-class-1"><strong>Tìm tất cả hành khách nữ sống sót ở class 1</strong></a></li>
+<li><a href="#bài-3-tạo-cột-mới"><strong>Bài 3: Tạo cột mới</strong></a></li>
+<li><a href="#bài-4-tính-tỷ-lệ-sống-sót-theo-giới-tính"><strong>Bài 4: Tính tỷ lệ sống sót theo giới tính</strong></a></li>
+<li><a href="#bài-5-top-10-hành-khách-trả-vé-cao-nhất"><strong>Bài 5: Top 10 hành khách trả vé cao nhất</strong></a></li>
+    <li><a href="#-tuần-4-pandas-xử-lý-dữ-liệu-bảng-phần-2">📖 Tuần 4: Pandas - Xử lý dữ liệu bảng (Phần 2)</a></li>
+<li><a href="#bài-1-missing-data-handling"><strong>Bài 1: Missing data handling</strong></a></li>
+<li><a href="#đọc-dataset-có-missing-values-thử-các-phương-pháp-khác-nhau"><strong>Đọc dataset có missing values, thử các phương pháp khác nhau</strong></a></li>
+<li><a href="#bài-2-groupby-analysis"><strong>Bài 2: GroupBy analysis</strong></a></li>
+<li><a href="#phân-tích-tỷ-lệ-sống-sót-theo-class-giới-tính-cảng-lên-tàu"><strong>Phân tích tỷ lệ sống sót theo class, giới tính, cảng lên tàu</strong></a></li>
+<li><a href="#bài-3-merge-2-datasets"><strong>Bài 3: Merge 2 datasets</strong></a></li>
+<li><a href="#bài-4-pivot-table-tỷ-lệ-sống-sót-theo-pclass-và-sex"><strong>Bài 4: Pivot table - tỷ lệ sống sót theo Pclass và Sex</strong></a></li>
+<li><a href="#bài-5-time-series-phân-tích-dữ-liệu-theo-thời-gian"><strong>Bài 5: Time series - phân tích dữ liệu theo thời gian</strong></a></li>
+<li><a href="#bài-6-custom-apply-functions"><strong>Bài 6: Custom apply functions</strong></a></li>
+<li><a href="#bài-7-full-data-cleaning-pipeline"><strong>Bài 7: Full data cleaning pipeline</strong></a></li>
+  <li><a href="#-phần-2-trực-quan-hóa-dữ-liệu-tuần-5-8">📚 PHẦN 2: TRỰC QUAN HÓA DỮ LIỆU (Tuần 5-8)</a></li>
+    <li><a href="#-tuần-5-matplotlib-cơ-bản">📖 Tuần 5: Matplotlib cơ bản</a></li>
+<li><a href="#bài-1-line-plot-biểu-đồ-growthtrend"><strong>Bài 1: Line plot - Biểu đồ growth/trend</strong></a></li>
+<li><a href="#bài-2-histogram-phân-bố-tuổi-hành-khách-titanic"><strong>Bài 2: Histogram - Phân bố tuổi hành khách Titanic</strong></a></li>
+<li><a href="#bài-3-bar-chart-so-sánh-survival-rate-theo-class"><strong>Bài 3: Bar chart - So sánh survival rate theo class</strong></a></li>
+<li><a href="#bài-4-scatter-plot-fare-vs-age-với-color-survived"><strong>Bài 4: Scatter plot - Fare vs Age với color = Survived</strong></a></li>
+<li><a href="#bài-5-multi-subplot-dashboard-cho-titanic-analysis"><strong>Bài 5: Multi-subplot dashboard cho Titanic analysis</strong></a></li>
+<li><a href="#bài-6-tạo-infographic-đơn-giản"><strong>Bài 6: Tạo infographic đơn giản</strong></a></li>
+    <li><a href="#-tuần-6-seaborn-và-advanced-visualization">📖 Tuần 6: Seaborn và Advanced Visualization</a></li>
+<li><a href="#bài-1-correlation-heatmap"><strong>Bài 1: Correlation heatmap</strong></a></li>
+<li><a href="#bài-2-distribution-analysis"><strong>Bài 2: Distribution analysis</strong></a></li>
+<li><a href="#bài-3-pairplot-cho-iris-dataset"><strong>Bài 3: Pairplot cho Iris dataset</strong></a></li>
+<li><a href="#bài-4-facetgrid-survival-analysis-by-multiple-factors"><strong>Bài 4: FacetGrid - survival analysis by multiple factors</strong></a></li>
+<li><a href="#bài-5-tạo-complete-visual-report-cho-một-dataset"><strong>Bài 5: Tạo complete visual report cho một dataset</strong></a></li>
+    <li><a href="#-tuần-7-exploratory-data-analysis-eda">📖 Tuần 7: Exploratory Data Analysis (EDA)</a></li>
+<li><a href="#complete-eda-template"><strong>COMPLETE EDA TEMPLATE</strong></a></li>
+<li><a href="#bài-1-eda-hoàn-chỉnh-cho-titanic"><strong>Bài 1: EDA hoàn chỉnh cho Titanic</strong></a></li>
+<li><a href="#bài-2-eda-cho-housing-prices-dataset"><strong>Bài 2: EDA cho Housing Prices dataset</strong></a></li>
+<li><a href="#bài-3-eda-cho-e-commerce-dataset"><strong>Bài 3: EDA cho E-commerce dataset</strong></a></li>
+<li><a href="#bài-4-tạo-automated-eda-report"><strong>Bài 4: Tạo automated EDA report</strong></a></li>
+    <li><a href="#-tuần-8-data-cleaning-và-feature-engineering">📖 Tuần 8: Data Cleaning và Feature Engineering</a></li>
+<li><a href="#bài-1-complete-cleaning-pipeline"><strong>Bài 1: Complete cleaning pipeline</strong></a></li>
+<li><a href="#bài-2-feature-engineering-cho-titanic"><strong>Bài 2: Feature engineering cho Titanic</strong></a></li>
+<li><a href="#-tạo-title-từ-name"><strong>- Tạo 'Title' từ Name</strong></a></li>
+<li><a href="#-tạo-familysize-sibsp-parch-1"><strong>- Tạo 'FamilySize' = SibSp + Parch + 1</strong></a></li>
+<li><a href="#-tạo-isalone-familysize-1"><strong>- Tạo 'IsAlone' = FamilySize == 1</strong></a></li>
+<li><a href="#-tạo-farebin-agebin"><strong>- Tạo 'FareBin', 'AgeBin'</strong></a></li>
+<li><a href="#bài-3-encoding-comparison-label-vs-onehot-vs-target"><strong>Bài 3: Encoding comparison (Label vs OneHot vs Target)</strong></a></li>
+<li><a href="#bài-4-scaling-comparison-minmax-vs-standard-vs-robust"><strong>Bài 4: Scaling comparison (MinMax vs Standard vs Robust)</strong></a></li>
+<li><a href="#bài-5-complete-preprocessing-pipeline-với-sklearn-pipeline"><strong>Bài 5: Complete preprocessing pipeline với sklearn Pipeline</strong></a></li>
+  <li><a href="#-phần-3-ml-pipeline-tuần-9-12">📚 PHẦN 3: ML PIPELINE (Tuần 9-12)</a></li>
+    <li><a href="#-tuần-9-ml-cơ-bản-với-scikit-learn">📖 Tuần 9: ML cơ bản với Scikit-learn</a></li>
+    <li><a href="#-tuần-10-classification-và-regression-thực-hành">📖 Tuần 10: Classification và Regression thực hành</a></li>
+    <li><a href="#-tuần-11-unsupervised-learning">📖 Tuần 11: Unsupervised Learning</a></li>
+    <li><a href="#-tuần-12-end-to-end-ml-project">📖 Tuần 12: End-to-End ML Project</a></li>
+  <li><a href="#-phần-4-ôn-thi-tuần-13-16">📚 PHẦN 4: ÔN THI (Tuần 13-16)</a></li>
+    <li><a href="#-tuần-13-14-dự-án-cuối-kỳ">📖 Tuần 13-14: Dự án cuối kỳ</a></li>
+    <li><a href="#-tuần-15-16-ôn-thi">📖 Tuần 15-16: Ôn thi</a></li>
+  <li><a href="#-tài-liệu-bổ-sung">📎 TÀI LIỆU BỔ SUNG</a></li>
+</ul>
+</div>
+
+            <h1 id="-lộ-trình-chi-tiết-데이터분석-기초-fundamentals-of-data-analysis">📊 LỘ TRÌNH CHI TIẾT: 데이터분석 기초 (Fundamentals of Data Analysis)</h1>
+<blockquote><strong>Giảng viên:</strong> 강재모 (Kang Jae-mo)<br><strong>Tín chỉ:</strong> 3-3-0<br><strong>Loại:</strong> Chuyên ngành bắt buộc<br><strong>Thời gian:</strong> Tue 2B,3A,3B / Thu 1A,1B,2A<br><strong>Phòng:</strong> IT대학1호관(공대10호관) 111<br><strong>Giáo trình:</strong> Slide bài giảng qua LMS</blockquote>
+<hr>
+<h2 id="-mục-tiêu-môn-học">🎯 MỤC TIÊU MÔN HỌC</h2>
+<ul>
+<li>Nắm vững lý thuyết và ứng dụng phân tích dữ liệu</li>
+<li>Thành thạo Python cho xử lý dữ liệu (Pandas, NumPy, Matplotlib)</li>
+<li>Xử lý dữ liệu cho Machine Learning và Deep Learning</li>
+<li>Có khả năng thực hiện EDA (Exploratory Data Analysis) hoàn chỉnh</li>
+</ul>
+<hr>
+<h2 id="-công-cụ-cần-cài-đặt">🔧 CÔNG CỤ CẦN CÀI ĐẶT</h2>
+<pre><code class="language-bash">pip install numpy pandas matplotlib seaborn scikit-learn jupyter
+# Hoặc cài Anaconda (khuyến nghị)</code></pre>
+<hr>
+<h2 id="-phần-1-nền-tảng-python-cho-data-tuần-1-4">📚 PHẦN 1: NỀN TẢNG PYTHON CHO DATA (Tuần 1-4)</h2>
+<h3 id="-tuần-1-python-cơ-bản-cho-data-science">📖 Tuần 1: Python cơ bản cho Data Science</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Tại sao Python cho Data Science?</li>
+<li>Jupyter Notebook / Google Colab setup</li>
+<li>Python basics review:</li>
+<li>Variables, data types</li>
+<li>Lists, tuples, dictionaries, sets</li>
+<li>List comprehension</li>
+<li>Functions, lambda</li>
+<li>String formatting (f-strings)</li>
+<li>File I/O cơ bản</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Setup Jupyter Notebook / Google Colab</li>
+<li>[ ] Python data structures exercises</li>
+<li>[ ] List comprehension practice</li>
+<li>[ ] Đọc/ghi file CSV bằng Python thuần</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-python"># Bài 1: List comprehension
+# Tạo list các số chẵn từ 1-100
+evens = [x for x in range(1, 101) if x % 2 == 0]
+
+# Bài 2: Dictionary operations
+# Đếm tần suất từ trong văn bản
+def word_frequency(text):
+    words = text.lower().split()
+    freq = {}
+    for w in words:
+        freq[w] = freq.get(w, 0) + 1
+    return dict(sorted(freq.items(), key=lambda x: x[1], reverse=True))
+
+# Bài 3: Đọc file CSV và tính thống kê cơ bản (không dùng pandas)
+# Bài 4: Lambda + map/filter/reduce
+# Bài 5: Generator functions cho dữ liệu lớn</code></pre>
+<hr>
+<h3 id="-tuần-2-numpy-nền-tảng-tính-toán-số">📖 Tuần 2: NumPy - Nền tảng tính toán số</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>NumPy array vs Python list (tốc độ, bộ nhớ)</li>
+<li>Tạo array: <code>np.array()</code>, <code>np.zeros()</code>, <code>np.ones()</code>, <code>np.arange()</code>, <code>np.linspace()</code></li>
+<li>Array operations: element-wise, broadcasting</li>
+<li>Indexing và Slicing (1D, 2D, fancy indexing, boolean indexing)</li>
+<li>Reshaping: <code>reshape()</code>, <code>flatten()</code>, <code>ravel()</code></li>
+<li>Statistical functions: <code>mean()</code>, <code>std()</code>, <code>median()</code>, <code>percentile()</code></li>
+<li>Linear algebra: <code>dot()</code>, <code>matmul()</code>, <code>linalg.inv()</code>, <code>linalg.eig()</code></li>
+<li>Random: <code>np.random.rand()</code>, <code>normal()</code>, <code>choice()</code>, <code>seed()</code></li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Tạo và thao tác arrays</li>
+<li>[ ] Broadcasting rules</li>
+<li>[ ] Statistical analysis trên array</li>
+<li>[ ] So sánh tốc độ NumPy vs Python list</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-python">import numpy as np
+
+# Bài 1: Tạo ma trận 5×5 ngẫu nhiên, tìm min, max, mean theo hàng/cột
+arr = np.random.randint(1, 100, (5, 5))
+print(&quot;Row means:&quot;, arr.mean(axis=1))
+print(&quot;Col means:&quot;, arr.mean(axis=0))
+
+# Bài 2: Normalize một array (min-max scaling)
+def normalize(arr):
+    return (arr - arr.min()) / (arr.max() - arr.min())
+
+# Bài 3: Tính khoảng cách Euclidean giữa 2 vectors
+def euclidean_distance(a, b):
+    return np.sqrt(np.sum((a - b) ** 2))
+
+# Bài 4: Matrix multiplication performance test
+# Bài 5: Implement linear regression bằng NumPy thuần
+# Bài 6: Image as array - đọc ảnh, thay đổi brightness, flip
+# Bài 7: Monte Carlo simulation - ước lượng π</code></pre>
+<hr>
+<h3 id="-tuần-3-pandas-xử-lý-dữ-liệu-bảng-phần-1">📖 Tuần 3: Pandas - Xử lý dữ liệu bảng (Phần 1)</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Series và DataFrame</li>
+<li>Tạo DataFrame từ dict, list, CSV, Excel</li>
+<li><code>df.head()</code>, <code>df.info()</code>, <code>df.describe()</code>, <code>df.shape</code></li>
+<li>Selection: <code>df[&#x27;col&#x27;]</code>, <code>df.loc[]</code>, <code>df.iloc[]</code></li>
+<li>Boolean indexing / Filtering</li>
+<li>Sorting: <code>sort_values()</code>, <code>sort_index()</code></li>
+<li>Adding/Removing columns</li>
+<li>Data types và type conversion</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Đọc CSV file (Titanic / Iris dataset)</li>
+<li>[ ] Khám phá dữ liệu cơ bản</li>
+<li>[ ] Selection và filtering</li>
+<li>[ ] Tạo columns mới từ tính toán</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-python">import pandas as pd
+
+# Sử dụng Titanic dataset
+df = pd.read_csv(&#x27;titanic.csv&#x27;)
+
+# Bài 1: Khám phá dữ liệu
+print(df.head())
+print(df.info())
+print(df.describe())
+
+# Bài 2: Filtering
+# Tìm tất cả hành khách nữ sống sót ở class 1
+survivors = df[(df[&#x27;Sex&#x27;] == &#x27;female&#x27;) &amp; (df[&#x27;Survived&#x27;] == 1) &amp; (df[&#x27;Pclass&#x27;] == 1)]
+
+# Bài 3: Tạo cột mới
+df[&#x27;Age_Group&#x27;] = pd.cut(df[&#x27;Age&#x27;], bins=[0, 18, 35, 50, 100], 
+                          labels=[&#x27;Child&#x27;, &#x27;Young&#x27;, &#x27;Middle&#x27;, &#x27;Senior&#x27;])
+
+# Bài 4: Tính tỷ lệ sống sót theo giới tính
+print(df.groupby(&#x27;Sex&#x27;)[&#x27;Survived&#x27;].mean())
+
+# Bài 5: Top 10 hành khách trả vé cao nhất
+print(df.nlargest(10, &#x27;Fare&#x27;)[[&#x27;Name&#x27;, &#x27;Fare&#x27;, &#x27;Pclass&#x27;]])</code></pre>
+<hr>
+<h3 id="-tuần-4-pandas-xử-lý-dữ-liệu-bảng-phần-2">📖 Tuần 4: Pandas - Xử lý dữ liệu bảng (Phần 2)</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li><strong>Missing data:</strong> <code>isnull()</code>, <code>fillna()</code>, <code>dropna()</code>, interpolation</li>
+<li><strong>GroupBy</strong> operations: <code>groupby()</code>, <code>agg()</code>, <code>transform()</code></li>
+<li><strong>Merge/Join:</strong> <code>merge()</code>, <code>concat()</code>, <code>join()</code></li>
+<li><strong>Pivot tables</strong> và <strong>CrossTab</strong></li>
+<li><strong>Apply functions:</strong> <code>apply()</code>, <code>applymap()</code>, <code>map()</code></li>
+<li>String operations: <code>df[&#x27;col&#x27;].str.method()</code></li>
+<li>DateTime operations: <code>pd.to_datetime()</code>, <code>.dt</code> accessor</li>
+<li>MultiIndex</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Xử lý missing data</li>
+<li>[ ] GroupBy analysis</li>
+<li>[ ] Merge multiple DataFrames</li>
+<li>[ ] Pivot table analysis</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-python"># Bài 1: Missing data handling
+# Đọc dataset có missing values, thử các phương pháp khác nhau
+df[&#x27;Age&#x27;].fillna(df[&#x27;Age&#x27;].median(), inplace=True)
+df[&#x27;Embarked&#x27;].fillna(df[&#x27;Embarked&#x27;].mode()[0], inplace=True)
+
+# Bài 2: GroupBy analysis
+# Phân tích tỷ lệ sống sót theo class, giới tính, cảng lên tàu
+survival = df.groupby([&#x27;Pclass&#x27;, &#x27;Sex&#x27;]).agg(
+    survival_rate=(&#x27;Survived&#x27;, &#x27;mean&#x27;),
+    count=(&#x27;Survived&#x27;, &#x27;count&#x27;),
+    avg_fare=(&#x27;Fare&#x27;, &#x27;mean&#x27;)
+).round(2)
+
+# Bài 3: Merge 2 datasets
+# Bài 4: Pivot table - tỷ lệ sống sót theo Pclass và Sex
+pd.pivot_table(df, values=&#x27;Survived&#x27;, index=&#x27;Pclass&#x27;, columns=&#x27;Sex&#x27;, aggfunc=&#x27;mean&#x27;)
+
+# Bài 5: Time series - phân tích dữ liệu theo thời gian
+# Bài 6: Custom apply functions
+# Bài 7: Full data cleaning pipeline</code></pre>
+<hr>
+<h2 id="-phần-2-trực-quan-hóa-dữ-liệu-tuần-5-8">📚 PHẦN 2: TRỰC QUAN HÓA DỮ LIỆU (Tuần 5-8)</h2>
+<h3 id="-tuần-5-matplotlib-cơ-bản">📖 Tuần 5: Matplotlib cơ bản</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li><code>matplotlib.pyplot</code> module</li>
+<li>Figure và Axes (subplot system)</li>
+<li>Các loại biểu đồ cơ bản:</li>
+<li>Line plot (<code>plot()</code>)</li>
+<li>Scatter plot (<code>scatter()</code>)</li>
+<li>Bar chart (<code>bar()</code>, <code>barh()</code>)</li>
+<li>Histogram (<code>hist()</code>)</li>
+<li>Pie chart (<code>pie()</code>)</li>
+<li>Box plot (<code>boxplot()</code>)</li>
+<li>Customization: title, labels, legend, colors, styles</li>
+<li>Subplots: <code>plt.subplots(nrows, ncols)</code></li>
+<li>Saving figures: <code>savefig()</code></li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Vẽ tất cả loại biểu đồ</li>
+<li>[ ] Customize charts đẹp</li>
+<li>[ ] Multi-subplot dashboard</li>
+<li>[ ] Save high-quality figures</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+import numpy as np
+
+# Bài 1: Line plot - Biểu đồ growth/trend
+x = np.linspace(0, 10, 100)
+fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+axes[0,0].plot(x, np.sin(x), label=&#x27;sin(x)&#x27;)
+axes[0,0].plot(x, np.cos(x), label=&#x27;cos(x)&#x27;)
+axes[0,0].legend(); axes[0,0].set_title(&#x27;Trigonometric Functions&#x27;)
+
+# Bài 2: Histogram - Phân bố tuổi hành khách Titanic
+# Bài 3: Bar chart - So sánh survival rate theo class
+# Bài 4: Scatter plot - Fare vs Age với color = Survived
+# Bài 5: Multi-subplot dashboard cho Titanic analysis
+# Bài 6: Tạo infographic đơn giản</code></pre>
+<hr>
+<h3 id="-tuần-6-seaborn-và-advanced-visualization">📖 Tuần 6: Seaborn và Advanced Visualization</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Seaborn vs Matplotlib</li>
+<li>Statistical plots:</li>
+<li><code>sns.histplot()</code>, <code>sns.kdeplot()</code> (distribution)</li>
+<li><code>sns.boxplot()</code>, <code>sns.violinplot()</code> (comparison)</li>
+<li><code>sns.scatterplot()</code>, <code>sns.regplot()</code> (relationship)</li>
+<li><code>sns.heatmap()</code> (correlation)</li>
+<li><code>sns.countplot()</code>, <code>sns.barplot()</code> (categorical)</li>
+<li><code>sns.pairplot()</code> (overview)</li>
+<li>FacetGrid cho multiple conditions</li>
+<li>Themes và color palettes</li>
+<li>Interactive visualization giới thiệu (Plotly)</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Seaborn statistical plots</li>
+<li>[ ] Correlation heatmap</li>
+<li>[ ] Pairplot analysis</li>
+<li>[ ] Publication-quality figures</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-python">import seaborn as sns
+
+# Bài 1: Correlation heatmap
+plt.figure(figsize=(10, 8))
+sns.heatmap(df.corr(), annot=True, cmap=&#x27;coolwarm&#x27;, center=0)
+plt.title(&#x27;Correlation Matrix&#x27;)
+
+# Bài 2: Distribution analysis
+fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+sns.histplot(data=df, x=&#x27;Age&#x27;, hue=&#x27;Survived&#x27;, kde=True, ax=axes[0])
+sns.boxplot(data=df, x=&#x27;Pclass&#x27;, y=&#x27;Fare&#x27;, ax=axes[1])
+sns.violinplot(data=df, x=&#x27;Sex&#x27;, y=&#x27;Age&#x27;, hue=&#x27;Survived&#x27;, ax=axes[2])
+
+# Bài 3: Pairplot cho Iris dataset
+sns.pairplot(iris_df, hue=&#x27;species&#x27;, diag_kind=&#x27;kde&#x27;)
+
+# Bài 4: FacetGrid - survival analysis by multiple factors
+# Bài 5: Tạo complete visual report cho một dataset</code></pre>
+<hr>
+<h3 id="-tuần-7-exploratory-data-analysis-eda">📖 Tuần 7: Exploratory Data Analysis (EDA)</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>EDA workflow hoàn chỉnh:</li>
+</ul>
+<ol>
+<li>Data overview (shape, types, head)</li>
+<li>Missing values analysis</li>
+<li>Univariate analysis (distribution of each variable)</li>
+<li>Bivariate analysis (relationships between variables)</li>
+<li>Multivariate analysis (correlations, interactions)</li>
+<li>Outlier detection (IQR, Z-score)</li>
+<li>Feature engineering ideas</li>
+</ol>
+<ul>
+<li>Storytelling with data</li>
+<li>Statistical tests cơ bản: t-test, chi-square</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Complete EDA trên Titanic dataset</li>
+<li>[ ] Complete EDA trên một dataset mới</li>
+<li>[ ] Tạo EDA report template</li>
+<li>[ ] Outlier detection và treatment</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-python"># COMPLETE EDA TEMPLATE
+def complete_eda(df, target=None):
+    &quot;&quot;&quot;Full EDA pipeline&quot;&quot;&quot;
+    print(&quot;=&quot; * 50)
+    print(&quot;1. DATA OVERVIEW&quot;)
+    print(&quot;=&quot; * 50)
+    print(f&quot;Shape: {df.shape}&quot;)
+    print(f&quot;\nData Types:\n{df.dtypes}&quot;)
+    print(f&quot;\nFirst 5 rows:\n{df.head()}&quot;)
+    
+    print(&quot;\n&quot; + &quot;=&quot; * 50)
+    print(&quot;2. MISSING VALUES&quot;)
+    print(&quot;=&quot; * 50)
+    missing = df.isnull().sum()
+    missing_pct = (missing / len(df) * 100).round(2)
+    print(pd.DataFrame({&#x27;Missing&#x27;: missing, &#x27;Percent&#x27;: missing_pct}))
+    
+    print(&quot;\n&quot; + &quot;=&quot; * 50)
+    print(&quot;3. STATISTICAL SUMMARY&quot;)
+    print(&quot;=&quot; * 50)
+    print(df.describe())
+    
+    # ... (thêm visualization)
+    
+    if target:
+        print(&quot;\n&quot; + &quot;=&quot; * 50)
+        print(f&quot;4. TARGET ANALYSIS: {target}&quot;)
+        print(&quot;=&quot; * 50)
+        print(df[target].value_counts(normalize=True))
+
+# Bài 1: EDA hoàn chỉnh cho Titanic
+# Bài 2: EDA cho Housing Prices dataset
+# Bài 3: EDA cho E-commerce dataset
+# Bài 4: Tạo automated EDA report</code></pre>
+<hr>
+<h3 id="-tuần-8-data-cleaning-và-feature-engineering">📖 Tuần 8: Data Cleaning và Feature Engineering</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li><strong>Data Cleaning:</strong></li>
+<li>Handling missing values (mean, median, mode, KNN imputation)</li>
+<li>Handling duplicates</li>
+<li>Handling outliers (IQR, Z-score, capping)</li>
+<li>Data type corrections</li>
+<li>Inconsistent data (typos, formats)</li>
+<li><strong>Feature Engineering:</strong></li>
+<li>Encoding: Label encoding, One-hot encoding</li>
+<li>Scaling: Min-Max, Standard (Z-score), Robust</li>
+<li>Binning / Discretization</li>
+<li>Feature creation (domain knowledge)</li>
+<li>Feature selection (correlation, variance threshold)</li>
+<li>Polynomial features</li>
+<li>Log/Power transformation</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Complete data cleaning pipeline</li>
+<li>[ ] Various encoding methods</li>
+<li>[ ] Scaling comparison</li>
+<li>[ ] Feature engineering creative</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-python">from sklearn.preprocessing import StandardScaler, LabelEncoder, OneHotEncoder
+from sklearn.impute import SimpleImputer, KNNImputer
+
+# Bài 1: Complete cleaning pipeline
+def clean_data(df):
+    # Handle missing values
+    num_cols = df.select_dtypes(include=&#x27;number&#x27;).columns
+    cat_cols = df.select_dtypes(include=&#x27;object&#x27;).columns
+    
+    df[num_cols] = df[num_cols].fillna(df[num_cols].median())
+    df[cat_cols] = df[cat_cols].fillna(df[cat_cols].mode().iloc[0])
+    
+    # Remove duplicates
+    df = df.drop_duplicates()
+    
+    # Handle outliers (IQR method)
+    for col in num_cols:
+        Q1, Q3 = df[col].quantile(0.25), df[col].quantile(0.75)
+        IQR = Q3 - Q1
+        df[col] = df[col].clip(Q1 - 1.5*IQR, Q3 + 1.5*IQR)
+    
+    return df
+
+# Bài 2: Feature engineering cho Titanic
+# - Tạo &#x27;Title&#x27; từ Name
+# - Tạo &#x27;FamilySize&#x27; = SibSp + Parch + 1
+# - Tạo &#x27;IsAlone&#x27; = FamilySize == 1
+# - Tạo &#x27;FareBin&#x27;, &#x27;AgeBin&#x27;
+
+# Bài 3: Encoding comparison (Label vs OneHot vs Target)
+# Bài 4: Scaling comparison (MinMax vs Standard vs Robust)
+# Bài 5: Complete preprocessing pipeline với sklearn Pipeline</code></pre>
+<hr>
+<h2 id="-phần-3-ml-pipeline-tuần-9-12">📚 PHẦN 3: ML PIPELINE (Tuần 9-12)</h2>
+<h3 id="-tuần-9-ml-cơ-bản-với-scikit-learn">📖 Tuần 9: ML cơ bản với Scikit-learn</h3>
+<p><strong>Nội dung:</strong></p>
+<ul>
+<li>Sklearn API: fit(), predict(), score()</li>
+<li>Train/Test split, Cross-validation</li>
+<li>Linear Regression, Logistic Regression</li>
+<li>Model evaluation: MSE, R², Accuracy, Confusion Matrix</li>
+<li>Sklearn Pipeline</li>
+</ul>
+<h3 id="-tuần-10-classification-và-regression-thực-hành">📖 Tuần 10: Classification và Regression thực hành</h3>
+<p><strong>Nội dung:</strong></p>
+<ul>
+<li>Decision Tree, Random Forest</li>
+<li>KNN, SVM</li>
+<li>Hyperparameter tuning: GridSearchCV, RandomSearchCV</li>
+<li>Feature importance</li>
+<li>Ensemble methods (Bagging, Boosting giới thiệu)</li>
+</ul>
+<h3 id="-tuần-11-unsupervised-learning">📖 Tuần 11: Unsupervised Learning</h3>
+<p><strong>Nội dung:</strong></p>
+<ul>
+<li>K-Means clustering</li>
+<li>Hierarchical clustering</li>
+<li>DBSCAN</li>
+<li>PCA cho dimensionality reduction</li>
+<li>t-SNE cho visualization</li>
+</ul>
+<h3 id="-tuần-12-end-to-end-ml-project">📖 Tuần 12: End-to-End ML Project</h3>
+<p><strong>Nội dung:</strong></p>
+<ul>
+<li>Kaggle competition workflow</li>
+<li>Full pipeline: Load → Clean → EDA → Feature Engineering → Model → Evaluate</li>
+<li>Model comparison và selection</li>
+<li>Simple deployment concepts</li>
+</ul>
+<hr>
+<h2 id="-phần-4-ôn-thi-tuần-13-16">📚 PHẦN 4: ÔN THI (Tuần 13-16)</h2>
+<h3 id="-tuần-13-14-dự-án-cuối-kỳ">📖 Tuần 13-14: Dự án cuối kỳ</h3>
+<p><strong>Đề xuất:</strong></p>
+<ol>
+<li><strong>Titanic Survival Prediction</strong> (Classification)</li>
+<li><strong>House Price Prediction</strong> (Regression)</li>
+<li><strong>Customer Segmentation</strong> (Clustering)</li>
+<li><strong>Sentiment Analysis</strong> (NLP + Classification)</li>
+<li><strong>COVID-19 Data Analysis</strong> (EDA + Visualization)</li>
+</ol>
+<h3 id="-tuần-15-16-ôn-thi">📖 Tuần 15-16: Ôn thi</h3>
+<p><strong>Checklist:</strong></p>
+<ul>
+<li>[ ] Python basics, NumPy, Pandas</li>
+<li>[ ] Data cleaning pipeline</li>
+<li>[ ] Visualization (Matplotlib, Seaborn)</li>
+<li>[ ] EDA methodology</li>
+<li>[ ] Feature engineering</li>
+<li>[ ] ML basics (train/test, cross-validation)</li>
+<li>[ ] Classification/Regression algorithms</li>
+<li>[ ] Evaluation metrics</li>
+<li>[ ] Unsupervised learning</li>
+<li>[ ] End-to-end project workflow</li>
+</ul>
+<hr>
+<h2 id="-tài-liệu-bổ-sung">📎 TÀI LIỆU BỔ SUNG</h2>
+<ul>
+<li>📘 "Python for Data Analysis" - Wes McKinney (Creator of Pandas)</li>
+<li>📘 "Hands-On Machine Learning" - Aurélien Géron</li>
+<li>🎥 <a href="https://www.kaggle.com/learn">Kaggle Learn</a> - Micro-courses miễn phí ⭐</li>
+<li>🎥 <a href="https://www.datacamp.com/">DataCamp</a> - Interactive courses</li>
+<li>💻 <a href="https://www.kaggle.com/datasets">Kaggle Datasets</a> - Dữ liệu thực hành</li>
+<li>💻 <a href="https://colab.research.google.com/">Google Colab</a> - Chạy code miễn phí</li>
+<li>💻 <a href="https://pandas.pydata.org/docs/">Pandas Documentation</a></li>
+</ul>
+
+            <div class="nav-footer">
+    <a class="nav-btn next" href="Week01_Python_Foundation_cho_Data_Science.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 1: Python Foundation cho Data Sc...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

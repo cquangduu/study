@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OOP C++ Roadmap - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="01_OOP_CPP_ROADMAP.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item active" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="01_OOP_CPP_ROADMAP.html">💻 OOP C++</a> / 
+                    OOP C++ Roadmap
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-lộ-trình-chi-tiết-객체지향프로그래밍-object-oriented-programming-c"><strong>🖥️ LỘ TRÌNH CHI TIẾT: 객체지향프로그래밍 (Object-Oriented Programming - C++)</strong></a></li>
+  <li><a href="#-mục-tiêu-môn-học">🎯 MỤC TIÊU MÔN HỌC</a></li>
+  <li><a href="#-phần-1-nền-tảng-c-tuần-1-4">📚 PHẦN 1: NỀN TẢNG C++ (Tuần 1-4)</a></li>
+    <li><a href="#-tuần-1-giới-thiệu-c-và-môi-trường-phát-triển">📖 Tuần 1: Giới thiệu C++ và Môi trường phát triển</a></li>
+    <li><a href="#-tuần-2-biến-kiểu-dữ-liệu-và-toán-tử">📖 Tuần 2: Biến, Kiểu dữ liệu và Toán tử</a></li>
+    <li><a href="#-tuần-3-cấu-trúc-điều-khiển-và-vòng-lặp">📖 Tuần 3: Cấu trúc điều khiển và Vòng lặp</a></li>
+    <li><a href="#-tuần-4-hàm-và-con-trỏ-cơ-bản">📖 Tuần 4: Hàm và Con trỏ cơ bản</a></li>
+  <li><a href="#-phần-2-oop-cơ-bản-tuần-5-8">📚 PHẦN 2: OOP CƠ BẢN (Tuần 5-8)</a></li>
+    <li><a href="#-tuần-5-class-và-object-nền-tảng-oop">📖 Tuần 5: Class và Object - Nền tảng OOP</a></li>
+    <li><a href="#-tuần-6-constructor-destructor-và-object-lifecycle">📖 Tuần 6: Constructor, Destructor và Object Lifecycle</a></li>
+    <li><a href="#-tuần-7-kế-thừa-inheritance">📖 Tuần 7: Kế thừa (Inheritance)</a></li>
+    <li><a href="#-tuần-8-đa-hình-polymorphism-và-virtual-functions">📖 Tuần 8: Đa hình (Polymorphism) và Virtual Functions</a></li>
+  <li><a href="#-phần-3-oop-nâng-cao-tuần-9-12">📚 PHẦN 3: OOP NÂNG CAO (Tuần 9-12)</a></li>
+    <li><a href="#-tuần-9-templates-và-generic-programming">📖 Tuần 9: Templates và Generic Programming</a></li>
+    <li><a href="#-tuần-10-stl-standard-template-library">📖 Tuần 10: STL (Standard Template Library)</a></li>
+    <li><a href="#-tuần-11-exception-handling-và-file-io">📖 Tuần 11: Exception Handling và File I/O</a></li>
+    <li><a href="#-tuần-12-design-patterns-cơ-bản-và-modern-c">📖 Tuần 12: Design Patterns cơ bản và Modern C++</a></li>
+  <li><a href="#-phần-4-tổng-hợp-và-dự-án-tuần-13-16">📚 PHẦN 4: TỔNG HỢP VÀ DỰ ÁN (Tuần 13-16)</a></li>
+    <li><a href="#-tuần-13-14-dự-án-cuối-kỳ">📖 Tuần 13-14: Dự án cuối kỳ</a></li>
+    <li><a href="#-tuần-15-16-ôn-thi-cuối-kỳ">📖 Tuần 15-16: Ôn thi cuối kỳ</a></li>
+  <li><a href="#-tài-liệu-bổ-sung">📎 TÀI LIỆU BỔ SUNG</a></li>
+</ul>
+</div>
+
+            <h1 id="-lộ-trình-chi-tiết-객체지향프로그래밍-object-oriented-programming-c">🖥️ LỘ TRÌNH CHI TIẾT: 객체지향프로그래밍 (Object-Oriented Programming - C++)</h1>
+<blockquote><strong>Giảng viên:</strong> 이철희 (Lee Chul-hee)<br><strong>Tín chỉ:</strong> 4-3-2 (3 tiết lý thuyết + 2 tiết thực hành)<br><strong>Giáo trình:</strong> 명품 C++ Programming (Premium C++ Programming) - Saengneung, 2025<br><strong>Thời gian:</strong> Wed 1A-5B<br><strong>Phòng:</strong> IT대학2호관 116</blockquote>
+<hr>
+<h2 id="-mục-tiêu-môn-học">🎯 MỤC TIÊU MÔN HỌC</h2>
+<ul>
+<li>Nắm vững tư duy lập trình hướng đối tượng</li>
+<li>Thành thạo ngôn ngữ C++ từ cơ bản đến nâng cao</li>
+<li>Có khả năng thiết kế và triển khai chương trình OOP hoàn chỉnh</li>
+<li>Hiểu và áp dụng các Design Patterns cơ bản</li>
+</ul>
+<hr>
+<h2 id="-phần-1-nền-tảng-c-tuần-1-4">📚 PHẦN 1: NỀN TẢNG C++ (Tuần 1-4)</h2>
+<h3 id="-tuần-1-giới-thiệu-c-và-môi-trường-phát-triển">📖 Tuần 1: Giới thiệu C++ và Môi trường phát triển</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Lịch sử C++ (từ C → C++ → Modern C++)</li>
+<li>So sánh C++ với C, Java, Python</li>
+<li>Quy trình biên dịch: Preprocessing → Compilation → Linking</li>
+<li>Cấu trúc chương trình C++ cơ bản</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Cài đặt IDE (Visual Studio / VS Code + MinGW)</li>
+<li>[ ] Viết chương trình "Hello World" đầu tiên</li>
+<li>[ ] Biên dịch từ command line với g++</li>
+<li>[ ] Tìm hiểu debugging cơ bản</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-cpp">// Bài 1: Chương trình đầu tiên
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    cout &lt;&lt; &quot;Hello, C++ World!&quot; &lt;&lt; endl;
+    return 0;
+}
+
+// Bài 2: Nhập xuất cơ bản - Tính diện tích hình tròn
+// Bài 3: Chương trình tính BMI
+// Bài 4: Chuyển đổi nhiệt độ C ↔ F</code></pre>
+<p><strong>Tài liệu tham khảo:</strong></p>
+<ul>
+<li><a href="https://en.cppreference.com/">cppreference.com</a></li>
+<li><a href="https://www.learncpp.com/">learncpp.com</a> - Chapters 0-1</li>
+</ul>
+<hr>
+<h3 id="-tuần-2-biến-kiểu-dữ-liệu-và-toán-tử">📖 Tuần 2: Biến, Kiểu dữ liệu và Toán tử</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Kiểu dữ liệu cơ bản: <code>int</code>, <code>float</code>, <code>double</code>, <code>char</code>, <code>bool</code>, <code>string</code></li>
+<li>Kiểu dữ liệu nâng cao: <code>long long</code>, <code>unsigned</code>, <code>auto</code></li>
+<li>Hằng số: <code>const</code>, <code>constexpr</code></li>
+<li>Toán tử: arithmetic, relational, logical, bitwise, assignment</li>
+<li>Type casting: implicit vs explicit (<code>static_cast</code>)</li>
+<li>Phạm vi biến (scope) và thời gian sống (lifetime)</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Thử nghiệm tất cả kiểu dữ liệu và in sizeof</li>
+<li>[ ] Viết chương trình sử dụng các toán tử</li>
+<li>[ ] Thực hành type casting</li>
+<li>[ ] Xử lý overflow và underflow</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-cpp">// Bài 1: Tính toán với các kiểu dữ liệu khác nhau
+// Bài 2: Chương trình đổi tiền (VND → USD → EUR → KRW)
+// Bài 3: Tính toán bit manipulation cơ bản
+// Bài 4: Swap 2 biến không dùng biến tạm (XOR swap)
+// Bài 5: Kiểm tra số chẵn/lẻ bằng bitwise operator</code></pre>
+<hr>
+<h3 id="-tuần-3-cấu-trúc-điều-khiển-và-vòng-lặp">📖 Tuần 3: Cấu trúc điều khiển và Vòng lặp</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li><code>if-else</code>, <code>switch-case</code></li>
+<li>Ternary operator <code>? :</code></li>
+<li><code>for</code>, <code>while</code>, <code>do-while</code></li>
+<li>Range-based for loop (C++11)</li>
+<li><code>break</code>, <code>continue</code>, <code>goto</code></li>
+<li>Nested loops và tối ưu hóa</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Vẽ các pattern bằng nested loops (tam giác, kim tự tháp)</li>
+<li>[ ] Viết chương trình menu với switch-case</li>
+<li>[ ] Tìm số nguyên tố, Fibonacci</li>
+<li>[ ] Sắp xếp cơ bản (Bubble Sort)</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-cpp">// Bài 1: In bảng cửu chương
+// Bài 2: Kiểm tra số nguyên tố
+// Bài 3: Tìm ước chung lớn nhất (GCD) - thuật toán Euclid
+// Bài 4: Vẽ hình kim tự tháp bằng dấu *
+// Bài 5: Chương trình ATM đơn giản với menu
+// Bài 6: Đếm số chữ số của một số nguyên
+// Bài 7: Đảo ngược một số nguyên</code></pre>
+<hr>
+<h3 id="-tuần-4-hàm-và-con-trỏ-cơ-bản">📖 Tuần 4: Hàm và Con trỏ cơ bản</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Khai báo và định nghĩa hàm</li>
+<li>Tham số: pass by value, pass by reference, pass by pointer</li>
+<li>Default parameters, function overloading</li>
+<li>Inline functions</li>
+<li>Recursive functions</li>
+<li>Con trỏ cơ bản: <code>*</code>, <code>&amp;</code>, <code>nullptr</code></li>
+<li>Mảng và con trỏ</li>
+<li>Dynamic memory: <code>new</code>, <code>delete</code></li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Viết hàm swap với 3 cách truyền tham số</li>
+<li>[ ] Hàm đệ quy: factorial, Fibonacci, Tower of Hanoi</li>
+<li>[ ] Thao tác con trỏ và mảng động</li>
+<li>[ ] Phát hiện memory leak</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-cpp">// Bài 1: Function overloading - hàm tính diện tích (tròn, vuông, tam giác)
+// Bài 2: Recursive - Tính lũy thừa, tổ hợp C(n,k)
+// Bài 3: Con trỏ - Tìm min/max trong mảng
+// Bài 4: Dynamic array - Nhập n phần tử, sắp xếp, tìm kiếm
+// Bài 5: Matrix operations với con trỏ 2D
+// Bài 6: String manipulation với char*</code></pre>
+<hr>
+<h2 id="-phần-2-oop-cơ-bản-tuần-5-8">📚 PHẦN 2: OOP CƠ BẢN (Tuần 5-8)</h2>
+<h3 id="-tuần-5-class-và-object-nền-tảng-oop">📖 Tuần 5: Class và Object - Nền tảng OOP</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Tư duy OOP vs Procedural Programming</li>
+<li>4 trụ cột OOP: Encapsulation, Inheritance, Polymorphism, Abstraction</li>
+<li>Khai báo class: attributes (member variables) và methods (member functions)</li>
+<li>Access modifiers: <code>public</code>, <code>private</code>, <code>protected</code></li>
+<li><code>this</code> pointer</li>
+<li>Phân biệt khai báo trong class vs ngoài class (scope resolution <code>::</code>)</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Tạo class <code>Student</code> với thông tin sinh viên</li>
+<li>[ ] Tạo class <code>BankAccount</code> với các thao tác gửi/rút tiền</li>
+<li>[ ] Tạo class <code>Rectangle</code> với tính diện tích, chu vi</li>
+<li>[ ] Tạo class <code>Time</code> (giờ, phút, giây)</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-cpp">// Class Student
+class Student {
+    private:
+        string name;
+        int id;
+        float gpa;
+    public:
+        void setInfo(string n, int i, float g);
+        void display();
+        float getGPA();
+};
+
+// Bài 1: Hoàn thiện class Student, tạo mảng sinh viên, sắp xếp theo GPA
+// Bài 2: Class BankAccount - deposit, withdraw, transfer, display balance
+// Bài 3: Class Circle - area, circumference, compare 2 circles
+// Bài 4: Class Date - validation, so sánh, tính khoảng cách giữa 2 ngày</code></pre>
+<hr>
+<h3 id="-tuần-6-constructor-destructor-và-object-lifecycle">📖 Tuần 6: Constructor, Destructor và Object Lifecycle</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Default constructor, Parameterized constructor</li>
+<li>Copy constructor (shallow copy vs deep copy)</li>
+<li>Move constructor (C++11)</li>
+<li>Constructor initialization list</li>
+<li>Destructor và khi nào nó được gọi</li>
+<li><code>static</code> members và methods</li>
+<li><code>const</code> members và methods</li>
+<li><code>friend</code> function và <code>friend</code> class</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Implement tất cả loại constructor cho class String tự tạo</li>
+<li>[ ] Deep copy vs shallow copy demo</li>
+<li>[ ] Static member: đếm số object đã tạo</li>
+<li>[ ] Friend function: so sánh 2 objects</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-cpp">// Bài 1: Class MyString - tự implement string đơn giản
+class MyString {
+    char* str;
+    int length;
+public:
+    MyString();                        // default constructor
+    MyString(const char* s);           // parameterized constructor
+    MyString(const MyString&amp; other);   // copy constructor
+    ~MyString();                       // destructor
+    int getLength() const;
+    void display() const;
+};
+
+// Bài 2: Class Matrix - constructor, destructor, deep copy
+// Bài 3: Class Counter với static member đếm instances
+// Bài 4: Class Complex number với friend function cho phép cộng
+// Bài 5: Implement &quot;Rule of Three&quot; cho class có dynamic memory</code></pre>
+<hr>
+<h3 id="-tuần-7-kế-thừa-inheritance">📖 Tuần 7: Kế thừa (Inheritance)</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Khái niệm kế thừa và quan hệ IS-A</li>
+<li>Single inheritance</li>
+<li>Multi-level inheritance</li>
+<li>Multiple inheritance và Diamond problem</li>
+<li>Access control trong kế thừa (public, protected, private inheritance)</li>
+<li>Constructor/Destructor order trong kế thừa</li>
+<li><code>virtual</code> base class</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Hệ thống phân cấp Shape → Circle, Rectangle, Triangle</li>
+<li>[ ] Hệ thống Employee → Manager, Developer, Intern</li>
+<li>[ ] Giải quyết Diamond problem</li>
+<li>[ ] Demo constructor/destructor order</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-cpp">// Bài 1: Hệ thống quản lý phương tiện
+class Vehicle { /* base */ };
+class Car : public Vehicle { /* ... */ };
+class ElectricCar : public Car { /* ... */ };
+class Motorcycle : public Vehicle { /* ... */ };
+
+// Bài 2: Hệ thống quản lý nhân viên
+// Base: Person → Employee → Manager, Engineer, Intern
+// Tính lương khác nhau cho mỗi loại
+
+// Bài 3: Hệ thống hình học
+// Shape → Shape2D → Circle, Rectangle, Triangle
+// Shape → Shape3D → Sphere, Cube, Cylinder
+// Tính diện tích, thể tích
+
+// Bài 4: Diamond problem demo và giải pháp</code></pre>
+<hr>
+<h3 id="-tuần-8-đa-hình-polymorphism-và-virtual-functions">📖 Tuần 8: Đa hình (Polymorphism) và Virtual Functions</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Compile-time polymorphism (function overloading, operator overloading)</li>
+<li>Runtime polymorphism (virtual functions, vtable)</li>
+<li><code>virtual</code> keyword và <code>override</code> (C++11)</li>
+<li>Pure virtual functions và Abstract class</li>
+<li><code>final</code> keyword (C++11)</li>
+<li>Operator overloading: <code>+</code>, <code>-</code>, <code>*</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;</code>, <code>[]</code>, <code>==</code></li>
+<li>Conversion operators</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Virtual function demo: Shape hierarchy</li>
+<li>[ ] Abstract class: Interface pattern</li>
+<li>[ ] Operator overloading cho class Vector2D</li>
+<li>[ ] Operator overloading cho class Fraction</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-cpp">// Bài 1: Hệ thống Shape với virtual functions
+class Shape {
+public:
+    virtual double area() const = 0;        // pure virtual
+    virtual double perimeter() const = 0;   // pure virtual
+    virtual void draw() const = 0;          // pure virtual
+    virtual ~Shape() {}                     // virtual destructor
+};
+// Implement Circle, Rectangle, Triangle kế thừa từ Shape
+// Tạo mảng Shape* và gọi area() - demo polymorphism
+
+// Bài 2: Operator overloading cho class Fraction
+// +, -, *, /, ==, !=, &lt;, &gt;, &lt;&lt;, &gt;&gt;
+class Fraction {
+    int numerator, denominator;
+public:
+    Fraction operator+(const Fraction&amp; f) const;
+    friend ostream&amp; operator&lt;&lt;(ostream&amp; os, const Fraction&amp; f);
+    // ...
+};
+
+// Bài 3: Class Matrix với operator overloading (+, -, *, &lt;&lt;)
+// Bài 4: Hệ thống thanh toán (Payment system) - abstract class</code></pre>
+<hr>
+<h2 id="-phần-3-oop-nâng-cao-tuần-9-12">📚 PHẦN 3: OOP NÂNG CAO (Tuần 9-12)</h2>
+<h3 id="-tuần-9-templates-và-generic-programming">📖 Tuần 9: Templates và Generic Programming</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Function templates</li>
+<li>Class templates</li>
+<li>Template specialization</li>
+<li>Template với multiple parameters</li>
+<li>Non-type template parameters</li>
+<li><code>auto</code> và type deduction (C++11/14)</li>
+<li>Variadic templates (giới thiệu)</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Template function: swap, max, sort</li>
+<li>[ ] Template class: Stack, Queue, LinkedList</li>
+<li>[ ] Template specialization demo</li>
+<li>[ ] Pair và Tuple implementation</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-cpp">// Bài 1: Template Stack
+template &lt;typename T&gt;
+class Stack {
+    T* arr;
+    int top, capacity;
+public:
+    Stack(int size = 100);
+    void push(const T&amp; item);
+    T pop();
+    T peek() const;
+    bool isEmpty() const;
+    bool isFull() const;
+    ~Stack();
+};
+
+// Bài 2: Template LinkedList với Iterator
+// Bài 3: Generic sort function (Bubble, Selection, Insertion)
+// Bài 4: Template class Pair&lt;T1, T2&gt;
+// Bài 5: Template Matrix&lt;T, Rows, Cols&gt; với non-type parameters</code></pre>
+<hr>
+<h3 id="-tuần-10-stl-standard-template-library">📖 Tuần 10: STL (Standard Template Library)</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Containers: <code>vector</code>, <code>list</code>, <code>deque</code>, <code>stack</code>, <code>queue</code>, <code>map</code>, <code>set</code>, <code>unordered_map</code></li>
+<li>Iterators: input, output, forward, bidirectional, random access</li>
+<li>Algorithms: <code>sort</code>, <code>find</code>, <code>binary_search</code>, <code>transform</code>, <code>accumulate</code></li>
+<li>Function objects (Functors) và Lambda expressions (C++11)</li>
+<li><code>std::string</code> chi tiết</li>
+<li>Smart pointers: <code>unique_ptr</code>, <code>shared_ptr</code>, <code>weak_ptr</code></li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Sử dụng tất cả containers với ví dụ thực tế</li>
+<li>[ ] STL algorithms: sort, search, transform</li>
+<li>[ ] Lambda expressions với STL</li>
+<li>[ ] Smart pointers thay thế raw pointers</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-cpp">// Bài 1: Quản lý danh bạ điện thoại (map&lt;string, string&gt;)
+// Bài 2: Hệ thống quản lý sinh viên dùng vector + sort + lambda
+// Bài 3: Word frequency counter (unordered_map)
+// Bài 4: Expression evaluator dùng stack
+// Bài 5: Task scheduler dùng priority_queue
+// Bài 6: Refactor code cũ: raw pointer → smart pointer</code></pre>
+<hr>
+<h3 id="-tuần-11-exception-handling-và-file-io">📖 Tuần 11: Exception Handling và File I/O</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li><code>try</code>, <code>catch</code>, <code>throw</code></li>
+<li>Standard exceptions: <code>runtime_error</code>, <code>logic_error</code>, <code>out_of_range</code></li>
+<li>Custom exception classes</li>
+<li>Exception safety (basic, strong, nothrow)</li>
+<li><code>noexcept</code> specifier</li>
+<li>File I/O: <code>ifstream</code>, <code>ofstream</code>, <code>fstream</code></li>
+<li>Text files vs Binary files</li>
+<li>Serialization cơ bản</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Exception handling cho Stack/Queue overflow</li>
+<li>[ ] Custom exception hierarchy</li>
+<li>[ ] Đọc/ghi file text (CSV parser)</li>
+<li>[ ] Đọc/ghi file binary (save/load objects)</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-cpp">// Bài 1: Bank system với exception handling
+// - InsufficientFundsException
+// - InvalidAccountException  
+// - TransactionLimitException
+
+// Bài 2: CSV Reader/Writer
+// Đọc file CSV sinh viên, xử lý, ghi kết quả
+
+// Bài 3: Student Management System hoàn chỉnh
+// - Lưu/load từ file binary
+// - Exception handling đầy đủ
+// - Menu-driven interface
+
+// Bài 4: Simple Logger class (ghi log ra file)</code></pre>
+<hr>
+<h3 id="-tuần-12-design-patterns-cơ-bản-và-modern-c">📖 Tuần 12: Design Patterns cơ bản và Modern C++</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>SOLID principles</li>
+<li>Singleton Pattern</li>
+<li>Factory Pattern</li>
+<li>Observer Pattern</li>
+<li>Strategy Pattern</li>
+<li>Move semantics và Rvalue references (C++11)</li>
+<li><code>std::move</code>, perfect forwarding</li>
+<li>Range-based for, structured bindings (C++17)</li>
+<li><code>std::optional</code>, <code>std::variant</code> (C++17)</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Implement Singleton (Logger)</li>
+<li>[ ] Factory pattern (Shape factory)</li>
+<li>[ ] Observer pattern (Event system)</li>
+<li>[ ] Modern C++ features demo</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-cpp">// Bài 1: Singleton Logger
+// Bài 2: Shape Factory - tạo Shape từ string input
+// Bài 3: Simple Event System (Observer pattern)
+// Bài 4: Refactor project dùng Modern C++ features</code></pre>
+<hr>
+<h2 id="-phần-4-tổng-hợp-và-dự-án-tuần-13-16">📚 PHẦN 4: TỔNG HỢP VÀ DỰ ÁN (Tuần 13-16)</h2>
+<h3 id="-tuần-13-14-dự-án-cuối-kỳ">📖 Tuần 13-14: Dự án cuối kỳ</h3>
+<p><strong>Đề xuất dự án:</strong></p>
+<h4 id="option-a-student-management-system">Option A: Student Management System</h4>
+<ul>
+<li>Quản lý sinh viên, khóa học, điểm số</li>
+<li>CRUD operations</li>
+<li>File I/O (save/load)</li>
+<li>Inheritance: Person → Student → GraduateStudent</li>
+<li>Templates, STL, Exception handling</li>
+<li>Design patterns</li>
+</ul>
+<h4 id="option-b-simple-game-console">Option B: Simple Game (Console)</h4>
+<ul>
+<li>Text-based RPG hoặc Board game</li>
+<li>Character hierarchy (Warrior, Mage, Archer)</li>
+<li>Inventory system (templates)</li>
+<li>Save/Load game (file I/O)</li>
+<li>Event system (Observer pattern)</li>
+</ul>
+<h4 id="option-c-library-management-system">Option C: Library Management System</h4>
+<ul>
+<li>Quản lý sách, thành viên, mượn/trả</li>
+<li>Polymorphism: Book → EBook, PhysicalBook, AudioBook</li>
+<li>Search và sort với STL</li>
+<li>Exception handling</li>
+</ul>
+<hr>
+<h3 id="-tuần-15-16-ôn-thi-cuối-kỳ">📖 Tuần 15-16: Ôn thi cuối kỳ</h3>
+<p><strong>Checklist ôn tập:</strong></p>
+<ul>
+<li>[ ] Class, Object, Constructor, Destructor</li>
+<li>[ ] Inheritance (single, multi-level, multiple)</li>
+<li>[ ] Polymorphism (compile-time, runtime)</li>
+<li>[ ] Operator overloading</li>
+<li>[ ] Templates</li>
+<li>[ ] STL containers và algorithms</li>
+<li>[ ] Exception handling</li>
+<li>[ ] File I/O</li>
+<li>[ ] Smart pointers</li>
+<li>[ ] Design patterns cơ bản</li>
+<li>[ ] Viết code trên giấy (luyện cho thi viết)</li>
+</ul>
+<p><strong>Dạng đề thi thường gặp:</strong></p>
+<ol>
+<li>Trắc nghiệm lý thuyết OOP</li>
+<li>Đọc code và dự đoán output</li>
+<li>Tìm lỗi trong code</li>
+<li>Viết class theo yêu cầu</li>
+<li>Thiết kế hệ thống OOP đơn giản</li>
+</ol>
+<hr>
+<h2 id="-tài-liệu-bổ-sung">📎 TÀI LIỆU BỔ SUNG</h2>
+<ul>
+<li>📘 <a href="https://www.learncpp.com/">learncpp.com</a> - Tutorial C++ miễn phí tốt nhất</li>
+<li>📘 <a href="https://en.cppreference.com/">cppreference.com</a> - Tài liệu tra cứu</li>
+<li>🎥 <a href="https://youtube.com/playlist?list=PLlrATfBNZ98dudnM48yfGUldqGD0S4FFb">The Cherno - C++ Series</a></li>
+<li>🎥 <a href="https://youtube.com">코딩의 신 (God of Coding) - C++ OOP</a> - Korean tutorials</li>
+<li>💻 <a href="https://www.hackerrank.com/domains/cpp">HackerRank C++</a> - Luyện tập</li>
+<li>💻 <a href="https://leetcode.com/">LeetCode</a> - Giải thuật với C++</li>
+</ul>
+
+            <div class="nav-footer">
+    <a class="nav-btn next" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 1: Giới thiệu C++ và Môi trường ...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

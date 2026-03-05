@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 12: Exception Handling và File I O - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week12_Exception_Handling_và_File_I_O.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item active" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="01_OOP_CPP_ROADMAP.html">💻 OOP C++</a> / 
+                    Week 12: Exception Handling và File I O
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-object-oriented-programming-c-tuần-12"><strong>📚 Object-Oriented Programming (C++) - Tuần 12</strong></a></li>
+  <li><a href="#exception-handling-và-file-io">Exception Handling và File I/O</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#-tuần-12-exception-handling-và-file-io-trong-c"><strong>💡 Tuần 12: Exception Handling và File I/O trong C++</strong></a></li>
+  <li><a href="#-1-lý-thuyết">📚 1. LÝ THUYẾT</a></li>
+    <li><a href="#-11-exception-handling">💥 1.1. Exception Handling</a></li>
+    <li><a href="#-12-file-io">💾 1.2. File I/O</a></li>
+  <li><a href="#-2-code-mẫu-18-ví-dụ">⚙️ 2. CODE MẪU (18+ ví dụ)</a></li>
+  <li><a href="#-3-bài-tập-12-bài">📝 3. BÀI TẬP (12 bài)</a></li>
+    <li><a href="#-mini-project-student-database-file-based-persistence">🏢 MINI PROJECT: "Student Database" (file-based persistence)</a></li>
+  <li><a href="#-4-industry-error-handling-strategies-logging-file-based-configuration">🏭 4. INDUSTRY: Error handling strategies, logging, file-based configuration</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</a></li>
+  <li><a href="#-dự-án-mini-real-world-simulation">🎯 DỰ ÁN MINI (Real-world simulation)</a></li>
+  <li><a href="#-từ-cơ-bản-đến-nâng-cao">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO</a></li>
+    <li><a href="#level-1-beginner">Level 1 (Beginner):</a></li>
+    <li><a href="#level-2-intermediate">Level 2 (Intermediate):</a></li>
+    <li><a href="#level-3-advanced">Level 3 (Advanced):</a></li>
+</ul>
+</div>
+
+            <h1 id="-object-oriented-programming-c-tuần-12">📚 Object-Oriented Programming (C++) - Tuần 12</h1>
+<h2 id="exception-handling-và-file-io">Exception Handling và File I/O</h2>
+<blockquote><strong>Môn:</strong> Object-Oriented Programming (C++)<br><strong>Giáo trình:</strong> 명품 C++ Programming - Saengneung, 2025<br><strong>Tuần:</strong> 12<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>발음 (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>객체지향 프로그래밍</td><td>Object-Oriented Programming (OOP)</td><td>Lập trình hướng đối tượng</td><td>객체지향 프로그래밍 (gaek-che-ji-hyang peu-ro-geu-raem-ing)</td></tr>
+<tr><td>예외 처리</td><td>Exception Handling</td><td>Xử lý ngoại lệ</td><td>예외 처리 (ye-oe cheo-ri)</td></tr>
+<tr><td>예외</td><td>Exception</td><td>Ngoại lệ</td><td>예외 (ye-oe)</td></tr>
+<tr><td>오류</td><td>Error</td><td>Lỗi</td><td>오류 (o-ryu)</td></tr>
+<tr><td>try 블록</td><td>try block</td><td>Khối try</td><td>try 블록 (teu-ra-i beul-rok)</td></tr>
+<tr><td>catch 블록</td><td>catch block</td><td>Khối catch</td><td>catch 블록 (kae-chi beul-rok)</td></tr>
+<tr><td>throw 키워드</td><td>throw keyword</td><td>Từ khóa throw</td><td>throw 키워드 (sseu-ro ki-wo-deu)</td></tr>
+<tr><td>예외 던지기</td><td>Throwing an exception</td><td>Ném ngoại lệ</td><td>예외 던지기 (ye-oe deon-ji-gi)</td></tr>
+<tr><td>예외 잡기</td><td>Catching an exception</td><td>Bắt ngoại lệ</td><td>예외 잡기 (ye-oe jap-gi)</td></tr>
+<tr><td>파일 입출력</td><td>File Input/Output (I/O)</td><td>Nhập/Xuất file</td><td>파일 입출력 (pa-il ip-chul-lyeok)</td></tr>
+<tr><td>스트림</td><td>Stream</td><td>Luồng</td><td>스트림 (seu-teu-rim)</td></tr>
+<tr><td>입력 스트림</td><td>Input Stream</td><td>Luồng nhập</td><td>입력 스트림 (im-nyeok seu-teu-rim)</td></tr>
+<tr><td>출력 스트림</td><td>Output Stream</td><td>Luồng xuất</td><td>출력 스트림 (chul-lyeok seu-teu-rim)</td></tr>
+<tr><td>ifstream</td><td>Input File Stream</td><td>Luồng nhập file</td><td>ifstream (a-i-peu-seu-teu-rim)</td></tr>
+<tr><td>ofstream</td><td>Output File Stream</td><td>Luồng xuất file</td><td>ofstream (o-peu-seu-teu-rim)</td></tr>
+<tr><td>fstream</td><td>File Stream</td><td>Luồng file</td><td>fstream (peu-seu-teu-rim)</td></tr>
+<tr><td>파일 열기</td><td>Opening a file</td><td>Mở file</td><td>파일 열기 (pa-il yeol-gi)</td></tr>
+<tr><td>파일 닫기</td><td>Closing a file</td><td>Đóng file</td><td>파일 닫기 (pa-il dat-gi)</td></tr>
+<tr><td>파일 읽기</td><td>Reading a file</td><td>Đọc file</td><td>파일 읽기 (pa-il ilk-gi)</td></tr>
+<tr><td>파일 쓰기</td><td>Writing to a file</td><td>Ghi file</td><td>파일 쓰기 (pa-il sseu-gi)</td></tr>
+<tr><td>경로</td><td>Path</td><td>Đường dẫn</td><td>경로 (gyeong-ro)</td></tr>
+<tr><td>상대 경로</td><td>Relative Path</td><td>Đường dẫn tương đối</td><td>상대 경로 (sang-dae gyeong-ro)</td></tr>
+<tr><td>절대 경로</td><td>Absolute Path</td><td>Đường dẫn tuyệt đối</td><td>절대 경로 (jeol-dae gyeong-ro)</td></tr>
+<tr><td>예외 클래스</td><td>Exception Class</td><td>Lớp ngoại lệ</td><td>예외 클래스 (ye-oe keul-rae-sseu)</td></tr>
+<tr><td>표준</td><td>Standard</td><td>Tiêu chuẩn</td><td>표준 (pyo-jun)</td></tr>
+<tr><td>처리하다</td><td>To handle</td><td>Xử lý</td><td>처리하다 (cheo-ri-ha-da)</td></tr>
+<tr><td>발생하다</td><td>To occur, to happen</td><td>Phát sinh</td><td>발생하다 (bal-saeng-ha-da)</td></tr>
+<tr><td>종료하다</td><td>To terminate</td><td>Kết thúc</td><td>종료하다 (jong-ryo-ha-da)</td></tr>
+<tr><td>함수</td><td>Function</td><td>Hàm</td><td>함수 (ham-su)</td></tr>
+<tr><td>변수</td><td>Variable</td><td>Biến</td><td>변수 (byeon-su)</td></tr>
+<tr><td>매개변수</td><td>Parameter</td><td>Tham số</td><td>매개변수 (mae-gae-byeon-su)</td></tr>
+<tr><td>반환값</td><td>Return value</td><td>Giá trị trả về</td><td>반환값 (ban-hwan-gap)</td></tr>
+<tr><td>조건문</td><td>Conditional statement</td><td>Câu điều kiện</td><td>조건문 (jo-geon-mun)</td></tr>
+<tr><td>반복문</td><td>Loop statement</td><td>Vòng lặp</td><td>반복문 (ban-bok-mun)</td></tr>
+<tr><td>디버깅</td><td>Debugging</td><td>Gỡ lỗi</td><td>디버깅 (di-beo-ging)</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>예외 처리는 프로그램의 안정성을 높입니다. → (Xử lý ngoại lệ giúp tăng tính ổn định của chương trình.)</li>
+<li>try-catch 블록을 사용하여 예외를 처리할 수 있습니다. → (Bạn có thể xử lý ngoại lệ bằng cách sử dụng khối try-catch.)</li>
+<li>이 함수는 예외를 던질 수 있습니다. → (Hàm này có thể ném ngoại lệ.)</li>
+<li>파일을 열 때 오류가 발생할 수 있습니다. → (Lỗi có thể xảy ra khi mở file.)</li>
+<li>파일 입출력은 매우 중요한 개념입니다. → (Nhập/xuất file là một khái niệm rất quan trọng.)</li>
+<li>fstream은 파일 입출력을 위한 클래스입니다. → (fstream là một lớp để nhập/xuất file.)</li>
+<li>이 코드를 실행해 보세요. → (Hãy chạy đoạn code này.)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음 슬라이드를 보겠습니다. → (Chúng ta hãy xem slide tiếp theo.)</li>
+<li>이 부분은 시험에 나올 수 있습니다. → (Phần này có thể xuất hiện trong bài thi.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 코드의 예외 처리 부분을 설명하시오. → (Hãy giải thích phần xử lý ngoại lệ trong đoạn code sau.)</li>
+<li>try-catch 블록의 역할은 무엇입니까? → (Vai trò của khối try-catch là gì?)</li>
+<li>예외를 던지는 방법과 잡는 방법을 설명하시오. → (Hãy giải thích cách ném và bắt ngoại lệ.)</li>
+<li>다음 중 예외 처리에 대한 설명으로 옳지 않은 것은? (Trắc nghiệm) → (Điều nào sau đây không đúng về xử lý ngoại lệ?)</li>
+<li>파일 입출력 시 발생할 수 있는 오류의 종류를 나열하시오. → (Hãy liệt kê các loại lỗi có thể xảy ra khi nhập/xuất file.)</li>
+<li>ifstream, ofstream, fstream의 차이점을 설명하시오. → (Hãy giải thích sự khác biệt giữa ifstream, ofstream và fstream.)</li>
+<li>파일을 열고 닫는 순서를 설명하시오. → (Hãy giải thích thứ tự mở và đóng file.)</li>
+<li>다음 코드를 실행했을 때 출력 결과를 예측하시오. → (Hãy dự đoán kết quả đầu ra khi chạy đoạn code sau.)</li>
+<li>예외 처리가 필요한 이유를 설명하시오. → (Hãy giải thích lý do tại sao cần xử lý ngoại lệ.)</li>
+<li>주어진 코드를 수정하여 예외 처리를 추가하시오. → (Hãy sửa đổi đoạn code đã cho để thêm xử lý ngoại lệ.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li>예외 처리는 프로그램이 예상치 못한 오류로 인해 종료되는 것을 방지합니다. try-catch 블록을 사용하여 예외를 잡고 적절하게 처리할 수 있습니다.</li>
+</ol>
+<p>    → (Xử lý ngoại lệ ngăn chương trình kết thúc do các lỗi không mong muốn. Bạn có thể bắt và xử lý ngoại lệ một cách thích hợp bằng cách sử dụng khối try-catch.)</p>
+<ol>
+<li>파일 입출력은 데이터를 파일에 저장하거나 파일에서 데이터를 읽어오는 과정입니다. ifstream, ofstream, fstream 클래스를 사용하여 파일을 다룰 수 있습니다.</li>
+</ol>
+<p>    → (Nhập/xuất file là quá trình lưu trữ dữ liệu vào file hoặc đọc dữ liệu từ file. Bạn có thể thao tác với file bằng cách sử dụng các lớp ifstream, ofstream và fstream.)</p>
+<ol>
+<li>throw 키워드를 사용하여 예외를 던질 수 있습니다. 던져진 예외는 catch 블록에서 잡아서 처리해야 합니다.</li>
+</ol>
+<p>    → (Bạn có thể ném ngoại lệ bằng cách sử dụng từ khóa throw. Ngoại lệ được ném phải được bắt và xử lý trong khối catch.)</p>
+<ol>
+<li>파일을 열 때는 항상 파일이 존재하는지, 접근 권한이 있는지 확인해야 합니다. 파일 사용 후에는 반드시 닫아야 합니다.</li>
+</ol>
+<p>    → (Khi mở file, bạn phải luôn kiểm tra xem file có tồn tại hay không và có quyền truy cập hay không. Sau khi sử dụng file, bạn phải đóng file.)</p>
+<ol>
+<li>예외 클래스를 상속받아 사용자 정의 예외를 만들 수 있습니다. 이를 통해 특정 상황에 맞는 예외 처리를 구현할 수 있습니다.</li>
+</ol>
+<p>    → (Bạn có thể tạo ngoại lệ do người dùng định nghĩa bằng cách kế thừa lớp ngoại lệ. Điều này cho phép bạn triển khai xử lý ngoại lệ phù hợp với các tình huống cụ thể.)</p>
+<hr>
+<h1 id="-tuần-12-exception-handling-và-file-io-trong-c">💡 Tuần 12: Exception Handling và File I/O trong C++</h1>
+<p>Chào mừng các bạn đến với tuần 12 của môn Lập trình hướng đối tượng (C++)! Tuần này, chúng ta sẽ khám phá hai chủ đề quan trọng: <strong>Exception Handling</strong> (Xử lý ngoại lệ) và <strong>File I/O</strong> (Nhập/Xuất file).  Đây là những kỹ năng không thể thiếu cho bất kỳ lập trình viên C++ nào, giúp bạn viết code mạnh mẽ, ổn định và có khả năng tương tác với dữ liệu bên ngoài.</p>
+<h2 id="-1-lý-thuyết">📚 1. LÝ THUYẾT</h2>
+<h3 id="-11-exception-handling">💥 1.1. Exception Handling</h3>
+<p>Exception handling là cơ chế để xử lý các lỗi xảy ra trong quá trình thực thi chương trình một cách có cấu trúc. Thay vì để chương trình crash, chúng ta có thể "bắt" (catch) các ngoại lệ (exceptions) và xử lý chúng một cách thích hợp.</p>
+<ul>
+<li><strong>try/catch/throw:</strong></li>
+<li><code>try</code>: Khối code nơi có thể xảy ra ngoại lệ.</li>
+<li><code>throw</code>:  Từ khóa dùng để "ném" (throw) một ngoại lệ khi có lỗi xảy ra.</li>
+<li><code>catch</code>: Khối code dùng để "bắt" (catch) và xử lý ngoại lệ.</li>
+</ul>
+<pre><code class="language-c++">    #include &lt;iostream&gt;
+
+    double divide(double a, double b) {
+        if (b == 0) {
+            throw std::runtime_error(&quot;Division by zero!&quot;);
+        }
+        return a / b;
+    }
+
+    int main() {
+        try {
+            double result = divide(10.0, 0.0);
+            std::cout &lt;&lt; &quot;Result: &quot; &lt;&lt; result &lt;&lt; std::endl;
+        } catch (const std::runtime_error&amp; error) {
+            std::cerr &lt;&lt; &quot;Exception caught: &quot; &lt;&lt; error.what() &lt;&lt; std::endl;
+        }
+        return 0;
+    }</code></pre>
+<ul>
+<li><strong>Multiple catch:</strong>  Có thể có nhiều khối <code>catch</code> để xử lý các loại ngoại lệ khác nhau.</li>
+</ul>
+<pre><code class="language-c++">    #include &lt;iostream&gt;
+    #include &lt;stdexcept&gt;
+
+    int main() {
+        try {
+            // Code có thể throw nhiều loại exception
+            // Ví dụ: std::out_of_range, std::invalid_argument
+            throw std::out_of_range(&quot;Index out of bounds&quot;);
+        } catch (const std::out_of_range&amp; oor) {
+            std::cerr &lt;&lt; &quot;Out of range error: &quot; &lt;&lt; oor.what() &lt;&lt; std::endl;
+        } catch (const std::invalid_argument&amp; ia) {
+            std::cerr &lt;&lt; &quot;Invalid argument error: &quot; &lt;&lt; ia.what() &lt;&lt; std::endl;
+        } catch (const std::exception&amp; e) {
+            std::cerr &lt;&lt; &quot;Generic exception: &quot; &lt;&lt; e.what() &lt;&lt; std::endl;
+        } catch (...) {
+            std::cerr &lt;&lt; &quot;Unknown exception caught!&quot; &lt;&lt; std::endl;
+        }
+        return 0;
+    }</code></pre>
+<ul>
+<li><strong>catch(...):</strong>  Khối <code>catch(...)</code> bắt tất cả các loại ngoại lệ không được xử lý bởi các khối <code>catch</code> trước đó.  Nên đặt ở cuối chuỗi <code>catch</code>.</li>
+<li><strong>Standard exceptions:</strong> C++ cung cấp một hệ thống phân cấp các lớp exception chuẩn, giúp chúng ta dễ dàng phân loại và xử lý lỗi.</li>
+<li><code>std::exception</code>: Lớp cơ sở cho tất cả các exception chuẩn.</li>
+<li><code>std::runtime_error</code>: Lỗi xảy ra trong quá trình chạy chương trình (ví dụ: division by zero, file not found).</li>
+<li><code>std::logic_error</code>: Lỗi trong logic của chương trình (ví dụ: invalid argument, out of range).</li>
+<li><code>std::bad_alloc</code>:  Lỗi khi không đủ bộ nhớ.</li>
+</ul>
+<p>    <strong>Hierarchy Diagram:</strong></p>
+<pre><code>    std::exception
+       |
+       +-- std::logic_error
+       |    |
+       |    +-- std::invalid_argument
+       |    +-- std::domain_error
+       |    +-- std::length_error
+       |    +-- std::out_of_range
+       |
+       +-- std::runtime_error
+       |    |
+       |    +-- std::range_error
+       |    +-- std::overflow_error
+       |    +-- std::underflow_error
+       |    +-- std::system_error
+       |
+       +-- std::bad_alloc
+       +-- std::bad_cast
+       +-- std::bad_typeid
+       +-- std::bad_exception</code></pre>
+<ul>
+<li><strong>Custom exception classes:</strong>  Chúng ta có thể tạo các lớp exception riêng để biểu diễn các lỗi cụ thể trong ứng dụng của mình.  Nên kế thừa từ <code>std::exception</code> (hoặc các lớp con của nó).</li>
+</ul>
+<pre><code class="language-c++">    #include &lt;iostream&gt;
+    #include &lt;exception&gt;
+    #include &lt;string&gt;
+
+    class MyException : public std::exception {
+    private:
+        std::string message;
+    public:
+        MyException(const std::string&amp; msg) : message(msg) {}
+        const char* what() const noexcept override {
+            return message.c_str();
+        }
+    };
+
+    int main() {
+        try {
+            // Code có thể throw MyException
+            throw MyException(&quot;This is a custom exception!&quot;);
+        } catch (const MyException&amp; e) {
+            std::cerr &lt;&lt; &quot;Custom exception caught: &quot; &lt;&lt; e.what() &lt;&lt; std::endl;
+        } catch (const std::exception&amp; e) {
+            std::cerr &lt;&lt; &quot;Standard exception caught: &quot; &lt;&lt; e.what() &lt;&lt; std::endl;
+        }
+        return 0;
+    }</code></pre>
+<ul>
+<li><strong>noexcept (C++11):</strong>  Chỉ định rằng một hàm không được phép throw exception. Nếu hàm <code>noexcept</code> throw exception, chương trình có thể bị terminate.</li>
+</ul>
+<pre><code class="language-c++">    int myFunction() noexcept {
+        // Code ở đây không được phép throw exception
+        return 0;
+    }</code></pre>
+<ul>
+<li><strong>Exception safety guarantees:</strong> Đảm bảo code vẫn ở trạng thái "hợp lệ" (valid state) ngay cả khi có exception xảy ra.</li>
+<li><strong>Basic guarantee:</strong>  Chương trình không bị rò rỉ tài nguyên (memory leaks) và các invariants của đối tượng vẫn được bảo toàn.</li>
+<li><strong>Strong guarantee:</strong>  Nếu một operation throw exception, chương trình sẽ ở trạng thái giống như trước khi operation được gọi (transactional behavior).</li>
+<li><strong>Nothrow guarantee:</strong>  Operation không bao giờ throw exception.</li>
+<li><strong>Stack unwinding:</strong> Khi một exception được throw, stack sẽ được "unwind" (gỡ bỏ) cho đến khi tìm thấy một <code>catch</code> handler phù hợp.  Các destructor của các đối tượng local trong các stack frame bị gỡ bỏ sẽ được gọi.</li>
+<li><strong>RAII (Resource Acquisition Is Initialization):</strong>  Kỹ thuật quản lý tài nguyên bằng cách sử dụng các đối tượng.  Tài nguyên được acquire (cấp phát) trong constructor và release (giải phóng) trong destructor.  Đảm bảo tài nguyên luôn được giải phóng ngay cả khi có exception xảy ra.  <code>std::unique_ptr</code>, <code>std::shared_ptr</code> là các ví dụ của RAII.</li>
+</ul>
+<pre><code class="language-c++">    #include &lt;iostream&gt;
+    #include &lt;fstream&gt;
+
+    class FileWrapper {
+    private:
+        std::ofstream file;
+        std::string filename;
+    public:
+        FileWrapper(const std::string&amp; filename) : filename(filename) {
+            file.open(filename);
+            if (!file.is_open()) {
+                throw std::runtime_error(&quot;Could not open file: &quot; + filename);
+            }
+            std::cout &lt;&lt; &quot;File opened successfully.&quot; &lt;&lt; std::endl;
+        }
+        ~FileWrapper() {
+            if (file.is_open()) {
+                file.close();
+                std::cout &lt;&lt; &quot;File closed successfully.&quot; &lt;&lt; std::endl;
+            }
+        }
+
+        void writeToFile(const std::string&amp; data) {
+            file &lt;&lt; data &lt;&lt; std::endl;
+        }
+    };
+
+    int main() {
+        try {
+            FileWrapper myFile(&quot;example.txt&quot;);
+            myFile.writeToFile(&quot;Hello, RAII!&quot;);
+        } catch (const std::runtime_error&amp; e) {
+            std::cerr &lt;&lt; &quot;Exception: &quot; &lt;&lt; e.what() &lt;&lt; std::endl;
+        }
+        return 0;
+    }</code></pre>
+<h3 id="-12-file-io">💾 1.2. File I/O</h3>
+<p>File I/O là cách để chương trình đọc dữ liệu từ file và ghi dữ liệu vào file.</p>
+<ul>
+<li><strong>ifstream, ofstream, fstream:</strong></li>
+<li><code>ifstream</code>:  Dùng để đọc dữ liệu từ file (input file stream).</li>
+<li><code>ofstream</code>:  Dùng để ghi dữ liệu vào file (output file stream).</li>
+<li><code>fstream</code>: Dùng để cả đọc và ghi dữ liệu vào file (file stream).</li>
+<li><strong>Text vs Binary mode:</strong></li>
+<li><strong>Text mode:</strong>  Dữ liệu được đọc/ghi dưới dạng text (chuỗi ký tự).  Có thể có sự chuyển đổi ký tự (ví dụ: newline characters).</li>
+<li><strong>Binary mode:</strong>  Dữ liệu được đọc/ghi dưới dạng byte.  Không có sự chuyển đổi ký tự.</li>
+<li><strong>File operations:</strong></li>
+<li><code>open()</code>: Mở file.</li>
+<li><code>close()</code>: Đóng file.</li>
+<li><code>read()</code>: Đọc dữ liệu từ file.</li>
+<li><code>write()</code>: Ghi dữ liệu vào file.</li>
+<li><code>seekg()</code>: Di chuyển "get pointer" (vị trí đọc) đến một vị trí cụ thể trong file.</li>
+<li><code>seekp()</code>: Di chuyển "put pointer" (vị trí ghi) đến một vị trí cụ thể trong file.</li>
+<li><code>tellg()</code>: Trả về vị trí hiện tại của "get pointer".</li>
+<li><code>tellp()</code>: Trả về vị trí hiện tại của "put pointer".</li>
+<li><strong>File status:</strong></li>
+<li><code>good()</code>:  Trả về <code>true</code> nếu file stream đang ở trạng thái tốt (không có lỗi).</li>
+<li><code>eof()</code>:  Trả về <code>true</code> nếu đã đến cuối file (end-of-file).</li>
+<li><code>fail()</code>: Trả về <code>true</code> nếu có lỗi logic xảy ra (ví dụ: đọc sai định dạng).</li>
+<li><code>bad()</code>:  Trả về <code>true</code> nếu có lỗi nghiêm trọng xảy ra (ví dụ: lỗi phần cứng).</li>
+</ul>
+<pre><code class="language-c++">    #include &lt;iostream&gt;
+    #include &lt;fstream&gt;
+    #include &lt;string&gt;
+
+    int main() {
+        std::ofstream outfile(&quot;example.txt&quot;);
+
+        if (outfile.is_open()) {
+            outfile &lt;&lt; &quot;This is a line of text.&quot; &lt;&lt; std::endl;
+            outfile &lt;&lt; &quot;Another line of text.&quot; &lt;&lt; std::endl;
+            outfile.close();
+            std::cout &lt;&lt; &quot;File written successfully.&quot; &lt;&lt; std::endl;
+        } else {
+            std::cerr &lt;&lt; &quot;Unable to open file for writing.&quot; &lt;&lt; std::endl;
+        }
+
+        std::ifstream infile(&quot;example.txt&quot;);
+        std::string line;
+
+        if (infile.is_open()) {
+            while (std::getline(infile, line)) {
+                std::cout &lt;&lt; line &lt;&lt; std::endl;
+            }
+            infile.close();
+            std::cout &lt;&lt; &quot;File read successfully.&quot; &lt;&lt; std::endl;
+        } else {
+            std::cerr &lt;&lt; &quot;Unable to open file for reading.&quot; &lt;&lt; std::endl;
+        }
+
+        return 0;
+    }</code></pre>
+<ul>
+<li><strong>stringstream:</strong>  Cho phép thao tác với chuỗi như thể chúng là các input/output stream.</li>
+<li><code>istringstream</code>:  Dùng để đọc dữ liệu từ chuỗi (input string stream).</li>
+<li><code>ostringstream</code>:  Dùng để ghi dữ liệu vào chuỗi (output string stream).</li>
+</ul>
+<pre><code class="language-c++">    #include &lt;iostream&gt;
+    #include &lt;sstream&gt;
+    #include &lt;string&gt;
+
+    int main() {
+        std::string data = &quot;123 4.56 Hello&quot;;
+        std::istringstream iss(data);
+
+        int i;
+        double d;
+        std::string s;
+
+        iss &gt;&gt; i &gt;&gt; d &gt;&gt; s;
+
+        std::cout &lt;&lt; &quot;Integer: &quot; &lt;&lt; i &lt;&lt; std::endl;
+        std::cout &lt;&lt; &quot;Double: &quot; &lt;&lt; d &lt;&lt; std::endl;
+        std::cout &lt;&lt; &quot;String: &quot; &lt;&lt; s &lt;&lt; std::endl;
+
+        std::ostringstream oss;
+        oss &lt;&lt; &quot;The value of i is: &quot; &lt;&lt; i;
+        std::string result = oss.str();
+        std::cout &lt;&lt; result &lt;&lt; std::endl;
+
+        return 0;
+    }</code></pre>
+<ul>
+<li><strong>Serialization:</strong>  Chuyển đổi một object thành một chuỗi byte để lưu trữ vào file hoặc truyền qua mạng.  Deserialization là quá trình ngược lại (chuyển đổi chuỗi byte thành object).</li>
+</ul>
+<pre><code class="language-c++">    #include &lt;iostream&gt;
+    #include &lt;fstream&gt;
+    #include &lt;string&gt;
+
+    class Person {
+    public:
+        std::string name;
+        int age;
+
+        Person() : name(&quot;&quot;), age(0) {} // Default constructor required for deserialization
+        Person(const std::string&amp; n, int a) : name(n), age(a) {}
+
+        // Serialization
+        void save(std::ofstream&amp; ofs) {
+            ofs &lt;&lt; name &lt;&lt; std::endl;
+            ofs &lt;&lt; age &lt;&lt; std::endl;
+        }
+
+        // Deserialization
+        void load(std::ifstream&amp; ifs) {
+            std::getline(ifs, name); // Use getline for strings with spaces
+            ifs &gt;&gt; age;
+            ifs.ignore();  // Consume the newline character after reading age
+        }
+
+        void print() const {
+            std::cout &lt;&lt; &quot;Name: &quot; &lt;&lt; name &lt;&lt; &quot;, Age: &quot; &lt;&lt; age &lt;&lt; std::endl;
+        }
+    };
+
+    int main() {
+        Person p1(&quot;Alice&quot;, 30);
+
+        // Save to file
+        std::ofstream ofs(&quot;person.txt&quot;);
+        if (ofs.is_open()) {
+            p1.save(ofs);
+            ofs.close();
+            std::cout &lt;&lt; &quot;Person object saved to file.&quot; &lt;&lt; std::endl;
+        } else {
+            std::cerr &lt;&lt; &quot;Unable to open file for saving.&quot; &lt;&lt; std::endl;
+            return 1;
+        }
+
+        // Load from file
+        Person p2;
+        std::ifstream ifs(&quot;person.txt&quot;);
+        if (ifs.is_open()) {
+            p2.load(ifs);
+            ifs.close();
+            std::cout &lt;&lt; &quot;Person object loaded from file.&quot; &lt;&lt; std::endl;
+            p2.print();
+        } else {
+            std::cerr &lt;&lt; &quot;Unable to open file for loading.&quot; &lt;&lt; std::endl;
+            return 1;
+        }
+
+        return 0;
+    }</code></pre>
+<ul>
+<li><strong>CSV parsing:</strong> Đọc dữ liệu từ file CSV (Comma Separated Values).</li>
+</ul>
+<pre><code class="language-c++">    #include &lt;iostream&gt;
+    #include &lt;fstream&gt;
+    #include &lt;sstream&gt;
+    #include &lt;string&gt;
+    #include &lt;vector&gt;
+
+    std::vector&lt;std::vector&lt;std::string&gt;&gt; parseCSV(const std::string&amp; filename) {
+        std::vector&lt;std::vector&lt;std::string&gt;&gt; data;
+        std::ifstream file(filename);
+        std::string line;
+
+        while (std::getline(file, line)) {
+            std::stringstream lineStream(line);
+            std::string cell;
+            std::vector&lt;std::string&gt; row;
+
+            while (std::getline(lineStream, cell, &#x27;,&#x27;)) {
+                row.push_back(cell);
+            }
+            data.push_back(row);
+        }
+
+        return data;
+    }
+
+    int main() {
+        std::vector&lt;std::vector&lt;std::string&gt;&gt; csvData = parseCSV(&quot;data.csv&quot;);
+
+        for (const auto&amp; row : csvData) {
+            for (const auto&amp; cell : row) {
+                std::cout &lt;&lt; cell &lt;&lt; &quot;\t&quot;;
+            }
+            std::cout &lt;&lt; std::endl;
+        }
+
+        return 0;
+    }</code></pre>
+<p>    (Giả sử file <code>data.csv</code> có nội dung: <code>Name,Age,City\nAlice,30,New York\nBob,25,London</code>)</p>
+<ul>
+<li><strong>JSON (nlohmann/json preview):</strong>  Đọc/ghi dữ liệu từ file JSON (JavaScript Object Notation).  Sử dụng thư viện <code>nlohmann/json</code> (cần cài đặt).</li>
+</ul>
+<pre><code class="language-c++">    #include &lt;iostream&gt;
+    #include &lt;fstream&gt;
+    #include &lt;nlohmann/json.hpp&gt; // Install this library first
+
+    using json = nlohmann::json;
+
+    int main() {
+        // Create a JSON object
+        json j;
+        j[&quot;name&quot;] = &quot;Alice&quot;;
+        j[&quot;age&quot;] = 30;
+        j[&quot;city&quot;] = &quot;New York&quot;;
+
+        // Write to file
+        std::ofstream outfile(&quot;data.json&quot;);
+        outfile &lt;&lt; std::setw(4) &lt;&lt; j &lt;&lt; std::endl; // setw for pretty printing
+        outfile.close();
+
+        // Read from file
+        std::ifstream infile(&quot;data.json&quot;);
+        json j2;
+        infile &gt;&gt; j2;
+        infile.close();
+
+        // Print the JSON object
+        std::cout &lt;&lt; std::setw(4) &lt;&lt; j2 &lt;&lt; std::endl;
+
+        return 0;
+    }</code></pre>
+<p>    (Cần cài đặt thư viện <code>nlohmann/json</code>: <code>sudo apt-get install libnlohmann-json-dev</code> trên Linux, hoặc sử dụng package manager khác tương ứng với hệ điều hành của bạn)</p>
+<ul>
+<li><strong>Filesystem library (C++17):</strong>  Cung cấp các công cụ để thao tác với file và thư mục.</li>
+<li><code>path</code>:  Biểu diễn đường dẫn đến một file hoặc thư mục.</li>
+<li><code>exists()</code>: Kiểm tra xem một file hoặc thư mục có tồn tại hay không.</li>
+<li><code>directory_iterator</code>:  Duyệt qua các entry trong một thư mục.</li>
+</ul>
+<pre><code class="language-c++">    #include &lt;iostream&gt;
+    #include &lt;filesystem&gt;
+
+    namespace fs = std::filesystem;
+
+    int main() {
+        fs::path current_path = fs::current_path();
+        std::cout &lt;&lt; &quot;Current path is: &quot; &lt;&lt; current_path &lt;&lt; std::endl;
+
+        fs::path file_path = &quot;example.txt&quot;;
+
+        if (fs::exists(file_path)) {
+            std::cout &lt;&lt; &quot;File exists: &quot; &lt;&lt; file_path &lt;&lt; std::endl;
+            std::cout &lt;&lt; &quot;File size: &quot; &lt;&lt; fs::file_size(file_path) &lt;&lt; &quot; bytes&quot; &lt;&lt; std::endl;
+        } else {
+            std::cout &lt;&lt; &quot;File does not exist: &quot; &lt;&lt; file_path &lt;&lt; std::endl;
+        }
+
+        fs::path directory_path = &quot;.&quot;; // Current directory
+
+        std::cout &lt;&lt; &quot;Listing files in directory: &quot; &lt;&lt; directory_path &lt;&lt; std::endl;
+        for (const auto&amp; entry : fs::directory_iterator(directory_path)) {
+            std::cout &lt;&lt; entry.path() &lt;&lt; std::endl;
+        }
+
+        return 0;
+    }</code></pre>
+<h2 id="-2-code-mẫu-18-ví-dụ">⚙️ 2. CODE MẪU (18+ ví dụ)</h2>
+<p>(Các ví dụ đã được tích hợp trong phần Lý thuyết để tiện theo dõi)</p>
+<h2 id="-3-bài-tập-12-bài">📝 3. BÀI TẬP (12 bài)</h2>
+<ol>
+<li>Viết hàm tính căn bậc hai của một số.  Throw exception nếu số âm.</li>
+<li>Viết chương trình đọc số từ file. Throw exception nếu file không tồn tại hoặc không đọc được số.</li>
+<li>Tạo lớp <code>BankAccount</code> với các phương thức <code>deposit</code> và <code>withdraw</code>. Throw exception nếu withdraw vượt quá số dư.</li>
+<li>Viết hàm chia một chuỗi thành các phần dựa trên dấu phân cách. Throw exception nếu dấu phân cách không hợp lệ.</li>
+<li>Viết chương trình đọc file CSV và in ra màn hình.  Xử lý các trường hợp file không tồn tại, sai định dạng.</li>
+<li>Viết chương trình ghi một object vào file bằng serialization.</li>
+<li>Viết chương trình đọc một object từ file bằng deserialization.</li>
+<li>Viết chương trình sử dụng <code>stringstream</code> để chuyển đổi giữa số và chuỗi.</li>
+<li>Viết chương trình sử dụng <code>filesystem</code> library để liệt kê tất cả các file trong một thư mục.</li>
+<li>Viết chương trình sử dụng <code>filesystem</code> library để tạo một thư mục mới.</li>
+<li>Viết chương trình đọc file JSON và in ra màn hình.</li>
+<li>Viết chương trình ghi một object vào file JSON.</li>
+</ol>
+<h3 id="-mini-project-student-database-file-based-persistence">🏢 MINI PROJECT: "Student Database" (file-based persistence)</h3>
+<p>Xây dựng một hệ thống quản lý sinh viên đơn giản với các chức năng:</p>
+<ul>
+<li>Thêm sinh viên (tên, tuổi, ID).</li>
+<li>Hiển thị danh sách sinh viên.</li>
+<li>Tìm kiếm sinh viên theo ID.</li>
+<li>Lưu danh sách sinh viên vào file.</li>
+<li>Đọc danh sách sinh viên từ file.</li>
+</ul>
+<p>Sử dụng serialization để lưu trữ và đọc dữ liệu.  Xử lý các exception có thể xảy ra (ví dụ: file không tồn tại, ID không hợp lệ).</p>
+<h2 id="-4-industry-error-handling-strategies-logging-file-based-configuration">🏭 4. INDUSTRY: Error handling strategies, logging, file-based configuration</h2>
+<ul>
+<li><strong>Error handling strategies:</strong></li>
+<li><strong>Return codes:</strong>  Hàm trả về một mã lỗi để báo hiệu thành công hay thất bại.</li>
+<li><strong>Exceptions:</strong>  Sử dụng <code>try/catch</code> để xử lý lỗi.</li>
+<li><strong>Assertions:</strong>  Sử dụng <code>assert</code> để kiểm tra các điều kiện.</li>
+<li><strong>Logging:</strong>  Ghi lại thông tin về lỗi vào log file.</li>
+<li><strong>Logging:</strong>  Ghi lại các sự kiện quan trọng trong quá trình chạy chương trình.  Giúp debug, theo dõi hiệu suất và phân tích lỗi.  Sử dụng các thư viện logging như <code>spdlog</code>, <code>glog</code>.</li>
+<li><strong>File-based configuration:</strong>  Sử dụng file (ví dụ: JSON, YAML, XML) để lưu trữ cấu hình của chương trình.  Cho phép thay đổi cấu hình mà không cần rebuild chương trình.</li>
+</ul>
+<h2 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</h2>
+<ul>
+<li><strong>Quy trình phát triển phần mềm tại công ty tech (Samsung, Naver, Google...):</strong></li>
+<li><strong>Planning:</strong> Xác định yêu cầu, thiết kế hệ thống.</li>
+<li><strong>Coding:</strong> Viết code.</li>
+<li><strong>Testing:</strong> Kiểm tra code (unit tests, integration tests, system tests).</li>
+<li><strong>Code review:</strong>  Đánh giá code bởi các thành viên khác trong team.</li>
+<li><strong>Deployment:</strong>  Triển khai code lên môi trường production.</li>
+<li><strong>Monitoring:</strong>  Theo dõi hiệu suất và lỗi của hệ thống.</li>
+<li><strong>Git workflow:</strong></li>
+<li><code>git clone</code>:  Clone repository từ remote.</li>
+<li><code>git checkout -b feature/new-feature</code>: Tạo branch mới cho feature.</li>
+<li><code>git add .</code>:  Thêm các thay đổi vào staging area.</li>
+<li><code>git commit -m &quot;Implement new feature&quot;</code>:  Commit các thay đổi với message mô tả.</li>
+<li><code>git push origin feature/new-feature</code>: Push branch lên remote.</li>
+<li><strong>Pull Request:</strong> Tạo pull request để merge branch vào <code>main</code> (hoặc <code>develop</code>).</li>
+<li><code>git pull origin main</code>: Pull các thay đổi mới nhất từ <code>main</code>.</li>
+<li><code>git merge main</code>: Merge <code>main</code> vào branch của bạn (nếu cần).</li>
+<li><strong>Code review checklist:</strong></li>
+<li><strong>Naming conventions:</strong>  Tên biến, hàm, class phải rõ ràng, dễ hiểu.</li>
+<li><strong>SOLID:</strong>  Tuân thủ các nguyên tắc SOLID (Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion).</li>
+<li><strong>DRY (Don't Repeat Yourself):</strong>  Tránh lặp lại code.</li>
+<li><strong>KISS (Keep It Simple, Stupid):</strong>  Giữ code đơn giản, dễ hiểu.</li>
+<li><strong>Error handling:</strong>  Xử lý lỗi đúng cách.</li>
+<li><strong>Code style:</strong> Tuân thủ code style của dự án (ví dụ: Google C++ Style Guide).</li>
+<li><strong>Comments:</strong>  Viết comment giải thích code phức tạp.</li>
+<li><strong>Testing:</strong>  Có đủ unit tests để kiểm tra code.</li>
+<li><strong>Debugging techniques:</strong></li>
+<li><strong>GDB:</strong> GNU Debugger.</li>
+<li><strong>Breakpoints:</strong>  Đặt breakpoints để dừng chương trình tại một vị trí cụ thể.</li>
+<li><strong>Print debugging:</strong>  Sử dụng <code>std::cout</code> để in ra giá trị của biến.</li>
+<li><strong>Logging:</strong>  Sử dụng thư viện logging để ghi lại thông tin về lỗi.</li>
+<li><strong>Build systems:</strong></li>
+<li><strong>CMake:</strong>  Cross-platform build system.</li>
+<li><strong>Makefile:</strong>  Build system truyền thống trên Unix-like systems.</li>
+<li><strong>IDE tips:</strong></li>
+<li><strong>VS Code / CLion:</strong>  Sử dụng các phím tắt, extensions để tăng tốc độ coding.</li>
+<li><strong>Coding standards:</strong></li>
+<li><strong>Google C++ Style Guide:</strong>  Một trong những coding standards phổ biến nhất.</li>
+<li><strong>Unit testing:</strong></li>
+<li><strong>Google Test framework:</strong>  Framework phổ biến để viết unit tests trong C++.</li>
+</ul>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</h2>
+<ul>
+<li><strong>Step-by-step tutorial với screenshots (mô tả text):</strong> (Sẽ được cung cấp trong các buổi lab)</li>
+<li><strong>Checklist trước khi submit code:</strong> (Ví dụ)</li>
+<li>Code có compile không?</li>
+<li>Code có chạy đúng không?</li>
+<li>Code có tuân thủ coding standards không?</li>
+<li>Code có đủ unit tests không?</li>
+<li>Code có comment đầy đủ không?</li>
+<li><strong>Common mistakes và cách debug:</strong></li>
+<li><strong>Segmentation fault:</strong>  Truy cập vào bộ nhớ không hợp lệ.  Sử dụng GDB để tìm ra vị trí gây ra lỗi.</li>
+<li><strong>Memory leaks:</strong>  Không giải phóng bộ nhớ đã cấp phát.  Sử dụng memory profiler để tìm ra memory leaks.</li>
+<li><strong>Exceptions:</strong>  Không xử lý exception đúng cách.  Sử dụng <code>try/catch</code> để bắt và xử lý exception.</li>
+<li><strong>Performance tips và memory optimization:</strong></li>
+<li>Sử dụng thuật toán hiệu quả.</li>
+<li>Tránh copy dữ liệu không cần thiết.</li>
+<li>Sử dụng smart pointers để quản lý bộ nhớ.</li>
+<li>Sử dụng compiler optimization flags (ví dụ: <code>-O3</code>).</li>
+<li><strong>Best practices trong production code:</strong></li>
+<li>Viết code rõ ràng, dễ hiểu.</li>
+<li>Tuân thủ coding standards.</li>
+<li>Viết unit tests đầy đủ.</li>
+<li>Sử dụng logging.</li>
+<li>Xử lý lỗi đúng cách.</li>
+<li>Sử dụng build system và version control.</li>
+</ul>
+<h2 id="-dự-án-mini-real-world-simulation">🎯 DỰ ÁN MINI (Real-world simulation)</h2>
+<ul>
+<li><strong>Mỗi tuần có 1 mini project liên quan đến bài học:</strong> (Đã được liệt kê ở phần Bài tập)</li>
+<li><strong>Code review simulation:</strong>  Cho code có bug, tìm và sửa. (Ví dụ:  Code có memory leak, không xử lý exception, không tuân thủ coding standards)</li>
+<li><strong>Pair programming exercise:</strong>  Mô tả scenario. (Ví dụ:  Hai người cùng viết một chương trình đọc file CSV và tính tổng các giá trị trong một cột)</li>
+</ul>
+<h2 id="-từ-cơ-bản-đến-nâng-cao">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO</h2>
+<h3 id="level-1-beginner">Level 1 (Beginner):</h3>
+<ul>
+<li>Hiểu concept cơ bản về exception handling và file I/O.</li>
+<li>Viết code đơn giản để đọc/ghi file text.</li>
+<li>Sử dụng <code>try/catch</code> để xử lý các exception đơn giản.</li>
+</ul>
+<h3 id="level-2-intermediate">Level 2 (Intermediate):</h3>
+<ul>
+<li>Áp dụng exception handling và file I/O vào các bài toán phức tạp hơn.</li>
+<li>Sử dụng serialization để lưu trữ và đọc object.</li>
+<li>Viết code để parse file CSV.</li>
+<li>Sử dụng <code>stringstream</code> để thao tác với chuỗi.</li>
+</ul>
+<h3 id="level-3-advanced">Level 3 (Advanced):</h3>
+<ul>
+<li>Tối ưu hiệu suất của code file I/O.</li>
+<li>Sử dụng <code>filesystem</code> library để thao tác với file và thư mục.</li>
+<li>Hiểu rõ về exception safety guarantees và RAII.</li>
+<li>Sử dụng logging để debug và theo dõi chương trình.</li>
+<li>Thiết kế và implement các custom exception classes.</li>
+<li>Sử dụng JSON để lưu trữ cấu hình của chương trình.</li>
+</ul>
+<p>Chúc các bạn học tốt!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week11_STL_-_Standard_Template_Library.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 11: STL - Standard Template Library</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week13_Smart_Pointers_và_Modern_C++.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 13: Smart Pointers và Modern C++</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

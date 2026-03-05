@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Basics Roadmap - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="02_AI_BASICS_ROADMAP.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item active" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="02_AI_BASICS_ROADMAP.html">🤖 AI Basics</a> / 
+                    AI Basics Roadmap
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-lộ-trình-chi-tiết-인공지능-기초와-활용-ai-basics-and-applications"><strong>🤖 LỘ TRÌNH CHI TIẾT: 인공지능 기초와 활용 (AI Basics and Applications)</strong></a></li>
+  <li><a href="#-mục-tiêu-môn-học">🎯 MỤC TIÊU MÔN HỌC</a></li>
+  <li><a href="#-phần-1-nền-tảng-ai-tuần-1-4">📚 PHẦN 1: NỀN TẢNG AI (Tuần 1-4)</a></li>
+    <li><a href="#-tuần-1-giới-thiệu-trí-tuệ-nhân-tạo">📖 Tuần 1: Giới thiệu Trí tuệ nhân tạo</a></li>
+    <li><a href="#-tuần-2-intelligent-agents">📖 Tuần 2: Intelligent Agents</a></li>
+    <li><a href="#-tuần-3-giải-quyết-bài-toán-bằng-tìm-kiếm-search-phần-1">📖 Tuần 3: Giải quyết bài toán bằng Tìm kiếm (Search) - Phần 1</a></li>
+<li><a href="#bài-tập-implement-cho-maze-solving"><strong>Bài tập: Implement cho maze solving</strong></a></li>
+<li><a href="#bài-tập-implement-dfs-tương-tự"><strong>Bài tập: Implement DFS tương tự</strong></a></li>
+<li><a href="#bài-tập-so-sánh-số-node-expanded"><strong>Bài tập: So sánh số node expanded</strong></a></li>
+    <li><a href="#-tuần-4-tìm-kiếm-có-thông-tin-informed-search">📖 Tuần 4: Tìm kiếm có thông tin (Informed Search)</a></li>
+<li><a href="#manhattan-distance-heuristic"><strong>Manhattan distance heuristic</strong></a></li>
+  <li><a href="#-phần-2-kỹ-thuật-ai-cổ-điển-tuần-5-8">📚 PHẦN 2: KỸ THUẬT AI CỔ ĐIỂN (Tuần 5-8)</a></li>
+    <li><a href="#-tuần-5-adversarial-search-game-playing">📖 Tuần 5: Adversarial Search (Game Playing)</a></li>
+<li><a href="#bài-1-tic-tac-toe-ai-hoàn-chỉnh"><strong>Bài 1: Tic-Tac-Toe AI hoàn chỉnh</strong></a></li>
+<li><a href="#bài-2-thêm-alpha-beta-pruning"><strong>Bài 2: Thêm alpha-beta pruning</strong></a></li>
+<li><a href="#bài-3-implement-cho-game-othelloconnect-4"><strong>Bài 3: Implement cho game Othello/Connect-4</strong></a></li>
+    <li><a href="#-tuần-6-knowledge-representation-logic">📖 Tuần 6: Knowledge Representation & Logic</a></li>
+    <li><a href="#-tuần-7-probability-và-bayesian-networks">📖 Tuần 7: Probability và Bayesian Networks</a></li>
+<li><a href="#naive-bayes-spam-classifier"><strong>Naive Bayes Spam Classifier</strong></a></li>
+<li><a href="#training-data"><strong>Training data</strong></a></li>
+<li><a href="#predict"><strong>Predict</strong></a></li>
+    <li><a href="#-tuần-8-constraint-satisfaction-problems-csp">📖 Tuần 8: Constraint Satisfaction Problems (CSP)</a></li>
+<li><a href="#bài-1-sudoku-solver"><strong>Bài 1: Sudoku Solver</strong></a></li>
+<li><a href="#bài-2-n-queens-solver"><strong>Bài 2: N-Queens solver</strong></a></li>
+<li><a href="#bài-3-graph-coloring"><strong>Bài 3: Graph coloring</strong></a></li>
+<li><a href="#bài-4-timetable-scheduling-thời-khóa-biểu"><strong>Bài 4: Timetable scheduling (thời khóa biểu)</strong></a></li>
+  <li><a href="#-phần-3-machine-learning-cơ-bản-tuần-9-12">📚 PHẦN 3: MACHINE LEARNING CƠ BẢN (Tuần 9-12)</a></li>
+    <li><a href="#-tuần-9-giới-thiệu-machine-learning">📖 Tuần 9: Giới thiệu Machine Learning</a></li>
+<li><a href="#load-data"><strong>Load data</strong></a></li>
+<li><a href="#split"><strong>Split</strong></a></li>
+<li><a href="#train"><strong>Train</strong></a></li>
+<li><a href="#evaluate"><strong>Evaluate</strong></a></li>
+    <li><a href="#-tuần-10-classification-algorithms">📖 Tuần 10: Classification Algorithms</a></li>
+<li><a href="#bài-1-so-sánh-classifiers-trên-iris-dataset"><strong>Bài 1: So sánh classifiers trên Iris dataset</strong></a></li>
+<li><a href="#train-và-so-sánh-knn-decision-tree-random-forest-svm"><strong>Train và so sánh: KNN, Decision Tree, Random Forest, SVM</strong></a></li>
+<li><a href="#vẽ-confusion-matrix-cho-mỗi-model"><strong>Vẽ confusion matrix cho mỗi model</strong></a></li>
+<li><a href="#tìm-best-k-cho-knn-bằng-cross-validation"><strong>Tìm best K cho KNN bằng cross-validation</strong></a></li>
+<li><a href="#bài-2-titanic-survival-prediction"><strong>Bài 2: Titanic survival prediction</strong></a></li>
+<li><a href="#bài-3-handwritten-digit-classification-mnist"><strong>Bài 3: Handwritten digit classification (MNIST)</strong></a></li>
+<li><a href="#bài-4-spam-detection"><strong>Bài 4: Spam detection</strong></a></li>
+    <li><a href="#-tuần-11-unsupervised-learning-và-neural-networks-cơ-bản">📖 Tuần 11: Unsupervised Learning và Neural Networks cơ bản</a></li>
+<li><a href="#k-means-clustering"><strong>K-Means Clustering</strong></a></li>
+<li><a href="#simple-neural-network"><strong>Simple Neural Network</strong></a></li>
+    <li><a href="#-tuần-12-deep-learning-cơ-bản-và-ứng-dụng-ai">📖 Tuần 12: Deep Learning cơ bản và Ứng dụng AI</a></li>
+<li><a href="#simple-cnn-with-keras"><strong>Simple CNN with Keras</strong></a></li>
+  <li><a href="#-phần-4-tổng-hợp-tuần-13-16">📚 PHẦN 4: TỔNG HỢP (Tuần 13-16)</a></li>
+    <li><a href="#-tuần-13-14-dự-án-ai">📖 Tuần 13-14: Dự án AI</a></li>
+    <li><a href="#-tuần-15-16-ôn-thi">📖 Tuần 15-16: Ôn thi</a></li>
+  <li><a href="#-tài-liệu-bổ-sung">📎 TÀI LIỆU BỔ SUNG</a></li>
+</ul>
+</div>
+
+            <h1 id="-lộ-trình-chi-tiết-인공지능-기초와-활용-ai-basics-and-applications">🤖 LỘ TRÌNH CHI TIẾT: 인공지능 기초와 활용 (AI Basics and Applications)</h1>
+<blockquote><strong>Giảng viên:</strong> 정호영 (Jung Ho-young)<br><strong>Tín chỉ:</strong> 3-3-0<br><strong>Loại:</strong> Chuyên ngành bắt buộc<br><strong>Thời gian:</strong> Tue 7A,7B,8A / Thu 5B,6A,6B<br><strong>Phòng:</strong> IT대학1호관(공대10호관) 101<br><strong>Giáo trình:</strong> Tài liệu bài giảng được cung cấp riêng</blockquote>
+<hr>
+<h2 id="-mục-tiêu-môn-học">🎯 MỤC TIÊU MÔN HỌC</h2>
+<ul>
+<li>Hiểu lịch sử phát triển và tầm quan trọng của AI</li>
+<li>Nắm vững các kỹ thuật AI cơ bản</li>
+<li>Thực hành xây dựng mô hình AI thực tế</li>
+<li>Hiểu mối liên hệ giữa AI, ML, DL</li>
+</ul>
+<hr>
+<h2 id="-phần-1-nền-tảng-ai-tuần-1-4">📚 PHẦN 1: NỀN TẢNG AI (Tuần 1-4)</h2>
+<h3 id="-tuần-1-giới-thiệu-trí-tuệ-nhân-tạo">📖 Tuần 1: Giới thiệu Trí tuệ nhân tạo</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>AI là gì? Định nghĩa và phân loại</li>
+<li>Narrow AI vs General AI vs Super AI</li>
+<li>Strong AI vs Weak AI</li>
+<li>Lịch sử phát triển AI</li>
+<li>1950s: Turing Test, Dartmouth Conference</li>
+<li>1960-70s: Expert Systems</li>
+<li>1980-90s: ML revolution</li>
+<li>2010s+: Deep Learning era</li>
+<li>Turing Test và Chinese Room Argument</li>
+<li>Các ứng dụng AI hiện đại: ChatGPT, Self-driving, AlphaGo</li>
+</ul>
+<p><strong>Tự học:</strong></p>
+<ul>
+<li>[ ] Xem phim tài liệu "AlphaGo" (Netflix)</li>
+<li>[ ] Đọc bài "What is AI?" trên Stanford HAI</li>
+<li>[ ] Thử nghiệm các AI tools: ChatGPT, DALL-E, Midjourney</li>
+<li>[ ] Viết essay ngắn: "AI sẽ thay đổi ngành học của tôi như thế nào?"</li>
+</ul>
+<p><strong>Flashcards cần nhớ:</strong></p>
+<pre><code>Q: Turing Test là gì?
+A: Bài test đánh giá khả năng AI mô phỏng hành vi con người, 
+   do Alan Turing đề xuất năm 1950.
+
+Q: Sự khác biệt giữa AI, ML, DL?
+A: AI ⊃ ML ⊃ DL. AI là lĩnh vực rộng, ML là phương pháp học từ dữ liệu,
+   DL là ML sử dụng neural networks nhiều lớp.</code></pre>
+<hr>
+<h3 id="-tuần-2-intelligent-agents">📖 Tuần 2: Intelligent Agents</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Agent và môi trường (Environment)</li>
+<li>PEAS: Performance, Environment, Actuators, Sensors</li>
+<li>Phân loại agents:</li>
+<li>Simple Reflex Agent</li>
+<li>Model-based Reflex Agent</li>
+<li>Goal-based Agent</li>
+<li>Utility-based Agent</li>
+<li>Learning Agent</li>
+<li>Đặc tính môi trường: Observable, Deterministic, Episodic, Static, Discrete</li>
+</ul>
+<p><strong>Tự học:</strong></p>
+<ul>
+<li>[ ] Vẽ sơ đồ PEAS cho 5 hệ thống AI thực tế</li>
+<li>[ ] So sánh các loại agent bằng bảng</li>
+<li>[ ] Phân tích agent trong game đơn giản (Pac-Man)</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code>Bài 1: Thiết kế PEAS cho:
+  a) Robot hút bụi tự động
+  b) Xe tự lái
+  c) Chatbot dịch vụ khách hàng
+  d) Hệ thống gợi ý phim Netflix
+  e) AI chơi cờ vua
+
+Bài 2: Xác định loại agent phù hợp cho mỗi bài toán trên
+Bài 3: Phân tích đặc tính môi trường cho mỗi bài toán</code></pre>
+<hr>
+<h3 id="-tuần-3-giải-quyết-bài-toán-bằng-tìm-kiếm-search-phần-1">📖 Tuần 3: Giải quyết bài toán bằng Tìm kiếm (Search) - Phần 1</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Problem formulation: State, Action, Transition, Goal, Cost</li>
+<li>Uninformed Search (Blind Search):</li>
+<li><strong>BFS</strong> (Breadth-First Search) - Tìm kiếm theo chiều rộng</li>
+<li><strong>DFS</strong> (Depth-First Search) - Tìm kiếm theo chiều sâu</li>
+<li><strong>UCS</strong> (Uniform Cost Search)</li>
+<li><strong>DLS</strong> (Depth-Limited Search)</li>
+<li><strong>IDS</strong> (Iterative Deepening Search)</li>
+<li>So sánh: Completeness, Optimality, Time/Space Complexity</li>
+</ul>
+<p><strong>Thực hành (Python):</strong></p>
+<ul>
+<li>[ ] Implement BFS cho bài toán mê cung</li>
+<li>[ ] Implement DFS cho bài toán mê cung</li>
+<li>[ ] So sánh hiệu suất BFS vs DFS</li>
+<li>[ ] Giải bài toán 8-puzzle bằng BFS</li>
+</ul>
+<p><strong>Code mẫu:</strong></p>
+<pre><code class="language-python">from collections import deque
+
+def bfs(graph, start, goal):
+    queue = deque([(start, [start])])
+    visited = set([start])
+    
+    while queue:
+        node, path = queue.popleft()
+        if node == goal:
+            return path
+        for neighbor in graph[node]:
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append((neighbor, path + [neighbor]))
+    return None
+
+# Bài tập: Implement cho maze solving
+# Bài tập: Implement DFS tương tự
+# Bài tập: So sánh số node expanded</code></pre>
+<hr>
+<h3 id="-tuần-4-tìm-kiếm-có-thông-tin-informed-search">📖 Tuần 4: Tìm kiếm có thông tin (Informed Search)</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Heuristic là gì? Admissible vs Consistent heuristic</li>
+<li><strong>Greedy Best-First Search</strong></li>
+<li><strong>A\* Search</strong> - Thuật toán quan trọng nhất</li>
+<li>f(n) = g(n) + h(n)</li>
+<li>Chứng minh tính optimal</li>
+<li>Common heuristics:</li>
+<li>Manhattan distance (grid)</li>
+<li>Euclidean distance</li>
+<li>Misplaced tiles (8-puzzle)</li>
+<li><strong>IDA\</strong><em> (Iterative Deepening A</em>)</li>
+<li>So sánh Informed vs Uninformed search</li>
+</ul>
+<p><strong>Thực hành (Python):</strong></p>
+<ul>
+<li>[ ] Implement A* cho bài toán mê cung</li>
+<li>[ ] Implement A* cho 8-puzzle</li>
+<li>[ ] So sánh A* vs BFS vs Greedy</li>
+<li>[ ] Visualization: vẽ quá trình tìm kiếm</li>
+</ul>
+<p><strong>Code mẫu:</strong></p>
+<pre><code class="language-python">import heapq
+
+def a_star(graph, start, goal, heuristic):
+    open_set = [(heuristic(start, goal), 0, start, [start])]
+    closed_set = set()
+    
+    while open_set:
+        f, g, node, path = heapq.heappop(open_set)
+        if node == goal:
+            return path, g
+        if node in closed_set:
+            continue
+        closed_set.add(node)
+        
+        for neighbor, cost in graph[node]:
+            if neighbor not in closed_set:
+                new_g = g + cost
+                new_f = new_g + heuristic(neighbor, goal)
+                heapq.heappush(open_set, (new_f, new_g, neighbor, path + [neighbor]))
+    return None, float(&#x27;inf&#x27;)
+
+# Manhattan distance heuristic
+def manhattan(pos1, pos2):
+    return abs(pos1[0] - pos2[0]) + abs(pos1[1] - pos2[1])</code></pre>
+<hr>
+<h2 id="-phần-2-kỹ-thuật-ai-cổ-điển-tuần-5-8">📚 PHẦN 2: KỸ THUẬT AI CỔ ĐIỂN (Tuần 5-8)</h2>
+<h3 id="-tuần-5-adversarial-search-game-playing">📖 Tuần 5: Adversarial Search (Game Playing)</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Game tree</li>
+<li><strong>Minimax Algorithm</strong></li>
+<li><strong>Alpha-Beta Pruning</strong> - tối ưu hóa Minimax</li>
+<li>Evaluation functions</li>
+<li>Expectimax (cho game có yếu tố ngẫu nhiên)</li>
+<li>Monte Carlo Tree Search (MCTS) - giới thiệu</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Implement Minimax cho Tic-Tac-Toe</li>
+<li>[ ] Thêm Alpha-Beta Pruning</li>
+<li>[ ] Tạo AI chơi Connect-4 đơn giản</li>
+<li>[ ] Tạo evaluation function cho Chess (đơn giản)</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-python"># Bài 1: Tic-Tac-Toe AI hoàn chỉnh
+def minimax(board, depth, is_maximizing):
+    if check_winner(board) == &#x27;X&#x27;: return 10 - depth
+    if check_winner(board) == &#x27;O&#x27;: return depth - 10
+    if is_full(board): return 0
+    
+    if is_maximizing:
+        best = -float(&#x27;inf&#x27;)
+        for move in get_moves(board):
+            board[move] = &#x27;X&#x27;
+            best = max(best, minimax(board, depth+1, False))
+            board[move] = &#x27; &#x27;
+        return best
+    else:
+        # ... tương tự cho minimizing
+
+# Bài 2: Thêm alpha-beta pruning
+# Bài 3: Implement cho game Othello/Connect-4</code></pre>
+<hr>
+<h3 id="-tuần-6-knowledge-representation-logic">📖 Tuần 6: Knowledge Representation & Logic</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Knowledge-based agents</li>
+<li>Propositional Logic (Mệnh đề)</li>
+<li>Connectives: ∧, ∨, ¬, →, ↔</li>
+<li>Truth tables</li>
+<li>Inference rules: Modus Ponens, Resolution</li>
+<li>First-Order Logic (Vị từ)</li>
+<li>Quantifiers: ∀ (for all), ∃ (exists)</li>
+<li>Unification</li>
+<li>Forward chaining, Backward chaining</li>
+<li>Expert Systems cơ bản</li>
+</ul>
+<p><strong>Tự học:</strong></p>
+<ul>
+<li>[ ] Luyện bảng chân trị</li>
+<li>[ ] Chứng minh logic đơn giản</li>
+<li>[ ] Tìm hiểu Prolog (ngôn ngữ logic programming)</li>
+<li>[ ] Thiết kế Knowledge Base đơn giản</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code>Bài 1: Chuyển các câu sau sang Propositional Logic:
+  a) &quot;Nếu trời mưa thì đường ướt&quot;
+  b) &quot;Sinh viên giỏi là người chăm học hoặc thông minh&quot;
+
+Bài 2: Chuyển sang First-Order Logic:
+  a) &quot;Mọi sinh viên đều học ít nhất một môn&quot;
+  b) &quot;Có một giáo viên dạy tất cả sinh viên&quot;
+
+Bài 3: Cho KB, dùng Forward Chaining để suy ra kết luận
+Bài 4: Implement simple inference engine bằng Python</code></pre>
+<hr>
+<h3 id="-tuần-7-probability-và-bayesian-networks">📖 Tuần 7: Probability và Bayesian Networks</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Uncertainty trong AI</li>
+<li>Probability cơ bản: Joint, Conditional, Bayes' Rule</li>
+<li><strong>Bayes' Theorem</strong>: P(A|B) = P(B|A) × P(A) / P(B)</li>
+<li><strong>Bayesian Networks</strong></li>
+<li>Directed Acyclic Graph (DAG)</li>
+<li>Conditional Probability Tables (CPT)</li>
+<li>D-separation</li>
+<li>Inference: Variable elimination</li>
+<li>Naive Bayes classifier</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Tính xác suất có điều kiện</li>
+<li>[ ] Vẽ và tính Bayesian Network đơn giản</li>
+<li>[ ] Implement Naive Bayes spam classifier</li>
+<li>[ ] Dùng sklearn NaiveBayes</li>
+</ul>
+<p><strong>Code mẫu:</strong></p>
+<pre><code class="language-python"># Naive Bayes Spam Classifier
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.feature_extraction.text import CountVectorizer
+
+# Training data
+emails = [&quot;Buy cheap products now&quot;, &quot;Meeting at 3pm tomorrow&quot;, ...]
+labels = [1, 0, ...]  # 1=spam, 0=not spam
+
+vectorizer = CountVectorizer()
+X = vectorizer.fit_transform(emails)
+model = MultinomialNB()
+model.fit(X, labels)
+
+# Predict
+new_email = [&quot;Win a free iPhone now!&quot;]
+X_new = vectorizer.transform(new_email)
+print(model.predict(X_new))  # [1] = spam</code></pre>
+<hr>
+<h3 id="-tuần-8-constraint-satisfaction-problems-csp">📖 Tuần 8: Constraint Satisfaction Problems (CSP)</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>CSP: Variables, Domains, Constraints</li>
+<li>Ví dụ kinh điển: Map coloring, N-Queens, Sudoku</li>
+<li><strong>Backtracking Search</strong></li>
+<li>Heuristics cho CSP:</li>
+<li>MRV (Minimum Remaining Values)</li>
+<li>Degree heuristic</li>
+<li>LCV (Least Constraining Value)</li>
+<li><strong>Arc Consistency</strong> (AC-3)</li>
+<li>Local search cho CSP</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Solve N-Queens bằng Backtracking</li>
+<li>[ ] Solve Sudoku bằng CSP</li>
+<li>[ ] Implement AC-3</li>
+<li>[ ] Map coloring với backtracking</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-python"># Bài 1: Sudoku Solver
+def solve_sudoku(board):
+    empty = find_empty(board)
+    if not empty:
+        return True  # solved
+    row, col = empty
+    
+    for num in range(1, 10):
+        if is_valid(board, row, col, num):
+            board[row][col] = num
+            if solve_sudoku(board):
+                return True
+            board[row][col] = 0  # backtrack
+    return False
+
+# Bài 2: N-Queens solver
+# Bài 3: Graph coloring
+# Bài 4: Timetable scheduling (thời khóa biểu)</code></pre>
+<hr>
+<h2 id="-phần-3-machine-learning-cơ-bản-tuần-9-12">📚 PHẦN 3: MACHINE LEARNING CƠ BẢN (Tuần 9-12)</h2>
+<h3 id="-tuần-9-giới-thiệu-machine-learning">📖 Tuần 9: Giới thiệu Machine Learning</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>ML là gì? Types of ML:</li>
+<li><strong>Supervised Learning</strong> (Classification, Regression)</li>
+<li><strong>Unsupervised Learning</strong> (Clustering, Dimensionality Reduction)</li>
+<li><strong>Reinforcement Learning</strong></li>
+<li>ML Pipeline: Data → Preprocess → Train → Evaluate → Deploy</li>
+<li>Overfitting vs Underfitting</li>
+<li>Train/Validation/Test split</li>
+<li>Cross-validation</li>
+<li>Bias-Variance tradeoff</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Setup Python ML environment (Anaconda, Jupyter)</li>
+<li>[ ] Tìm hiểu datasets: Iris, MNIST, Titanic</li>
+<li>[ ] Train/test split với sklearn</li>
+<li>[ ] Đầu tiên ML model: Linear Regression</li>
+</ul>
+<p><strong>Code mẫu:</strong></p>
+<pre><code class="language-python">from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+import pandas as pd
+
+# Load data
+data = pd.read_csv(&#x27;housing.csv&#x27;)
+X = data[[&#x27;size&#x27;, &#x27;bedrooms&#x27;, &#x27;age&#x27;]]
+y = data[&#x27;price&#x27;]
+
+# Split
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+
+# Train
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# Evaluate
+y_pred = model.predict(X_test)
+print(f&quot;MSE: {mean_squared_error(y_test, y_pred):.2f}&quot;)
+print(f&quot;R²: {r2_score(y_test, y_pred):.2f}&quot;)</code></pre>
+<hr>
+<h3 id="-tuần-10-classification-algorithms">📖 Tuần 10: Classification Algorithms</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li><strong>Logistic Regression</strong></li>
+<li><strong>K-Nearest Neighbors (KNN)</strong></li>
+<li><strong>Decision Tree</strong> và <strong>Random Forest</strong></li>
+<li><strong>Support Vector Machine (SVM)</strong> - giới thiệu</li>
+<li>Evaluation Metrics:</li>
+<li>Accuracy, Precision, Recall, F1-score</li>
+<li>Confusion Matrix</li>
+<li>ROC Curve và AUC</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Classification trên Iris dataset</li>
+<li>[ ] So sánh nhiều algorithms</li>
+<li>[ ] Confusion matrix visualization</li>
+<li>[ ] Hyperparameter tuning (GridSearchCV)</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code class="language-python"># Bài 1: So sánh classifiers trên Iris dataset
+from sklearn.datasets import load_iris
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import classification_report
+
+# Train và so sánh: KNN, Decision Tree, Random Forest, SVM
+# Vẽ confusion matrix cho mỗi model
+# Tìm best K cho KNN bằng cross-validation
+
+# Bài 2: Titanic survival prediction
+# Bài 3: Handwritten digit classification (MNIST)
+# Bài 4: Spam detection</code></pre>
+<hr>
+<h3 id="-tuần-11-unsupervised-learning-và-neural-networks-cơ-bản">📖 Tuần 11: Unsupervised Learning và Neural Networks cơ bản</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li><strong>K-Means Clustering</strong></li>
+<li><strong>Hierarchical Clustering</strong></li>
+<li><strong>PCA</strong> (Principal Component Analysis)</li>
+<li><strong>Neural Networks cơ bản:</strong></li>
+<li>Perceptron</li>
+<li>Multi-Layer Perceptron (MLP)</li>
+<li>Activation functions: Sigmoid, ReLU, Softmax</li>
+<li>Backpropagation (ý tưởng)</li>
+<li>Gradient Descent</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] K-Means cho customer segmentation</li>
+<li>[ ] PCA visualization</li>
+<li>[ ] Simple Neural Network với sklearn MLPClassifier</li>
+<li>[ ] Introduction to TensorFlow/Keras</li>
+</ul>
+<p><strong>Code mẫu:</strong></p>
+<pre><code class="language-python"># K-Means Clustering
+from sklearn.cluster import KMeans
+import matplotlib.pyplot as plt
+
+kmeans = KMeans(n_clusters=3, random_state=42)
+clusters = kmeans.fit_predict(X)
+plt.scatter(X[:, 0], X[:, 1], c=clusters, cmap=&#x27;viridis&#x27;)
+plt.title(&#x27;K-Means Clustering&#x27;)
+plt.show()
+
+# Simple Neural Network
+from sklearn.neural_network import MLPClassifier
+mlp = MLPClassifier(hidden_layer_sizes=(100, 50), max_iter=500)
+mlp.fit(X_train, y_train)
+print(f&quot;Accuracy: {mlp.score(X_test, y_test):.2f}&quot;)</code></pre>
+<hr>
+<h3 id="-tuần-12-deep-learning-cơ-bản-và-ứng-dụng-ai">📖 Tuần 12: Deep Learning cơ bản và Ứng dụng AI</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Deep Learning frameworks: TensorFlow, PyTorch</li>
+<li><strong>CNN</strong> (Convolutional Neural Network) - giới thiệu</li>
+<li><strong>RNN</strong> (Recurrent Neural Network) - giới thiệu</li>
+<li>Transfer Learning</li>
+<li>Ứng dụng thực tế:</li>
+<li>Computer Vision</li>
+<li>Natural Language Processing (NLP)</li>
+<li>Generative AI (GPT, Diffusion Models)</li>
+<li>AI Ethics: Bias, Privacy, Accountability</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Build simple CNN cho image classification (MNIST)</li>
+<li>[ ] Transfer learning với pre-trained model</li>
+<li>[ ] Sentiment analysis đơn giản</li>
+<li>[ ] Thử Google Colab cho training</li>
+</ul>
+<p><strong>Code mẫu:</strong></p>
+<pre><code class="language-python"># Simple CNN with Keras
+import tensorflow as tf
+from tensorflow.keras import layers, models
+
+model = models.Sequential([
+    layers.Conv2D(32, (3,3), activation=&#x27;relu&#x27;, input_shape=(28,28,1)),
+    layers.MaxPooling2D((2,2)),
+    layers.Conv2D(64, (3,3), activation=&#x27;relu&#x27;),
+    layers.MaxPooling2D((2,2)),
+    layers.Flatten(),
+    layers.Dense(64, activation=&#x27;relu&#x27;),
+    layers.Dense(10, activation=&#x27;softmax&#x27;)
+])
+
+model.compile(optimizer=&#x27;adam&#x27;,
+              loss=&#x27;sparse_categorical_crossentropy&#x27;,
+              metrics=[&#x27;accuracy&#x27;])
+
+model.fit(train_images, train_labels, epochs=5, validation_split=0.2)</code></pre>
+<hr>
+<h2 id="-phần-4-tổng-hợp-tuần-13-16">📚 PHẦN 4: TỔNG HỢP (Tuần 13-16)</h2>
+<h3 id="-tuần-13-14-dự-án-ai">📖 Tuần 13-14: Dự án AI</h3>
+<p><strong>Đề xuất dự án:</strong></p>
+<ol>
+<li><strong>Chatbot đơn giản</strong> - Rule-based + NLP</li>
+<li><strong>Image classifier</strong> - CNN cho phân loại hình ảnh</li>
+<li><strong>Recommendation System</strong> - Collaborative filtering</li>
+<li><strong>Game AI</strong> - Agent chơi game đơn giản</li>
+<li><strong>Sentiment Analyzer</strong> - Phân tích cảm xúc từ reviews</li>
+</ol>
+<h3 id="-tuần-15-16-ôn-thi">📖 Tuần 15-16: Ôn thi</h3>
+<p><strong>Checklist:</strong></p>
+<ul>
+<li>[ ] Định nghĩa, lịch sử AI</li>
+<li>[ ] Intelligent Agents (PEAS, types)</li>
+<li>[ ] Search: BFS, DFS, A*, Minimax</li>
+<li>[ ] Logic: Propositional, First-Order</li>
+<li>[ ] Probability, Bayes' Theorem, Bayesian Networks</li>
+<li>[ ] CSP: Backtracking, AC-3</li>
+<li>[ ] ML: Supervised, Unsupervised</li>
+<li>[ ] Classification algorithms + evaluation metrics</li>
+<li>[ ] Neural Networks, Deep Learning cơ bản</li>
+<li>[ ] AI Ethics</li>
+</ul>
+<hr>
+<h2 id="-tài-liệu-bổ-sung">📎 TÀI LIỆU BỔ SUNG</h2>
+<ul>
+<li>📘 "Artificial Intelligence: A Modern Approach" - Russell & Norvig (Bible of AI)</li>
+<li>🎥 <a href="https://cs50.harvard.edu/ai/">CS50 AI (Harvard)</a> - Miễn phí</li>
+<li>🎥 <a href="https://www.coursera.org/learn/machine-learning">Andrew Ng - Machine Learning (Coursera)</a></li>
+<li>🎥 <a href="https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi">3Blue1Brown - Neural Networks</a></li>
+<li>💻 <a href="https://www.kaggle.com/">Kaggle</a> - Datasets và competitions</li>
+<li>💻 <a href="https://colab.research.google.com/">Google Colab</a> - Chạy code ML miễn phí</li>
+</ul>
+
+            <div class="nav-footer">
+    <a class="nav-btn next" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 1: Giới thiệu AI - Lịch sử và Kh...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

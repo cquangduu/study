@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 1: Hệ phương trình tuyến tính và Khử Gauss - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item active" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="03_AI_MATH_2_ROADMAP.html">📐 AI Math 2</a> / 
+                    Week 1: Hệ phương trình tuyến tính và Khử Gauss
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ai-mathematics-2-linear-algebra-tuần-1"><strong>📚 AI Mathematics 2 - Linear Algebra - Tuần 1</strong></a></li>
+  <li><a href="#hệ-phương-trình-tuyến-tính-và-khử-gauss">Hệ phương trình tuyến tính và Khử Gauss</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#-ai-mathematics-2-linear-algebra-tuần-1-hệ-phương-trình-tuyến-tính-và-gaussian-elimination"><strong>👩‍🏫 AI Mathematics 2 - Linear Algebra: Tuần 1 - Hệ Phương Trình Tuyến Tính và Gaussian Elimination</strong></a></li>
+  <li><a href="#1-lý-thuyết-hệ-phương-trình-tuyến-tính-và-các-phép-biến-đổi-sơ-cấp-hàng-">1. Lý Thuyết: Hệ Phương Trình Tuyến Tính và Các Phép Biến Đổi Sơ Cấp Hàng 📚</a></li>
+    <li><a href="#11-hệ-phương-trình-tuyến-tính">1.1. Hệ Phương Trình Tuyến Tính</a></li>
+    <li><a href="#12-các-phép-biến-đổi-sơ-cấp-hàng-ero-elementary-row-operations">1.2. Các Phép Biến Đổi Sơ Cấp Hàng (ERO - Elementary Row Operations)</a></li>
+    <li><a href="#13-row-echelon-form-ref-và-reduced-row-echelon-form-rref">1.3. Row Echelon Form (REF) và Reduced Row Echelon Form (RREF)</a></li>
+    <li><a href="#14-gaussian-elimination-và-gauss-jordan-elimination">1.4. Gaussian Elimination và Gauss-Jordan Elimination</a></li>
+    <li><a href="#15-ranka-rankab-và-số-nghiệm">1.5. Rank(A), Rank([A|b]), và Số Nghiệm</a></li>
+    <li><a href="#16-free-variables-và-parametric-solution">1.6. Free Variables và Parametric Solution</a></li>
+    <li><a href="#17-homogeneous-systems-ax-0">1.7. Homogeneous Systems Ax = 0</a></li>
+    <li><a href="#18-existence-and-uniqueness-theorem">1.8. Existence and Uniqueness Theorem</a></li>
+  <li><a href="#2-ví-dụ-giải-chi-tiết-">2. Ví Dụ Giải Chi Tiết 📝</a></li>
+    <li><a href="#21-hệ-2x2-nghiệm-duy-nhất">2.1. Hệ 2x2 (Nghiệm Duy Nhất)</a></li>
+    <li><a href="#22-hệ-3x3-nghiệm-duy-nhất">2.2. Hệ 3x3 (Nghiệm Duy Nhất)</a></li>
+    <li><a href="#23-hệ-3x3-vô-số-nghiệm">2.3. Hệ 3x3 (Vô Số Nghiệm)</a></li>
+    <li><a href="#24-hệ-3x3-vô-nghiệm">2.4. Hệ 3x3 (Vô Nghiệm)</a></li>
+    <li><a href="#25-hệ-4x4-nghiệm-duy-nhất">2.5. Hệ 4x4 (Nghiệm Duy Nhất)</a></li>
+    <li><a href="#26-overdetermined-system-hệ-thừa-phương-trình">2.6. Overdetermined System (Hệ "Thừa" Phương Trình)</a></li>
+    <li><a href="#27-underdetermined-system-hệ-thiếu-phương-trình">2.7. Underdetermined System (Hệ "Thiếu" Phương Trình)</a></li>
+  <li><a href="#3-code-pythonnumpy-">3. Code Python/NumPy 🐍</a></li>
+    <li><a href="#31-gaussian-elimination-from-scratch">3.1. Gaussian Elimination from Scratch</a></li>
+<li><a href="#ví-dụ"><strong>Ví dụ</strong></a></li>
+    <li><a href="#32-sử-dụng-nplinalgsolve">3.2. Sử dụng `np.linalg.solve`</a></li>
+    <li><a href="#33-sử-dụng-nplinalgmatrix_rank">3.3. Sử dụng `np.linalg.matrix_rank`</a></li>
+    <li><a href="#34-visualization-of-solution-sets-2d3d">3.4. Visualization of Solution Sets (2D/3D)</a></li>
+<li><a href="#hệ-2x2-2x-y-5-x-y-1"><strong>Hệ 2x2: 2x + y = 5, x - y = 1</strong></a></li>
+<li><a href="#hệ-3x3-vô-số-nghiệm-x-y-z-3-x-2y-z-4"><strong>Hệ 3x3 (vô số nghiệm): x + y + z = 3, x + 2y + z = 4</strong></a></li>
+<li><a href="#tạo-lưới-giá-trị-x-y"><strong>Tạo lưới giá trị x, y</strong></a></li>
+<li><a href="#tính-giá-trị-z-từ-hai-phương-trình"><strong>Tính giá trị z từ hai phương trình</strong></a></li>
+<li><a href="#vẽ-hai-mặt-phẳng"><strong>Vẽ hai mặt phẳng</strong></a></li>
+  <li><a href="#4-bài-tập-">4. Bài Tập 🏋️‍♀️</a></li>
+  <li><a href="#5-connection-to-ai-linear-systems-in-machine-learning-">5. Connection to AI: Linear Systems in Machine Learning 🧠</a></li>
+  <li><a href="#6-mô-phỏng-môi-trường-làm-việc-thực-tế-">6. Mô Phỏng Môi Trường Làm Việc Thực Tế 🏢</a></li>
+    <li><a href="#61-ứng-dụng-linear-algebra-trong-aiml-thực-tế">6.1. Ứng Dụng Linear Algebra trong AI/ML Thực Tế</a></li>
+    <li><a href="#62-numpyscipy-workflow-cho-data-scientist">6.2. NumPy/SciPy Workflow cho Data Scientist</a></li>
+<li><a href="#tạo-ma-trận-ngẫu-nhiên"><strong>Tạo ma trận ngẫu nhiên</strong></a></li>
+<li><a href="#giải-hệ-phương-trình-tuyến-tính"><strong>Giải hệ phương trình tuyến tính</strong></a></li>
+<li><a href="#tính-ma-trận-nghịch-đảo"><strong>Tính ma trận nghịch đảo</strong></a></li>
+<li><a href="#tính-định-thức"><strong>Tính định thức</strong></a></li>
+<li><a href="#eigenvalues-và-eigenvectors"><strong>Eigenvalues và Eigenvectors</strong></a></li>
+    <li><a href="#63-visualization-matplotlibplotly-cho-trực-quan-hoá-toán-học">6.3. Visualization: Matplotlib/Plotly cho Trực Quan Hoá Toán Học</a></li>
+    <li><a href="#64-latex-writing-cho-báo-cáo-khoa-học">6.4. LaTeX Writing cho Báo Cáo Khoa Học</a></li>
+    <li><a href="#65-computational-thinking-từ-công-thức-algorithm-code">6.5. Computational Thinking: Từ Công Thức → Algorithm → Code</a></li>
+    <li><a href="#66-numerical-stability-và-floating-point-issues">6.6. Numerical Stability và Floating Point Issues</a></li>
+  <li><a href="#7-tài-liệu-hướng-dẫn-thực-hành-">7. Tài Liệu Hướng Dẫn Thực Hành 📋</a></li>
+    <li><a href="#71-bài-toán-thực-tế-từng-bước-formulate-solve-by-hand-verify-by-code">7.1. Bài Toán Thực Tế Từng Bước: Formulate → Solve by Hand → Verify by Code</a></li>
+    <li><a href="#72-geometric-intuition-cho-mỗi-concept">7.2. Geometric Intuition cho Mỗi Concept</a></li>
+    <li><a href="#73-connection-to-machine-learning-pca-regression-neural-networks">7.3. Connection to Machine Learning (PCA, Regression, Neural Networks)</a></li>
+    <li><a href="#74-matlab-vs-numpy-comparison">7.4. MATLAB vs NumPy Comparison</a></li>
+    <li><a href="#75-interview-questions-tech-companies">7.5. Interview Questions (Tech Companies)</a></li>
+  <li><a href="#8-dự-án-mini-">8. Dự Án Mini 🎯</a></li>
+    <li><a href="#81-image-processing-với-ma-trận">8.1. Image Processing với Ma Trận</a></li>
+    <li><a href="#82-data-compression-với-svd">8.2. Data Compression với SVD</a></li>
+    <li><a href="#83-recommender-system-cơ-bản">8.3. Recommender System Cơ Bản</a></li>
+  <li><a href="#9-từ-cơ-bản-đến-nâng-cao-">9. Từ Cơ Bản Đến Nâng Cao ⬆️</a></li>
+    <li><a href="#91-level-1-beginner">9.1. Level 1: Beginner</a></li>
+    <li><a href="#92-level-2-intermediate">9.2. Level 2: Intermediate</a></li>
+    <li><a href="#93-level-3-advanced">9.3. Level 3: Advanced</a></li>
+</ul>
+</div>
+
+            <h1 id="-ai-mathematics-2-linear-algebra-tuần-1">📚 AI Mathematics 2 - Linear Algebra - Tuần 1</h1>
+<h2 id="hệ-phương-trình-tuyến-tính-và-khử-gauss">Hệ phương trình tuyến tính và Khử Gauss</h2>
+<blockquote><strong>Môn:</strong> AI Mathematics 2 - Linear Algebra<br><strong>Giáo trình:</strong> 기초 선형대수학 - Hanbit Academy, 2021<br><strong>Tuần:</strong> 1<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>선형 연립방정식</td><td>System of Linear Equations</td><td>Hệ phương trình tuyến tính</td><td>seon-hyeong yeon-lib-bang-jeong-sik</td></tr>
+<tr><td>방정식</td><td>Equation</td><td>Phương trình</td><td>bang-jeong-sik</td></tr>
+<tr><td>변수</td><td>Variable</td><td>Biến số</td><td>byeon-su</td></tr>
+<tr><td>계수</td><td>Coefficient</td><td>Hệ số</td><td>gye-su</td></tr>
+<tr><td>상수</td><td>Constant</td><td>Hằng số</td><td>sang-su</td></tr>
+<tr><td>해</td><td>Solution</td><td>Nghiệm</td><td>hae</td></tr>
+<tr><td>가우스 소거법</td><td>Gaussian Elimination</td><td>Phép khử Gauss</td><td>ga-u-seu so-geo-beop</td></tr>
+<tr><td>행렬</td><td>Matrix</td><td>Ma trận</td><td>haeng-nyeol</td></tr>
+<tr><td>첨가 행렬</td><td>Augmented Matrix</td><td>Ma trận bổ sung</td><td>cheom-ga haeng-nyeol</td></tr>
+<tr><td>행 연산</td><td>Row Operation</td><td>Phép biến đổi hàng</td><td>haeng yeon-san</td></tr>
+<tr><td>행 사다리꼴</td><td>Row Echelon Form</td><td>Dạng bậc thang hàng</td><td>haeng sa-da-ri-kkol</td></tr>
+<tr><td>기약 행 사다리꼴</td><td>Reduced Row Echelon Form</td><td>Dạng bậc thang hàng rút gọn</td><td>gi-yak haeng sa-da-ri-kkol</td></tr>
+<tr><td>피벗</td><td>Pivot</td><td>Phần tử trụ</td><td>pi-beot</td></tr>
+<tr><td>피벗 위치</td><td>Pivot Position</td><td>Vị trí trụ</td><td>pi-beot wi-chi</td></tr>
+<tr><td>피벗 열</td><td>Pivot Column</td><td>Cột trụ</td><td>pi-beot yeol</td></tr>
+<tr><td>자유 변수</td><td>Free Variable</td><td>Biến tự do</td><td>ja-yu byeon-su</td></tr>
+<tr><td>기본 변수</td><td>Basic Variable</td><td>Biến cơ sở</td><td>gi-bon byeon-su</td></tr>
+<tr><td>유일한 해</td><td>Unique Solution</td><td>Nghiệm duy nhất</td><td>yu-il-han hae</td></tr>
+<tr><td>무수히 많은 해</td><td>Infinitely Many Solutions</td><td>Vô số nghiệm</td><td>mu-su-hi man-eun hae</td></tr>
+<tr><td>해가 없다</td><td>No Solution</td><td>Vô nghiệm</td><td>hae-ga eop-da</td></tr>
+<tr><td>자명한 해</td><td>Trivial Solution</td><td>Nghiệm tầm thường</td><td>ja-myeong-han hae</td></tr>
+<tr><td>비자명한 해</td><td>Non-trivial Solution</td><td>Nghiệm không tầm thường</td><td>bi-ja-myeong-han hae</td></tr>
+<tr><td>선형 결합</td><td>Linear Combination</td><td>Tổ hợp tuyến tính</td><td>seon-hyeong gyeol-hap</td></tr>
+<tr><td>벡터</td><td>Vector</td><td>Vector</td><td>bek-teo</td></tr>
+<tr><td>벡터 공간</td><td>Vector Space</td><td>Không gian vector</td><td>bek-teo gong-gan</td></tr>
+<tr><td>차원</td><td>Dimension</td><td>Chiều</td><td>cha-won</td></tr>
+<tr><td>기저</td><td>Basis</td><td>Cơ sở</td><td>gi-jeo</td></tr>
+<tr><td>span</td><td>Span</td><td>Bao tuyến tính</td><td>seu-paen</td></tr>
+<tr><td>선형 독립</td><td>Linear Independence</td><td>Độc lập tuyến tính</td><td>seon-hyeong dok-rip</td></tr>
+<tr><td>선형 종속</td><td>Linear Dependence</td><td>Phụ thuộc tuyến tính</td><td>seon-hyeong jong-sok</td></tr>
+<tr><td>일반적인</td><td>General</td><td>Tổng quát</td><td>il-ban-jeok-in</td></tr>
+<tr><td>예를 들어</td><td>For example</td><td>Ví dụ</td><td>ye-reul deul-eo</td></tr>
+<tr><td>따라서</td><td>Therefore</td><td>Do đó</td><td>tta-ra-seo</td></tr>
+<tr><td>증명</td><td>Proof</td><td>Chứng minh</td><td>jeung-myeong</td></tr>
+<tr><td>정의</td><td>Definition</td><td>Định nghĩa</td><td>jeong-ui</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>이 행렬을 기약 행 사다리꼴로 변환해 봅시다. → (Hãy biến đổi ma trận này về dạng bậc thang hàng rút gọn.)</li>
+<li>가우스 소거법을 사용하여 이 선형 연립방정식을 풀어봅시다. → (Hãy giải hệ phương trình tuyến tính này bằng phép khử Gauss.)</li>
+<li>피벗 위치를 찾으세요. → (Hãy tìm vị trí trụ.)</li>
+<li>자유 변수는 무엇입니까? → (Biến tự do là gì?)</li>
+<li>이 시스템은 유일한 해를 가집니다. → (Hệ này có nghiệm duy nhất.)</li>
+<li>해가 존재하지 않는 경우도 있습니다. → (Cũng có trường hợp không tồn tại nghiệm.)</li>
+<li>다음 행 연산을 수행하십시오. → (Hãy thực hiện phép biến đổi hàng sau.)</li>
+<li>이 벡터들은 선형 독립입니다. → (Các vector này độc lập tuyến tính.)</li>
+<li>이것이 기약 행 사다리꼴의 정의입니다. → (Đây là định nghĩa của dạng bậc thang hàng rút gọn.)</li>
+<li>이제 다음 주제로 넘어가겠습니다. → (Bây giờ chúng ta sẽ chuyển sang chủ đề tiếp theo.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 선형 연립방정식을 가우스 소거법으로 푸시오. → (Hãy giải hệ phương trình tuyến tính sau bằng phép khử Gauss.)</li>
+<li>다음 행렬의 기약 행 사다리꼴을 구하시오. → (Hãy tìm dạng bậc thang hàng rút gọn của ma trận sau.)</li>
+<li>다음 행렬에서 피벗 위치를 모두 찾으시오. → (Hãy tìm tất cả các vị trí trụ trong ma trận sau.)</li>
+<li>다음 선형 연립방정식의 해의 개수는? (a) 0개 (b) 1개 (c) 무한히 많음 (d) 알 수 없음 → (Số lượng nghiệm của hệ phương trình tuyến tính sau là? (a) 0 (b) 1 (c) Vô số (d) Không thể xác định))</li>
+<li>다음 벡터들이 선형 독립인지 선형 종속인지 판별하시오. → (Hãy xác định xem các vector sau độc lập tuyến tính hay phụ thuộc tuyến tính.)</li>
+<li>다음 중 기약 행 사다리꼴인 것은? (a) ... (b) ... (c) ... (d) ... → (Cái nào sau đây là dạng bậc thang hàng rút gọn? (a) ... (b) ... (c) ... (d) ... )</li>
+<li>자유 변수를 모두 구하시오. → (Hãy tìm tất cả các biến tự do.)</li>
+<li>다음 행렬의 랭크(rank)를 구하시오. → (Hãy tìm hạng của ma trận sau.)</li>
+<li>다음 명제가 참인지 거짓인지 판별하시오: "모든 선형 연립방정식은 해를 가진다." → (Hãy xác định xem mệnh đề sau đúng hay sai: "Mọi hệ phương trình tuyến tính đều có nghiệm.")</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li><strong>선형 연립방정식은 여러 개의 선형 방정식으로 구성됩니다. 각 방정식은 변수들의 선형 결합으로 표현됩니다.</strong> (Hệ phương trình tuyến tính bao gồm nhiều phương trình tuyến tính. Mỗi phương trình được biểu diễn bằng tổ hợp tuyến tính của các biến.)</li>
+<li><strong>가우스 소거법은 선형 연립방정식을 풀기 위한 기본적인 알고리즘입니다. 이 방법은 행 연산을 사용하여 행렬을 행 사다리꼴로 변환합니다.</strong> (Phép khử Gauss là một thuật toán cơ bản để giải hệ phương trình tuyến tính. Phương pháp này sử dụng các phép biến đổi hàng để biến đổi ma trận về dạng bậc thang hàng.)</li>
+<li><strong>기약 행 사다리꼴은 각 피벗이 1이고, 피벗 열의 다른 모든 원소가 0인 행 사다리꼴입니다. 이는 해를 쉽게 구할 수 있도록 해줍니다.</strong> (Dạng bậc thang hàng rút gọn là dạng bậc thang hàng mà mỗi phần tử trụ là 1 và tất cả các phần tử khác trong cột trụ là 0. Điều này giúp dễ dàng tìm ra nghiệm.)</li>
+<li><strong>자유 변수는 피벗 열에 해당하지 않는 변수입니다. 자유 변수의 값은 임의로 선택할 수 있으며, 이를 통해 무수히 많은 해를 얻을 수 있습니다.</strong> (Biến tự do là biến không tương ứng với cột trụ. Giá trị của biến tự do có thể được chọn tùy ý, và thông qua đó có thể thu được vô số nghiệm.)</li>
+<li><strong>만약 선형 연립방정식의 첨가 행렬을 기약 행 사다리꼴로 변환했을 때, 마지막 열에 피벗이 존재한다면, 해가 존재하지 않습니다.</strong> (Nếu khi biến đổi ma trận bổ sung của hệ phương trình tuyến tính về dạng bậc thang hàng rút gọn, mà cột cuối cùng có phần tử trụ, thì hệ vô nghiệm.)</li>
+</ol>
+<hr>
+<h1 id="-ai-mathematics-2-linear-algebra-tuần-1-hệ-phương-trình-tuyến-tính-và-gaussian-elimination">👩‍🏫 AI Mathematics 2 - Linear Algebra: Tuần 1 - Hệ Phương Trình Tuyến Tính và Gaussian Elimination</h1>
+<p>Chào mừng các bạn đến với tuần đầu tiên của môn AI Mathematics 2 - Linear Algebra! Trong tuần này, chúng ta sẽ khám phá một trong những nền tảng quan trọng nhất của đại số tuyến tính: <strong>Hệ phương trình tuyến tính và phương pháp Gaussian Elimination.</strong></p>
+<h2 id="1-lý-thuyết-hệ-phương-trình-tuyến-tính-và-các-phép-biến-đổi-sơ-cấp-hàng-">1. Lý Thuyết: Hệ Phương Trình Tuyến Tính và Các Phép Biến Đổi Sơ Cấp Hàng 📚</h2>
+<h3 id="11-hệ-phương-trình-tuyến-tính">1.1. Hệ Phương Trình Tuyến Tính</h3>
+<p>Một hệ phương trình tuyến tính là một tập hợp các phương trình tuyến tính có dạng:</p>
+<pre><code>a₁₁x₁ + a₁₂x₂ + ... + a₁ₙxₙ = b₁
+a₂₁x₁ + a₂₂x₂ + ... + a₂ₙxₙ = b₂
+...
+aₘ₁x₁ + aₘ₂x₂ + ... + aₘₙxₙ = bₘ</code></pre>
+<p>Trong đó:</p>
+<ul>
+<li><code>x₁, x₂, ..., xₙ</code> là các ẩn số.</li>
+<li><code>aᵢⱼ</code> là các hệ số (coefficients).</li>
+<li><code>bᵢ</code> là các hằng số (constants).</li>
+</ul>
+<p><strong>Dạng Ma Trận:</strong> Hệ phương trình trên có thể được biểu diễn dưới dạng ma trận:</p>
+<p><code>Ax = b</code></p>
+<p>Trong đó:</p>
+<ul>
+<li><code>A</code> là ma trận hệ số (coefficient matrix):</li>
+</ul>
+<pre><code>    A = [[a₁₁ a₁₂ ... a₁ₙ]
+         [a₂₁ a₂₂ ... a₂ₙ]
+         [... ... ... ...]
+         [aₘ₁ aₘ₂ ... aₘₙ]]</code></pre>
+<ul>
+<li><code>x</code> là vector ẩn số (variable vector):</li>
+</ul>
+<pre><code>    x = [[x₁]
+         [x₂]
+         [..]
+         [xₙ]]</code></pre>
+<ul>
+<li><code>b</code> là vector hằng số (constant vector):</li>
+</ul>
+<pre><code>    b = [[b₁]
+         [b₂]
+         [..]
+         [bₘ]]</code></pre>
+<p><strong>Augmented Matrix (Ma Trận Bổ Sung):</strong> Để giải hệ phương trình, ta thường sử dụng ma trận bổ sung, kết hợp ma trận hệ số <code>A</code> và vector hằng số <code>b</code>:</p>
+<p><code>[A|b]</code></p>
+<h3 id="12-các-phép-biến-đổi-sơ-cấp-hàng-ero-elementary-row-operations">1.2. Các Phép Biến Đổi Sơ Cấp Hàng (ERO - Elementary Row Operations)</h3>
+<p>Có ba phép biến đổi sơ cấp hàng:</p>
+<ol>
+<li><strong>Interchange (Hoán đổi):</strong> Đổi chỗ hai hàng bất kỳ trong ma trận.  Ký hiệu: <code>Rᵢ ↔ Rⱼ</code></li>
+<li><strong>Scaling (Nhân một hàng với một hằng số khác 0):</strong> Nhân một hàng với một số thực khác 0. Ký hiệu: <code>kRᵢ → Rᵢ</code> (với <code>k ≠ 0</code>)</li>
+<li><strong>Replacement (Cộng một bội số của một hàng vào hàng khác):</strong> Cộng một bội số của một hàng vào một hàng khác. Ký hiệu: <code>Rᵢ + kRⱼ → Rᵢ</code></li>
+</ol>
+<p><strong>Tầm quan trọng:</strong> Các phép biến đổi sơ cấp hàng không làm thay đổi tập nghiệm của hệ phương trình tuyến tính.  Chúng ta sử dụng chúng để đưa ma trận về dạng dễ giải hơn.</p>
+<h3 id="13-row-echelon-form-ref-và-reduced-row-echelon-form-rref">1.3. Row Echelon Form (REF) và Reduced Row Echelon Form (RREF)</h3>
+<ul>
+<li><strong>Row Echelon Form (REF - Dạng bậc thang hàng):</strong> Một ma trận ở dạng REF nếu thỏa mãn các điều kiện sau:</li>
+</ul>
+<ol>
+<li>Tất cả các hàng toàn số 0 (nếu có) đều nằm ở dưới cùng của ma trận.</li>
+<li>Phần tử khác 0 đầu tiên của mỗi hàng (từ trái sang phải), gọi là <em>leading entry</em> (phần tử dẫn đầu), nằm ở cột bên phải của phần tử dẫn đầu của hàng phía trên.</li>
+<li>Tất cả các phần tử phía dưới phần tử dẫn đầu đều bằng 0.</li>
+</ol>
+<ul>
+<li><strong>Reduced Row Echelon Form (RREF - Dạng bậc thang hàng rút gọn):</strong> Một ma trận ở dạng RREF nếu nó thỏa mãn tất cả các điều kiện của REF và thêm hai điều kiện sau:</li>
+</ul>
+<ol>
+<li>Phần tử dẫn đầu của mỗi hàng bằng 1.</li>
+<li>Tất cả các phần tử phía trên và phía dưới phần tử dẫn đầu đều bằng 0.</li>
+</ol>
+<p><strong>Ví dụ:</strong></p>
+<pre><code>REF:  [[1 2 3]       RREF: [[1 0 5]
+       [0 1 4]              [0 1 4]
+       [0 0 0]]              [0 0 0]]
+
+REF:  [[2 3 1]       RREF: [[1 0 0]
+       [0 0 5]              [0 1 0]
+       [0 0 0]]              [0 0 1]]</code></pre>
+<h3 id="14-gaussian-elimination-và-gauss-jordan-elimination">1.4. Gaussian Elimination và Gauss-Jordan Elimination</h3>
+<ul>
+<li><strong>Gaussian Elimination:</strong> Sử dụng các phép biến đổi sơ cấp hàng để đưa ma trận bổ sung <code>[A|b]</code> về dạng REF. Sau đó, sử dụng phép thế ngược (back-substitution) để tìm nghiệm.</li>
+<li><strong>Gauss-Jordan Elimination:</strong> Sử dụng các phép biến đổi sơ cấp hàng để đưa ma trận bổ sung <code>[A|b]</code> về dạng RREF. Nghiệm có thể được đọc trực tiếp từ ma trận RREF.</li>
+</ul>
+<h3 id="15-ranka-rankab-và-số-nghiệm">1.5. Rank(A), Rank([A|b]), và Số Nghiệm</h3>
+<ul>
+<li><strong>Rank(A):</strong> Hạng của ma trận <code>A</code> là số lượng hàng khác 0 trong dạng REF (hoặc RREF) của <code>A</code>. Nói cách khác, là số lượng phần tử dẫn đầu.</li>
+<li><strong>Rank([A|b]):</strong> Hạng của ma trận bổ sung <code>[A|b]</code>.</li>
+<li><strong>n:</strong> Số lượng ẩn số trong hệ phương trình (số cột của <code>A</code>).</li>
+</ul>
+<p><strong>Định lý về số nghiệm:</strong></p>
+<ul>
+<li>Nếu <code>Rank(A) &lt; Rank([A|b])</code>: Hệ phương trình vô nghiệm (inconsistent).</li>
+<li>Nếu <code>Rank(A) = Rank([A|b]) = n</code>: Hệ phương trình có nghiệm duy nhất.</li>
+<li>Nếu <code>Rank(A) = Rank([A|b]) &lt; n</code>: Hệ phương trình có vô số nghiệm.</li>
+</ul>
+<h3 id="16-free-variables-và-parametric-solution">1.6. Free Variables và Parametric Solution</h3>
+<p>Khi <code>Rank(A) = Rank([A|b]) &lt; n</code>, hệ phương trình có vô số nghiệm. Các biến số tương ứng với các cột không có phần tử dẫn đầu trong RREF được gọi là <strong>free variables</strong> (biến tự do). Các biến tự do có thể nhận bất kỳ giá trị nào, và các biến còn lại (basic variables) được biểu diễn theo các biến tự do. Nghiệm được biểu diễn dưới dạng <strong>parametric solution</strong> (nghiệm tham số).</p>
+<h3 id="17-homogeneous-systems-ax-0">1.7. Homogeneous Systems Ax = 0</h3>
+<p>Một hệ phương trình tuyến tính được gọi là <strong>homogeneous</strong> nếu vector hằng số <code>b</code> là vector không (zero vector): <code>Ax = 0</code>.</p>
+<ul>
+<li><strong>Trivial solution:</strong> Hệ homogeneous luôn có nghiệm tầm thường (trivial solution): <code>x = 0</code>.</li>
+<li><strong>Non-trivial solutions:</strong> Nếu <code>Rank(A) &lt; n</code>, hệ homogeneous có vô số nghiệm, bao gồm cả nghiệm không tầm thường.</li>
+</ul>
+<h3 id="18-existence-and-uniqueness-theorem">1.8. Existence and Uniqueness Theorem</h3>
+<ul>
+<li><strong>Existence:</strong> Hệ phương trình <code>Ax = b</code> có nghiệm khi và chỉ khi <code>b</code> là một tổ hợp tuyến tính của các cột của <code>A</code>. Điều này tương đương với <code>Rank(A) = Rank([A|b])</code>.</li>
+<li><strong>Uniqueness:</strong> Nếu hệ phương trình có nghiệm, nghiệm đó là duy nhất khi và chỉ khi các cột của <code>A</code> độc lập tuyến tính. Điều này tương đương với <code>Rank(A) = n</code>.</li>
+</ul>
+<h2 id="2-ví-dụ-giải-chi-tiết-">2. Ví Dụ Giải Chi Tiết 📝</h2>
+<p>Chúng ta sẽ xem xét một số ví dụ về giải hệ phương trình tuyến tính bằng Gaussian Elimination và Gauss-Jordan Elimination.</p>
+<h3 id="21-hệ-2x2-nghiệm-duy-nhất">2.1. Hệ 2x2 (Nghiệm Duy Nhất)</h3>
+<pre><code>2x + y = 5
+x - y = 1</code></pre>
+<p>Ma trận bổ sung:</p>
+<pre><code>[[2  1 | 5]
+ [1 -1 | 1]]</code></pre>
+<p>Thực hiện các phép biến đổi sơ cấp hàng:</p>
+<ol>
+<li><code>R₁ ↔ R₂</code>:</li>
+</ol>
+<pre><code>[[1 -1 | 1]
+ [2  1 | 5]]</code></pre>
+<ol>
+<li><code>R₂ - 2R₁ → R₂</code>:</li>
+</ol>
+<pre><code>[[1 -1 | 1]
+ [0  3 | 3]]</code></pre>
+<ol>
+<li><code>(1/3)R₂ → R₂</code>:</li>
+</ol>
+<pre><code>[[1 -1 | 1]
+ [0  1 | 1]]</code></pre>
+<ol>
+<li><code>R₁ + R₂ → R₁</code>:</li>
+</ol>
+<pre><code>[[1  0 | 2]
+ [0  1 | 1]]</code></pre>
+<p>Nghiệm: <code>x = 2, y = 1</code>.</p>
+<h3 id="22-hệ-3x3-nghiệm-duy-nhất">2.2. Hệ 3x3 (Nghiệm Duy Nhất)</h3>
+<pre><code>x + y + z = 6
+x - y + z = 2
+2x + y - z = 1</code></pre>
+<p>Ma trận bổ sung:</p>
+<pre><code>[[1  1  1 | 6]
+ [1 -1  1 | 2]
+ [2  1 -1 | 1]]</code></pre>
+<p>Thực hiện Gaussian Elimination và Gauss-Jordan Elimination để đưa về dạng RREF, ta được:</p>
+<pre><code>[[1 0 0 | 1]
+ [0 1 0 | 2]
+ [0 0 1 | 3]]</code></pre>
+<p>Nghiệm: <code>x = 1, y = 2, z = 3</code>.</p>
+<h3 id="23-hệ-3x3-vô-số-nghiệm">2.3. Hệ 3x3 (Vô Số Nghiệm)</h3>
+<pre><code>x + y + z = 3
+x + 2y + z = 4
+2x + 3y + 2z = 7</code></pre>
+<p>Ma trận bổ sung:</p>
+<pre><code>[[1 1 1 | 3]
+ [1 2 1 | 4]
+ [2 3 2 | 7]]</code></pre>
+<p>Sau khi thực hiện các phép biến đổi sơ cấp hàng, ta được:</p>
+<pre><code>[[1 0 1 | 2]
+ [0 1 0 | 1]
+ [0 0 0 | 0]]</code></pre>
+<p><code>Rank(A) = Rank([A|b]) = 2 &lt; n = 3</code>. Hệ có vô số nghiệm. <code>z</code> là biến tự do.</p>
+<p>Nghiệm: <code>x = 2 - z, y = 1, z = z</code>.  Hay <code>(2-z, 1, z)</code> với <code>z</code> là một số thực bất kỳ.</p>
+<h3 id="24-hệ-3x3-vô-nghiệm">2.4. Hệ 3x3 (Vô Nghiệm)</h3>
+<pre><code>x + y + z = 1
+x + y + z = 2
+2x + 2y + 2z = 4</code></pre>
+<p>Ma trận bổ sung:</p>
+<pre><code>[[1 1 1 | 1]
+ [1 1 1 | 2]
+ [2 2 2 | 4]]</code></pre>
+<p>Sau khi thực hiện các phép biến đổi sơ cấp hàng, ta được:</p>
+<pre><code>[[1 1 1 | 1]
+ [0 0 0 | 1]
+ [0 0 0 | 2]]</code></pre>
+<p><code>Rank(A) = 1</code>, <code>Rank([A|b]) = 2</code>. <code>Rank(A) &lt; Rank([A|b])</code>. Hệ vô nghiệm.</p>
+<h3 id="25-hệ-4x4-nghiệm-duy-nhất">2.5. Hệ 4x4 (Nghiệm Duy Nhất)</h3>
+<p>(Ví dụ tương tự như 3x3, chỉ cần tăng số biến và số phương trình)</p>
+<h3 id="26-overdetermined-system-hệ-thừa-phương-trình">2.6. Overdetermined System (Hệ "Thừa" Phương Trình)</h3>
+<p>Hệ có nhiều phương trình hơn số ẩn số (m > n). Có thể có nghiệm duy nhất, vô số nghiệm, hoặc vô nghiệm.</p>
+<h3 id="27-underdetermined-system-hệ-thiếu-phương-trình">2.7. Underdetermined System (Hệ "Thiếu" Phương Trình)</h3>
+<p>Hệ có ít phương trình hơn số ẩn số (m < n). Nếu có nghiệm, thường sẽ có vô số nghiệm.</p>
+<p>(Các ví dụ cụ thể khác tương tự, chỉ cần thay đổi hệ số và hằng số)</p>
+<h2 id="3-code-pythonnumpy-">3. Code Python/NumPy 🐍</h2>
+<h3 id="31-gaussian-elimination-from-scratch">3.1. Gaussian Elimination from Scratch</h3>
+<pre><code class="language-python">import numpy as np
+
+def gaussian_elimination(A, b):
+    &quot;&quot;&quot;Giải hệ phương trình tuyến tính Ax = b bằng Gaussian Elimination.&quot;&quot;&quot;
+    n = len(b)
+    Ab = np.concatenate((A, b.reshape(n, 1)), axis=1) # Tạo augmented matrix
+
+    for i in range(n):
+        # Tìm phần tử lớn nhất tuyệt đối trong cột i (pivot)
+        max_row = i
+        for j in range(i + 1, n):
+            if abs(Ab[j][i]) &gt; abs(Ab[max_row][i]):
+                max_row = j
+
+        # Hoán đổi hàng i và hàng có pivot lớn nhất
+        Ab[[i, max_row]] = Ab[[max_row, i]]
+
+        # Loại bỏ các phần tử phía dưới pivot
+        for j in range(i + 1, n):
+            factor = Ab[j][i] / Ab[i][i]
+            Ab[j] = Ab[j] - factor * Ab[i]
+
+    # Back-substitution
+    x = np.zeros(n)
+    for i in range(n - 1, -1, -1):
+        x[i] = Ab[i][n]
+        for j in range(i + 1, n):
+            x[i] = x[i] - Ab[i][j] * x[j]
+        x[i] = x[i] / Ab[i][i]
+
+    return x
+
+# Ví dụ
+A = np.array([[2, 1], [1, -1]], dtype=float)
+b = np.array([5, 1], dtype=float)
+
+x = gaussian_elimination(A, b)
+print(&quot;Nghiệm:&quot;, x)</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li>Hàm <code>gaussian_elimination(A, b)</code> nhận ma trận hệ số <code>A</code> và vector hằng số <code>b</code> làm đầu vào.</li>
+<li>Tạo ma trận bổ sung <code>Ab</code> bằng cách ghép <code>A</code> và <code>b</code>.</li>
+<li>Duyệt qua từng cột của ma trận <code>A</code> (từ 0 đến <code>n-1</code>).</li>
+<li>Tìm phần tử lớn nhất tuyệt đối trong cột hiện tại (pivot) để đảm bảo tính ổn định số (numerical stability).</li>
+<li>Hoán đổi hàng hiện tại với hàng chứa pivot lớn nhất.</li>
+<li>Loại bỏ các phần tử phía dưới pivot bằng cách trừ đi một bội số thích hợp của hàng chứa pivot.</li>
+<li>Sau khi đưa ma trận về dạng bậc thang, thực hiện phép thế ngược để tìm nghiệm.</li>
+</ol>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li><strong>Pivot Selection:</strong> Chọn pivot lớn nhất tuyệt đối giúp giảm thiểu sai số do làm tròn số (rounding errors).</li>
+<li><strong>Numerical Stability:</strong> Gaussian Elimination có thể không ổn định về mặt số học nếu các pivot quá nhỏ. Các kỹ thuật như pivot selection giúp cải thiện tính ổn định.</li>
+</ul>
+<h3 id="32-sử-dụng-nplinalgsolve">3.2. Sử dụng <code>np.linalg.solve</code></h3>
+<p>NumPy cung cấp hàm <code>np.linalg.solve</code> để giải hệ phương trình tuyến tính một cách dễ dàng và hiệu quả.</p>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[2, 1], [1, -1]])
+b = np.array([5, 1])
+
+x = np.linalg.solve(A, b)
+print(&quot;Nghiệm:&quot;, x)</code></pre>
+<h3 id="33-sử-dụng-nplinalgmatrix_rank">3.3. Sử dụng <code>np.linalg.matrix_rank</code></h3>
+<p>Để xác định số nghiệm của hệ phương trình, ta có thể sử dụng hàm <code>np.linalg.matrix_rank</code> để tính hạng của ma trận.</p>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[1, 1, 1], [1, 2, 1], [2, 3, 2]])
+b = np.array([3, 4, 7])
+Ab = np.concatenate((A, b.reshape(3, 1)), axis=1)
+
+rank_A = np.linalg.matrix_rank(A)
+rank_Ab = np.linalg.matrix_rank(Ab)
+n = A.shape[1]  # Số lượng ẩn số
+
+print(&quot;Rank(A):&quot;, rank_A)
+print(&quot;Rank([A|b]):&quot;, rank_Ab)
+print(&quot;Số ẩn số:&quot;, n)
+
+if rank_A &lt; rank_Ab:
+    print(&quot;Hệ vô nghiệm&quot;)
+elif rank_A == rank_Ab == n:
+    print(&quot;Hệ có nghiệm duy nhất&quot;)
+else:
+    print(&quot;Hệ có vô số nghiệm&quot;)</code></pre>
+<h3 id="34-visualization-of-solution-sets-2d3d">3.4. Visualization of Solution Sets (2D/3D)</h3>
+<p>Chúng ta có thể sử dụng <code>matplotlib</code> để trực quan hóa tập nghiệm của hệ phương trình tuyến tính.</p>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+# Hệ 2x2: 2x + y = 5, x - y = 1
+x = np.linspace(-2, 6, 100)
+y1 = 5 - 2*x
+y2 = x - 1
+
+plt.plot(x, y1, label=&#x27;2x + y = 5&#x27;)
+plt.plot(x, y2, label=&#x27;x - y = 1&#x27;)
+plt.xlabel(&#x27;x&#x27;)
+plt.ylabel(&#x27;y&#x27;)
+plt.title(&#x27;Giao điểm của hai đường thẳng&#x27;)
+plt.grid(True)
+plt.legend()
+plt.show()
+
+# Hệ 3x3 (vô số nghiệm): x + y + z = 3, x + 2y + z = 4
+from mpl_toolkits.mplot3d import Axes3D
+
+fig = plt.figure()
+ax = fig.add_subplot(111, projection=&#x27;3d&#x27;)
+
+# Tạo lưới giá trị x, y
+num = 100
+x = np.linspace(-5, 5, num)
+y = np.linspace(-5, 5, num)
+X, Y = np.meshgrid(x, y)
+
+# Tính giá trị z từ hai phương trình
+Z1 = 3 - X - Y
+Z2 = 4 - X - 2*Y
+
+# Vẽ hai mặt phẳng
+ax.plot_surface(X, Y, Z1, alpha=0.5, label=&#x27;x + y + z = 3&#x27;)
+ax.plot_surface(X, Y, Z2, alpha=0.5, label=&#x27;x + 2y + z = 4&#x27;)
+
+ax.set_xlabel(&#x27;X&#x27;)
+ax.set_ylabel(&#x27;Y&#x27;)
+ax.set_zlabel(&#x27;Z&#x27;)
+ax.legend()
+
+plt.show()</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li>Trong ví dụ 2D, chúng ta vẽ hai đường thẳng và tìm giao điểm của chúng, đây chính là nghiệm của hệ phương trình.</li>
+<li>Trong ví dụ 3D, chúng ta vẽ hai mặt phẳng và thấy rằng chúng giao nhau theo một đường thẳng. Mỗi điểm trên đường thẳng này là một nghiệm của hệ phương trình.</li>
+</ul>
+<h2 id="4-bài-tập-">4. Bài Tập 🏋️‍♀️</h2>
+<p>Giải các hệ phương trình tuyến tính sau bằng Gaussian Elimination hoặc Gauss-Jordan Elimination. Xác định số nghiệm (nếu có) và tìm nghiệm tổng quát (parametric solution) nếu có vô số nghiệm.</p>
+<ol>
+<li><code>x + y = 3, x - y = 1</code></li>
+<li><code>2x - y = 4, x + y = 5</code></li>
+<li><code>x + y + z = 6, x - y + z = 2, 2x + y - z = 1</code></li>
+<li><code>x + 2y + z = 1, 2x + y - z = 2, x - y - 2z = 1</code></li>
+<li><code>x + y + z = 3, x + 2y + z = 4, 2x + 3y + 2z = 7</code></li>
+<li><code>x + y + z = 1, x + y + z = 2, 2x + 2y + 2z = 4</code></li>
+<li><code>x + y = 1, 2x + 2y = 2</code></li>
+<li><code>x + y = 1, 2x + 2y = 3</code></li>
+<li><code>x + y + z + w = 4, x - y + z - w = 0, 2x + y - z + 2w = 3, x + 2y + z - w = 1</code></li>
+<li><code>x + y + z = 0, x - y + z = 0, 2x + y - z = 0</code> (Homogeneous system)</li>
+<li><code>x + y + z = 0, x - y + z = 0, 2x + 2y + 2z = 0</code> (Homogeneous system)</li>
+<li><code>x + y = 0, x - y = 0</code> (Homogeneous system)</li>
+<li><code>2x + y = 0, 4x + 2y = 0</code> (Homogeneous system)</li>
+<li><code>x + y + z = 1, x - y = 2</code></li>
+<li><code>x + 2y = 3, 2x + 4y = 6</code></li>
+<li><code>x + y + z = 1, x + y = 2</code></li>
+<li><code>x + y + z = 1, x + y + z = 1</code></li>
+<li><code>x - y + z = 1, 2x - 2y + 2z = 2</code></li>
+<li><code>x + y + z + w = 1, x - y + z - w = 2</code></li>
+<li><code>x + y + z + w = 0, x - y + z - w = 0</code> (Homogeneous system)</li>
+</ol>
+<p><strong>Ứng Dụng:</strong></p>
+<ul>
+<li><strong>Chemical Equation Balancing:</strong> Cân bằng phương trình hóa học bằng cách giải hệ phương trình tuyến tính.</li>
+<li><strong>Circuit Analysis:</strong> Phân tích mạch điện bằng cách sử dụng định luật Kirchhoff và giải hệ phương trình tuyến tính.</li>
+</ul>
+<h2 id="5-connection-to-ai-linear-systems-in-machine-learning-">5. Connection to AI: Linear Systems in Machine Learning 🧠</h2>
+<p>Hệ phương trình tuyến tính đóng vai trò quan trọng trong nhiều thuật toán Machine Learning.</p>
+<ul>
+<li><strong>Normal Equation (Phương trình chuẩn):</strong> Trong Linear Regression, normal equation được sử dụng để tìm tham số tối ưu mà không cần sử dụng Gradient Descent. Normal equation có dạng:</li>
+</ul>
+<p>    <code>θ = (XᵀX)⁻¹Xᵀy</code></p>
+<p>    Trong đó:</p>
+<ul>
+<li><code>θ</code> là vector tham số cần tìm.</li>
+<li><code>X</code> là ma trận dữ liệu đầu vào.</li>
+<li><code>y</code> là vector giá trị mục tiêu.</li>
+</ul>
+<p>    Việc giải normal equation thực chất là giải một hệ phương trình tuyến tính.</p>
+<ul>
+<li><strong>Principal Component Analysis (PCA):</strong> PCA sử dụng SVD (Singular Value Decomposition) để giảm số chiều dữ liệu. SVD liên quan đến việc giải hệ phương trình tuyến tính.</li>
+<li><strong>Neural Networks:</strong> Mặc dù Neural Networks không trực tiếp giải hệ phương trình tuyến tính, nhưng các phép toán cơ bản trong Neural Networks (như phép nhân ma trận, phép cộng vector) đều dựa trên đại số tuyến tính.</li>
+</ul>
+<h2 id="6-mô-phỏng-môi-trường-làm-việc-thực-tế-">6. Mô Phỏng Môi Trường Làm Việc Thực Tế 🏢</h2>
+<h3 id="61-ứng-dụng-linear-algebra-trong-aiml-thực-tế">6.1. Ứng Dụng Linear Algebra trong AI/ML Thực Tế</h3>
+<ul>
+<li><strong>Image Processing:</strong> Ma trận được sử dụng để biểu diễn ảnh. Các phép biến đổi ảnh (như xoay, co giãn, lọc ảnh) có thể được thực hiện bằng các phép toán ma trận.</li>
+<li><strong>Natural Language Processing (NLP):</strong> Word embeddings (ví dụ: Word2Vec, GloVe) biểu diễn từ ngữ dưới dạng vector. Các phép toán trên vector (như tính khoảng cách, tìm từ đồng nghĩa) được sử dụng để phân tích văn bản.</li>
+<li><strong>Recommender Systems:</strong> Ma trận được sử dụng để biểu diễn dữ liệu người dùng và sản phẩm. Các thuật toán như Matrix Factorization được sử dụng để dự đoán sở thích của người dùng.</li>
+</ul>
+<h3 id="62-numpyscipy-workflow-cho-data-scientist">6.2. NumPy/SciPy Workflow cho Data Scientist</h3>
+<pre><code class="language-python">import numpy as np
+import scipy.linalg as la
+
+# Tạo ma trận ngẫu nhiên
+A = np.random.rand(3, 3)
+b = np.random.rand(3)
+
+# Giải hệ phương trình tuyến tính
+x = la.solve(A, b)
+print(&quot;Nghiệm:&quot;, x)
+
+# Tính ma trận nghịch đảo
+A_inv = la.inv(A)
+print(&quot;Ma trận nghịch đảo:&quot;, A_inv)
+
+# Tính định thức
+det_A = la.det(A)
+print(&quot;Định thức:&quot;, det_A)
+
+# Eigenvalues và Eigenvectors
+eigenvalues, eigenvectors = la.eig(A)
+print(&quot;Eigenvalues:&quot;, eigenvalues)
+print(&quot;Eigenvectors:&quot;, eigenvectors)</code></pre>
+<h3 id="63-visualization-matplotlibplotly-cho-trực-quan-hoá-toán-học">6.3. Visualization: Matplotlib/Plotly cho Trực Quan Hoá Toán Học</h3>
+<p>(Xem ví dụ ở phần 3.4)</p>
+<h3 id="64-latex-writing-cho-báo-cáo-khoa-học">6.4. LaTeX Writing cho Báo Cáo Khoa Học</h3>
+<p>LaTeX là một ngôn ngữ đánh dấu được sử dụng rộng rãi trong các báo cáo khoa học và tài liệu toán học.</p>
+<p>Ví dụ:</p>
+<pre><code class="language-latex">\documentclass{article}
+\usepackage{amsmath}
+
+\begin{document}
+
+\title{Giải Hệ Phương Trình Tuyến Tính}
+\author{Your Name}
+\date{\today}
+
+\maketitle
+
+\section{Giới thiệu}
+Chúng ta sẽ giải hệ phương trình tuyến tính sau:
+\begin{align*}
+2x + y &amp;= 5 \\
+x - y &amp;= 1
+\end{align*}
+
+\section{Giải pháp}
+Sử dụng phương pháp Gaussian Elimination, ta có:
+\begin{align*}
+x &amp;= 2 \\
+y &amp;= 1
+\end{align*}
+
+\end{document}</code></pre>
+<h3 id="65-computational-thinking-từ-công-thức-algorithm-code">6.5. Computational Thinking: Từ Công Thức → Algorithm → Code</h3>
+<ol>
+<li><strong>Công thức:</strong> Xác định công thức toán học cần sử dụng (ví dụ: Gaussian Elimination).</li>
+<li><strong>Algorithm:</strong> Xây dựng thuật toán chi tiết để thực hiện công thức đó (ví dụ: các bước của Gaussian Elimination).</li>
+<li><strong>Code:</strong> Chuyển đổi thuật toán thành code (ví dụ: viết hàm <code>gaussian_elimination</code> bằng Python).</li>
+</ol>
+<h3 id="66-numerical-stability-và-floating-point-issues">6.6. Numerical Stability và Floating Point Issues</h3>
+<ul>
+<li><strong>Rounding Errors:</strong> Các phép tính số học trên máy tính thường không chính xác tuyệt đối do giới hạn về độ chính xác của số thực dấu phẩy động (floating-point numbers).</li>
+<li><strong>Condition Number:</strong> Condition number của một ma trận đo độ nhạy của nghiệm đối với các thay đổi nhỏ trong ma trận. Ma trận có condition number lớn được gọi là <em>ill-conditioned</em> và có thể dẫn đến kết quả không chính xác.</li>
+<li><strong>Mitigation Techniques:</strong> Sử dụng các kỹ thuật như pivot selection, scaling, và iterative refinement để giảm thiểu ảnh hưởng của rounding errors.</li>
+</ul>
+<h2 id="7-tài-liệu-hướng-dẫn-thực-hành-">7. Tài Liệu Hướng Dẫn Thực Hành 📋</h2>
+<h3 id="71-bài-toán-thực-tế-từng-bước-formulate-solve-by-hand-verify-by-code">7.1. Bài Toán Thực Tế Từng Bước: Formulate → Solve by Hand → Verify by Code</h3>
+<ol>
+<li><strong>Formulate:</strong> Xác định bài toán thực tế và biểu diễn nó dưới dạng một hệ phương trình tuyến tính.</li>
+<li><strong>Solve by Hand:</strong> Giải hệ phương trình bằng tay bằng Gaussian Elimination hoặc Gauss-Jordan Elimination.</li>
+<li><strong>Verify by Code:</strong> Viết code Python để giải hệ phương trình và so sánh kết quả với kết quả giải bằng tay.</li>
+</ol>
+<h3 id="72-geometric-intuition-cho-mỗi-concept">7.2. Geometric Intuition cho Mỗi Concept</h3>
+<ul>
+<li><strong>Hệ phương trình tuyến tính:</strong> Giao điểm của các đường thẳng (2D) hoặc mặt phẳng (3D).</li>
+<li><strong>Rank:</strong> Số chiều của không gian cột (column space) của ma trận.</li>
+<li><strong>Null Space:</strong> Tập hợp tất cả các vector <code>x</code> sao cho <code>Ax = 0</code>.</li>
+</ul>
+<h3 id="73-connection-to-machine-learning-pca-regression-neural-networks">7.3. Connection to Machine Learning (PCA, Regression, Neural Networks)</h3>
+<p>(Xem phần 5)</p>
+<h3 id="74-matlab-vs-numpy-comparison">7.4. MATLAB vs NumPy Comparison</h3>
+<p>(Bảng so sánh các hàm tương đương trong MATLAB và NumPy)</p>
+<table>
+<thead>
+<tr><th>MATLAB</th><th>NumPy</th><th>Mô tả</th></tr>
+</thead>
+<tbody>
+<tr><td><code>\</code></td><td><code>np.linalg.solve</code></td><td>Giải hệ phương trình tuyến tính <code>Ax = b</code></td></tr>
+<tr><td><code>inv(A)</code></td><td><code>np.linalg.inv</code></td><td>Tính ma trận nghịch đảo của <code>A</code></td></tr>
+<tr><td><code>det(A)</code></td><td><code>np.linalg.det</code></td><td>Tính định thức của <code>A</code></td></tr>
+<tr><td><code>rank(A)</code></td><td><code>np.linalg.matrix_rank</code></td><td>Tính hạng của <code>A</code></td></tr>
+<tr><td><code>eig(A)</code></td><td><code>np.linalg.eig</code></td><td>Tính eigenvalues và eigenvectors của <code>A</code></td></tr>
+<tr><td><code>svd(A)</code></td><td><code>np.linalg.svd</code></td><td>Singular Value Decomposition</td></tr>
+<tr><td><code>eye(n)</code></td><td><code>np.eye(n)</code></td><td>Tạo ma trận đơn vị kích thước <code>n x n</code></td></tr>
+<tr><td><code>zeros(m, n)</code></td><td><code>np.zeros((m, n))</code></td><td>Tạo ma trận toàn số 0 kích thước <code>m x n</code></td></tr>
+<tr><td><code>ones(m, n)</code></td><td><code>np.ones((m, n))</code></td><td>Tạo ma trận toàn số 1 kích thước <code>m x n</code></td></tr>
+</tbody>
+</table>
+<h3 id="75-interview-questions-tech-companies">7.5. Interview Questions (Tech Companies)</h3>
+<ul>
+<li>Mô tả Gaussian Elimination và Gauss-Jordan Elimination.</li>
+<li>Khi nào hệ phương trình tuyến tính có nghiệm duy nhất, vô số nghiệm, vô nghiệm?</li>
+<li>Ứng dụng của Linear Algebra trong Machine Learning là gì?</li>
+<li>Giải thích về Numerical Stability và Floating Point Issues.</li>
+</ul>
+<h2 id="8-dự-án-mini-">8. Dự Án Mini 🎯</h2>
+<h3 id="81-image-processing-với-ma-trận">8.1. Image Processing với Ma Trận</h3>
+<ul>
+<li>Đọc một ảnh màu vào ma trận NumPy.</li>
+<li>Thực hiện các phép biến đổi ảnh (ví dụ: tăng độ sáng, thay đổi độ tương phản) bằng các phép toán ma trận.</li>
+<li>Hiển thị ảnh đã được biến đổi.</li>
+</ul>
+<h3 id="82-data-compression-với-svd">8.2. Data Compression với SVD</h3>
+<ul>
+<li>Sử dụng SVD để giảm số chiều của một ma trận dữ liệu.</li>
+<li>Đánh giá hiệu quả của việc giảm số chiều bằng cách so sánh kích thước dữ liệu trước và sau khi nén.</li>
+</ul>
+<h3 id="83-recommender-system-cơ-bản">8.3. Recommender System Cơ Bản</h3>
+<ul>
+<li>Xây dựng một recommender system đơn giản bằng cách sử dụng Matrix Factorization.</li>
+<li>Dự đoán sở thích của người dùng dựa trên dữ liệu lịch sử.</li>
+</ul>
+<h2 id="9-từ-cơ-bản-đến-nâng-cao-">9. Từ Cơ Bản Đến Nâng Cao ⬆️</h2>
+<h3 id="91-level-1-beginner">9.1. Level 1: Beginner</h3>
+<ul>
+<li>Hiểu khái niệm về hệ phương trình tuyến tính, ma trận, các phép biến đổi sơ cấp hàng.</li>
+<li>Giải các bài tập cơ bản bằng tay bằng Gaussian Elimination và Gauss-Jordan Elimination.</li>
+<li>Sử dụng <code>np.linalg.solve</code> để giải hệ phương trình tuyến tính.</li>
+</ul>
+<h3 id="92-level-2-intermediate">9.2. Level 2: Intermediate</h3>
+<ul>
+<li>Chứng minh các tính chất của hệ phương trình tuyến tính, ma trận, rank.</li>
+<li>Giải các bài tập phức tạp hơn, bao gồm cả các hệ overdetermined và underdetermined.</li>
+<li>Code Gaussian Elimination từ scratch bằng NumPy.</li>
+</ul>
+<h3 id="93-level-3-advanced">9.3. Level 3: Advanced</h3>
+<ul>
+<li>Ứng dụng Linear Algebra vào các bài toán Machine Learning (PCA, regression, neural networks).</li>
+<li>Optimize computation để giải hệ phương trình tuyến tính lớn một cách hiệu quả.</li>
+<li>Nghiên cứu các vấn đề liên quan đến Numerical Stability và Floating Point Issues.</li>
+</ul>
+<p>Chúc các bạn học tốt! Hãy nhớ rằng, Linear Algebra là một môn học nền tảng quan trọng cho AI và Machine Learning. Việc nắm vững các khái niệm và kỹ năng trong môn học này sẽ giúp bạn tiến xa hơn trong lĩnh vực này.</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="03_AI_MATH_2_ROADMAP.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">AI Math 2 Roadmap</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week02_Phép_toán_Ma_trận.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 2: Phép toán Ma trận</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 3: IELTS Writing Task 1 - Mastery - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week03_IELTS_Writing_Task_1_-_Mastery.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item active" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="06_IELTS_ROADMAP.html">🇬🇧 IELTS</a> / 
+                    Week 3: IELTS Writing Task 1 - Mastery
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ielts-preparation-tuần-3"><strong>📚 IELTS Preparation - Tuần 3</strong></a></li>
+  <li><a href="#ielts-writing-task-1-mastery">IELTS Writing Task 1 - Mastery</a></li>
+<li><a href="#ielts-writing-task-1-complete-guide-tuần-3-"><strong>IELTS Writing Task 1 Complete Guide - Tuần 3 🚀</strong></a></li>
+  <li><a href="#1-tổng-quan-các-dạng-task-1-">1. Tổng quan các dạng Task 1 📊</a></li>
+  <li><a href="#2-cấu-trúc-bài-viết-task-1-">2. Cấu trúc bài viết Task 1 📝</a></li>
+  <li><a href="#3-từ-vựng-mô-tả-xu-hướng-120-expressions-">3. Từ vựng mô tả xu hướng (120+ expressions) 📈📉</a></li>
+    <li><a href="#31-verbs-động-từ">3.1. Verbs (Động từ)</a></li>
+    <li><a href="#32-adverbs-trạng-từ">3.2. Adverbs (Trạng từ)</a></li>
+    <li><a href="#33-nouns-danh-từ">3.3. Nouns (Danh từ)</a></li>
+    <li><a href="#34-approximation-xấp-xỉ">3.4. Approximation (Xấp xỉ)</a></li>
+    <li><a href="#35-comparisons-so-sánh">3.5. Comparisons (So sánh)</a></li>
+    <li><a href="#36-time-thời-gian">3.6. Time (Thời gian)</a></li>
+    <li><a href="#37-proportion-tỷ-lệ">3.7. Proportion (Tỷ lệ)</a></li>
+  <li><a href="#4-bài-mẫu-band-7-cho-mỗi-dạng-7-bài-mẫu-hoàn-chỉnh-với-annotation-">4. Bài mẫu Band 7+ cho mỗi dạng (7 bài mẫu hoàn chỉnh với annotation) ✍️</a></li>
+    <li><a href="#41-line-graph">4.1. Line Graph</a></li>
+    <li><a href="#42-bar-chart">4.2. Bar Chart</a></li>
+    <li><a href="#43-pie-chart">4.3. Pie Chart</a></li>
+    <li><a href="#44-table">4.4. Table</a></li>
+    <li><a href="#45-process-diagram">4.5. Process Diagram</a></li>
+    <li><a href="#46-map">4.6. Map</a></li>
+    <li><a href="#47-mixed-charts">4.7. Mixed Charts</a></li>
+  <li><a href="#5-common-mistakes-10-mistakes-và-cách-tránh-">5. Common mistakes (10 mistakes) và cách tránh 🚫</a></li>
+  <li><a href="#6-checklist-trước-khi-nộp-">6. Checklist trước khi nộp ✅</a></li>
+  <li><a href="#7-bài-tập-5-đề-outline-template-">7. Bài tập: 5 đề + outline template 📝</a></li>
+  <li><a href="#8-scoring-criteria-ta-cc-lr-gra-explained-for-task-1-">8. Scoring criteria: TA, CC, LR, GRA explained for Task 1 💯</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-thi-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG THI THỰC TẾ</a></li>
+    <li><a href="#mô-phỏng-quy-trình-thi-ielts">Mô phỏng quy trình thi IELTS</a></li>
+    <li><a href="#computer-based-vs-paper-based-ielts">Computer-based vs Paper-based IELTS</a></li>
+    <li><a href="#test-day-strategies-và-mental-preparation">Test-day strategies và mental preparation</a></li>
+    <li><a href="#scoring-simulation-self-assess-your-band">Scoring simulation: self-assess your band</a></li>
+    <li><a href="#real-exam-conditions-practice-timed-no-dictionary">Real exam conditions practice (timed, no dictionary)</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</a></li>
+    <li><a href="#answer-sheet-filling-practice">Answer sheet filling practice</a></li>
+    <li><a href="#time-management-templates-cho-mỗi-section">Time management templates cho mỗi section</a></li>
+    <li><a href="#time-management-templates-cho-mỗi-section">Time management templates cho mỗi section</a></li>
+    <li><a href="#vocabulary-expansion-exercises">Vocabulary expansion exercises</a></li>
+    <li><a href="#grammar-focus-drills">Grammar focus drills</a></li>
+    <li><a href="#common-mistakes-to-avoid">Common mistakes to avoid</a></li>
+    <li><a href="#model-answer-analysis">Model answer analysis</a></li>
+  <li><a href="#-kết-luận">🎯 KẾT LUẬN</a></li>
+</ul>
+</div>
+
+            <h1 id="-ielts-preparation-tuần-3">📚 IELTS Preparation - Tuần 3</h1>
+<h2 id="ielts-writing-task-1-mastery">IELTS Writing Task 1 - Mastery</h2>
+<blockquote><strong>Môn:</strong> IELTS Preparation<br><strong>Giáo trình:</strong> Cambridge IELTS 14-19<br><strong>Tuần:</strong> 3<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<p>Tuyệt vời! Dưới đây là giáo trình chi tiết cho tuần 3 môn IELTS Writing Task 1, được thiết kế để cung cấp cho học viên một sự chuẩn bị toàn diện, từ kiến thức cơ bản đến nâng cao, và mô phỏng môi trường thi thực tế.</p>
+<h1 id="ielts-writing-task-1-complete-guide-tuần-3-">IELTS Writing Task 1 Complete Guide - Tuần 3 🚀</h1>
+<h2 id="1-tổng-quan-các-dạng-task-1-">1. Tổng quan các dạng Task 1 📊</h2>
+<p>IELTS Writing Task 1 yêu cầu bạn mô tả và so sánh thông tin được trình bày dưới dạng đồ thị, biểu đồ, bản đồ hoặc quy trình. Dưới đây là danh sách đầy đủ các dạng bài và đặc điểm của chúng:</p>
+<ul>
+<li><strong>Line Graph (Đồ thị đường):</strong> Thể hiện sự thay đổi của một hoặc nhiều đối tượng theo thời gian.</li>
+<li><strong>Bar Chart (Biểu đồ cột):</strong> So sánh số liệu giữa các danh mục khác nhau.</li>
+<li><strong>Pie Chart (Biểu đồ tròn):</strong> Thể hiện tỷ lệ phần trăm của các thành phần trong một tổng thể.</li>
+<li><strong>Table (Bảng):</strong> Trình bày dữ liệu một cách chi tiết và có cấu trúc.</li>
+<li><strong>Process Diagram (Sơ đồ quy trình):</strong> Mô tả các bước trong một quy trình, ví dụ như sản xuất hoặc tự nhiên.</li>
+<li><strong>Map (Bản đồ):</strong> So sánh sự thay đổi của một địa điểm qua các thời kỳ khác nhau.</li>
+<li><strong>Mixed Charts (Kết hợp):</strong> Kết hợp hai hoặc nhiều dạng biểu đồ khác nhau.</li>
+</ul>
+<h2 id="2-cấu-trúc-bài-viết-task-1-">2. Cấu trúc bài viết Task 1 📝</h2>
+<p>Một bài viết Task 1 hiệu quả cần tuân theo cấu trúc sau:</p>
+<ul>
+<li><strong>Introduction (Giới thiệu):</strong> Paraphrase lại câu hỏi, tức là diễn đạt lại câu hỏi bằng từ ngữ của bạn.</li>
+<li><strong>Overview (Tổng quan):</strong> Nêu bật hai đặc điểm chính/xu hướng quan trọng nhất của biểu đồ/bảng/sơ đồ. Phần này KHÔNG nên chứa số liệu cụ thể.</li>
+<li><strong>Body Paragraph 1 (Thân bài 1):</strong> Mô tả chi tiết các đặc điểm/xu hướng đầu tiên. Sử dụng số liệu cụ thể để minh họa.</li>
+<li><strong>Body Paragraph 2 (Thân bài 2):</strong> Mô tả chi tiết các đặc điểm/xu hướng còn lại. Sử dụng số liệu cụ thể để minh họa.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p><strong>Câu hỏi:</strong> <em>The graph below shows the number of visitors to four museums in the city of London between 2010 and 2018.</em></p>
+<p><strong>Introduction (Paraphrase):</strong> <em>The line graph illustrates the fluctuations in the number of tourists visiting four London museums over a period of eight years, from 2010 to 2018.</em></p>
+<p><strong>Overview:</strong> <em>Overall, the British Museum consistently attracted the highest number of visitors, while the National Gallery experienced the most significant growth.  Furthermore, the Science Museum and the Natural History Museum had similar trends in visitor numbers.</em></p>
+<h2 id="3-từ-vựng-mô-tả-xu-hướng-120-expressions-">3. Từ vựng mô tả xu hướng (120+ expressions) 📈📉</h2>
+<p>Đây là phần quan trọng nhất để đạt điểm cao trong Task 1. Hãy học thuộc và luyện tập sử dụng linh hoạt các từ vựng sau:</p>
+<h3 id="31-verbs-động-từ">3.1. Verbs (Động từ)</h3>
+<ul>
+<li><strong>Tăng:</strong></li>
+<li>Increase</li>
+<li>Rise</li>
+<li>Grow</li>
+<li>Climb</li>
+<li>Surge (tăng mạnh)</li>
+<li>Soar (tăng vọt)</li>
+<li>Go up</li>
+<li>Jump</li>
+<li>Ascend</li>
+<li>Improve</li>
+<li><strong>Giảm:</strong></li>
+<li>Decrease</li>
+<li>Decline</li>
+<li>Drop</li>
+<li>Fall</li>
+<li>Plunge (giảm mạnh)</li>
+<li>Dip</li>
+<li>Go down</li>
+<li>Reduce</li>
+<li>Diminish</li>
+<li>Deteriorate</li>
+<li><strong>Ổn định:</strong></li>
+<li>Remain stable</li>
+<li>Level off</li>
+<li>Plateau (duy trì ở mức ổn định sau khi tăng/giảm)</li>
+<li>Stay constant</li>
+<li>Stabilize</li>
+<li>Remain unchanged</li>
+<li>Hold steady</li>
+<li>Maintain</li>
+<li>Consolidate</li>
+<li><strong>Dao động:</strong></li>
+<li>Fluctuate</li>
+<li>Vary</li>
+<li>Oscillate</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><em>The sales <strong>increased</strong> dramatically between January and March.</em></li>
+<li><em>The unemployment rate <strong>declined</strong> steadily over the past year.</em></li>
+<li><em>The price of oil <strong>fluctuated</strong> throughout the day.</em></li>
+</ul>
+<h3 id="32-adverbs-trạng-từ">3.2. Adverbs (Trạng từ)</h3>
+<ul>
+<li><strong>Mức độ lớn:</strong></li>
+<li>Dramatically</li>
+<li>Significantly</li>
+<li>Sharply</li>
+<li>Substantially</li>
+<li>Considerably</li>
+<li>Noticeably</li>
+<li>Steeply</li>
+<li>Markedly</li>
+<li><strong>Mức độ trung bình:</strong></li>
+<li>Gradually</li>
+<li>Moderately</li>
+<li>Reasonably</li>
+<li>Respectably</li>
+<li>Fairly</li>
+<li>Slightly</li>
+<li>Slowly</li>
+<li><strong>Mức độ nhỏ:</strong></li>
+<li>Slightly</li>
+<li>Marginally</li>
+<li>Minimally</li>
+<li>Imperceptibly</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><em>The population increased <strong>dramatically</strong>.</em></li>
+<li><em>The price of gold rose <strong>gradually</strong>.</em></li>
+<li><em>The number of students declined <strong>slightly</strong>.</em></li>
+</ul>
+<h3 id="33-nouns-danh-từ">3.3. Nouns (Danh từ)</h3>
+<ul>
+<li><strong>Tăng:</strong></li>
+<li>A sharp increase</li>
+<li>A gradual rise</li>
+<li>A significant growth</li>
+<li>A steep climb</li>
+<li>A surge</li>
+<li>A boom</li>
+<li><strong>Giảm:</strong></li>
+<li>A gradual decline</li>
+<li>A sharp decrease</li>
+<li>A significant drop</li>
+<li>A steep fall</li>
+<li>A plunge</li>
+<li>A slump</li>
+<li><strong>Ổn định:</strong></li>
+<li>Stability</li>
+<li>A plateau</li>
+<li>A constant level</li>
+<li><strong>Dao động:</strong></li>
+<li>A fluctuation</li>
+<li>A variation</li>
+<li>An oscillation</li>
+<li><strong>Điểm cao nhất/thấp nhất:</strong></li>
+<li>A peak (đỉnh)</li>
+<li>A trough (đáy)</li>
+<li>The highest point</li>
+<li>The lowest point</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><em>There was <strong>a sharp increase</strong> in sales during the summer months.</em></li>
+<li><em>The company experienced <strong>a gradual decline</strong> in profits.</em></li>
+<li><em>The stock market reached <strong>a peak</strong> in March.</em></li>
+</ul>
+<h3 id="34-approximation-xấp-xỉ">3.4. Approximation (Xấp xỉ)</h3>
+<ul>
+<li>Approximately</li>
+<li>Roughly</li>
+<li>Around</li>
+<li>Just under/over</li>
+<li>Nearly</li>
+<li>Close to</li>
+<li>In the region of</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><em>The population was <strong>approximately</strong> 5 million.</em></li>
+<li><em>The cost was <strong>roughly</strong> $100.</em></li>
+<li><em>The number of students was <strong>just over</strong> 200.</em></li>
+</ul>
+<h3 id="35-comparisons-so-sánh">3.5. Comparisons (So sánh)</h3>
+<ul>
+<li>While</li>
+<li>Whereas</li>
+<li>Compared to</li>
+<li>In contrast</li>
+<li>As opposed to</li>
+<li>Conversely</li>
+<li>On the other hand</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><em>The number of male students increased, <strong>while</strong> the number of female students decreased.</em></li>
+<li><em>The sales in Europe were high, <strong>whereas</strong> the sales in Asia were low.</em></li>
+<li><strong><em>Compared to</strong> last year, the profits have doubled.</em></li>
+</ul>
+<h3 id="36-time-thời-gian">3.6. Time (Thời gian)</h3>
+<ul>
+<li>Over the period</li>
+<li>Between X and Y</li>
+<li>From X to Y</li>
+<li>During</li>
+<li>In</li>
+<li>Throughout</li>
+<li>In the first/second half of the period</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><em> <strong>Over the period</strong> from 2010 to 2020, the population increased significantly.</em></li>
+<li><em> <strong>Between</strong> 2015 <strong>and</strong> 2020, the sales doubled.</em></li>
+<li><em> <strong>During</strong> the summer months, the tourism industry boomed.</em></li>
+</ul>
+<h3 id="37-proportion-tỷ-lệ">3.7. Proportion (Tỷ lệ)</h3>
+<ul>
+<li>Account for</li>
+<li>Make up</li>
+<li>Represent</li>
+<li>Constitute</li>
+<li>Comprise</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><em>Exports <strong>accounted for</strong> 70% of the company's revenue.</em></li>
+<li><em>Females <strong>make up</strong> 60% of the student population.</em></li>
+<li><em>Renewable energy sources <strong>represent</strong> a small percentage of the total energy consumption.</em></li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<p>Điền vào chỗ trống với từ/cụm từ phù hợp nhất:</p>
+<ol>
+<li>The price of oil ________ sharply in March. (increase/increased)</li>
+<li>________ 2010 and 2020, the population grew significantly. (Between/During)</li>
+<li>Exports ________ 80% of the country's income. (account/accounts)</li>
+<li>The number of visitors ________ slightly last year. (decrease/decreased)</li>
+<li>________ the number of students increased, the number of teachers remained stable. (While/Whereas)</li>
+</ol>
+<h2 id="4-bài-mẫu-band-7-cho-mỗi-dạng-7-bài-mẫu-hoàn-chỉnh-với-annotation-">4. Bài mẫu Band 7+ cho mỗi dạng (7 bài mẫu hoàn chỉnh với annotation) ✍️</h2>
+<p>Dưới đây là các bài mẫu cho từng dạng Task 1, kèm theo chú thích để bạn hiểu rõ cách đạt điểm cao.</p>
+<h3 id="41-line-graph">4.1. Line Graph</h3>
+<p><strong>Câu hỏi:</strong> <em>The graph below shows the number of visitors to four museums in the city of London between 2010 and 2018.</em></p>
+<pre><code>[Đồ thị mô tả số lượng khách tham quan 4 bảo tàng ở London từ 2010 đến 2018]</code></pre>
+<p><strong>Bài mẫu:</strong></p>
+<pre><code class="language-markdown">The line graph illustrates the fluctuations in the number of tourists visiting four London museums over a period of eight years, from 2010 to 2018.  [Introduction - Paraphrase]
+
+Overall, the British Museum consistently attracted the highest number of visitors, while the National Gallery experienced the most significant growth.  Furthermore, the Science Museum and the Natural History Museum had similar trends in visitor numbers. [Overview - 2 key features]
+
+In 2010, the British Museum started with approximately 8 million visitors, which remained the highest figure among the four museums throughout the period.  The number fluctuated slightly, reaching a peak of nearly 9 million in 2015 before declining to around 8.5 million in 2018. [Body 1 - British Museum]
+
+The National Gallery, on the other hand, started with the lowest number of visitors at around 5 million in 2010. However, it experienced a steady increase over the years, surpassing the Science Museum and the Natural History Museum by 2018, with approximately 7.5 million visitors. [Body 2 - National Gallery]
+
+The Science Museum and the Natural History Museum showed similar trends. The Science Museum started at around 6 million visitors in 2010 and remained relatively stable until 2015, after which it experienced a slight decline to just over 6 million in 2018. The Natural History Museum also remained relatively stable, fluctuating between 5.5 and 6 million visitors throughout the period. [Body 3 - Science Museum &amp; Natural History Museum]</code></pre>
+<p><strong>Annotation:</strong></p>
+<ul>
+<li><strong>Introduction:</strong> Paraphrase câu hỏi bằng cách sử dụng từ đồng nghĩa (illustrates = shows, fluctuations = number of visitors, over a period of eight years = between 2010 and 2018).</li>
+<li><strong>Overview:</strong> Nêu bật hai đặc điểm chính: bảo tàng nào có lượng khách cao nhất và bảo tàng nào có sự tăng trưởng lớn nhất.</li>
+<li><strong>Body Paragraphs:</strong> Mô tả chi tiết số liệu của từng bảo tàng, sử dụng từ vựng mô tả xu hướng (fluctuated, reaching a peak, declining, steady increase, relatively stable).</li>
+<li><strong>Số liệu cụ thể:</strong>  Đưa ra số liệu cụ thể để minh họa cho các xu hướng.</li>
+<li><strong>Cấu trúc rõ ràng:</strong> Mỗi đoạn văn tập trung vào một hoặc hai bảo tàng, giúp bài viết dễ đọc và dễ hiểu.</li>
+</ul>
+<h3 id="42-bar-chart">4.2. Bar Chart</h3>
+<p><strong>Câu hỏi:</strong> <em>The chart below shows the main reasons for migration to the UK between 2000 and 2010.</em></p>
+<pre><code>[Biểu đồ cột mô tả lý do chính của việc di cư đến Anh từ 2000 đến 2010]</code></pre>
+<p><strong>Bài mẫu:</strong></p>
+<pre><code class="language-markdown">The bar chart compares the primary motivations behind immigration to the United Kingdom over an eleven-year period, from 2000 to 2010. [Introduction - Paraphrase]
+
+Overall, it is evident that the primary reason for migration to the UK was for definite jobs, followed by those seeking work. Education also played a significant role in attracting immigrants. [Overview - 2 key features]
+
+In 2000, definite jobs accounted for the largest proportion of immigrants, with approximately 180,000 individuals. This figure remained relatively stable over the period, with a slight increase to around 200,000 in 2010. [Body 1 - Definite Jobs]
+
+The number of people migrating to the UK in search of work also remained significant. In 2000, approximately 150,000 individuals migrated for this reason, and this number fluctuated slightly over the years, reaching a peak of around 170,000 in 2005 before declining to approximately 160,000 in 2010. [Body 2 - Seeking Work]
+
+Education was another important factor, with approximately 60,000 individuals migrating to the UK for educational purposes in 2000. This number increased gradually over the period, reaching approximately 80,000 in 2010. Other reasons, such as joining family or other unspecified reasons, accounted for a smaller proportion of immigrants. [Body 3 - Education &amp; Other Reasons]</code></pre>
+<h3 id="43-pie-chart">4.3. Pie Chart</h3>
+<p><strong>Câu hỏi:</strong> <em>The pie charts below show the main reasons for energy consumption in a typical Australian household in 1975 and 2015.</em></p>
+<pre><code>[Biểu đồ tròn mô tả lý do chính của việc tiêu thụ năng lượng trong một hộ gia đình Úc điển hình năm 1975 và 2015]</code></pre>
+<p><strong>Bài mẫu:</strong></p>
+<pre><code class="language-markdown">The pie charts illustrate the distribution of energy consumption across various categories in a typical Australian household in the years 1975 and 2015. [Introduction - Paraphrase]
+
+Overall, it is clear that heating and water heating were the dominant consumers of energy in both years. However, there were significant shifts in the proportion of energy used for other purposes. [Overview - 2 key features]
+
+In 1975, heating accounted for the largest proportion of energy consumption, representing 42% of the total. Water heating was the second largest consumer, accounting for 30%. Appliances, lighting, and cooling represented smaller proportions, at 15%, 8%, and 5% respectively. [Body 1 - 1975]
+
+By 2015, the proportion of energy used for heating had decreased to 36%, while water heating remained relatively stable at 30%. Appliances, however, saw a significant increase, accounting for 23% of total energy consumption. Lighting decreased to 8%, and cooling increased slightly to 3%. [Body 2 - 2015]
+
+In summary, while heating and water heating remained important energy consumers, the increasing reliance on appliances had a noticeable impact on energy consumption patterns in Australian households between 1975 and 2015. [Conclusion - Optional]</code></pre>
+<h3 id="44-table">4.4. Table</h3>
+<p><strong>Câu hỏi:</strong> <em>The table below gives information about changes in modes of travel in England between 1985 and 2000.</em></p>
+<pre><code>[Bảng cung cấp thông tin về sự thay đổi trong các phương tiện di chuyển ở Anh từ 1985 đến 2000]</code></pre>
+<p><strong>Bài mẫu:</strong></p>
+<pre><code class="language-markdown">The table provides data on the changes in the modes of transportation used in England over a fifteen-year period, from 1985 to 2000. [Introduction - Paraphrase]
+
+Overall, car usage was the most popular mode of transport throughout the period, and it experienced a notable increase. Conversely, the use of buses and trains saw a decline. [Overview - 2 key features]
+
+In 1985, cars were used for 48% of all journeys, making them the most popular mode of transport. This figure rose steadily to 53% by 2000. Buses were used for 13% of journeys in 1985, but this figure decreased to 10% by 2000. [Body 1 - Cars and Buses]
+
+Train usage also declined, from 9% in 1985 to 5% in 2000. Cycling and walking remained relatively stable, accounting for 4% and 26% of journeys in 1985, and 6% and 27% in 2000, respectively. Other modes of transport accounted for a small proportion of journeys in both years. [Body 2 - Trains, Cycling, Walking, Others]
+
+In conclusion, the shift towards car usage and the decline in public transport were the most significant trends in travel patterns in England between 1985 and 2000. [Conclusion - Optional]</code></pre>
+<h3 id="45-process-diagram">4.5. Process Diagram</h3>
+<p><strong>Câu hỏi:</strong> <em>The diagram below shows the process of how instant coffee is made.</em></p>
+<pre><code>[Sơ đồ mô tả quy trình sản xuất cà phê hòa tan]</code></pre>
+<p><strong>Bài mẫu:</strong></p>
+<pre><code class="language-markdown">The diagram illustrates the sequential steps involved in the production of instant coffee. [Introduction - Paraphrase]
+
+Overall, the process involves several stages, starting with the harvesting of coffee beans and culminating in the packaging of the final product.  It is a complex process that requires careful control at each stage. [Overview - 2 key features]
+
+The process begins with the harvesting of coffee beans, which are then sorted and cleaned. Next, the beans are roasted to develop their flavor and aroma. After roasting, the beans are ground into a coarse powder. [Body 1 - Initial Stages]
+
+The ground coffee is then brewed with hot water to extract the coffee essence. The resulting liquid is then filtered to remove any solid particles. The coffee extract is then concentrated through evaporation. [Body 2 - Extraction and Concentration]
+
+The concentrated coffee extract is then dried using one of two methods: spray drying or freeze-drying. In spray drying, the extract is sprayed into a hot air chamber, where the water evaporates, leaving behind coffee powder. In freeze-drying, the extract is frozen and then placed in a vacuum, where the ice sublimates, leaving behind coffee granules. [Body 3 - Drying Methods]
+
+Finally, the dried coffee powder or granules are packaged into jars or sachets, ready for distribution and consumption. [Body 4 - Packaging]</code></pre>
+<h3 id="46-map">4.6. Map</h3>
+<p><strong>Câu hỏi:</strong> <em>The maps below show the changes that have taken place in the village of Stokeford between 1930 and 2010.</em></p>
+<pre><code>[Bản đồ mô tả sự thay đổi ở làng Stokeford từ 1930 đến 2010]</code></pre>
+<p><strong>Bài mẫu:</strong></p>
+<pre><code class="language-markdown">The maps illustrate the transformations that occurred in the village of Stokeford over an eighty-year period, from 1930 to 2010. [Introduction - Paraphrase]
+
+Overall, the village experienced significant development, with the construction of new residential areas and infrastructure, while retaining some of its original features. The most noticeable change is the expansion of housing and the introduction of modern amenities. [Overview - 2 key features]
+
+In 1930, Stokeford was a small village with a limited number of houses clustered around the main road. There was a post office, a school, and a few shops. The area was largely surrounded by farmland. [Body 1 - 1930]
+
+By 2010, the village had expanded considerably. New residential areas had been built to the north and south of the original village. The school had been enlarged, and a new supermarket had been constructed. The farmland to the east had been replaced by an industrial estate. [Body 2 - 2010]
+
+The post office remained in its original location, but the number of shops had increased. A new road had been built to connect the village to the industrial estate. Overall, Stokeford had transformed from a small rural village into a more developed and modern settlement. [Body 3 - Comparison]</code></pre>
+<h3 id="47-mixed-charts">4.7. Mixed Charts</h3>
+<p><strong>Câu hỏi:</strong> <em>The graph and table below give information about employment rates and average earnings in Great Britain for different types of qualification in 2018.</em></p>
+<pre><code>[Biểu đồ và bảng cung cấp thông tin về tỷ lệ việc làm và thu nhập trung bình ở Anh cho các loại bằng cấp khác nhau năm 2018]</code></pre>
+<p><strong>Bài mẫu:</strong></p>
+<pre><code class="language-markdown">The graph and table provide data on employment rates and average weekly earnings in Great Britain in 2018, categorized by different levels of educational qualification. [Introduction - Paraphrase]
+
+Overall, it is evident that higher levels of qualification are associated with both higher employment rates and higher average earnings. Individuals with degrees had the highest employment rates and earned significantly more than those with lower qualifications. [Overview - 2 key features]
+
+According to the graph, individuals with degrees had the highest employment rate, at approximately 87%. This was followed by those with higher education qualifications (excluding degrees), with an employment rate of around 78%. Individuals with A levels and GCSEs had lower employment rates, at approximately 68% and 55% respectively. [Body 1 - Employment Rates]
+
+The table shows that individuals with degrees also had the highest average weekly earnings, at £600. Those with higher education qualifications (excluding degrees) earned an average of £450 per week. Individuals with A levels and GCSEs earned significantly less, at £350 and £250 per week respectively. [Body 2 - Average Earnings]
+
+In summary, the data clearly indicates a strong correlation between educational attainment and both employment prospects and earning potential in Great Britain in 2018. [Conclusion - Optional]</code></pre>
+<h2 id="5-common-mistakes-10-mistakes-và-cách-tránh-">5. Common mistakes (10 mistakes) và cách tránh 🚫</h2>
+<ol>
+<li><strong>Không paraphrase câu hỏi:</strong> Giữ nguyên câu hỏi sẽ bị trừ điểm.</li>
+</ol>
+<ul>
+<li><strong>Cách tránh:</strong> Sử dụng từ đồng nghĩa và cấu trúc câu khác để diễn đạt lại câu hỏi.</li>
+</ul>
+<ol>
+<li><strong>Không có overview:</strong> Overview là phần quan trọng để thể hiện bạn hiểu biểu đồ/bảng/sơ đồ.</li>
+</ol>
+<ul>
+<li><strong>Cách tránh:</strong> Luôn viết overview sau introduction, nêu bật 2 đặc điểm chính/xu hướng quan trọng nhất.</li>
+</ul>
+<ol>
+<li><strong>Mô tả tất cả dữ liệu:</strong> Không cần thiết phải mô tả mọi chi tiết nhỏ nhặt.</li>
+</ol>
+<ul>
+<li><strong>Cách tránh:</strong> Tập trung vào các xu hướng chính và số liệu quan trọng nhất.</li>
+</ul>
+<ol>
+<li><strong>Chỉ liệt kê số liệu mà không phân tích:</strong> Bài viết cần thể hiện sự phân tích và so sánh, không chỉ là liệt kê số liệu.</li>
+</ol>
+<ul>
+<li><strong>Cách tránh:</strong> Sử dụng các từ vựng so sánh (while, whereas, compared to) và mô tả xu hướng (increase, decrease, fluctuate) để phân tích dữ liệu.</li>
+</ul>
+<ol>
+<li><strong>Sử dụng sai thì:</strong> Cần chú ý đến thời gian được đề cập trong câu hỏi để sử dụng thì cho phù hợp.</li>
+</ol>
+<ul>
+<li><strong>Cách tránh:</strong> Xác định rõ thời gian (quá khứ, hiện tại, tương lai) và sử dụng thì tương ứng.</li>
+</ul>
+<ol>
+<li><strong>Lặp lại từ vựng:</strong> Sử dụng quá nhiều lần một từ sẽ làm bài viết trở nên nhàm chán.</li>
+</ol>
+<ul>
+<li><strong>Cách tránh:</strong> Học và sử dụng nhiều từ đồng nghĩa để thay thế.</li>
+</ul>
+<ol>
+<li><strong>Sai chính tả và ngữ pháp:</strong> Lỗi chính tả và ngữ pháp sẽ ảnh hưởng đến điểm số.</li>
+</ol>
+<ul>
+<li><strong>Cách tránh:</strong> Kiểm tra kỹ bài viết sau khi hoàn thành, sử dụng các công cụ kiểm tra chính tả và ngữ pháp.</li>
+</ul>
+<ol>
+<li><strong>Không đủ số từ:</strong> Bài viết cần đạt ít nhất 150 từ.</li>
+</ol>
+<ul>
+<li><strong>Cách tránh:</strong> Luyện tập viết thường xuyên để quen với việc viết đủ số từ trong thời gian quy định.</li>
+</ul>
+<ol>
+<li><strong>Viết lan man, không tập trung:</strong> Bài viết cần có cấu trúc rõ ràng và tập trung vào chủ đề chính.</li>
+</ol>
+<ul>
+<li><strong>Cách tránh:</strong> Lập dàn ý trước khi viết để đảm bảo bài viết có cấu trúc logic và tập trung.</li>
+</ul>
+<ol>
+<li><strong>Bỏ qua các đơn vị đo lường:</strong> Cần đề cập đến các đơn vị đo lường (%, $, kg, etc.) khi mô tả số liệu.</li>
+</ol>
+<ul>
+<li><strong>Cách tránh:</strong> Luôn kiểm tra xem có cần đề cập đến đơn vị đo lường khi mô tả số liệu hay không.</li>
+</ul>
+<h2 id="6-checklist-trước-khi-nộp-">6. Checklist trước khi nộp ✅</h2>
+<ul>
+<li>[ ] Đã paraphrase câu hỏi trong phần introduction.</li>
+<li>[ ] Đã viết overview nêu bật 2 đặc điểm chính/xu hướng quan trọng nhất.</li>
+<li>[ ] Đã chia bài viết thành các đoạn văn rõ ràng (introduction, overview, body paragraphs).</li>
+<li>[ ] Đã sử dụng từ vựng mô tả xu hướng và so sánh một cách linh hoạt.</li>
+<li>[ ] Đã đưa ra số liệu cụ thể để minh họa cho các xu hướng.</li>
+<li>[ ] Đã kiểm tra chính tả và ngữ pháp.</li>
+<li>[ ] Đã đảm bảo số từ đạt ít nhất 150 từ.</li>
+<li>[ ] Đã kiểm tra xem có cần đề cập đến đơn vị đo lường khi mô tả số liệu hay không.</li>
+<li>[ ] Đã kiểm tra xem thì của động từ có phù hợp với thời gian được đề cập trong câu hỏi hay không.</li>
+<li>[ ] Đã đọc lại toàn bộ bài viết để đảm bảo tính mạch lạc và logic.</li>
+</ul>
+<h2 id="7-bài-tập-5-đề-outline-template-">7. Bài tập: 5 đề + outline template 📝</h2>
+<p>Dưới đây là 5 đề luyện tập Task 1, kèm theo outline template để bạn có thể lập dàn ý trước khi viết.</p>
+<p><strong>Đề 1:</strong> <em>The graph below shows the proportion of the population aged 65 and over in the UK, France, Germany and Italy between 1950 and 2050.</em></p>
+<pre><code>[Đồ thị mô tả tỷ lệ dân số từ 65 tuổi trở lên ở Anh, Pháp, Đức và Ý từ 1950 đến 2050]</code></pre>
+<p><strong>Đề 2:</strong> <em>The bar chart shows the number of students studying different subjects at a particular university in 2010 and 2020.</em></p>
+<pre><code>[Biểu đồ cột mô tả số lượng sinh viên theo học các môn khác nhau tại một trường đại học cụ thể năm 2010 và 2020]</code></pre>
+<p><strong>Đề 3:</strong> <em>The pie charts show the percentage of different categories of household waste in 1990 and 2010.</em></p>
+<pre><code>[Biểu đồ tròn mô tả tỷ lệ phần trăm các loại rác thải sinh hoạt khác nhau năm 1990 và 2010]</code></pre>
+<p><strong>Đề 4:</strong> <em>The table below shows the number of overseas visitors to three different countries between 2000 and 2010.</em></p>
+<pre><code>[Bảng dưới đây cho thấy số lượng khách du lịch nước ngoài đến ba quốc gia khác nhau từ năm 2000 đến năm 2010]</code></pre>
+<p><strong>Đề 5:</strong> <em>The diagram below shows the process of recycling paper.</em></p>
+<pre><code>[Sơ đồ dưới đây cho thấy quy trình tái chế giấy]</code></pre>
+<p><strong>Outline Template:</strong></p>
+<ul>
+<li><strong>Introduction:</strong> Paraphrase the question.</li>
+<li><strong>Overview:</strong></li>
+<li>Key feature 1:</li>
+<li>Key feature 2:</li>
+<li><strong>Body Paragraph 1:</strong></li>
+<li>Main point:</li>
+<li>Supporting details (with figures):</li>
+<li><strong>Body Paragraph 2:</strong></li>
+<li>Main point:</li>
+<li>Supporting details (with figures):</li>
+</ul>
+<h2 id="8-scoring-criteria-ta-cc-lr-gra-explained-for-task-1-">8. Scoring criteria: TA, CC, LR, GRA explained for Task 1 💯</h2>
+<p>IELTS Writing Task 1 được đánh giá dựa trên 4 tiêu chí chính:</p>
+<ul>
+<li><strong>Task Achievement (TA):</strong> Khả năng hoàn thành yêu cầu của đề bài (mô tả và so sánh thông tin).</li>
+<li><strong>Coherence and Cohesion (CC):</strong> Tính mạch lạc và liên kết của bài viết (cấu trúc rõ ràng, sử dụng từ nối phù hợp).</li>
+<li><strong>Lexical Resource (LR):</strong> Vốn từ vựng (sử dụng từ vựng phong phú và chính xác).</li>
+<li><strong>Grammatical Range and Accuracy (GRA):</strong> Ngữ pháp (sử dụng cấu trúc ngữ pháp đa dạng và chính xác).</li>
+</ul>
+<p>Dưới đây là mô tả chi tiết về từng tiêu chí:</p>
+<p><strong>Task Achievement (TA):</strong></p>
+<ul>
+<li><strong>Band 7:</strong> Presents a clear overview of main trends, differences or stages. Adequately covers all requirements of the task. Presents a clear position throughout the response.</li>
+<li><strong>Band 6:</strong> Covers the requirements of the task. Presents a relevant overview. Main features are selected and presented.</li>
+<li><strong>Band 5:</strong> Generally addresses the task. An attempt to outline overall trends, differences or stages. May be unclear or undeveloped.</li>
+</ul>
+<p><strong>Coherence and Cohesion (CC):</strong></p>
+<ul>
+<li><strong>Band 7:</strong> Logically organises information and ideas; there is clear progression throughout the response. Uses a range of cohesive devices effectively, although some over-use may occur.</li>
+<li><strong>Band 6:</strong> Organises information and ideas coherently. Uses cohesive devices effectively, but cohesion may be repetitive, and/or refer to a limited range of devices.</li>
+<li><strong>Band 5:</strong> Presents information with some organisation but there may be a lack of overall progression. Makes inadequate, inaccurate or over-use of cohesive devices.</li>
+</ul>
+<p><strong>Lexical Resource (LR):</strong></p>
+<ul>
+<li><strong>Band 7:</strong> Uses a sufficient range of vocabulary to allow some flexibility and precision. Uses less common lexical items with some awareness of style and collocation. May produce occasional errors in word choice, spelling and/or word formation.</li>
+<li><strong>Band 6:</strong> Uses an adequate range of vocabulary for the task. Attempts to use less common vocabulary but with some inaccuracy. Makes some errors in spelling and/or word formation, but these do not impede communication.</li>
+<li><strong>Band 5:</strong> Uses a limited range of vocabulary, but this is minimally adequate for the task. May make noticeable errors in spelling and/or word formation that may cause some difficulty for the reader.</li>
+</ul>
+<p><strong>Grammatical Range and Accuracy (GRA):</strong></p>
+<ul>
+<li><strong>Band 7:</strong> Uses a range of complex structures with some flexibility. Frequently produces error-free sentences, though some grammatical errors may still be present.</li>
+<li><strong>Band 6:</strong> Uses a mix of simple and complex structures, but with limited flexibility. May make frequent grammatical errors and some 'faulty' structures.</li>
+<li><strong>Band 5:</strong> Uses only a limited range of structures. Attempts complex sentences but these tend to be less accurate than simple sentences.</li>
+</ul>
+<h2 id="-mô-phỏng-môi-trường-thi-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG THI THỰC TẾ</h2>
+<h3 id="mô-phỏng-quy-trình-thi-ielts">Mô phỏng quy trình thi IELTS</h3>
+<ol>
+<li><strong>Check-in:</strong> Đến địa điểm thi trước giờ quy định. Xuất trình giấy tờ tùy thân (CMND/Hộ chiếu) và thư xác nhận đăng ký thi.</li>
+<li><strong>Phòng thi:</strong> Ngồi đúng vị trí được chỉ định. Tắt tất cả các thiết bị điện tử (điện thoại, đồng hồ thông minh, etc.) và cất vào nơi quy định.</li>
+<li><strong>Timing:</strong></li>
+</ol>
+<ul>
+<li>Task 1: 20 phút</li>
+<li>Task 2: 40 phút</li>
+</ul>
+<h3 id="computer-based-vs-paper-based-ielts">Computer-based vs Paper-based IELTS</h3>
+<table>
+<thead>
+<tr><th>Tính năng</th><th>Computer-based IELTS</th><th>Paper-based IELTS</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Writing</strong></td><td>Soạn thảo trực tiếp trên máy tính, dễ dàng chỉnh sửa và đếm số từ tự động.</td><td>Viết tay trên giấy, cần cẩn thận để tránh sai sót và khó khăn trong việc đếm số từ.</td></tr>
+<tr><td><strong>Listening</strong></td><td>Nghe bằng headphone, chất lượng âm thanh tốt và có thể điều chỉnh âm lượng.</td><td>Nghe bằng loa, chất lượng âm thanh có thể bị ảnh hưởng bởi môi trường xung quanh.</td></tr>
+<tr><td><strong>Reading</strong></td><td>Đọc văn bản trên màn hình, dễ dàng tìm kiếm và đánh dấu thông tin.</td><td>Đọc văn bản trên giấy, cần lật trang và khó khăn hơn trong việc tìm kiếm thông tin.</td></tr>
+<tr><td><strong>Speaking</strong></td><td>Thi trực tiếp với giám khảo (tương tự như paper-based).</td><td>Thi trực tiếp với giám khảo.</td></tr>
+<tr><td><strong>Ưu điểm</strong></td><td>Tiết kiệm thời gian (dễ dàng chỉnh sửa), kết quả nhanh hơn, quen thuộc với người dùng máy tính.</td><td>Cảm giác quen thuộc với người không quen sử dụng máy tính, dễ dàng ghi chú trực tiếp lên đề thi.</td></tr>
+<tr><td><strong>Nhược điểm</strong></td><td>Có thể gặp vấn đề kỹ thuật, cần kỹ năng sử dụng máy tính tốt, không quen thuộc với người không quen sử dụng máy tính.</td><td>Khó khăn trong việc chỉnh sửa, tốn thời gian đếm số từ, kết quả chậm hơn.</td></tr>
+<tr><td><strong>Lời khuyên</strong></td><td>Luyện tập trên máy tính trước khi thi để làm quen với giao diện và các thao tác.</td><td>Luyện tập viết tay thường xuyên để cải thiện tốc độ và chữ viết.</td></tr>
+</tbody>
+</table>
+<h3 id="test-day-strategies-và-mental-preparation">Test-day strategies và mental preparation</h3>
+<ul>
+<li><strong>Chuẩn bị đầy đủ:</strong> Mang theo đầy đủ giấy tờ tùy thân, bút chì, tẩy (cho paper-based).</li>
+<li><strong>Ngủ đủ giấc:</strong> Đảm bảo ngủ đủ giấc đêm trước ngày thi để có tinh thần minh mẫn.</li>
+<li><strong>Ăn uống đầy đủ:</strong> Ăn sáng đầy đủ để có năng lượng cho buổi thi.</li>
+<li><strong>Giữ bình tĩnh:</strong> Hít thở sâu và giữ bình tĩnh trong suốt quá trình thi.</li>
+<li><strong>Quản lý thời gian:</strong> Chia thời gian hợp lý cho từng phần thi và tuân thủ thời gian quy định.</li>
+<li><strong>Đọc kỹ hướng dẫn:</strong> Đọc kỹ hướng dẫn trước khi bắt đầu mỗi phần thi.</li>
+<li><strong>Tập trung:</strong> Tập trung cao độ vào bài thi và tránh bị phân tâm bởi các yếu tố bên ngoài.</li>
+</ul>
+<h3 id="scoring-simulation-self-assess-your-band">Scoring simulation: self-assess your band</h3>
+<p>Sau khi hoàn thành bài viết, bạn có thể tự đánh giá band điểm của mình dựa trên các tiêu chí đã nêu ở trên. Hãy so sánh bài viết của bạn với các bài mẫu và xem xét xem bạn đã đáp ứng được các yêu cầu của từng band điểm hay chưa.</p>
+<p><strong>Ví dụ:</strong></p>
+<p>Nếu bài viết của bạn có overview rõ ràng, sử dụng từ vựng phong phú và chính xác, cấu trúc ngữ pháp đa dạng và chính xác, và không mắc nhiều lỗi, bạn có thể tự tin đánh giá mình đạt band 7 trở lên.</p>
+<h3 id="real-exam-conditions-practice-timed-no-dictionary">Real exam conditions practice (timed, no dictionary)</h3>
+<p>Để làm quen với áp lực thời gian và môi trường thi thực tế, hãy luyện tập viết Task 1 trong điều kiện thi thật:</p>
+<ul>
+<li>Đặt thời gian 20 phút.</li>
+<li>Không sử dụng từ điển hoặc bất kỳ tài liệu tham khảo nào.</li>
+<li>Tập trung cao độ và viết liên tục trong suốt thời gian quy định.</li>
+</ul>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</h2>
+<h3 id="answer-sheet-filling-practice">Answer sheet filling practice</h3>
+<p>Luyện tập điền thông tin vào answer sheet (đối với paper-based IELTS) để tránh sai sót trong ngày thi thật.</p>
+<h3 id="time-management-templates-cho-mỗi-section">Time management templates cho mỗi section</h3>
+<h3 id="time-management-templates-cho-mỗi-section">Time management templates cho mỗi section</h3>
+<p>Dưới đây là một số template quản lý thời gian bạn có thể tham khảo và điều chỉnh cho phù hợp với tốc độ viết của bản thân:</p>
+<p><strong>Template 1: Chi tiết</strong></p>
+<ul>
+<li><strong>Đọc đề và phân tích (2 phút):</strong> Xác định loại biểu đồ, các đặc điểm chính, xu hướng chung.</li>
+<li><strong>Lập dàn ý (2 phút):</strong> Quyết định cấu trúc bài viết (số đoạn, nội dung mỗi đoạn).</li>
+<li><strong>Viết Introduction (3 phút):</strong> Paraphrase câu hỏi và viết câu overview.</li>
+<li><strong>Viết Body Paragraph 1 (5 phút):</strong> Mô tả các đặc điểm chính và số liệu nổi bật.</li>
+<li><strong>Viết Body Paragraph 2 (5 phút):</strong> Mô tả các đặc điểm chính và số liệu nổi bật khác, so sánh và đối chiếu (nếu có).</li>
+<li><strong>Kiểm tra và chỉnh sửa (3 phút):</strong> Kiểm tra lỗi ngữ pháp, chính tả, từ vựng và cấu trúc câu.</li>
+</ul>
+<p><strong>Template 2: Tổng quan</strong></p>
+<ul>
+<li><strong>Phân tích đề và lập dàn ý (4 phút)</strong></li>
+<li><strong>Viết Introduction và Overview (5 phút)</strong></li>
+<li><strong>Viết Body Paragraph 1 (5 phút)</strong></li>
+<li><strong>Viết Body Paragraph 2 (4 phút)</strong></li>
+<li><strong>Kiểm tra (2 phút)</strong></li>
+</ul>
+<p><strong>Lưu ý:</strong> Đây chỉ là các template tham khảo. Bạn cần điều chỉnh thời gian cho từng phần dựa trên điểm mạnh và điểm yếu của mình. Hãy luyện tập thường xuyên để tìm ra template phù hợp nhất.</p>
+<h3 id="vocabulary-expansion-exercises">Vocabulary expansion exercises</h3>
+<ul>
+<li><strong>Synonym practice:</strong> Luyện tập sử dụng các từ đồng nghĩa để tránh lặp từ. Ví dụ: <em>increase</em> (rise, grow, climb, surge).</li>
+<li><strong>Collocation practice:</strong> Học các cụm từ thường đi chung với nhau. Ví dụ: <em>a significant increase, a sharp decline</em>.</li>
+<li><strong>Topic-specific vocabulary:</strong> Học các từ vựng liên quan đến các chủ đề thường gặp trong IELTS Writing Task 1 (ví dụ: economy, education, environment).</li>
+</ul>
+<h3 id="grammar-focus-drills">Grammar focus drills</h3>
+<ul>
+<li><strong>Sentence structure:</strong> Luyện tập viết các câu đơn, câu ghép, câu phức.</li>
+<li><strong>Tense usage:</strong> Nắm vững cách sử dụng các thì khác nhau để mô tả các xu hướng và thay đổi trong quá khứ, hiện tại và tương lai.</li>
+<li><strong>Passive voice:</strong> Sử dụng passive voice để nhấn mạnh đối tượng chịu tác động.</li>
+<li><strong>Comparative and superlative structures:</strong> Sử dụng cấu trúc so sánh và so sánh nhất để so sánh các số liệu và đặc điểm.</li>
+</ul>
+<h3 id="common-mistakes-to-avoid">Common mistakes to avoid</h3>
+<ul>
+<li><strong>Không có overview:</strong> Thiếu câu overview rõ ràng.</li>
+<li><strong>Chỉ liệt kê số liệu:</strong> Không phân tích và so sánh các số liệu.</li>
+<li><strong>Sử dụng sai thì:</strong> Sử dụng thì không phù hợp với thời gian được đề cập trong biểu đồ.</li>
+<li><strong>Lặp từ:</strong> Sử dụng quá nhiều từ giống nhau.</li>
+<li><strong>Sai ngữ pháp và chính tả:</strong> Mắc nhiều lỗi ngữ pháp và chính tả.</li>
+<li><strong>Không tuân thủ thời gian:</strong> Không hoàn thành bài viết trong thời gian quy định.</li>
+</ul>
+<h3 id="model-answer-analysis">Model answer analysis</h3>
+<p>Phân tích các bài mẫu band 8-9 để hiểu cách viết một bài Task 1 tốt. Chú ý đến cấu trúc, từ vựng, ngữ pháp và cách phân tích số liệu.</p>
+<h2 id="-kết-luận">🎯 KẾT LUẬN</h2>
+<p>Chúc mừng bạn đã hoàn thành tài liệu học tập chi tiết về IELTS Writing Task 1. Hy vọng rằng với những kiến thức và kỹ năng đã học, bạn sẽ tự tin và thành công trong kỳ thi IELTS. Hãy nhớ luyện tập thường xuyên và áp dụng các chiến lược đã học để cải thiện kỹ năng viết của bạn. Chúc bạn đạt được band điểm mong muốn!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week02_IELTS_Reading_Strategies.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 2: IELTS Reading Strategies</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 4: IELTS Writing Task 2 - Essay ...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 1: IELTS Overview và Listening Skills Foundation - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item active" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="06_IELTS_ROADMAP.html">🇬🇧 IELTS</a> / 
+                    Week 1: IELTS Overview và Listening Skills Foundation
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ielts-preparation-tuần-1"><strong>📚 IELTS Preparation - Tuần 1</strong></a></li>
+  <li><a href="#ielts-overview-và-listening-skills-foundation">IELTS Overview và Listening Skills Foundation</a></li>
+  <li><a href="#phần-1-ielts-format-tổng-quan-chi-tiết">PHẦN 1: IELTS FORMAT (Tổng quan chi tiết)</a></li>
+    <li><a href="#11-listening-3010-phút">1.1 Listening (30+10 phút)</a></li>
+    <li><a href="#12-reading-60-phút">1.2 Reading (60 phút)</a></li>
+    <li><a href="#13-writing-60-phút">1.3 Writing (60 phút)</a></li>
+    <li><a href="#14-speaking-11-14-phút">1.4 Speaking (11-14 phút)</a></li>
+    <li><a href="#15-scoring-system">1.5 Scoring System</a></li>
+  <li><a href="#phần-2-listening-skills-foundation-trọng-tâm">PHẦN 2: LISTENING SKILLS FOUNDATION (Trọng tâm)</a></li>
+    <li><a href="#21-kỹ-năng-prediction-dự-đoán">2.1 Kỹ năng Prediction (Dự đoán)</a></li>
+    <li><a href="#22-note-taking-strategies">2.2 Note-Taking Strategies</a></li>
+    <li><a href="#23-dealing-with-distractors-bẫy">2.3 Dealing with Distractors (Bẫy)</a></li>
+    <li><a href="#24-spelling-number-rules">2.4 Spelling & Number Rules</a></li>
+    <li><a href="#25-signpost-language-ngôn-ngữ-chỉ-dẫn">2.5 Signpost Language (Ngôn ngữ chỉ dẫn)</a></li>
+    <li><a href="#26-paraphrasing-awareness">2.6 Paraphrasing Awareness</a></li>
+  <li><a href="#phần-3-thực-hành-practice">PHẦN 3: THỰC HÀNH (Practice)</a></li>
+    <li><a href="#31-listening-practice-section-1-style">3.1 Listening Practice - Section 1 Style</a></li>
+    <li><a href="#32-listening-practice-section-2-style">3.2 Listening Practice - Section 2 Style</a></li>
+    <li><a href="#33-listening-practice-section-3-style">3.3 Listening Practice - Section 3 Style</a></li>
+    <li><a href="#34-listening-practice-section-4-style">3.4 Listening Practice - Section 4 Style</a></li>
+    <li><a href="#35-tips-cho-từng-section">3.5 Tips cho từng Section</a></li>
+    <li><a href="#36-common-traps-và-cách-tránh">3.6 Common Traps và Cách Tránh</a></li>
+  <li><a href="#phần-4-vocabulary-từ-vựng-học-thuật">PHẦN 4: VOCABULARY (Từ vựng học thuật)</a></li>
+  <li><a href="#41-academic-word-list-50-từ-quan-trọng-nhất-hoàn-chỉnh">4.1 Academic Word List - 50 từ quan trọng nhất (HOÀN CHỈNH)</a></li>
+  <li><a href="#42-topic-vocabulary-education-20-từ">4.2 Topic Vocabulary: Education (20 từ)</a></li>
+  <li><a href="#43-topic-vocabulary-technology-20-từ">4.3 Topic Vocabulary: Technology (20 từ)</a></li>
+  <li><a href="#phần-5-kế-hoạch-luyện-tập-tuần-1">PHẦN 5: KẾ HOẠCH LUYỆN TẬP TUẦN 1</a></li>
+    <li><a href="#51-daily-plan-7-ngày-chi-tiết-từng-ngày">5.1 Daily Plan (7 ngày) - Chi tiết TỪNG NGÀY</a></li>
+    <li><a href="#52-tài-nguyên-luyện-tập-miễn-phí">5.2 Tài nguyên luyện tập MIỄN PHÍ</a></li>
+    <li><a href="#53-self-assessment-checklist">5.3 Self-Assessment Checklist</a></li>
+</ul>
+</div>
+
+            <h1 id="-ielts-preparation-tuần-1">📚 IELTS Preparation - Tuần 1</h1>
+<h2 id="ielts-overview-và-listening-skills-foundation">IELTS Overview và Listening Skills Foundation</h2>
+<blockquote><strong>Môn:</strong> IELTS Preparation<br><strong>Giáo trình:</strong> Cambridge IELTS 14-19<br><strong>Tuần:</strong> 1<br><strong>Mục tiêu:</strong> Nắm vững format IELTS, xây dựng nền tảng Listening</blockquote>
+<hr>
+<p>Tuyệt vời! Đây là bài học IELTS Tuần 1 chi tiết, thực tế và có thể áp dụng ngay, đáp ứng tất cả các yêu cầu của bạn.</p>
+<h2 id="phần-1-ielts-format-tổng-quan-chi-tiết">PHẦN 1: IELTS FORMAT (Tổng quan chi tiết)</h2>
+<p>IELTS (International English Language Testing System) là bài kiểm tra đánh giá khả năng sử dụng tiếng Anh của bạn. Có hai loại: Academic (cho mục đích học tập) và General Training (cho mục đích định cư, làm việc).</p>
+<h3 id="11-listening-3010-phút">1.1 Listening (30+10 phút)</h3>
+<ul>
+<li><strong>Cấu trúc:</strong> 4 sections, mỗi section 10 câu hỏi (tổng 40 câu). Độ khó tăng dần.</li>
+<li>Section 1: Hội thoại giữa 2 người về chủ đề xã hội (ví dụ: đặt phòng khách sạn).</li>
+<li>Section 2: Độc thoại về chủ đề xã hội (ví dụ: giới thiệu về khu vui chơi).</li>
+<li>Section 3: Hội thoại giữa 2-4 người về chủ đề học thuật (ví dụ: thảo luận về bài tập).</li>
+<li>Section 4: Độc thoại về chủ đề học thuật (ví dụ: bài giảng đại học).</li>
+<li><strong>Số người nói:</strong> 1-4 người.</li>
+<li><strong>Thời gian:</strong> 30 phút nghe + 10 phút để chuyển đáp án sang answer sheet. ⏰</li>
+</ul>
+<p><strong>11 Question Types:</strong></p>
+<table>
+<thead>
+<tr><th>Question Type</th><th>Mô tả</th><th>Ví dụ</th><th>Chiến lược</th></tr>
+</thead>
+<tbody>
+<tr><td>Multiple Choice</td><td>Chọn đáp án đúng (A, B, C,...) hoặc nhiều đáp án đúng.</td><td>Câu hỏi: What is the main purpose of the presentation?  A. To introduce a new product.  B. To discuss market trends.  C. To train new employees.</td><td>Đọc câu hỏi và các lựa chọn trước. Gạch chân keywords. Loại trừ các đáp án sai. Tập trung vào ý chính.</td></tr>
+<tr><td>Matching</td><td>Nối các thông tin liên quan (ví dụ: tên người với công việc).</td><td>Danh sách A:  1. John  2. Mary  3. Peter Danh sách B:  A. Manager  B. Teacher  C. Doctor</td><td>Đọc kỹ cả hai danh sách. Tìm keywords. Gạch chân các thông tin liên quan. Nghe cẩn thận để tìm các từ đồng nghĩa.</td></tr>
+<tr><td>Map/Plan/Diagram</td><td>Điền tên địa điểm, đồ vật vào bản đồ, sơ đồ, hình vẽ.</td><td>(Hình ảnh bản đồ có các vị trí được đánh số)  Câu hỏi: Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer. 1. Reception: ____ 2. Library: ____</td><td>Xác định hướng (North, South, East, West). Nghe các từ chỉ vị trí (next to, opposite, behind). Chú ý đến spelling.</td></tr>
+<tr><td>Form/Note/Table/...</td><td>Điền thông tin vào biểu mẫu, ghi chú, bảng, sơ đồ, tóm tắt, câu.</td><td>Form: Name: ____ Address: ____ Phone number: ____</td><td>Đọc kỹ tiêu đề và các cột/hàng. Dự đoán loại từ cần điền. Chú ý đến word limit.</td></tr>
+<tr><td>Summary Completion</td><td>Hoàn thành đoạn tóm tắt.</td><td>The lecture focused on the impact of climate change on ____.  The speaker mentioned the importance of ____.</td><td>Đọc kỹ đoạn tóm tắt. Xác định ngữ cảnh. Dự đoán loại từ cần điền. Nghe để tìm thông tin chính.</td></tr>
+<tr><td>Sentence Completion</td><td>Hoàn thành câu.</td><td>The main problem is ____. The solution is ____.</td><td>Đọc kỹ câu. Xác định ngữ cảnh. Dự đoán loại từ cần điền. Nghe để tìm thông tin chính.</td></tr>
+<tr><td>Short-answer Questions</td><td>Trả lời câu hỏi ngắn gọn.</td><td>What is the name of the company? Where is the company located?</td><td>Đọc kỹ câu hỏi. Chú ý đến word limit. Nghe để tìm thông tin chính xác.</td></tr>
+<tr><td>Classification</td><td>Phân loại thông tin vào các nhóm khác nhau.</td><td>List of activities:  A. Indoor activities  B. Outdoor activities  (Nghe và phân loại các hoạt động vào A hoặc B)</td><td>Đọc kỹ các nhóm. Nghe để xác định đặc điểm của từng hoạt động.</td></tr>
+</tbody>
+</table>
+<p><strong>Ví dụ cụ thể (Multiple Choice):</strong></p>
+<p><strong>Audio:</strong> "Good morning, everyone. Today's lecture will focus on the history of the internet. We'll be looking at its origins, development, and its impact on modern society. While many believe the internet was created for military purposes, the truth is, it was initially designed to facilitate communication between researchers at different universities."</p>
+<p><strong>Question:</strong> What was the original purpose of the internet?</p>
+<p>A. For military operations B. To connect researchers C. To promote social media</p>
+<p><strong>Answer:</strong> B. To connect researchers. (Audio contradicts A and doesn't mention C)</p>
+<p><strong>Chiến lược làm bài:</strong></p>
+<ul>
+<li><strong>Trước khi nghe:</strong> Đọc kỹ hướng dẫn, gạch chân keywords trong câu hỏi và các lựa chọn. 📝</li>
+<li><strong>Trong khi nghe:</strong> Tập trung cao độ, ghi chú nhanh (note-taking). ✍️</li>
+<li><strong>Sau khi nghe:</strong> Kiểm tra lại đáp án, đảm bảo chính tả và ngữ pháp. ✅</li>
+</ul>
+<h3 id="12-reading-60-phút">1.2 Reading (60 phút)</h3>
+<ul>
+<li><strong>Cấu trúc:</strong> 3 passages, 40 câu hỏi. Độ khó tăng dần. 📖</li>
+<li><strong>Chủ đề:</strong> Academic (khoa học, lịch sử, xã hội...).</li>
+<li><strong>Thời gian:</strong> 60 phút cho cả bài (không có thời gian chuyển đáp án). ⏰</li>
+</ul>
+<p><strong>14 Question Types:</strong></p>
+<table>
+<thead>
+<tr><th>Question Type</th><th>Mô tả</th></tr>
+</thead>
+<tbody>
+<tr><td>True/False/Not Given</td><td>Xác định thông tin trong bài đúng, sai, hay không được đề cập.</td></tr>
+<tr><td>Yes/No/Not Given</td><td>Xác định ý kiến/quan điểm của tác giả đúng, sai, hay không được đề cập.</td></tr>
+<tr><td>Matching Headings</td><td>Nối tiêu đề phù hợp với đoạn văn.</td></tr>
+<tr><td>Matching Information</td><td>Nối thông tin với đoạn văn chứa thông tin đó.</td></tr>
+<tr><td>Matching Features</td><td>Nối các đặc điểm, tính năng với đối tượng.</td></tr>
+<tr><td>Matching Sentence Endings</td><td>Nối nửa đầu câu với nửa sau câu phù hợp.</td></tr>
+<tr><td>Multiple Choice</td><td>Chọn đáp án đúng (A, B, C,...) hoặc nhiều đáp án đúng.</td></tr>
+<tr><td>Sentence Completion</td><td>Hoàn thành câu.</td></tr>
+<tr><td>Summary Completion</td><td>Hoàn thành đoạn tóm tắt.</td></tr>
+<tr><td>Note Completion</td><td>Hoàn thành ghi chú.</td></tr>
+<tr><td>Table Completion</td><td>Hoàn thành bảng.</td></tr>
+<tr><td>Flow-chart Completion</td><td>Hoàn thành sơ đồ.</td></tr>
+<tr><td>Diagram Labeling</td><td>Điền tên các bộ phận vào hình vẽ.</td></tr>
+<tr><td>Short Answer Questions</td><td>Trả lời câu hỏi ngắn gọn.</td></tr>
+<tr><td>List Selection</td><td>Chọn các mục từ danh sách.</td></tr>
+</tbody>
+</table>
+<p><strong>Phân biệt True/False/Not Given vs Yes/No/Not Given:</strong></p>
+<ul>
+<li><strong>True/False/Not Given:</strong> Dựa vào <strong>facts</strong> (sự thật) trong bài.</li>
+<li>True: Thông tin trong câu hỏi <strong>hoàn toàn trùng khớp</strong> với thông tin trong bài.</li>
+<li>False: Thông tin trong câu hỏi <strong>mâu thuẫn</strong> với thông tin trong bài.</li>
+<li>Not Given: Thông tin trong câu hỏi <strong>không được đề cập</strong> trong bài, hoặc <strong>không thể suy luận</strong> từ thông tin trong bài.</li>
+<li><strong>Yes/No/Not Given:</strong> Dựa vào <strong>opinions/claims</strong> (ý kiến/quan điểm) của tác giả.</li>
+<li>Yes: Ý kiến/quan điểm trong câu hỏi <strong>hoàn toàn trùng khớp</strong> với ý kiến/quan điểm của tác giả trong bài.</li>
+<li>No: Ý kiến/quan điểm trong câu hỏi <strong>mâu thuẫn</strong> với ý kiến/quan điểm của tác giả trong bài.</li>
+<li>Not Given: Ý kiến/quan điểm trong câu hỏi <strong>không được đề cập</strong> trong bài, hoặc <strong>không thể suy luận</strong> từ ý kiến/quan điểm của tác giả trong bài.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p><strong>Passage:</strong> "The study found that regular exercise improves cardiovascular health. However, the researchers did not investigate the effects of diet on heart disease."</p>
+<p><strong>Câu hỏi 1:</strong> Regular exercise is beneficial for the heart. (True/False/Not Given) - <strong>True</strong> (Thông tin trùng khớp)</p>
+<p><strong>Câu hỏi 2:</strong> Diet has no impact on heart disease. (True/False/Not Given) - <strong>Not Given</strong> (Bài viết không khẳng định điều này, chỉ nói là không nghiên cứu)</p>
+<p><strong>Câu hỏi 3:</strong> The researchers believe that diet is more important than exercise for heart health. (Yes/No/Not Given) - <strong>Not Given</strong> (Không đề cập đến quan điểm này)</p>
+<p><strong>Time Management:</strong></p>
+<ul>
+<li>Passage 1: 15 phút</li>
+<li>Passage 2: 20 phút</li>
+<li>Passage 3: 25 phút</li>
+</ul>
+<p><strong>Lưu ý:</strong> Thời gian chỉ là gợi ý, bạn cần điều chỉnh phù hợp với tốc độ đọc và làm bài của mình.</p>
+<h3 id="13-writing-60-phút">1.3 Writing (60 phút)</h3>
+<ul>
+<li><strong>Task 1 (20 phút, 150 words):</strong> Mô tả và so sánh dữ liệu trong biểu đồ (graph, chart, table), hoặc mô tả quy trình (diagram, map, process).</li>
+<li><strong>Task 2 (40 phút, 250 words):</strong> Viết essay về một chủ đề cho trước. Các dạng essay: Opinion, Discussion, Advantage/Disadvantage, Cause/Solution, Two-part.</li>
+</ul>
+<p><strong>Band Descriptors:</strong></p>
+<table>
+<thead>
+<tr><th>Tiêu chí</th><th>Mô tả</th></tr>
+</thead>
+<tbody>
+<tr><td>Task Achievement</td><td>Hoàn thành yêu cầu của đề bài, đưa ra ý chính rõ ràng, có dẫn chứng.</td></tr>
+<tr><td>Coherence and Cohesion</td><td>Bố cục bài viết rõ ràng, mạch lạc, sử dụng liên kết câu tốt.</td></tr>
+<tr><td>Lexical Resource</td><td>Sử dụng từ vựng phong phú, chính xác, phù hợp với ngữ cảnh.</td></tr>
+<tr><td>Grammatical Range and Accuracy</td><td>Sử dụng ngữ pháp đa dạng, chính xác.</td></tr>
+</tbody>
+</table>
+<p><strong>Template cơ bản:</strong></p>
+<ul>
+<li><strong>Task 1:</strong></li>
+<li>Introduction: Paraphrase đề bài.</li>
+<li>Overview: Nêu xu hướng chung (overall trends).</li>
+<li>Body paragraphs: Mô tả chi tiết dữ liệu, so sánh các điểm nổi bật.</li>
+<li><strong>Task 2:</strong></li>
+<li>Introduction: Paraphrase đề bài, nêu ý kiến cá nhân (nếu là opinion essay).</li>
+<li>Body paragraphs: Phát triển ý chính, đưa ra ví dụ/giải thích.</li>
+<li>Conclusion: Tóm tắt ý chính, khẳng định lại ý kiến cá nhân.</li>
+</ul>
+<h3 id="14-speaking-11-14-phút">1.4 Speaking (11-14 phút)</h3>
+<ul>
+<li><strong>Part 1 (4-5 phút):</strong> Interview - Giới thiệu bản thân, trả lời câu hỏi về các chủ đề quen thuộc (ví dụ: công việc, học tập, gia đình, sở thích).</li>
+<li><strong>Part 2 (3-4 phút):</strong> Cue card - Nhận một cue card (thẻ gợi ý), có 1 phút chuẩn bị và 2 phút nói về chủ đề đó.</li>
+<li><strong>Part 3 (4-5 phút):</strong> Discussion - Thảo luận sâu hơn về các chủ đề liên quan đến Part 2. Câu hỏi thường trừu tượng hơn.</li>
+</ul>
+<p><strong>Band Descriptors:</strong></p>
+<table>
+<thead>
+<tr><th>Tiêu chí</th><th>Mô tả</th></tr>
+</thead>
+<tbody>
+<tr><td>Fluency and Coherence</td><td>Nói trôi chảy, mạch lạc, liên kết ý tốt.</td></tr>
+<tr><td>Lexical Resource</td><td>Sử dụng từ vựng phong phú, chính xác.</td></tr>
+<tr><td>Grammatical Range and Accuracy</td><td>Sử dụng ngữ pháp đa dạng, chính xác.</td></tr>
+<tr><td>Pronunciation</td><td>Phát âm rõ ràng, dễ hiểu.</td></tr>
+</tbody>
+</table>
+<h3 id="15-scoring-system">1.5 Scoring System</h3>
+<ul>
+<li>Band 0-9 (0: Không làm bài, 9: Expert user).</li>
+<li>Điểm overall là trung bình cộng của 4 kỹ năng, làm tròn 0.25 lên 0.5, 0.75 lên 1.</li>
+</ul>
+<p><strong>Bảng Band Descriptors (Tóm tắt):</strong></p>
+<table>
+<thead>
+<tr><th>Band</th><th>Mô tả</th></tr>
+</thead>
+<tbody>
+<tr><td>9</td><td>Sử dụng ngôn ngữ hoàn hảo, tự nhiên.</td></tr>
+<tr><td>8</td><td>Sử dụng ngôn ngữ rất tốt, chỉ mắc một vài lỗi nhỏ.</td></tr>
+<tr><td>7</td><td>Sử dụng ngôn ngữ tốt, có thể mắc lỗi nhưng không ảnh hưởng đến giao tiếp.</td></tr>
+<tr><td>6</td><td>Sử dụng ngôn ngữ ở mức chấp nhận được, có thể gặp khó khăn trong một số tình huống.</td></tr>
+<tr><td>5</td><td>Sử dụng ngôn ngữ ở mức cơ bản, thường xuyên mắc lỗi.</td></tr>
+<tr><td>4</td><td>Khả năng sử dụng ngôn ngữ hạn chế.</td></tr>
+<tr><td>3</td><td>Khả năng sử dụng ngôn ngữ rất hạn chế.</td></tr>
+<tr><td>2</td><td>Rất khó khăn trong việc giao tiếp.</td></tr>
+<tr><td>1</td><td>Hầu như không có khả năng sử dụng ngôn ngữ.</td></tr>
+<tr><td>0</td><td>Không làm bài.</td></tr>
+</tbody>
+</table>
+<p><strong>Ví dụ:</strong> L:7 R:6.5 W:6 S:6.5 -> Overall (7+6.5+6+6.5)/4 = 6.5</p>
+<p><strong>Điểm quy đổi:</strong></p>
+<ul>
+<li>Listening 30/40 -> Band 7</li>
+<li>Reading 30/40 -> Band 7</li>
+</ul>
+<h2 id="phần-2-listening-skills-foundation-trọng-tâm">PHẦN 2: LISTENING SKILLS FOUNDATION (Trọng tâm)</h2>
+<h3 id="21-kỹ-năng-prediction-dự-đoán">2.1 Kỹ năng Prediction (Dự đoán)</h3>
+<ul>
+<li><strong>Bước 1:</strong> Đọc câu hỏi trước khi nghe (30 giây).</li>
+<li><strong>Bước 2:</strong> Gạch chân keywords.</li>
+<li><strong>Bước 3:</strong> Đoán loại từ cần điền (noun? verb? number? name?).</li>
+<li><strong>Bước 4:</strong> Nghĩ synonyms/paraphrases có thể xuất hiện.</li>
+</ul>
+<p><strong>10 VÍ DỤ CỤ THỂ:</strong></p>
+<table>
+<thead>
+<tr><th>Câu hỏi</th><th>Keywords</th><th>Loại từ cần điền</th><th>Synonyms/Paraphrases possible</th></tr>
+</thead>
+<tbody>
+<tr><td>The student needs to improve his ____ skills.</td><td>improve, skills</td><td>noun</td><td>abilities, proficiency, competence</td></tr>
+<tr><td>The course starts on ____.</td><td>starts, on</td><td>date</td><td>begins, commences, date/day of the week</td></tr>
+<tr><td>The cost of the ticket is ____.</td><td>cost, ticket</td><td>number</td><td>price, fare, fee</td></tr>
+<tr><td>The name of the hotel is ____.</td><td>name, hotel</td><td>name</td><td>accommodation, lodging, inn</td></tr>
+<tr><td>The lecture will be held in room ____.</td><td>lecture, room</td><td>number</td><td>hall, classroom</td></tr>
+<tr><td>The student needs to meet with the ____.</td><td>meet, with</td><td>noun (person)</td><td>tutor, professor, advisor</td></tr>
+<tr><td>The main problem is a lack of ____.</td><td>problem, lack</td><td>noun</td><td>shortage, deficiency, absence</td></tr>
+<tr><td>The company's headquarters are located in ____.</td><td>headquarters, located</td><td>place</td><td>main office, situated, based</td></tr>
+<tr><td>The new project aims to reduce ____.</td><td>project, reduce</td><td>noun</td><td>decrease, lower, cut down on</td></tr>
+<tr><td>The speaker recommends visiting the ____ museum.</td><td>recommends, museum</td><td>noun (place)</td><td>suggests, art gallery, exhibition</td></tr>
+</tbody>
+</table>
+<h3 id="22-note-taking-strategies">2.2 Note-Taking Strategies</h3>
+<ul>
+<li><strong>Hệ thống viết tắt chuẩn:</strong></li>
+<li>w/ = with</li>
+<li>b/c = because</li>
+<li>-> = leads to</li>
+<li>tăng = ↑</li>
+<li>giảm = ↓</li>
+<li>etc. = et cetera (and so on)</li>
+<li>eg. = for example</li>
+<li>i.e. = that is to say</li>
+<li>approx. = approximately</li>
+<li>govt. = government</li>
+<li><strong>Cornell Method:</strong> Chia trang giấy thành 3 phần:</li>
+<li>Cues (cột bên trái): Viết keywords, câu hỏi.</li>
+<li>Notes (cột bên phải): Viết ghi chú chính.</li>
+<li>Summary (phần dưới): Tóm tắt nội dung sau khi nghe.</li>
+<li><strong>Cách ghi chú nhanh:</strong></li>
+<li>Viết keywords thay vì cả câu.</li>
+<li>Sử dụng viết tắt.</li>
+<li>Sử dụng sơ đồ, hình vẽ.</li>
+</ul>
+<p><strong>Luyện tập:</strong></p>
+<p><strong>Transcript:</strong> "So, today we're going to discuss the benefits of using renewable energy sources. First, let's talk about solar power. It's a clean and sustainable energy source, meaning it doesn't produce harmful emissions. However, the initial cost of installation can be quite high. Next, we'll move on to wind energy. Wind turbines can generate a lot of electricity, but they can also be noisy and visually unappealing."</p>
+<p><strong>Ghi chú:</strong></p>
+<ul>
+<li>Renewable energy: benefits</li>
+<li>Solar power: clean, sustain, no harm emiss. High init cost</li>
+<li>Wind energy: lot elect, noisy, unappealing</li>
+</ul>
+<h3 id="23-dealing-with-distractors-bẫy">2.3 Dealing with Distractors (Bẫy)</h3>
+<ul>
+<li><strong>Loại 1: Thay đổi thông tin</strong> (No, wait, I mean..., Actually...)</li>
+<li><strong>Loại 2: Thông tin nhiễu</strong> (đáp án sai xuất hiện trước đáp án đúng)</li>
+<li><strong>Loại 3: Từ đồng âm/gần âm</strong></li>
+</ul>
+<p><strong>Signal words:</strong> but, however, actually, in fact, I mean, sorry</p>
+<p><strong>5 VÍ DỤ CỤ THỂ:</strong></p>
+<table>
+<thead>
+<tr><th>Ví dụ</th><th>Transcript</th><th>Phân tích bẫy</th></tr>
+</thead>
+<tbody>
+<tr><td>Question: The museum is located on ____ Street.</td><td>"The museum used to be on Main Street, but it moved last year. It's now located on Oak Street, just off the main square."</td><td>Bẫy: Thay đổi thông tin. "Main Street" xuất hiện trước, nhưng đáp án đúng là "Oak Street".</td></tr>
+<tr><td>Question: The course costs ____.</td><td>"The course fee is normally $200, but because you're a student, you get a 20% discount. So, that brings the total down to $160."</td><td>Bẫy: Thông tin nhiễu. "$200" xuất hiện trước, nhưng đáp án đúng là "$160" sau khi đã áp dụng giảm giá.</td></tr>
+<tr><td>Question: The speaker is from ____.</td><td>"I'm originally from Spain, but I've been living in France for the past five years."</td><td>Bẫy: Thông tin nhiễu. "Spain" xuất hiện trước, nhưng thông tin quan trọng là nơi speaker đang sống hiện tại.</td></tr>
+<tr><td>Question: The meeting will be held on ____.</td><td>"The meeting was scheduled for Thursday, but due to unforeseen circumstances, we've had to reschedule it. It will now be held on Friday instead."</td><td>Bẫy: Thay đổi thông tin. "Thursday" xuất hiện trước, nhưng đáp án đúng là "Friday".</td></tr>
+<tr><td>Question: The company's main product is ____.</td><td>"We started out selling software, but we soon realized that there was a bigger market for hardware. So now our main product is definitely hardware."</td><td>Bẫy: Thay đổi thông tin. "Software" xuất hiện trước, nhưng đáp án đúng là "hardware" (main product hiện tại).</td></tr>
+</tbody>
+</table>
+<h3 id="24-spelling-number-rules">2.4 Spelling & Number Rules</h3>
+<ul>
+<li><strong>Từ thường viết sai:</strong> accommodation, necessary, environment, government, separate, receive, believe, committee, opportunity, beginning, experience, definitely, independent, knowledge, questionnaire.</li>
+<li><strong>Số:</strong></li>
+<li>thirteen vs thirty (nhấn trọng âm khác nhau)</li>
+<li>fifty vs fifteen</li>
+<li><strong>Ngày tháng:</strong></li>
+<li>13th March (the thirteenth of March)</li>
+<li>March 13th (March the thirteenth)</li>
+<li><strong>Địa chỉ:</strong> 42 Riverside Drive, postcode SW1A 2AA</li>
+<li><strong>Số điện thoại:</strong> 0421 776 890 (zero four two one, double seven six, eight nine zero)</li>
+<li><strong>Email:</strong> j.smith@gmail.com (j dot smith at gmail dot com, j underscore smith at gmail dot com, j hyphen smith at gmail dot com)</li>
+</ul>
+<p><strong>15 BÀI TẬP (tự đọc và điền):</strong></p>
+<ol>
+<li>Address: 14 _____ Road</li>
+<li>Date: _____ May</li>
+<li>Phone number: 020 _____ 897</li>
+<li>Email: a._____@yahoo.com</li>
+<li>Postcode: _____ 2AB</li>
+<li>Room number: _____</li>
+<li>Cost: $_____</li>
+<li>Time: _____ o'clock</li>
+<li>Building number: _____</li>
+<li>Floor: _____</li>
+<li>Date of birth: _____/_____/_____</li>
+<li>Number of participants: _____</li>
+<li>Weight: _____ kg</li>
+<li>Height: _____ cm</li>
+<li>Age: _____ years old</li>
+</ol>
+<h3 id="25-signpost-language-ngôn-ngữ-chỉ-dẫn">2.5 Signpost Language (Ngôn ngữ chỉ dẫn)</h3>
+<table>
+<thead>
+<tr><th>Chức năng</th><th>Phrases</th></tr>
+</thead>
+<tbody>
+<tr><td>Introducing</td><td>Today we are going to look at..., In this presentation, I'll be discussing..., I'd like to start by..., Let's begin with..., The purpose of this is to...</td></tr>
+<tr><td>Sequencing</td><td>First, Then, Next, After that, Finally, To begin with, Secondly, Subsequently, In the first place, In the second place, The first step is..., The second step is...</td></tr>
+<tr><td>Contrasting</td><td>However, On the other hand, Although, Despite, In spite of, Nevertheless, Even though, Conversely, In contrast, While, Whereas, But, Yet</td></tr>
+<tr><td>Adding</td><td>In addition, Furthermore, Moreover, Also, As well as, Besides, What's more, Not only... but also..., Similarly, Likewise</td></tr>
+<tr><td>Emphasizing</td><td>In fact, Actually, Indeed, Particularly, Especially, Significantly, Importantly, Above all, Notably</td></tr>
+<tr><td>Summarizing</td><td>In conclusion, To sum up, Overall, In summary, Briefly, To conclude, In short, Therefore, Thus, Hence, As a result</td></tr>
+<tr><td>Giving Examples</td><td>For example, For instance, To illustrate, Such as, A good example is..., As an example of this...</td></tr>
+</tbody>
+</table>
+<p><strong>Bảng tổng hợp 50 signpost phrases (tham khảo thêm trên mạng).</strong></p>
+<h3 id="26-paraphrasing-awareness">2.6 Paraphrasing Awareness</h3>
+<p><strong>Bảng 30 cặp paraphrase thường gặp:</strong></p>
+<table>
+<thead>
+<tr><th>Original Word/Phrase</th><th>Paraphrase</th></tr>
+</thead>
+<tbody>
+<tr><td>cheap</td><td>inexpensive, affordable</td></tr>
+<tr><td>buy</td><td>purchase</td></tr>
+<tr><td>help</td><td>assist, aid</td></tr>
+<tr><td>important</td><td>significant, crucial, vital</td></tr>
+<tr><td>problem</td><td>issue, challenge</td></tr>
+<tr><td>solution</td><td>remedy, answer</td></tr>
+<tr><td>good</td><td>positive, beneficial</td></tr>
+<tr><td>bad</td><td>negative, detrimental</td></tr>
+<tr><td>increase</td><td>rise, grow, expand</td></tr>
+<tr><td>decrease</td><td>fall, decline, reduce</td></tr>
+<tr><td>a lot of</td><td>many, numerous, a great deal of</td></tr>
+<tr><td>old</td><td>elderly, aged</td></tr>
+<tr><td>new</td><td>modern, recent</td></tr>
+<tr><td>easy</td><td>simple, straightforward</td></tr>
+<tr><td>difficult</td><td>challenging, complex</td></tr>
+<tr><td>happy</td><td>pleased, content</td></tr>
+<tr><td>sad</td><td>unhappy, sorrowful</td></tr>
+<tr><td>big</td><td>large, huge, enormous</td></tr>
+<tr><td>small</td><td>tiny, little, minute</td></tr>
+<tr><td>show</td><td>demonstrate, display</td></tr>
+<tr><td>explain</td><td>clarify, illustrate</td></tr>
+<tr><td>understand</td><td>comprehend, grasp</td></tr>
+<tr><td>think</td><td>believe, consider</td></tr>
+<tr><td>use</td><td>utilize, employ</td></tr>
+<tr><td>find</td><td>discover, locate</td></tr>
+<tr><td>give</td><td>provide, offer</td></tr>
+<tr><td>get</td><td>obtain, acquire</td></tr>
+<tr><td>make</td><td>create, produce</td></tr>
+<tr><td>look at</td><td>examine, investigate</td></tr>
+<tr><td>talk about</td><td>discuss, mention</td></tr>
+</tbody>
+</table>
+<p><strong>Cấu trúc paraphrase:</strong> active<->passive, noun<->verb form, synonym substitution</p>
+<p><strong>Bài tập:</strong></p>
+<p><strong>Câu gốc:</strong> The government should invest more money in education.</p>
+<p><strong>Paraphrase:</strong> Increased funding for education is needed from the state.</p>
+<h2 id="phần-3-thực-hành-practice">PHẦN 3: THỰC HÀNH (Practice)</h2>
+<p><strong>Lưu ý:</strong> Phần này cần audio đi kèm để thực hành hiệu quả. Bạn có thể tìm các bài test IELTS Listening trên mạng (Cambridge IELTS Practice Tests) và sử dụng transcript để làm bài tập dưới đây.</p>
+<h3 id="31-listening-practice-section-1-style">3.1 Listening Practice - Section 1 Style</h3>
+<p><strong>(10 câu Form Completion - tự đọc transcript và điền, transcript có chứa distractors)</strong></p>
+<p><strong>(Ví dụ Transcript):</strong></p>
+<p>"Hello, Good Morning. I'd like to register for an English course. Ah, good morning! I can help you with that. What's your name please? My full name is Anna Smith. S-M-I-T-H. Okay, and your address? It's 24 Green Street, Apartment 3. Just to confirm, that's 24, G-R-E-E-N Street, Apartment 3. Yes, that's right. And your phone number? It's 07700 900 123. Wait, sorry, I made a mistake, it's actually 07700 900 321..."</p>
+<p><strong>(Câu hỏi):</strong></p>
+<ol>
+<li>Name: Anna _____</li>
+<li>Address: 24 _____ Street, Apartment _____</li>
+<li>Phone Number: 07700 _____ _____</li>
+</ol>
+<p><strong>(Đáp án + Giải thích chi tiết):</strong> (Sau khi bạn tự làm)</p>
+<h3 id="32-listening-practice-section-2-style">3.2 Listening Practice - Section 2 Style</h3>
+<p><strong>(5 câu Multiple Choice, 5 câu Map Labelling - mô tả bằng text)</strong></p>
+<p><strong>(Ví dụ Map Labelling Prompt):</strong></p>
+<p>"You are here, at the entrance. The cafe is to your right. The toilets are directly ahead of you. The playground is past the toilets, on the left. The information center is next to the cafe..."</p>
+<p><strong>(Câu hỏi - Map Labelling):</strong> (Có hình bản đồ với các vị trí đánh số)</p>
+<ol>
+<li>Cafe</li>
+<li>Toilets</li>
+<li>Playground</li>
+<li>Information Center</li>
+</ol>
+<p><strong>(Đáp án + Giải thích):</strong> (Sau khi bạn tự làm)</p>
+<h3 id="33-listening-practice-section-3-style">3.3 Listening Practice - Section 3 Style</h3>
+<p><strong>(5 câu Matching, 5 câu Multiple Choice (2+ answers))</strong></p>
+<p><strong>(Ví dụ Matching):</strong></p>
+<p><strong>(List of Students: A. John, B. Mary, C. Peter)</strong></p>
+<p><strong>(List of Problems: 1. Time Management, 2. Lack of Resources, 3. Difficulty Understanding)</strong></p>
+<p><strong>(Đáp án + Giải thích):</strong> (Sau khi bạn tự làm)</p>
+<h3 id="34-listening-practice-section-4-style">3.4 Listening Practice - Section 4 Style</h3>
+<p><strong>(5 câu Summary Completion, 5 câu Sentence Completion)</strong></p>
+<p><strong>(Ví dụ Summary Completion Prompt):</strong></p>
+<p>"The lecture discussed the impact of technology on education. It highlighted the benefits of using technology to enhance learning and improve student engagement. However, it also addressed the potential drawbacks, such as the digital divide and the need for proper training..."</p>
+<p><strong>(Câu hỏi - Summary Completion):</strong></p>
+<p>"The lecture focused on the impact of _____ on education. It discussed the benefits of using technology to enhance _____ and improve student _____. However, it also addressed potential _____, such as the digital divide."</p>
+<p><strong>(Đáp án + Giải thích):</strong> (Sau khi bạn tự làm)</p>
+<h3 id="35-tips-cho-từng-section">3.5 Tips cho từng Section</h3>
+<ul>
+<li><strong>Section 1:</strong> Focus on spelling, numbers, dates.</li>
+<li><strong>Section 2:</strong> Follow directions, listen for location words.</li>
+<li><strong>Section 3:</strong> Distinguish between speakers, listen for opinions.</li>
+<li><strong>Section 4:</strong> Focus on academic vocabulary, note main ideas.</li>
+</ul>
+<h3 id="36-common-traps-và-cách-tránh">3.6 Common Traps và Cách Tránh</h3>
+<table>
+<thead>
+<tr><th>Trap</th><th>Ví dụ</th><th>Cách Tránh</th></tr>
+</thead>
+<tbody>
+<tr><td>Nghe được từ, context sai</td><td>Question: The park is open until ____.  Audio: "The park is open from 9am to 5pm, except on Mondays when it closes at 4pm." (Viết 5pm nhưng sai context vì câu hỏi không đề cập đến Monday)</td><td>Chú ý đến toàn bộ câu, không chỉ một từ.</td></tr>
+<tr><td>Đáp án thay đổi</td><td>Question: The price of the book is ____.  Audio: "The book costs $25. Wait, actually, it's on sale this week, so it's only $20." (Viết $25 nhưng đáp án đúng là $20)</td><td>Luôn lắng nghe đến cuối câu để đảm bảo không có thay đổi.</td></tr>
+<tr><td>Viết quá nhiều từ (word limit)</td><td>Question: The name of the company is ____. (Word limit: TWO WORDS)  Audio: "The name of the company is International Business Solutions." (Viết International Business Solutions nhưng sai vì quá 2 từ)</td><td>Đọc kỹ hướng dẫn và tuân thủ word limit.</td></tr>
+<tr><td>Sai chính tả</td><td>Question: The hotel has a ____.  Audio: "The hotel has a restaurant." (Viết "restarant" thay vì "restaurant")</td><td>Kiểm tra lại chính tả sau khi nghe. Học các từ thường gặp.</td></tr>
+<tr><td>Nghe số sai (13 vs 30)</td><td>Question: The number of students is ____.  Audio: "There are thirty students in the class." (Viết 13 thay vì 30)</td><td>Luyện tập nghe số, chú ý đến trọng âm.</td></tr>
+</tbody>
+</table>
+<h2 id="phần-4-vocabulary-từ-vựng-học-thuật">PHẦN 4: VOCABULARY (Từ vựng học thuật)</h2>
+<h2 id="41-academic-word-list-50-từ-quan-trọng-nhất-hoàn-chỉnh">4.1 Academic Word List - 50 từ quan trọng nhất (HOÀN CHỈNH)</h2>
+<ol>
+<li><strong>analyze</strong> /ˈæn.ə.laɪz/ (v): Phân tích</li>
+</ol>
+<ul>
+<li>Simple: We need to analyze the data.</li>
+<li>IELTS: The study analyzes the correlation between income inequality and social mobility.</li>
+<li>Collocations: analyze data, critically analyze, in-depth analysis</li>
+<li>Word Family: analysis (n), analytical (adj), analytically (adv)</li>
+</ul>
+<ol>
+<li><strong>approach</strong> /əˈproʊtʃ/ (n/v): Tiếp cận, phương pháp; tiếp cận</li>
+</ol>
+<ul>
+<li>Simple: What is your approach to this problem?</li>
+<li>IELTS: A multidisciplinary approach is required to address this complex issue.</li>
+<li>Collocations: take an approach, different approach, holistic approach</li>
+<li>Word Family: approachable (adj)</li>
+</ul>
+<ol>
+<li><strong>area</strong> /ˈeəriə/ (n): Khu vực, lĩnh vực</li>
+</ol>
+<ul>
+<li>Simple: This is a dangerous area.</li>
+<li>IELTS: The area of artificial intelligence is rapidly developing.</li>
+<li>Collocations: area of study, specific area, geographical area</li>
+</ul>
+<ol>
+<li><strong>assess</strong> /əˈses/ (v): Đánh giá</li>
+</ol>
+<ul>
+<li>Simple: The teacher will assess your work.</li>
+<li>IELTS: The government is assessing the impact of the new policy.</li>
+<li>Collocations: assess risk, critically assess, thoroughly assess</li>
+<li>Word Family: assessment (n), assessable (adj)</li>
+</ul>
+<ol>
+<li><strong>assume</strong> /əˈsjuːm/ (v): Giả định</li>
+</ol>
+<ul>
+<li>Simple: I assume you are telling the truth.</li>
+<li>IELTS: It is often assumed that economic growth leads to improved quality of life.</li>
+<li>Collocations: assume responsibility, safely assume, commonly assume</li>
+<li>Word Family: assumption (n)</li>
+</ul>
+<ol>
+<li><strong>authority</strong> /ɔːˈθɒr.ə.ti/ (n): Quyền lực, thẩm quyền, cơ quan</li>
+</ol>
+<ul>
+<li>Simple: He has the authority to make decisions.</li>
+<li>IELTS: The local authorities are responsible for maintaining public order.</li>
+<li>Collocations: legal authority, government authority, abuse of authority</li>
+<li>Word Family: authoritative (adj)</li>
+</ul>
+<ol>
+<li><strong>available</strong> /əˈveɪ.lə.bəl/ (adj): Có sẵn</li>
+</ol>
+<ul>
+<li>Simple: Tickets are available online.</li>
+<li>IELTS: The data is readily available from various sources.</li>
+<li>Collocations: readily available, widely available, freely available</li>
+</ul>
+<ol>
+<li><strong>benefit</strong> /ˈben.ɪ.fɪt/ (n/v): Lợi ích; mang lại lợi ích</li>
+</ol>
+<ul>
+<li>Simple: Exercise is good for your health.</li>
+<li>IELTS: The new policy is expected to benefit the economy.</li>
+<li>Collocations: mutual benefit, economic benefit, derive benefit from</li>
+<li>Word Family: beneficial (adj)</li>
+</ul>
+<ol>
+<li><strong>concept</strong> /ˈkɒn.sept/ (n): Khái niệm</li>
+</ol>
+<ul>
+<li>Simple: It's a difficult concept to understand.</li>
+<li>IELTS: The concept of sustainable development has gained increasing importance.</li>
+<li>Collocations: key concept, basic concept, abstract concept</li>
+</ul>
+<ol>
+<li><strong>consistent</strong> /kənˈsɪs.tənt/ (adj): Nhất quán</li>
+</ol>
+<ul>
+<li>Simple: His story is consistent with the facts.</li>
+<li>IELTS: The results of the study were consistent across different age groups.</li>
+<li>Collocations: consistent results, consistent performance, highly consistent</li>
+<li>Word Family: consistency (n), consistently (adv)</li>
+</ul>
+<ol>
+<li><strong>constitute</strong> /ˈkɒn.stɪ.tjuːt/ (v): Cấu thành, tạo thành</li>
+</ol>
+<ul>
+<li>Simple: Twelve months constitute a year.</li>
+<li>IELTS: Women constitute a significant proportion of the workforce.</li>
+<li>Collocations: constitute a threat, constitute a problem, constitute evidence</li>
+</ul>
+<ol>
+<li><strong>context</strong> /ˈkɒn.tekstst/ (n): Bối cảnh</li>
+</ol>
+<ul>
+<li>Simple: You need to understand the context.</li>
+<li>IELTS: The meaning of the word can only be understood in its context.</li>
+<li>Collocations: cultural context, political context, historical context</li>
+</ul>
+<ol>
+<li><strong>contract</strong> /ˈkɒn.trækt/ (n/v): Hợp đồng; ký hợp đồng</li>
+</ol>
+<ul>
+<li>Simple: I signed a contract.</li>
+<li>IELTS: The company has been contracted to build the new bridge.</li>
+<li>Collocations: sign a contract, breach of contract, employment contract</li>
+</ul>
+<ol>
+<li><strong>create</strong> /kriˈeɪt/ (v): Tạo ra</li>
+</ol>
+<ul>
+<li>Simple: God created the world.</li>
+<li>IELTS: The government is trying to create more jobs.</li>
+<li>Collocations: create opportunities, create awareness, create a positive impact</li>
+<li>Word Family: creation (n), creative (adj), creativity (n)</li>
+</ul>
+<ol>
+<li><strong>data</strong> /ˈdeɪ.tə/ (n): Dữ liệu</li>
+</ol>
+<ul>
+<li>Simple: We need more data.</li>
+<li>IELTS: The data suggests that the economy is improving.</li>
+<li>Collocations: collect data, analyze data, large dataset</li>
+</ul>
+<ol>
+<li><strong>define</strong> /dɪˈfaɪn/ (v): Định nghĩa</li>
+</ol>
+<ul>
+<li>Simple: Define the word "happiness".</li>
+<li>IELTS: The term "globalization" is difficult to define precisely.</li>
+<li>Collocations: clearly define, precisely define, broadly define</li>
+<li>Word Family: definition (n), definable (adj)</li>
+</ul>
+<ol>
+<li><strong>derive</strong> /dɪˈraɪv/ (v): Nhận được, có được</li>
+</ol>
+<ul>
+<li>Simple: He derives pleasure from painting.</li>
+<li>IELTS: The new technology is derived from earlier research.</li>
+<li>Collocations: derive benefit from, derive pleasure from, derive from a source</li>
+<li>Word Family: derivation (n)</li>
+</ul>
+<ol>
+<li><strong>distribute</strong> /dɪˈstrɪb.juːt/ (v): Phân phối</li>
+</ol>
+<ul>
+<li>Simple: The books were distributed to the students.</li>
+<li>IELTS: The wealth is not evenly distributed in society.</li>
+<li>Collocations: distribute resources, widely distribute, evenly distribute</li>
+<li>Word Family: distribution (n)</li>
+</ul>
+<ol>
+<li><strong>economy</strong> /ɪˈkɒn.ə.mi/ (n): Nền kinh tế</li>
+</ol>
+<ul>
+<li>Simple: The economy is growing.</li>
+<li>IELTS: The government is trying to improve the economy.</li>
+<li>Collocations: global economy, national economy, strong economy</li>
+<li>Word Family: economic (adj), economical (adj)</li>
+</ul>
+<ol>
+<li><strong>environment</strong> /ɪnˈvaɪ.rən.mənt/ (n): Môi trường</li>
+</ol>
+<ul>
+<li>Simple: We need to protect the environment.</li>
+<li>IELTS: The business environment is becoming more competitive.</li>
+<li>Collocations: natural environment, work environment, economic environment</li>
+<li>Word Family: environmental (adj), environmentally (adv)</li>
+</ul>
+<ol>
+<li><strong>establish</strong> /ɪˈstæb.lɪʃ/ (v): Thành lập, thiết lập</li>
+</ol>
+<ul>
+<li>Simple: The company was established in 1990.</li>
+<li>IELTS: The government is trying to establish a new policy.</li>
+<li>Collocations: establish a relationship, establish a connection, establish a reputation</li>
+<li>Word Family: establishment (n)</li>
+</ul>
+<ol>
+<li><strong>estimate</strong> /ˈes.tɪ.meɪt/ (n/v): Ước tính</li>
+</ol>
+<ul>
+<li>Simple: What is your estimate of the cost?</li>
+<li>IELTS: It is estimated that the population will reach 10 billion by 2050.</li>
+<li>Collocations: accurate estimate, rough estimate, initial estimate</li>
+<li>Word Family: estimation (n)</li>
+</ul>
+<ol>
+<li><strong>evaluate</strong> /ɪˈvæl.ju.eɪt/ (v): Đánh giá</li>
+</ol>
+<ul>
+<li>Simple: We need to evaluate the results.</li>
+<li>IELTS: The teacher will evaluate your performance.</li>
+<li>Collocations: critically evaluate, thoroughly evaluate, objectively evaluate</li>
+<li>Word Family: evaluation (n)</li>
+</ul>
+<ol>
+<li><strong>evidence</strong> /ˈev.ɪ.dəns/ (n): Bằng chứng</li>
+</ol>
+<ul>
+<li>Simple: There is no evidence of wrongdoing.</li>
+<li>IELTS: The evidence suggests that climate change is accelerating.</li>
+<li>Collocations: strong evidence, compelling evidence, gather evidence</li>
+</ul>
+<ol>
+<li><strong>export</strong> /ɪkˈspɔːt/ (v/n): Xuất khẩu</li>
+</ol>
+<ul>
+<li>Simple: They export cars to Europe.</li>
+<li>IELTS: The country relies heavily on the export of agricultural products.</li>
+<li>Collocations: export goods, increase exports, major export</li>
+</ul>
+<ol>
+<li><strong>factor</strong> /ˈfæk.tər/ (n): Yếu tố</li>
+</ol>
+<ul>
+<li>Simple: Price is a factor in the decision.</li>
+<li>IELTS: Several factors contribute to the problem of poverty.</li>
+<li>Collocations: key factor, contributing factor, important factor</li>
+</ul>
+<ol>
+<li><strong>finance</strong> /ˈfaɪ.næns/ (n/v): Tài chính; cấp vốn</li>
+</ol>
+<ul>
+<li>Simple: He works in finance.</li>
+<li>IELTS: The project is financed by the government.</li>
+<li>Collocations: public finance, personal finance, secure finance</li>
+<li>Word Family: financial (adj), financially (adv)</li>
+</ul>
+<ol>
+<li><strong>formula</strong> /ˈfɔː.mjə.lə/ (n): Công thức</li>
+</ol>
+<ul>
+<li>Simple: This is the formula for success.</li>
+<li>IELTS: The formula for calculating GDP is complex.</li>
+<li>Collocations: mathematical formula, chemical formula, simple formula</li>
+</ul>
+<ol>
+<li><strong>function</strong> /ˈfʌŋk.ʃən/ (n/v): Chức năng; hoạt động</li>
+</ol>
+<ul>
+<li>Simple: What is the function of this button?</li>
+<li>IELTS: The government functions to protect the rights of citizens.</li>
+<li>Collocations: main function, perform a function, essential function</li>
+<li>Word Family: functional (adj)</li>
+</ul>
+<ol>
+<li><strong>identify</strong> /aɪˈden.tɪ.faɪ/ (v): Xác định</li>
+</ol>
+<ul>
+<li>Simple: Can you identify the bird?</li>
+<li>IELTS: The researchers were able to identify the cause of the disease.</li>
+<li>Collocations: identify problems, identify solutions, correctly identify</li>
+<li>Word Family: identification (n)</li>
+</ul>
+<ol>
+<li><strong>impact</strong> /ˈɪm.pækt/ (n/v): Tác động</li>
+</ol>
+<ul>
+<li>Simple: The impact of the storm was devastating.</li>
+<li>IELTS: The new technology has had a significant impact on the economy.</li>
+<li>Collocations: significant impact, negative impact, positive impact</li>
+</ul>
+<ol>
+<li><strong>indicate</strong> /ˈɪn.dɪ.keɪt/ (v): Chỉ ra, cho thấy</li>
+</ol>
+<ul>
+<li>Simple: The sign indicates the direction.</li>
+<li>IELTS: The study indicates that smoking is harmful to your health.</li>
+<li>Collocations: clearly indicate, strongly indicate, preliminary indicate</li>
+<li>Word Family: indication (n)</li>
+</ul>
+<ol>
+<li><strong>individual</strong> /ˌɪn.dɪˈvɪdʒ.u.əl/ (n/adj): Cá nhân; riêng lẻ</li>
+</ol>
+<ul>
+<li>Simple: Every individual is different.</li>
+<li>IELTS: The government should protect the rights of individuals.</li>
+<li>Collocations: individual rights, individual needs, unique individual</li>
+</ul>
+<ol>
+<li><strong>interpret</strong> /ɪnˈtɜː.prɪt/ (v): Giải thích, phiên dịch</li>
+</ol>
+<ul>
+<li>Simple: How do you interpret this painting?</li>
+<li>IELTS: The data needs to be interpreted carefully.</li>
+<li>Collocations: correctly interpret, misinterpret, broadly interpret</li>
+<li>Word Family: interpretation (n), interpreter (n)</li>
+</ul>
+<ol>
+<li><strong>involve</strong> /ɪnˈvɒlv/ (v): Liên quan, bao gồm</li>
+</ol>
+<ul>
+<li>Simple: The job involves a lot of travel.</li>
+<li>IELTS: The project involves several different organizations.</li>
+<li>Collocations: closely involve, directly involve, actively involve</li>
+<li>Word Family: involvement (n)</li>
+</ul>
+<ol>
+<li><strong>issue</strong> /ˈɪʃ.uː/ (n): Vấn đề</li>
+</ol>
+<ul>
+<li>Simple: This is an important issue.</li>
+<li>IELTS: Climate change is a global issue.</li>
+<li>Collocations: major issue, serious issue, address an issue</li>
+</ul>
+<ol>
+<li><strong>labour</strong> /ˈleɪ.bər/ (n): Lao động</li>
+</ol>
+<ul>
+<li>Simple: He works in manual labour.</li>
+<li>IELTS: The cost of labour has increased.</li>
+<li>Collocations: skilled labour, cheap labour, manual labour</li>
+</ul>
+<ol>
+<li><strong>legal</strong> /ˈliː.ɡəl/ (adj): Hợp pháp</li>
+</ol>
+<ul>
+<li>Simple: Is it legal to park here?</li>
+<li>IELTS: The company is facing legal challenges.</li>
+<li>Collocations: legal advice, legal action, legal rights</li>
+<li>Word Family: legality (n), legally (adv)</li>
+</ul>
+<ol>
+<li><strong>method</strong> /ˈmeθ.əd/ (n): Phương pháp</li>
+</ol>
+<ul>
+<li>Simple: What is the best method?</li>
+<li>IELTS: The researchers used a new method of data analysis.</li>
+<li>Collocations: effective method, scientific method, traditional method</li>
+</ul>
+<ol>
+<li><strong>occur</strong> /əˈkɜːr/ (v): Xảy ra</li>
+</ol>
+<ul>
+<li>Simple: Accidents occur every day.</li>
+<li>IELTS: The event occurred in the city center.</li>
+<li>Collocations: frequently occur, rarely occur, typically occur</li>
+<li>Word Family: occurrence (n)</li>
+</ul>
+<ol>
+<li><strong>percent</strong> /pəˈsent/ (n): Phần trăm</li>
+</ol>
+<ul>
+<li>Simple: 50 percent of the students passed.</li>
+<li>IELTS: The unemployment rate is currently 5 percent.</li>
+</ul>
+<ol>
+<li><strong>period</strong> /ˈpɪə.ri.əd/ (n): Giai đoạn, thời kỳ</li>
+</ol>
+<ul>
+<li>Simple: This is a difficult period in my life.</li>
+<li>IELTS: The Roman period lasted for several centuries.</li>
+<li>Collocations: long period, short period, historical period</li>
+</ul>
+<ol>
+<li><strong>policy</strong> /ˈpɒl.ə.si/ (n): Chính sách</li>
+</ol>
+<ul>
+<li>Simple: What is the company's policy?</li>
+<li>IELTS: The government has announced a new economic policy.</li>
+<li>Collocations: government policy, economic policy, public policy</li>
+</ul>
+<ol>
+<li><strong>principle</strong> /ˈprɪn.sə.pəl/ (n): Nguyên tắc</li>
+</ol>
+<ul>
+<li>Simple: He is a man of principle.</li>
+<li>IELTS: The principle of equality is fundamental to democracy.</li>
+<li>Collocations: basic principle, fundamental principle, guiding principle</li>
+</ul>
+<ol>
+<li><strong>procedure</strong> /prəˈsiː.dʒər/ (n): Thủ tục</li>
+</ol>
+<ul>
+<li>Simple: What is the procedure for applying?</li>
+<li>IELTS: The company has strict safety procedures.</li>
+<li>Collocations: standard procedure, follow a procedure, complex procedure</li>
+</ul>
+<ol>
+<li><strong>process</strong> /ˈprəʊ.ses/ (n/v): Quá trình; xử lý</li>
+</ol>
+<ul>
+<li>Simple: The process takes time.</li>
+<li>IELTS: The company processes thousands of orders every day.</li>
+<li>Collocations: complex process, manufacturing process, application process</li>
+</ul>
+<ol>
+<li><strong>require</strong> /rɪˈkwaɪər/ (v): Yêu cầu</li>
+</ol>
+<ul>
+<li>Simple: This job requires experience.</li>
+<li>IELTS: The law requires all children to attend school.</li>
+<li>Collocations: legally require, strictly require, generally require</li>
+<li>Word Family: requirement (n)</li>
+</ul>
+<ol>
+<li><strong>research</strong> /rɪˈsɜːtʃ/ (n/v): Nghiên cứu</li>
+</ol>
+<ul>
+<li>Simple: I am doing research on climate change.</li>
+<li>IELTS: The researchers are conducting research into the causes of cancer.</li>
+<li>Collocations: conduct research, scientific research, extensive research</li>
+</ul>
+<ol>
+<li><strong>significant</strong> /sɪɡˈnɪf.ɪ.kənt/ (adj): Đáng kể, quan trọng</li>
+</ol>
+<ul>
+<li>Simple: This is a significant event.</li>
+<li>IELTS: There has been a significant increase in unemployment.</li>
+<li>Collocations: significant impact, significant improvement, highly significant</li>
+<li>Word Family: significance (n), significantly (adv)</li>
+</ul>
+<ol>
+<li><strong>similar</strong> /ˈsɪm.ɪ.lər/ (adj): Tương tự</li>
+</ol>
+<ul>
+<li>Simple: These two cars are similar.</li>
+<li>IELTS: The two studies produced similar results.</li>
+<li>Collocations: very similar, quite similar, broadly similar</li>
+<li>Word Family: similarity (n), similarly (adv)</li>
+</ul>
+<h2 id="42-topic-vocabulary-education-20-từ">4.2 Topic Vocabulary: Education (20 từ)</h2>
+<ol>
+<li><strong>curriculum</strong> /kəˈrɪk.jə.ləm/ (n): Chương trình học</li>
+</ol>
+<ul>
+<li>Example: The school has a broad and balanced curriculum.</li>
+<li>Collocations: school curriculum, national curriculum, develop a curriculum</li>
+</ul>
+<ol>
+<li><strong>pedagogy</strong> /ˈped.ə.ɡɒdʒ.i/ (n): Phương pháp sư phạm</li>
+</ol>
+<ul>
+<li>Example: Modern pedagogy emphasizes student-centered learning.</li>
+<li>Collocations: effective pedagogy, innovative pedagogy, traditional pedagogy</li>
+</ul>
+<ol>
+<li><strong>assessment</strong> /əˈses.mənt/ (n): Sự đánh giá</li>
+</ol>
+<ul>
+<li>Example: The students are assessed on their coursework and exams.</li>
+<li>Collocations: continuous assessment, formative assessment, summative assessment</li>
+</ul>
+<ol>
+<li><strong>literacy</strong> /ˈlɪt.ər.ə.si/ (n): Khả năng đọc viết</li>
+</ol>
+<ul>
+<li>Example: The government is trying to improve literacy rates.</li>
+<li>Collocations: basic literacy, digital literacy, media literacy</li>
+</ul>
+<ol>
+<li><strong>numeracy</strong> /ˈnjuː.mə.rə.si/ (n): Khả năng tính toán</li>
+</ol>
+<ul>
+<li>Example: Numeracy skills are essential for everyday life.</li>
+<li>Collocations: basic numeracy, financial numeracy, improve numeracy</li>
+</ul>
+<ol>
+<li><strong>higher education</strong> /ˈhaɪər edʒ.uˈkeɪ.ʃən/ (n): Giáo dục đại học</li>
+</ol>
+<ul>
+<li>Example: Many students aspire to higher education.</li>
+<li>Collocations: access to higher education, funding for higher education, pursue higher education</li>
+</ul>
+<ol>
+<li><strong>vocational training</strong> /vəʊˈkeɪ.ʃən.əl ˈtreɪ.nɪŋ/ (n): Đào tạo nghề</li>
+</ol>
+<ul>
+<li>Example: Vocational training prepares students for specific jobs.</li>
+<li>Collocations: provide vocational training, apprenticeship vocational training</li>
+</ul>
+<ol>
+<li><strong>scholarship</strong> /ˈskɒl.ə.ʃɪp/ (n): Học bổng</li>
+</ol>
+<ul>
+<li>Example: She received a scholarship to study abroad.</li>
+<li>Collocations: academic scholarship, sports scholarship, full scholarship</li>
+</ul>
+<ol>
+<li><strong>tuition fees</strong> /tjuːˈɪʃ.ən fiːz/ (n): Học phí</li>
+</ol>
+<ul>
+<li>Example: Tuition fees are rising every year.</li>
+<li>Collocations: high tuition fees, affordable tuition fees, pay tuition fees</li>
+</ul>
+<ol>
+<li><strong>extracurricular activities</strong> /ˌek.strə.kəˈrɪk.jʊ.lər ækˈtɪv.ɪ.tiz/ (n): Hoạt động ngoại khóa</li>
+</ol>
+<ul>
+<li>Example: Extracurricular activities help students develop their skills.</li>
+<li>Collocations: participate in extracurricular activities, wide range of extracurricular activities</li>
+</ul>
+<ol>
+<li><strong>academic performance</strong> /ˌæk.əˈdem.ɪk pəˈfɔː.məns/ (n): Thành tích học tập</li>
+</ol>
+<ul>
+<li>Example: His academic performance has improved significantly.</li>
+<li>Collocations: improve academic performance, monitor academic performance, assess academic performance</li>
+</ul>
+<ol>
+<li><strong>dropout rate</strong> /ˈdrɒp.aʊt reɪt/ (n): Tỷ lệ bỏ học</li>
+</ol>
+<ul>
+<li>Example: The dropout rate is a concern for educators.</li>
+<li>Collocations: high dropout rate, reduce dropout rate, low dropout rate</li>
+</ul>
+<ol>
+<li><strong>e-learning</strong> /ˈiːˌlɜː.nɪŋ/ (n): Học trực tuyến</li>
+</ol>
+<ul>
+<li>Example: E-learning is becoming increasingly popular.</li>
+<li>Collocations: online e-learning, blended e-learning, distance e-learning</li>
+</ul>
+<ol>
+<li><strong>lifelong learning</strong> /ˈlaɪf.lɒŋ ˈlɜː.nɪŋ/ (n): Học tập suốt đời</li>
+</ol>
+<ul>
+<li>Example: Lifelong learning is essential for staying competitive in the job market.</li>
+<li>Collocations: promote lifelong learning, encourage lifelong learning, importance of lifelong learning</li>
+</ul>
+<ol>
+<li><strong>critical thinking</strong> /ˈkrɪt.ɪ.kəl ˈθɪŋ.kɪŋ/ (n): Tư duy phản biện</li>
+</ol>
+<ul>
+<li>Example: Education should foster critical thinking skills.</li>
+<li>Collocations: develop critical thinking, promote critical thinking, improve critical thinking</li>
+</ul>
+<ol>
+<li><strong>peer learning</strong> /pɪər ˈlɜː.nɪŋ/ (n): Học tập cùng bạn bè</li>
+</ol>
+<ul>
+<li>Example: Peer learning can be a very effective method.</li>
+<li>Collocations: facilitate peer learning, encourage peer learning, benefits of peer learning</li>
+</ul>
+<ol>
+<li><strong>educational resources</strong> /ˌedʒ.uˈkeɪ.ʃən.əl rɪˈsɔː.sɪz/ (n): Tài nguyên giáo dục</li>
+</ol>
+<ul>
+<li>Example: Schools need adequate educational resources.</li>
+<li>Collocations: access to educational resources, limited educational resources, provide educational resources</li>
+</ul>
+<ol>
+<li><strong>classroom management</strong> /ˈklɑːs.rʊm ˈmæn.ɪdʒ.mənt/ (n): Quản lý lớp học</li>
+</ol>
+<ul>
+<li>Example: Effective classroom management is crucial for a positive learning environment.</li>
+<li>Collocations: improve classroom management, effective classroom management, strategies for classroom management</li>
+</ul>
+<ol>
+<li><strong>special education</strong> /ˈspeʃ.əl edʒ.uˈkeɪ.ʃən/ (n): Giáo dục đặc biệt</li>
+</ol>
+<ul>
+<li>Example: Special education provides support for students with learning disabilities.</li>
+<li>Collocations: need for special education, access to special education, inclusive special education</li>
+</ul>
+<ol>
+<li><strong>student engagement</strong> /ˈstjuː.dənt ɪnˈɡeɪdʒ.mənt/ (n): Sự tham gia của học sinh</li>
+</ol>
+<ul>
+<li>Example: The teacher uses various strategies to increase student engagement.</li>
+<li>Collocations: promote student engagement, increase student engagement, improve student engagement</li>
+</ul>
+<h2 id="43-topic-vocabulary-technology-20-từ">4.3 Topic Vocabulary: Technology (20 từ)</h2>
+<ol>
+<li><strong>artificial intelligence (AI)</strong> /ˌɑː.tɪ.fɪʃ.əl ɪnˈtel.ɪ.dʒəns/ (n): Trí tuệ nhân tạo</li>
+</ol>
+<ul>
+<li>Example: AI is transforming many industries.</li>
+<li>Collocations: AI technology, AI development, AI applications</li>
+</ul>
+<ol>
+<li><strong>automation</strong> /ˌɔː.təˈmeɪ.ʃən/ (n): Sự tự động hóa</li>
+</ol>
+<ul>
+<li>Example: Automation is increasing efficiency in manufacturing.</li>
+<li>Collocations: industrial automation, process automation, automation technology</li>
+</ul>
+<ol>
+<li><strong>virtual reality (VR)</strong> /ˌvɜː.tʃu.əl riˈæl.ə.ti/ (n): Thực tế ảo</li>
+</ol>
+<ul>
+<li>Example: VR is used for training and entertainment.</li>
+<li>Collocations: VR headset, VR experience, VR technology</li>
+</ul>
+<ol>
+<li><strong>augmented reality (AR)</strong> /ˌɔːɡˈmen.tɪd riˈæl.ə.ti/ (n): Thực tế tăng cường</li>
+</ol>
+<ul>
+<li>Example: AR enhances the real world with digital information.</li>
+<li>Collocations: AR app, AR glasses, AR technology</li>
+</ul>
+<ol>
+<li><strong>blockchain</strong> /ˈblɒk.tʃeɪn/ (n): Chuỗi khối</li>
+</ol>
+<ul>
+<li>Example: Blockchain technology is used for secure transactions.</li>
+<li>Collocations: blockchain technology, blockchain network, blockchain application</li>
+</ul>
+<ol>
+<li><strong>internet of things (IoT)</strong> /ˈɪn.tə.net əv θɪŋz/ (n): Mạng lưới vạn vật kết nối</li>
+</ol>
+<ul>
+<li>Example: IoT devices are connected to the internet.</li>
+<li>Collocations: IoT device, IoT platform, IoT technology</li>
+</ul>
+<ol>
+<li><strong>cybersecurity</strong> /ˈsaɪ.bə.sɪˈkjʊə.rə.ti/ (n): An ninh mạng</li>
+</ol>
+<ul>
+<li>Example: Cybersecurity is crucial for protecting data.</li>
+<li>Collocations: cybersecurity threat, cybersecurity measures, improve cybersecurity</li>
+</ul>
+<ol>
+<li><strong>algorithm</strong> /ˈæl.ɡə.rɪ.ðəm/ (n): Thuật toán</li>
+</ol>
+<ul>
+<li>Example: The search engine uses a complex algorithm.</li>
+<li>Collocations: search algorithm, complex algorithm, efficient algorithm</li>
+</ul>
+<ol>
+<li><strong>bandwidth</strong> /ˈbænd.wɪdθ/ (n): Băng thông</li>
+</ol>
+<ul>
+<li>Example: Streaming video requires high bandwidth.</li>
+<li>Collocations: high bandwidth, low bandwidth, increase bandwidth</li>
+</ul>
+<ol>
+<li><strong>cloud computing</strong> /ˈklaʊd kəmˈpjuː.tɪŋ/ (n): Điện toán đám mây</li>
+</ol>
+<ul>
+<li>Example: Cloud computing allows access to data from anywhere.</li>
+<li>Collocations: cloud storage, cloud service, cloud platform</li>
+</ul>
+<ol>
+<li><strong>digital divide</strong> /ˈdɪdʒ.ɪ.təl dɪˈvaɪd/ (n): Khoảng cách số</li>
+</ol>
+<ul>
+<li>Example: The digital divide separates those with and without access to technology.</li>
+<li>Collocations: bridge the digital divide, reduce the digital divide, global digital divide</li>
+</ul>
+<ol>
+<li><strong>e-commerce</strong> /ˈiːˌkɒm.ɜːs/ (n): Thương mại điện tử</li>
+</ol>
+<ul>
+<li>Example: E-commerce is growing rapidly.</li>
+<li>Collocations: e-commerce platform, e-commerce website, e-commerce transaction</li>
+</ul>
+<ol>
+<li><strong>encryption</strong> /ɪnˈkrɪp.ʃən/ (n): Mã hóa</li>
+</ol>
+<ul>
+<li>Example: Encryption protects sensitive data.</li>
+<li>Collocations: data encryption, strong encryption, encryption key</li>
+</ul>
+<ol>
+<li><strong>hardware</strong> /ˈhɑːd.weər/ (n): Phần cứng</li>
+</ol>
+<ul>
+<li>Example: The computer's hardware is outdated.</li>
+<li>Collocations: computer hardware, hardware component, upgrade hardware</li>
+</ul>
+<ol>
+<li><strong>software</strong> /ˈsɒft.weər/ (n): Phần mềm</li>
+</ol>
+<ul>
+<li>Example: The software needs to be updated.</li>
+<li>Collocations: computer software, software application, install software</li>
+</ul>
+<ol>
+<li><strong>innovative technology</strong> /ˈɪn.ə.veɪ.tɪv tekˈnɒl.ə.dʒi/ (n): Công nghệ tiên tiến</li>
+</ol>
+<ul>
+<li>Example: The company is developing innovative technology.</li>
+<li>Collocations: adopt innovative technology, develop innovative technology, invest in innovative technology</li>
+</ul>
+<ol>
+<li><strong>wireless communication</strong> /ˈwaɪə.ləs kəˌmjuː.nɪˈkeɪ.ʃən/ (n): Truyền thông không dây</li>
+</ol>
+<ul>
+<li>Example: Wireless communication is used in mobile phones.</li>
+<li>Collocations: wireless network, wireless technology, wireless device</li>
+</ul>
+<ol>
+<li><strong>wearable technology</strong> /ˈweə.rə.bəl tekˈnɒl.ə.dʒi/ (n): Công nghệ đeo được</li>
+</ol>
+<ul>
+<li>Example: Wearable technology includes smartwatches and fitness trackers.</li>
+<li>Collocations: wearable device, wearable sensors, wearable technology market</li>
+</ul>
+<ol>
+<li><strong>nanotechnology</strong> /ˌnæ.nəʊ.tekˈnɒl.ə.dʒi/ (n): Công nghệ nano</li>
+</ol>
+<ul>
+<li>Example: Nanotechnology has potential applications in medicine and electronics.</li>
+<li>Collocations: nanotechnology research, nanotechnology application, develop nanotechnology</li>
+</ul>
+<ol>
+<li><strong>digital footprint</strong> /ˈdɪdʒ.ɪ.təl ˈfʊt.prɪnt/ (n): Dấu vết số</li>
+</ol>
+<ul>
+<li>Example: It's important to be aware of your digital footprint.</li>
+<li>Collocations: manage your digital footprint, online digital footprint, large digital footprint</li>
+</ul>
+<h2 id="phần-5-kế-hoạch-luyện-tập-tuần-1">PHẦN 5: KẾ HOẠCH LUYỆN TẬP TUẦN 1</h2>
+<h3 id="51-daily-plan-7-ngày-chi-tiết-từng-ngày">5.1 Daily Plan (7 ngày) - Chi tiết TỪNG NGÀY</h3>
+<p><strong>Ngày 1 (1.5 giờ):</strong></p>
+<ul>
+<li><strong>Thời gian:</strong> 9:00 - 10:30 AM</li>
+<li><strong>Hoạt động:</strong></li>
+<li>Nghe Cambridge IELTS 16 Test 1 Section 1-2.</li>
+<li>Kiểm tra đáp án và phân tích lỗi sai.</li>
+<li>Ghi chú từ vựng mới và cách diễn đạt hay.</li>
+<li><strong>Mục tiêu:</strong> Đạt 8/10 câu đúng ở mỗi section. Hiểu rõ lý do sai của các câu trả lời sai.</li>
+<li><strong>Tài liệu:</strong> Cambridge IELTS 16, bút, giấy, từ điển (Oxford Learner's Dictionaries).</li>
+</ul>
+<p><strong>Ngày 2 (1.5 giờ):</strong></p>
+<ul>
+<li><strong>Thời gian:</strong> 2:00 - 3:30 PM</li>
+<li><strong>Hoạt động:</strong></li>
+<li>Đọc IELTS Reading Passage 1 (ví dụ: Cambridge IELTS 16 Test 1).</li>
+<li>Tìm keywords và skim/scan để trả lời các câu hỏi.</li>
+<li>Kiểm tra đáp án và phân tích lỗi sai.</li>
+<li><strong>Mục tiêu:</strong> Hoàn thành bài đọc trong 20 phút. Đạt ít nhất 7/10 câu đúng.</li>
+<li><strong>Tài liệu:</strong> Cambridge IELTS 16, bút chì, giấy nháp.</li>
+</ul>
+<p><strong>Ngày 3 (1.5 giờ):</strong></p>
+<ul>
+<li><strong>Thời gian:</strong> 7:00 - 8:30 PM</li>
+<li><strong>Hoạt động:</strong></li>
+<li>Học 10 từ vựng học thuật từ danh sách AWL (4.1).</li>
+<li>Luyện tập viết câu với các từ vựng vừa học.</li>
+<li>Đọc báo tiếng Anh (BBC News hoặc The Guardian) và tìm các từ vựng vừa học trong bài.</li>
+<li><strong>Mục tiêu:</strong> Nắm vững nghĩa, cách dùng và collocations của 10 từ vựng.</li>
+<li><strong>Tài liệu:</strong> Danh sách AWL (4.1), vở, bút, báo tiếng Anh.</li>
+</ul>
+<p><strong>Ngày 4 (1.5 giờ):</strong></p>
+<ul>
+<li><strong>Thời gian:</strong> 10:00 - 11:30 AM</li>
+<li><strong>Hoạt động:</strong></li>
+<li>Luyện tập IELTS Speaking Part 1 (Introduction & Interview).</li>
+<li>Trả lời các câu hỏi mẫu về bản thân, gia đình, sở thích, công việc/học tập.</li>
+<li>Ghi âm lại câu trả lời và tự đánh giá.</li>
+<li><strong>Mục tiêu:</strong> Trả lời tự tin, trôi chảy và sử dụng từ vựng chính xác.</li>
+<li><strong>Tài liệu:</strong> Các câu hỏi mẫu IELTS Speaking Part 1 (trên IELTS Liz hoặc Simon IELTS), điện thoại/máy tính để ghi âm.</li>
+</ul>
+<p><strong>Ngày 5 (1.5 giờ):</strong></p>
+<ul>
+<li><strong>Thời gian:</strong> 3:00 - 4:30 PM</li>
+<li><strong>Hoạt động:</strong></li>
+<li>Luyện tập IELTS Writing Task 1 (Summary of a Graph/Chart/Table/Diagram).</li>
+<li>Viết bài mẫu dựa trên đề trong Cambridge IELTS 16.</li>
+<li>So sánh với bài mẫu và rút kinh nghiệm.</li>
+<li><strong>Mục tiêu:</strong> Viết bài Task 1 hoàn chỉnh trong 20 phút, đáp ứng các tiêu chí chấm điểm (task response, coherence and cohesion, lexical resource, grammatical range and accuracy).</li>
+<li><strong>Tài liệu:</strong> Cambridge IELTS 16, giấy, bút, từ điển.</li>
+</ul>
+<p><strong>Ngày 6 (1.5 giờ):</strong></p>
+<ul>
+<li><strong>Thời gian:</strong> 8:00 - 9:30 PM</li>
+<li><strong>Hoạt động:</strong></li>
+<li>Học 10 từ vựng chủ đề Education (4.2) và 10 từ vựng chủ đề Technology (4.3).</li>
+<li>Luyện tập viết câu với các từ vựng vừa học.</li>
+<li>Đọc các bài báo/bài viết về Education và Technology và tìm các từ vựng vừa học trong bài.</li>
+<li><strong>Mục tiêu:</strong> Nắm vững nghĩa, cách dùng và collocations của 20 từ vựng.</li>
+<li><strong>Tài liệu:</strong> Danh sách từ vựng Education và Technology (4.2 & 4.3), vở, bút, báo/bài viết về Education và Technology.</li>
+</ul>
+<p><strong>Ngày 7 (2 giờ):</strong></p>
+<ul>
+<li><strong>Thời gian:</strong> 2:00 - 4:00 PM</li>
+<li><strong>Hoạt động:</strong></li>
+<li>Làm một bài test IELTS Listening hoàn chỉnh (ví dụ: Cambridge IELTS 16 Test 2).</li>
+<li>Kiểm tra đáp án và phân tích lỗi sai.</li>
+<li>Làm một bài test IELTS Reading hoàn chỉnh (ví dụ: Cambridge IELTS 16 Test 2).</li>
+<li>Kiểm tra đáp án và phân tích lỗi sai.</li>
+<li><strong>Mục tiêu:</strong> Đánh giá trình độ Listening và Reading hiện tại. Xác định các điểm yếu cần cải thiện.</li>
+<li><strong>Tài liệu:</strong> Cambridge IELTS 16, bút chì, giấy nháp.</li>
+</ul>
+<h3 id="52-tài-nguyên-luyện-tập-miễn-phí">5.2 Tài nguyên luyện tập MIỄN PHÍ</h3>
+<ul>
+<li><strong>Websites:</strong></li>
+<li>IELTS Liz: <a href="https://ieltsliz.com/">https://ieltsliz.com/</a> - Cung cấp bài học, tips, bài mẫu cho tất cả các kỹ năng.</li>
+<li>Simon IELTS: <a href="https://ielts-simon.com/">https://ielts-simon.com/</a> - Bài mẫu Writing, Speaking và chiến lược làm bài.</li>
+<li>IELTS Advantage: <a href="https://www.ieltsadvantage.com/">https://www.ieltsadvantage.com/</a> - Bài học chuyên sâu, từ vựng, ngữ pháp cho IELTS.</li>
+<li>BBC Learning English: <a href="https://www.bbc.co.uk/learningenglish/">https://www.bbc.co.uk/learningenglish/</a> - Luyện nghe, đọc, từ vựng và ngữ pháp.</li>
+<li>Exam English: <a href="https://www.examenglish.com/">https://www.examenglish.com/</a> - Các bài test thử IELTS trực tuyến.</li>
+<li><strong>YouTube Channels:</strong></li>
+<li>IELTS Liz: <a href="https://www.youtube.com/c/IELTSLiz">https://www.youtube.com/c/IELTSLiz</a></li>
+<li>E2 IELTS: <a href="https://www.youtube.com/c/E2IELTS">https://www.youtube.com/c/E2IELTS</a></li>
+<li>IELTS Advantage: <a href="https://www.youtube.com/c/IELTSAdvantage">https://www.youtube.com/c/IELTSAdvantage</a></li>
+<li><strong>Apps:</strong></li>
+<li>IELTS Prep App by British Council: Ứng dụng chính thức của British Council, cung cấp bài luyện tập, tips và thông tin về kỳ thi.</li>
+<li>IELTS Skills: Ứng dụng luyện tập từng kỹ năng IELTS với các bài tập đa dạng.</li>
+<li><strong>Podcasts:</strong></li>
+<li>The IELTS Podcast: Phỏng vấn các chuyên gia IELTS, chia sẻ tips và chiến lược làm bài.</li>
+<li>All Ears English: Luyện nghe tiếng Anh tự nhiên với các chủ đề đa dạng.</li>
+<li><strong>Sách tham khảo:</strong></li>
+<li>Cambridge IELTS (11-18): Bộ sách chứa các bài test IELTS chính thức.</li>
+<li>The Official Cambridge Guide to IELTS: Hướng dẫn chi tiết về kỳ thi IELTS.</li>
+</ul>
+<h3 id="53-self-assessment-checklist">5.3 Self-Assessment Checklist</h3>
+<ul>
+<li>[ ] <strong>Listening:</strong></li>
+<li>Có thể hiểu rõ các đoạn hội thoại và bài giảng ngắn.</li>
+<li>Có thể xác định thông tin chính và chi tiết quan trọng.</li>
+<li>Có thể trả lời đúng ít nhất 7/10 câu hỏi trong mỗi section của bài test.</li>
+<li>[ ] <strong>Reading:</strong></li>
+<li>Có thể đọc hiểu các đoạn văn học thuật với tốc độ chấp nhận được.</li>
+<li>Có thể tìm kiếm thông tin cụ thể trong bài đọc.</li>
+<li>Có thể trả lời đúng ít nhất 7/10 câu hỏi trong mỗi passage của bài test.</li>
+<li>[ ] <strong>Vocabulary:</strong></li>
+<li>Nắm vững nghĩa và cách dùng của ít nhất 50 từ vựng học thuật từ danh sách AWL.</li>
+<li>Nắm vững nghĩa và cách dùng của ít nhất 20 từ vựng chủ đề Education và 20 từ vựng chủ đề Technology.</li>
+<li>Có thể sử dụng các từ vựng đã học trong bài viết và bài nói.</li>
+<li>[ ] <strong>Speaking:</strong></li>
+<li>Có thể trả lời các câu hỏi Part 1 một cách tự tin và trôi chảy.</li>
+<li>Sử dụng từ vựng và ngữ pháp chính xác.</li>
+<li>Phát âm rõ ràng và dễ hiểu.</li>
+<li>[ ] <strong>Writing:</strong></li>
+<li>Có thể viết bài Task 1 (Summary of a Graph/Chart/Table/Diagram) trong 20 phút.</li>
+<li>Đáp ứng các tiêu chí chấm điểm (task response, coherence and cohesion, lexical resource, grammatical range and accuracy).</li>
+</ul>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="06_IELTS_ROADMAP.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">IELTS Roadmap</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week02_IELTS_Reading_Strategies.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 2: IELTS Reading Strategies</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

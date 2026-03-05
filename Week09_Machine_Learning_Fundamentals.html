@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 9: Machine Learning Fundamentals - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week09_Machine_Learning_Fundamentals.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item active" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="02_AI_BASICS_ROADMAP.html">🤖 AI Basics</a> / 
+                    Week 9: Machine Learning Fundamentals
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ai-basics-and-applications-tuần-9"><strong>📚 AI Basics and Applications - Tuần 9</strong></a></li>
+  <li><a href="#machine-learning-fundamentals">Machine Learning Fundamentals</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</a></li>
+<li><a href="#-tuần-9-cơ-bản-về-machine-learning"><strong>🤖 Tuần 9: Cơ bản về Machine Learning</strong></a></li>
+  <li><a href="#1-lý-thuyết">1. 📚 Lý Thuyết</a></li>
+    <li><a href="#11-định-nghĩa-machine-learning">1.1. Định nghĩa Machine Learning</a></li>
+    <li><a href="#12-ml-pipeline">1.2. ⚙️ ML Pipeline</a></li>
+    <li><a href="#13-trainvalidationtest-split-và-cross-validation">1.3. ➗ Train/Validation/Test Split và Cross-Validation</a></li>
+    <li><a href="#14-bias-variance-tradeoff">1.4. 🎯 Bias-Variance Tradeoff</a></li>
+    <li><a href="#15-overfittingunderfitting">1.5. 📉 Overfitting/Underfitting</a></li>
+    <li><a href="#16-regularization">1.6. ⚖️ Regularization</a></li>
+    <li><a href="#17-linear-regression">1.7. 📏 Linear Regression</a></li>
+    <li><a href="#18-gradient-descent">1.8. 📉 Gradient Descent</a></li>
+  <li><a href="#2-code-python">2. 💻 Code Python</a></li>
+    <li><a href="#21-linear-regression-from-scratch">2.1. Linear Regression From Scratch</a></li>
+<li><a href="#example-usage"><strong>Example usage</strong></a></li>
+    <li><a href="#22-gradient-descent-visualization">2.2. Gradient Descent Visualization</a></li>
+<li><a href="#generate-synthetic-data"><strong>Generate synthetic data</strong></a></li>
+<li><a href="#linear-regression-using-gradient-descent"><strong>Linear Regression using Gradient Descent</strong></a></li>
+<li><a href="#store-the-cost-for-each-iteration"><strong>Store the cost for each iteration</strong></a></li>
+<li><a href="#plot-the-cost-history"><strong>Plot the cost history</strong></a></li>
+    <li><a href="#23-sklearn-linearregression">2.3. sklearn LinearRegression</a></li>
+<li><a href="#generate-synthetic-data"><strong>Generate synthetic data</strong></a></li>
+<li><a href="#split-data-into-training-and-testing-sets"><strong>Split data into training and testing sets</strong></a></li>
+<li><a href="#create-a-linear-regression-model"><strong>Create a Linear Regression model</strong></a></li>
+<li><a href="#train-the-model"><strong>Train the model</strong></a></li>
+<li><a href="#make-predictions"><strong>Make predictions</strong></a></li>
+<li><a href="#evaluate-the-model"><strong>Evaluate the model</strong></a></li>
+    <li><a href="#24-cross-validation-demo">2.4. Cross-Validation Demo</a></li>
+<li><a href="#generate-synthetic-data"><strong>Generate synthetic data</strong></a></li>
+<li><a href="#create-a-linear-regression-model"><strong>Create a Linear Regression model</strong></a></li>
+<li><a href="#perform-cross-validation"><strong>Perform cross-validation</strong></a></li>
+<li><a href="#convert-scores-to-positive-mse"><strong>Convert scores to positive MSE</strong></a></li>
+<li><a href="#print-the-scores"><strong>Print the scores</strong></a></li>
+    <li><a href="#25-housing-price-prediction-full-pipeline">2.5. Housing Price Prediction (Full Pipeline)</a></li>
+<li><a href="#load-the-data"><strong>Load the data</strong></a></li>
+<li><a href="#preprocessing-handle-missing-values-and-select-features"><strong>Preprocessing: Handle missing values and select features</strong></a></li>
+<li><a href="#split-data-into-training-and-testing-sets"><strong>Split data into training and testing sets</strong></a></li>
+<li><a href="#create-a-pipeline"><strong>Create a pipeline</strong></a></li>
+<li><a href="#train-the-model"><strong>Train the model</strong></a></li>
+<li><a href="#make-predictions"><strong>Make predictions</strong></a></li>
+<li><a href="#evaluate-the-model"><strong>Evaluate the model</strong></a></li>
+  <li><a href="#3-bài-tập-15-bài">3. 📝 Bài Tập (15 Bài)</a></li>
+  <li><a href="#4-industry-ml-workflow">4. 🏢 Industry: ML Workflow</a></li>
+    <li><a href="#41-ml-workflow-tại-công-ty">4.1. ML Workflow tại Công Ty</a></li>
+    <li><a href="#42-mlops-overview">4.2. MLOps Overview</a></li>
+    <li><a href="#43-experiment-tracking">4.3. Experiment Tracking</a></li>
+<li><a href="#generate-synthetic-data"><strong>Generate synthetic data</strong></a></li>
+<li><a href="#split-data-into-training-and-testing-sets"><strong>Split data into training and testing sets</strong></a></li>
+<li><a href="#start-an-mlflow-run"><strong>Start an MLflow run</strong></a></li>
+  <li><a href="#5-tài-liệu-hướng-dẫn-thực-hành">5. 📋 Tài Liệu Hướng Dẫn Thực Hành</a></li>
+  <li><a href="#6-dự-án-mini">6. 🎯 Dự Án Mini</a></li>
+  <li><a href="#7-từ-cơ-bản-đến-nâng-cao">7. ⬆️ Từ Cơ Bản Đến Nâng Cao</a></li>
+</ul>
+</div>
+
+            <h1 id="-ai-basics-and-applications-tuần-9">📚 AI Basics and Applications - Tuần 9</h1>
+<h2 id="machine-learning-fundamentals">Machine Learning Fundamentals</h2>
+<blockquote><strong>Môn:</strong> AI Basics and Applications<br><strong>Giáo trình:</strong> Lecture materials provided<br><strong>Tuần:</strong> 9<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>기계 학습</td><td>Machine Learning</td><td>Học máy</td><td>Gi계 학습 (gi-gye hak-seup)</td></tr>
+<tr><td>지도 학습</td><td>Supervised Learning</td><td>Học có giám sát</td><td>지도 학습 (ji-do hak-seup)</td></tr>
+<tr><td>비지도 학습</td><td>Unsupervised Learning</td><td>Học không giám sát</td><td>비지도 학습 (bi-ji-do hak-seup)</td></tr>
+<tr><td>강화 학습</td><td>Reinforcement Learning</td><td>Học tăng cường</td><td>강화 학습 (gang-hwa hak-seup)</td></tr>
+<tr><td>과적합</td><td>Overfitting</td><td>Quá khớp</td><td>과적합 (gwa-jeok-hap)</td></tr>
+<tr><td>교차 검증</td><td>Cross-Validation</td><td>Kiểm định chéo</td><td>교차 검증 (gyo-cha geom-jeung)</td></tr>
+<tr><td>편향-분산 트레이드오프</td><td>Bias-Variance Tradeoff</td><td>Đánh đổi giữa độ chệch và phương sai</td><td>편향-분산 트레이드오프 (pyeon-hyang-bun-san teu-rei-deu-o-peu)</td></tr>
+<tr><td>알고리즘</td><td>Algorithm</td><td>Thuật toán</td><td>알고리즘 (al-go-ri-jeum)</td></tr>
+<tr><td>데이터</td><td>Data</td><td>Dữ liệu</td><td>데이터 (de-i-teo)</td></tr>
+<tr><td>모델</td><td>Model</td><td>Mô hình</td><td>모델 (mo-del)</td></tr>
+<tr><td>훈련</td><td>Training</td><td>Huấn luyện</td><td>훈련 (hun-ryeon)</td></tr>
+<tr><td>예측</td><td>Prediction</td><td>Dự đoán</td><td>예측 (ye-cheuk)</td></tr>
+<tr><td>분류</td><td>Classification</td><td>Phân loại</td><td>분류 (bun-lyu)</td></tr>
+<tr><td>회귀</td><td>Regression</td><td>Hồi quy</td><td>회귀 (hoe-gwi)</td></tr>
+<tr><td>특징</td><td>Feature</td><td>Đặc trưng</td><td>특징 (teuk-jing)</td></tr>
+<tr><td>레이블</td><td>Label</td><td>Nhãn</td><td>레이블 (rei-beul)</td></tr>
+<tr><td>손실 함수</td><td>Loss Function</td><td>Hàm mất mát</td><td>손실 함수 (son-sil ham-su)</td></tr>
+<tr><td>최적화</td><td>Optimization</td><td>Tối ưu hóa</td><td>최적화 (choe-jeok-hwa)</td></tr>
+<tr><td>매개변수</td><td>Parameter</td><td>Tham số</td><td>매개변수 (mae-gae-byeon-su)</td></tr>
+<tr><td>하이퍼파라미터</td><td>Hyperparameter</td><td>Siêu tham số</td><td>하이퍼파라미터 (ha-i-peo-pa-ra-mi-teo)</td></tr>
+<tr><td>정확도</td><td>Accuracy</td><td>Độ chính xác</td><td>정확도 (jeong-hwak-do)</td></tr>
+<tr><td>정밀도</td><td>Precision</td><td>Độ chuẩn xác</td><td>정밀도 (jeong-mil-do)</td></tr>
+<tr><td>재현율</td><td>Recall</td><td>Độ phủ</td><td>재현율 (jae-hyeon-yul)</td></tr>
+<tr><td>F1 점수</td><td>F1 Score</td><td>Điểm F1</td><td>F1 점수 (F1 jeom-su)</td></tr>
+<tr><td>성능</td><td>Performance</td><td>Hiệu suất</td><td>성능 (seong-neung)</td></tr>
+<tr><td>평가</td><td>Evaluation</td><td>Đánh giá</td><td>평가 (pyeong-ga)</td></tr>
+<tr><td>일반화</td><td>Generalization</td><td>Tổng quát hóa</td><td>일반화 (il-ban-hwa)</td></tr>
+<tr><td>복잡도</td><td>Complexity</td><td>Độ phức tạp</td><td>복잡도 (bok-jap-do)</td></tr>
+<tr><td>편향</td><td>Bias</td><td>Độ chệch</td><td>편향 (pyeon-hyang)</td></tr>
+<tr><td>분산</td><td>Variance</td><td>Phương sai</td><td>분산 (bun-san)</td></tr>
+<tr><td>학습률</td><td>Learning Rate</td><td>Tốc độ học</td><td>학습률 (hak-seup-nyul)</td></tr>
+<tr><td>에포크</td><td>Epoch</td><td>Epoch</td><td>에포크 (e-po-keu)</td></tr>
+<tr><td>배치 크기</td><td>Batch Size</td><td>Kích thước batch</td><td>배치 크기 (bae-chi keu-gi)</td></tr>
+<tr><td>데이터 전처리</td><td>Data Preprocessing</td><td>Tiền xử lý dữ liệu</td><td>데이터 전처리 (de-i-teo jeon-cheo-ri)</td></tr>
+<tr><td>차원 축소</td><td>Dimensionality Reduction</td><td>Giảm chiều dữ liệu</td><td>차원 축소 (cha-won chuk-so)</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</h3>
+<ul>
+<li>"오늘 우리는 기계 학습의 기초를 배울 것입니다." → (Hôm nay chúng ta sẽ học về những kiến thức cơ bản của học máy.)</li>
+<li>"이 모델은 과적합될 가능성이 높습니다." → (Mô hình này có khả năng cao bị quá khớp.)</li>
+<li>"교차 검증을 사용하여 모델의 성능을 평가합니다." → (Chúng ta sử dụng kiểm định chéo để đánh giá hiệu suất của mô hình.)</li>
+<li>"편향-분산 트레이드오프를 이해하는 것이 중요합니다." → (Việc hiểu được sự đánh đổi giữa độ chệch và phương sai là rất quan trọng.)</li>
+<li>"이 알고리즘은 지도 학습의 한 예입니다." → (Thuật toán này là một ví dụ của học có giám sát.)</li>
+<li>"데이터를 전처리하는 것은 매우 중요합니다." → (Việc tiền xử lý dữ liệu là vô cùng quan trọng.)</li>
+<li>"학습률을 조정하여 모델의 성능을 향상시킬 수 있습니다." → (Chúng ta có thể cải thiện hiệu suất của mô hình bằng cách điều chỉnh tốc độ học.)</li>
+<li>"이 그래프는 모델의 학습 곡선을 보여줍니다." → (Đồ thị này thể hiện đường cong học tập của mô hình.)</li>
+<li>"다음 주에는 비지도 학습에 대해 더 자세히 알아보겠습니다." → (Tuần sau chúng ta sẽ tìm hiểu chi tiết hơn về học không giám sát.)</li>
+<li>"질문 있으신 분?" → (Có ai có câu hỏi không?)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</h3>
+<ul>
+<li>"지도 학습과 비지도 학습의 차이점을 설명하시오." → (Hãy giải thích sự khác biệt giữa học có giám sát và học không giám sát.)</li>
+<li>"과적합을 방지하기 위한 방법 3가지를 쓰시오." → (Hãy viết 3 phương pháp để phòng tránh quá khớp.)</li>
+<li>"교차 검증의 목적은 무엇입니까?" → (Mục đích của kiểm định chéo là gì?)</li>
+<li>"다음 중 강화 학습에 해당되는 것은?" (A, B, C, D) → (Trong những cái sau, cái nào thuộc về học tăng cường?)</li>
+<li>"편향과 분산의 개념을 설명하고, 트레이드오프 관계를 설명하시오." → (Hãy giải thích khái niệm về độ chệch và phương sai, và giải thích mối quan hệ đánh đổi.)</li>
+<li>"다음 코드를 실행했을 때 출력되는 값을 쓰시오." → (Hãy viết giá trị được in ra khi chạy đoạn code sau.)</li>
+<li>"모델의 성능을 평가하는 지표 3가지를 설명하시오." → (Hãy giải thích 3 chỉ số để đánh giá hiệu suất của mô hình.)</li>
+<li>"학습률이 너무 높거나 낮을 때 발생하는 문제점을 설명하시오." → (Hãy giải thích vấn đề xảy ra khi tốc độ học quá cao hoặc quá thấp.)</li>
+<li>"데이터 전처리가 모델 성능에 미치는 영향을 설명하시오." → (Hãy giải thích ảnh hưởng của tiền xử lý dữ liệu đến hiệu suất của mô hình.)</li>
+<li>"차원 축소가 필요한 이유를 설명하시오." → (Hãy giải thích lý do tại sao cần giảm chiều dữ liệu.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</h3>
+<ul>
+<li>"기계 학습은 데이터로부터 학습하여 예측 또는 의사 결정을 수행하는 알고리즘을 개발하는 분야입니다. 다양한 산업 분야에서 활용되고 있습니다." → (Học máy là lĩnh vực phát triển các thuật toán học từ dữ liệu để thực hiện dự đoán hoặc ra quyết định. Nó được sử dụng trong nhiều lĩnh vực công nghiệp khác nhau.)</li>
+<li>"지도 학습은 레이블이 있는 데이터를 사용하여 모델을 훈련시키는 방법입니다. 분류와 회귀 문제가 대표적인 예시입니다." → (Học có giám sát là phương pháp huấn luyện mô hình bằng cách sử dụng dữ liệu có nhãn. Các bài toán phân loại và hồi quy là những ví dụ điển hình.)</li>
+<li>"비지도 학습은 레이블이 없는 데이터를 사용하여 데이터의 숨겨진 구조나 패턴을 발견하는 방법입니다. 군집화와 차원 축소가 있습니다." → (Học không giám sát là phương pháp sử dụng dữ liệu không nhãn để khám phá cấu trúc hoặc mẫu ẩn của dữ liệu. Bao gồm phân cụm và giảm chiều.)</li>
+<li>"과적합은 모델이 훈련 데이터에 너무 맞춰져서 새로운 데이터에 대한 일반화 성능이 떨어지는 현상입니다. 이를 방지하기 위해 규제화 기법을 사용합니다." → (Quá khớp là hiện tượng mô hình quá khớp với dữ liệu huấn luyện, dẫn đến hiệu suất tổng quát hóa kém đối với dữ liệu mới. Để ngăn chặn điều này, chúng ta sử dụng các kỹ thuật điều chuẩn.)</li>
+<li>"교차 검증은 모델의 일반화 성능을 더 정확하게 평가하기 위한 방법입니다. 데이터를 여러 개의 폴드로 나누어 훈련과 검증을 반복합니다." → (Kiểm định chéo là một phương pháp để đánh giá chính xác hơn hiệu suất tổng quát hóa của mô hình. Chia dữ liệu thành nhiều fold và lặp lại quá trình huấn luyện và kiểm tra.)</li>
+</ul>
+<hr>
+<p>Tuyệt vời! Chúng ta hãy bắt đầu bài giảng tuần 9 về "Machine Learning Fundamentals".</p>
+<h1 id="-tuần-9-cơ-bản-về-machine-learning">🤖 Tuần 9: Cơ bản về Machine Learning</h1>
+<h2 id="1-lý-thuyết">1. 📚 Lý Thuyết</h2>
+<h3 id="11-định-nghĩa-machine-learning">1.1. Định nghĩa Machine Learning</h3>
+<ul>
+<li><strong>Định nghĩa (Mitchell):</strong> Một chương trình máy tính được cho là học từ kinh nghiệm <em>E</em> đối với một lớp nhiệm vụ <em>T</em> và độ đo hiệu suất <em>P</em>, nếu hiệu suất của nó ở nhiệm vụ <em>T</em>, được đo bằng <em>P</em>, tăng lên cùng với kinh nghiệm <em>E</em>.</li>
+<li><strong>Ví dụ:</strong></li>
+<li><em>T:</em> Dự đoán giá nhà.</li>
+<li><em>E:</em> Dữ liệu lịch sử về giá nhà.</li>
+<li><em>P:</em> Sai số trung bình bình phương (Mean Squared Error - MSE) giữa giá dự đoán và giá thực tế.</li>
+<li><strong>Các loại Machine Learning:</strong></li>
+<li><strong>Supervised Learning (Học có giám sát):</strong> Dữ liệu có nhãn (label). Mục tiêu là học một hàm ánh xạ đầu vào (input) tới đầu ra (output).</li>
+<li><strong>Ví dụ:</strong> Phân loại email (spam/không spam), dự đoán giá nhà.</li>
+<li><strong>Unsupervised Learning (Học không giám sát):</strong> Dữ liệu không có nhãn. Mục tiêu là tìm cấu trúc ẩn trong dữ liệu.</li>
+<li><strong>Ví dụ:</strong> Phân cụm khách hàng, giảm chiều dữ liệu.</li>
+<li><strong>Reinforcement Learning (Học tăng cường):</strong> Agent học cách hành động trong một môi trường để tối đa hóa phần thưởng.</li>
+<li><strong>Ví dụ:</strong> Chơi game, điều khiển robot.</li>
+</ul>
+<h3 id="12-ml-pipeline">1.2. ⚙️ ML Pipeline</h3>
+<p>Quy trình Machine Learning (ML Pipeline) là một chuỗi các bước để xây dựng và triển khai một mô hình ML.</p>
+<pre><code>Data → Preprocess → Split → Train → Evaluate → Deploy</code></pre>
+<ul>
+<li><strong>Data (Dữ liệu):</strong> Thu thập dữ liệu từ nhiều nguồn khác nhau.</li>
+<li><strong>Ví dụ:</strong> CSV files, databases, APIs.</li>
+<li><strong>Preprocess (Tiền xử lý):</strong> Làm sạch và chuẩn hóa dữ liệu.</li>
+<li><strong>Ví dụ:</strong> Xử lý missing values, scaling features.</li>
+<li><strong>Split (Phân chia):</strong> Chia dữ liệu thành các tập train, validation và test.</li>
+<li><strong>Ví dụ:</strong> 80% train, 10% validation, 10% test.</li>
+<li><strong>Train (Huấn luyện):</strong> Huấn luyện mô hình trên tập train.</li>
+<li><strong>Ví dụ:</strong> Sử dụng thuật toán Linear Regression.</li>
+<li><strong>Evaluate (Đánh giá):</strong> Đánh giá hiệu suất mô hình trên tập validation và test.</li>
+<li><strong>Ví dụ:</strong> Sử dụng MSE, R-squared.</li>
+<li><strong>Deploy (Triển khai):</strong> Triển khai mô hình để sử dụng trong thực tế.</li>
+<li><strong>Ví dụ:</strong> API endpoint, embedded system.</li>
+</ul>
+<h3 id="13-trainvalidationtest-split-và-cross-validation">1.3. ➗ Train/Validation/Test Split và Cross-Validation</h3>
+<ul>
+<li><strong>Train/Validation/Test Split:</strong></li>
+<li><strong>Train set:</strong> Dùng để huấn luyện mô hình.</li>
+<li><strong>Validation set:</strong> Dùng để tinh chỉnh hyperparameters của mô hình.</li>
+<li><strong>Test set:</strong> Dùng để đánh giá hiệu suất cuối cùng của mô hình.</li>
+<li><strong>Cross-validation (Kiểm định chéo):</strong> Kỹ thuật đánh giá mô hình một cách tổng quát hơn bằng cách chia dữ liệu thành nhiều folds và huấn luyện/đánh giá mô hình trên các combinations khác nhau của folds.</li>
+<li><strong>k-fold cross-validation:</strong> Chia dữ liệu thành <em>k</em> folds. Huấn luyện mô hình trên <em>k-1</em> folds và đánh giá trên fold còn lại. Lặp lại <em>k</em> lần và tính trung bình các kết quả.</li>
+<li><strong>Stratified cross-validation:</strong> Tương tự như k-fold cross-validation, nhưng đảm bảo rằng tỷ lệ các lớp (class) trong mỗi fold là tương tự như tỷ lệ trong toàn bộ dữ liệu. Đặc biệt hữu ích cho các bài toán phân loại với dữ liệu mất cân bằng.</li>
+</ul>
+<h3 id="14-bias-variance-tradeoff">1.4. 🎯 Bias-Variance Tradeoff</h3>
+<ul>
+<li><strong>Bias (Độ chệch):</strong> Mức độ mà mô hình đơn giản hóa quá mức (oversimplifies) dữ liệu. Mô hình có bias cao sẽ bỏ qua các thông tin quan trọng và có hiệu suất kém trên cả tập train và test.</li>
+<li><strong>Variance (Phương sai):</strong> Mức độ mà mô hình nhạy cảm với các thay đổi nhỏ trong dữ liệu huấn luyện. Mô hình có variance cao sẽ học các noise trong dữ liệu và có hiệu suất tốt trên tập train nhưng kém trên tập test.</li>
+<li><strong>Bias-Variance Tradeoff:</strong> Cân bằng giữa bias và variance để đạt được hiệu suất tốt nhất.</li>
+<li><strong>Bullseye Diagram:</strong></li>
+<li><strong>Bias cao, Variance thấp:</strong> Các dự đoán tập trung nhưng xa mục tiêu.</li>
+<li><strong>Bias thấp, Variance cao:</strong> Các dự đoán phân tán rộng nhưng trung bình gần mục tiêu.</li>
+<li><strong>Bias cao, Variance cao:</strong> Các dự đoán phân tán rộng và xa mục tiêu.</li>
+<li><strong>Bias thấp, Variance thấp:</strong> Các dự đoán tập trung và gần mục tiêu.</li>
+</ul>
+<h3 id="15-overfittingunderfitting">1.5. 📉 Overfitting/Underfitting</h3>
+<ul>
+<li><strong>Overfitting (Quá khớp):</strong> Mô hình học quá kỹ dữ liệu huấn luyện, bao gồm cả noise. Kết quả là mô hình có hiệu suất tốt trên tập train nhưng kém trên tập test.</li>
+<li><strong>Detection:</strong> Hiệu suất trên tập train cao hơn nhiều so với tập test.</li>
+<li><strong>Solutions:</strong></li>
+<li>Thu thập thêm dữ liệu.</li>
+<li>Sử dụng regularization.</li>
+<li>Giảm số lượng features.</li>
+<li>Sử dụng model đơn giản hơn.</li>
+<li><strong>Underfitting (Thiếu khớp):</strong> Mô hình quá đơn giản và không thể học được các pattern trong dữ liệu. Kết quả là mô hình có hiệu suất kém trên cả tập train và test.</li>
+<li><strong>Detection:</strong> Hiệu suất trên cả tập train và test đều kém.</li>
+<li><strong>Solutions:</strong></li>
+<li>Sử dụng model phức tạp hơn.</li>
+<li>Thêm features.</li>
+<li>Giảm regularization.</li>
+</ul>
+<h3 id="16-regularization">1.6. ⚖️ Regularization</h3>
+<p>Regularization là kỹ thuật để ngăn chặn overfitting bằng cách thêm một penalty vào hàm mất mát (loss function).</p>
+<ul>
+<li><strong>L1 Regularization (Lasso):</strong> Thêm penalty bằng tổng giá trị tuyệt đối của các hệ số (coefficients). Có xu hướng làm cho một số hệ số bằng 0, dẫn đến feature selection.</li>
+<li><strong>Công thức:</strong> Loss = MSE + λ * Σ|coefficients|</li>
+<li><strong>L2 Regularization (Ridge):</strong> Thêm penalty bằng tổng bình phương của các hệ số. Có xu hướng làm giảm giá trị của các hệ số, nhưng không làm cho chúng bằng 0.</li>
+<li><strong>Công thức:</strong> Loss = MSE + λ * Σ(coefficients)^2</li>
+<li><strong>ElasticNet:</strong> Kết hợp cả L1 và L2 regularization.</li>
+<li><strong>Công thức:</strong> Loss = MSE + λ1 <em> Σ|coefficients| + λ2 </em> Σ(coefficients)^2</li>
+<li><strong>Ưu điểm:</strong> Giúp cân bằng giữa feature selection (Lasso) và giảm độ lớn của hệ số (Ridge).</li>
+</ul>
+<h3 id="17-linear-regression">1.7. 📏 Linear Regression</h3>
+<ul>
+<li><strong>Hypothesis (Giả thuyết):</strong> Hàm tuyến tính dự đoán giá trị đầu ra.</li>
+<li><strong>Công thức:</strong>  y = b + w1<em>x1 + w2</em>x2 + ... + wn*xn</li>
+<li>y: Giá trị dự đoán.</li>
+<li>b: Bias (intercept).</li>
+<li>wi: Hệ số (coefficient) cho feature xi.</li>
+<li>xi: Giá trị của feature thứ i.</li>
+<li><strong>Cost Function (Hàm mất mát):</strong> Đo lường sai số giữa giá trị dự đoán và giá trị thực tế.</li>
+<li><strong>Mean Squared Error (MSE):</strong> Tính trung bình của bình phương sai số.</li>
+<li><strong>Công thức:</strong> MSE = (1/n) * Σ(y_pred - y_true)^2</li>
+<li><strong>Normal Equation (Phương trình chuẩn):</strong> Phương pháp giải trực tiếp để tìm các hệ số tối ưu mà không cần iterative optimization.</li>
+<li><strong>Công thức:</strong> w = (X^T <em> X)^-1 </em> X^T * y</li>
+<li>X: Ma trận features.</li>
+<li>y: Vector giá trị thực tế.</li>
+<li>w: Vector hệ số.</li>
+<li><strong>Gradient Descent (Độ dốc giảm dần):</strong> Thuật toán tối ưu hóa iterative để tìm các hệ số tối ưu bằng cách lặp lại cập nhật các hệ số theo hướng ngược lại của gradient của hàm mất mát.</li>
+</ul>
+<h3 id="18-gradient-descent">1.8. 📉 Gradient Descent</h3>
+<ul>
+<li><strong>Batch Gradient Descent:</strong> Tính gradient của hàm mất mát trên toàn bộ tập dữ liệu huấn luyện trong mỗi iteration.</li>
+<li><strong>Stochastic Gradient Descent (SGD):</strong> Tính gradient của hàm mất mát trên một sample duy nhất trong mỗi iteration.</li>
+<li><strong>Mini-Batch Gradient Descent:</strong> Tính gradient của hàm mất mát trên một mini-batch (tập con) của dữ liệu huấn luyện trong mỗi iteration.</li>
+<li><strong>Learning Rate (Tốc độ học):</strong> Tham số quyết định kích thước của bước di chuyển trong mỗi iteration.</li>
+<li><strong>Learning Rate quá lớn:</strong> Có thể dẫn đến việc thuật toán không hội tụ.</li>
+<li><strong>Learning Rate quá nhỏ:</strong> Có thể dẫn đến việc thuật toán hội tụ chậm.</li>
+<li><strong>Convergence (Hội tụ):</strong> Thuật toán hội tụ khi hàm mất mát không còn giảm đáng kể sau mỗi iteration.</li>
+</ul>
+<h2 id="2-code-python">2. 💻 Code Python</h2>
+<h3 id="21-linear-regression-from-scratch">2.1. Linear Regression From Scratch</h3>
+<pre><code class="language-python">import numpy as np
+
+class LinearRegression:
+    def __init__(self):
+        self.weights = None
+        self.bias = None
+
+    def fit(self, X, y, learning_rate=0.01, n_iters=1000):
+        n_samples, n_features = X.shape
+        self.weights = np.zeros(n_features)
+        self.bias = 0
+
+        for _ in range(n_iters):
+            y_predicted = np.dot(X, self.weights) + self.bias
+
+            # Calculate gradients
+            dw = (1 / n_samples) * np.dot(X.T, (y_predicted - y))
+            db = (1 / n_samples) * np.sum(y_predicted - y)
+
+            # Update parameters
+            self.weights -= learning_rate * dw
+            self.bias -= learning_rate * db
+
+    def predict(self, X):
+        y_predicted = np.dot(X, self.weights) + self.bias
+        return y_predicted
+
+# Example usage
+X = np.array([[1], [2], [3], [4], [5]])
+y = np.array([2, 4, 5, 4, 5])
+
+model = LinearRegression()
+model.fit(X, y)
+
+X_test = np.array([[6]])
+predictions = model.predict(X_test)
+print(f&quot;Predictions: {predictions}&quot;)</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li>**<code>LinearRegression</code> class:** Định nghĩa một lớp <code>LinearRegression</code> để triển khai thuật toán Linear Regression.</li>
+<li>**<code>__init__</code>:** Khởi tạo các tham số <code>weights</code> và <code>bias</code> bằng <code>None</code>.</li>
+<li>**<code>fit</code>:** Huấn luyện mô hình bằng thuật toán Gradient Descent.</li>
+</ol>
+<ul>
+<li>Khởi tạo <code>weights</code> bằng 0 và <code>bias</code> bằng 0.</li>
+<li>Lặp lại <code>n_iters</code> lần.</li>
+<li>Tính giá trị dự đoán <code>y_predicted</code>.</li>
+<li>Tính gradients <code>dw</code> và <code>db</code>.</li>
+<li>Cập nhật <code>weights</code> và <code>bias</code> bằng cách sử dụng learning rate.</li>
+</ul>
+<ol>
+<li>**<code>predict</code>:** Dự đoán giá trị cho dữ liệu mới.</li>
+</ol>
+<ul>
+<li>Tính giá trị dự đoán <code>y_predicted</code>.</li>
+<li>Trả về giá trị dự đoán.</li>
+</ul>
+<h3 id="22-gradient-descent-visualization">2.2. Gradient Descent Visualization</h3>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+# Generate synthetic data
+X = 2 * np.random.rand(100, 1)
+y = 4 + 3 * X + np.random.randn(100, 1)
+
+# Linear Regression using Gradient Descent
+X_b = np.c_[np.ones((100, 1)), X]  # Add bias term
+eta = 0.1  # Learning rate
+n_iterations = 1000
+m = 100
+
+theta = np.random.randn(2, 1)  # Random initialization
+
+# Store the cost for each iteration
+cost_history = []
+
+for iteration in range(n_iterations):
+    gradients = 2/m * X_b.T.dot(X_b.dot(theta) - y)
+    theta = theta - eta * gradients
+    y_predict = X_b.dot(theta)
+    cost = 1/(2*m) * np.sum((y_predict - y)**2)
+    cost_history.append(cost)
+
+# Plot the cost history
+plt.plot(range(n_iterations), cost_history)
+plt.xlabel(&quot;Iteration&quot;)
+plt.ylabel(&quot;Cost&quot;)
+plt.title(&quot;Gradient Descent: Loss Curve&quot;)
+plt.show()</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li><strong>Generate synthetic data:</strong> Tạo dữ liệu giả để minh họa Gradient Descent.</li>
+<li><strong>Linear Regression using Gradient Descent:</strong></li>
+</ol>
+<ul>
+<li>Thêm bias term vào <code>X</code>.</li>
+<li>Khởi tạo learning rate <code>eta</code> và số lượng iterations <code>n_iterations</code>.</li>
+<li>Khởi tạo <code>theta</code> (weights) ngẫu nhiên.</li>
+<li>Lặp lại <code>n_iterations</code> lần.</li>
+<li>Tính gradients.</li>
+<li>Cập nhật <code>theta</code>.</li>
+<li>Tính cost (MSE).</li>
+<li>Lưu trữ cost vào <code>cost_history</code>.</li>
+</ul>
+<ol>
+<li><strong>Plot the cost history:</strong> Vẽ đồ thị cost theo số lượng iterations để quan sát quá trình hội tụ của Gradient Descent.</li>
+</ol>
+<h3 id="23-sklearn-linearregression">2.3. sklearn LinearRegression</h3>
+<pre><code class="language-python">from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+import numpy as np
+
+# Generate synthetic data
+X = 2 * np.random.rand(100, 1)
+y = 4 + 3 * X + np.random.randn(100, 1)
+
+# Split data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Create a Linear Regression model
+model = LinearRegression()
+
+# Train the model
+model.fit(X_train, y_train)
+
+# Make predictions
+y_pred = model.predict(X_test)
+
+# Evaluate the model
+from sklearn.metrics import mean_squared_error, r2_score
+
+mse = mean_squared_error(y_test, y_pred)
+r2 = r2_score(y_test, y_pred)
+
+print(f&quot;Mean Squared Error: {mse}&quot;)
+print(f&quot;R-squared: {r2}&quot;)</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li><strong>Import necessary libraries:</strong> Import các thư viện cần thiết từ <code>sklearn</code>.</li>
+<li><strong>Generate synthetic data:</strong> Tạo dữ liệu giả.</li>
+<li><strong>Split data:</strong> Chia dữ liệu thành tập train và test.</li>
+<li><strong>Create a Linear Regression model:</strong> Tạo một đối tượng <code>LinearRegression</code>.</li>
+<li><strong>Train the model:</strong> Huấn luyện mô hình trên tập train.</li>
+<li><strong>Make predictions:</strong> Dự đoán giá trị trên tập test.</li>
+<li><strong>Evaluate the model:</strong> Đánh giá hiệu suất của mô hình bằng MSE và R-squared.</li>
+</ol>
+<h3 id="24-cross-validation-demo">2.4. Cross-Validation Demo</h3>
+<pre><code class="language-python">from sklearn.model_selection import cross_val_score
+from sklearn.linear_model import LinearRegression
+import numpy as np
+
+# Generate synthetic data
+X = 2 * np.random.rand(100, 1)
+y = 4 + 3 * X + np.random.randn(100, 1)
+
+# Create a Linear Regression model
+model = LinearRegression()
+
+# Perform cross-validation
+scores = cross_val_score(model, X, y, cv=5, scoring=&#x27;neg_mean_squared_error&#x27;)
+
+# Convert scores to positive MSE
+mse_scores = -scores
+
+# Print the scores
+print(&quot;Cross-validation scores (MSE):&quot;, mse_scores)
+print(&quot;Mean MSE:&quot;, mse_scores.mean())
+print(&quot;Standard deviation of MSE:&quot;, mse_scores.std())</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li><strong>Import necessary libraries:</strong> Import các thư viện cần thiết từ <code>sklearn</code>.</li>
+<li><strong>Generate synthetic data:</strong> Tạo dữ liệu giả.</li>
+<li><strong>Create a Linear Regression model:</strong> Tạo một đối tượng <code>LinearRegression</code>.</li>
+<li><strong>Perform cross-validation:</strong> Sử dụng <code>cross_val_score</code> để thực hiện kiểm định chéo với 5 folds.</li>
+</ol>
+<ul>
+<li><code>cv=5</code>: Chia dữ liệu thành 5 folds.</li>
+<li><code>scoring=&#x27;neg_mean_squared_error&#x27;</code>: Sử dụng negative mean squared error làm metric đánh giá.  Vì <code>cross_val_score</code> cố gắng maximize score, nên cần dùng negative MSE.</li>
+</ul>
+<ol>
+<li><strong>Convert scores to positive MSE:</strong> Chuyển đổi scores từ negative MSE sang positive MSE.</li>
+<li><strong>Print the scores:</strong> In ra các scores và giá trị trung bình, độ lệch chuẩn của MSE.</li>
+</ol>
+<h3 id="25-housing-price-prediction-full-pipeline">2.5. Housing Price Prediction (Full Pipeline)</h3>
+<pre><code class="language-python">import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import Pipeline
+
+# Load the data
+data = pd.read_csv(&#x27;housing.csv&#x27;) # Thay &#x27;housing.csv&#x27; bằng đường dẫn file của bạn
+
+# Preprocessing: Handle missing values and select features
+data = data.dropna()  # Remove rows with missing values
+X = data[[&#x27;MedInc&#x27;, &#x27;HouseAge&#x27;, &#x27;AveRooms&#x27;, &#x27;AveBedrms&#x27;, &#x27;Population&#x27;, &#x27;AveOccup&#x27;, &#x27;Latitude&#x27;, &#x27;Longitude&#x27;]]
+y = data[&#x27;MedHouseVal&#x27;]
+
+# Split data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Create a pipeline
+pipeline = Pipeline([
+    (&#x27;scaler&#x27;, StandardScaler()),  # Feature scaling
+    (&#x27;model&#x27;, LinearRegression())   # Linear Regression model
+])
+
+# Train the model
+pipeline.fit(X_train, y_train)
+
+# Make predictions
+y_pred = pipeline.predict(X_test)
+
+# Evaluate the model
+mse = mean_squared_error(y_test, y_pred)
+r2 = r2_score(y_test, y_pred)
+
+print(f&quot;Mean Squared Error: {mse}&quot;)
+print(f&quot;R-squared: {r2}&quot;)</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li><strong>Load the data:</strong> Tải dữ liệu từ file CSV sử dụng <code>pandas</code>.</li>
+<li><strong>Preprocessing:</strong></li>
+</ol>
+<ul>
+<li>Xử lý missing values: Loại bỏ các hàng có giá trị missing.</li>
+<li>Chọn features: Chọn các features phù hợp để huấn luyện mô hình.</li>
+</ul>
+<ol>
+<li><strong>Split data:</strong> Chia dữ liệu thành tập train và test.</li>
+<li><strong>Create a pipeline:</strong> Tạo một pipeline để thực hiện feature scaling và huấn luyện mô hình Linear Regression.</li>
+</ol>
+<ul>
+<li><code>StandardScaler()</code>: Chuẩn hóa các features để có mean = 0 và standard deviation = 1.</li>
+<li><code>LinearRegression()</code>: Mô hình Linear Regression.</li>
+</ul>
+<ol>
+<li><strong>Train the model:</strong> Huấn luyện mô hình trên tập train.</li>
+<li><strong>Make predictions:</strong> Dự đoán giá trị trên tập test.</li>
+<li><strong>Evaluate the model:</strong> Đánh giá hiệu suất của mô hình bằng MSE và R-squared.</li>
+</ol>
+<h2 id="3-bài-tập-15-bài">3. 📝 Bài Tập (15 Bài)</h2>
+<p>(Các bài tập này sẽ được cung cấp trong tài liệu riêng để đảm bảo tính tương tác và thử thách cho sinh viên.  Chúng sẽ bao gồm các dạng bài từ lý thuyết đến code, từ dễ đến khó.)</p>
+<p>Ví dụ một số bài tập:</p>
+<ol>
+<li><strong>Lý thuyết:</strong> Giải thích sự khác biệt giữa L1 và L2 regularization. Khi nào nên sử dụng L1 và khi nào nên sử dụng L2?</li>
+<li><strong>Code (Beginner):</strong> Sử dụng <code>sklearn</code> để huấn luyện mô hình Linear Regression trên một dataset có sẵn. Đánh giá hiệu suất của mô hình.</li>
+<li><strong>Code (Intermediate):</strong> Triển khai thuật toán Gradient Descent từ đầu để huấn luyện mô hình Linear Regression. So sánh kết quả với <code>sklearn</code> Linear Regression.</li>
+<li><strong>Code (Advanced):</strong> Tìm hiểu và sử dụng một kỹ thuật feature selection để cải thiện hiệu suất của mô hình Linear Regression.</li>
+<li><strong>Ứng dụng:</strong> Tìm một dataset về dự đoán giá nhà và xây dựng một mô hình Linear Regression để dự đoán giá nhà.</li>
+<li><strong>Phân tích:</strong> Phân tích bias-variance tradeoff trong một mô hình Linear Regression.</li>
+<li><strong>Debug:</strong> Sửa lỗi code trong một chương trình Linear Regression bị lỗi.</li>
+<li><strong>Tối ưu:</strong> Tối ưu hóa learning rate trong thuật toán Gradient Descent.</li>
+<li><strong>So sánh:</strong> So sánh hiệu suất của Linear Regression với một thuật toán regression khác (ví dụ: Decision Tree Regression).</li>
+<li><strong>Đánh giá:</strong> Đánh giá kết quả của mô hình Linear Regression và đưa ra các đề xuất để cải thiện.</li>
+<li><strong>Kaggle Simulation:</strong> Tham gia một cuộc thi Kaggle về regression và xây dựng một mô hình Linear Regression để dự đoán.</li>
+<li><strong>Paper Reading:</strong> Đọc một bài báo khoa học về Linear Regression và tóm tắt các kết quả chính.</li>
+<li><strong>Visualization:</strong> Tạo visualization để trực quan hóa kết quả của mô hình Linear Regression.</li>
+<li><strong>Error Analysis:</strong> Phân tích các lỗi của mô hình Linear Regression.</li>
+<li><strong>Ablation Study:</strong> Thực hiện ablation study để đánh giá tầm quan trọng của từng feature trong mô hình Linear Regression.</li>
+</ol>
+<h2 id="4-industry-ml-workflow">4. 🏢 Industry: ML Workflow</h2>
+<h3 id="41-ml-workflow-tại-công-ty">4.1. ML Workflow tại Công Ty</h3>
+<ul>
+<li><strong>Data Collection:</strong> Thu thập dữ liệu từ nhiều nguồn (database, API, logs...).</li>
+<li><strong>Data Preprocessing:</strong> Làm sạch, biến đổi và chuẩn bị dữ liệu cho mô hình.</li>
+<li><strong>Feature Engineering:</strong> Tạo ra các features mới từ dữ liệu hiện có để cải thiện hiệu suất mô hình.</li>
+<li><strong>Model Selection:</strong> Chọn mô hình phù hợp với bài toán.</li>
+<li><strong>Model Training:</strong> Huấn luyện mô hình trên dữ liệu huấn luyện.</li>
+<li><strong>Model Evaluation:</strong> Đánh giá hiệu suất mô hình trên dữ liệu validation và test.</li>
+<li><strong>Hyperparameter Tuning:</strong> Tinh chỉnh các hyperparameters của mô hình để đạt được hiệu suất tốt nhất.</li>
+<li><strong>Model Deployment:</strong> Triển khai mô hình lên môi trường production.</li>
+<li><strong>Monitoring and Maintenance:</strong> Theo dõi hiệu suất mô hình và cập nhật mô hình khi cần thiết.</li>
+</ul>
+<p><strong>Ví dụ:</strong>  Quy trình dự đoán click-through rate (CTR) tại Google:</p>
+<ol>
+<li><strong>Data Collection:</strong> Thu thập dữ liệu về quảng cáo, người dùng, và các hành vi tương tác (clicks, impressions).</li>
+<li><strong>Data Preprocessing:</strong> Làm sạch dữ liệu, xử lý missing values, và chuẩn hóa các features.</li>
+<li><strong>Feature Engineering:</strong> Tạo ra các features như lịch sử click của người dùng, loại quảng cáo, vị trí quảng cáo, v.v.</li>
+<li><strong>Model Selection:</strong> Sử dụng các mô hình như Logistic Regression, Neural Networks, hoặc Gradient Boosted Trees.</li>
+<li><strong>Model Training:</strong> Huấn luyện mô hình trên một lượng lớn dữ liệu lịch sử.</li>
+<li><strong>Model Evaluation:</strong> Đánh giá hiệu suất mô hình bằng các metrics như AUC, Precision, Recall.</li>
+<li><strong>Hyperparameter Tuning:</strong> Tinh chỉnh các hyperparameters để tối ưu hóa hiệu suất.</li>
+<li><strong>Model Deployment:</strong> Triển khai mô hình để dự đoán CTR cho các quảng cáo mới.</li>
+<li><strong>Monitoring and Maintenance:</strong> Theo dõi CTR thực tế và cập nhật mô hình khi hiệu suất giảm.</li>
+</ol>
+<h3 id="42-mlops-overview">4.2. MLOps Overview</h3>
+<p>MLOps (Machine Learning Operations) là một tập hợp các practices để tự động hóa và quản lý quy trình ML, từ phát triển đến triển khai và bảo trì.</p>
+<ul>
+<li><strong>Experiment Tracking:</strong> Ghi lại các thông tin về các thí nghiệm ML (hyperparameters, metrics, code...).</li>
+<li><strong>Data Versioning:</strong> Quản lý các phiên bản khác nhau của dữ liệu.</li>
+<li><strong>Model Deployment:</strong> Triển khai mô hình lên môi trường production một cách tự động.</li>
+<li><strong>Monitoring:</strong> Theo dõi hiệu suất mô hình và phát hiện các vấn đề.</li>
+<li><strong>Automation:</strong> Tự động hóa các bước trong quy trình ML.</li>
+</ul>
+<h3 id="43-experiment-tracking">4.3. Experiment Tracking</h3>
+<ul>
+<li><strong>MLflow:</strong> Một nền tảng open-source để quản lý toàn bộ vòng đời ML, bao gồm experiment tracking, model packaging, và model deployment.</li>
+<li><strong>Weights & Biases:</strong> Một nền tảng cloud-based để theo dõi và trực quan hóa các thí nghiệm ML.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Sử dụng MLflow để tracking các thí nghiệm Linear Regression:</p>
+<pre><code class="language-python">import mlflow
+import mlflow.sklearn
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error
+import numpy as np
+
+# Generate synthetic data
+X = 2 * np.random.rand(100, 1)
+y = 4 + 3 * X + np.random.randn(100, 1)
+
+# Split data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Start an MLflow run
+with mlflow.start_run():
+    # Define hyperparameters
+    learning_rate = 0.01
+
+    # Create a Linear Regression model
+    model = LinearRegression()
+
+    # Train the model
+    model.fit(X_train, y_train)
+
+    # Make predictions
+    y_pred = model.predict(X_test)
+
+    # Evaluate the model
+    mse = mean_squared_error(y_test, y_pred)
+
+    # Log parameters and metrics
+    mlflow.log_param(&quot;learning_rate&quot;, learning_rate)
+    mlflow.log_metric(&quot;mse&quot;, mse)
+
+    # Log the model
+    mlflow.sklearn.log_model(model, &quot;linear_regression_model&quot;)
+
+    print(f&quot;Mean Squared Error: {mse}&quot;)</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li>**<code>mlflow.start_run()</code>:** Bắt đầu một MLflow run để theo dõi các thông tin về thí nghiệm.</li>
+<li>**<code>mlflow.log_param()</code>:** Ghi lại các hyperparameters của mô hình (ví dụ: learning rate).</li>
+<li>**<code>mlflow.log_metric()</code>:** Ghi lại các metrics đánh giá hiệu suất của mô hình (ví dụ: MSE).</li>
+<li>**<code>mlflow.sklearn.log_model()</code>:** Ghi lại mô hình để có thể tái sử dụng sau này.</li>
+</ol>
+<h2 id="5-tài-liệu-hướng-dẫn-thực-hành">5. 📋 Tài Liệu Hướng Dẫn Thực Hành</h2>
+<ul>
+<li><strong>Google Colab Setup và Tips:</strong> Hướng dẫn cách sử dụng Google Colab và các tips để làm việc hiệu quả hơn.</li>
+<li><strong>Dataset Loading và Preprocessing Pipeline:</strong> Hướng dẫn cách tải và tiền xử lý các dataset phổ biến.</li>
+<li><strong>Model Evaluation Checklist:</strong> Danh sách các metrics cần sử dụng để đánh giá hiệu suất mô hình.</li>
+<li><strong>Hyperparameter Tuning Workflow:</strong> Hướng dẫn quy trình tinh chỉnh hyperparameters để đạt được hiệu suất tốt nhất.</li>
+<li><strong>Error Analysis Framework:</strong> Hướng dẫn cách phân tích các lỗi của mô hình để cải thiện.</li>
+<li><strong>Ablation Study Methodology:</strong> Hướng dẫn cách thực hiện ablation study để đánh giá tầm quan trọng của từng feature.</li>
+</ul>
+<h2 id="6-dự-án-mini">6. 🎯 Dự Án Mini</h2>
+<ul>
+<li><strong>House Price Predictor:</strong> Xây dựng một mô hình để dự đoán giá nhà.</li>
+<li><strong>Kaggle Competition Simulation:</strong> Tham gia một cuộc thi Kaggle và xây dựng một mô hình để dự đoán.</li>
+<li><strong>Paper Reading Exercise:</strong> Đọc và tóm tắt một bài báo khoa học về Machine Learning.</li>
+</ul>
+<h2 id="7-từ-cơ-bản-đến-nâng-cao">7. ⬆️ Từ Cơ Bản Đến Nâng Cao</h2>
+<ul>
+<li><strong>Level 1 (Beginner):</strong> Hiểu các concept cơ bản, chạy code mẫu.</li>
+<li><strong>Level 2 (Intermediate):</strong> Sửa đổi code mẫu, thử nghiệm trên các dataset khác nhau.</li>
+<li><strong>Level 3 (Advanced):</strong> Triển khai các thuật toán từ đầu, so sánh các phương pháp khác nhau, thực hiện nghiên cứu.</li>
+</ul>
+<p>Chúc các bạn học tốt! Hãy nhớ rằng, thực hành là chìa khóa để nắm vững kiến thức Machine Learning. Hãy thử nghiệm, sửa lỗi và không ngừng học hỏi.</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 8: CSP - Constraint Satisfaction...</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week10_Classification_Algorithms.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 10: Classification Algorithms</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

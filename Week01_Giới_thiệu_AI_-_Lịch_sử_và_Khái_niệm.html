@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 1: Giới thiệu AI - Lịch sử và Khái niệm - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item active" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="02_AI_BASICS_ROADMAP.html">🤖 AI Basics</a> / 
+                    Week 1: Giới thiệu AI - Lịch sử và Khái niệm
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ai-basics-and-applications-tuần-1"><strong>📚 AI Basics and Applications - Tuần 1</strong></a></li>
+  <li><a href="#giới-thiệu-ai-lịch-sử-và-khái-niệm">Giới thiệu AI - Lịch sử và Khái niệm</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#-giới-thiệu-trí-tuệ-nhân-tạo-lịch-sử-và-khái-niệm-tuần-1"><strong>🤖 Giới thiệu Trí tuệ Nhân tạo - Lịch sử và Khái niệm (Tuần 1)</strong></a></li>
+  <li><a href="#1-lý-thuyết-chi-tiết">1. Lý thuyết Chi tiết</a></li>
+    <li><a href="#11-định-nghĩa-ai-artificial-intelligence">1.1. Định nghĩa AI (Artificial Intelligence)</a></li>
+    <li><a href="#12-turing-test-và-chinese-room-argument">1.2. Turing Test và Chinese Room Argument</a></li>
+    <li><a href="#13-narrow-ai-vs-general-ai-vs-super-ai">1.3. Narrow AI vs General AI vs Super AI</a></li>
+    <li><a href="#14-ai-timeline-chi-tiết-1943-2026">1.4. AI Timeline chi tiết (1943-2026)</a></li>
+    <li><a href="#15-ai-subfields">1.5. AI Subfields</a></li>
+    <li><a href="#16-ai-vs-ml-vs-dl-nested-relationship">1.6. AI vs ML vs DL (Nested Relationship)</a></li>
+    <li><a href="#17-ai-applications">1.7. AI Applications</a></li>
+    <li><a href="#18-ai-industry">1.8. AI Industry</a></li>
+  <li><a href="#2-hands-on-thử-nghiệm-các-ai-tools">2. Hands-on: Thử nghiệm các AI Tools</a></li>
+    <li><a href="#21-chatgpt">2.1. ChatGPT</a></li>
+    <li><a href="#22-gemini">2.2. Gemini</a></li>
+    <li><a href="#23-dall-e-2-và-midjourney">2.3. DALL-E 2 và Midjourney</a></li>
+  <li><a href="#3-câu-hỏi-ôn-tập">3. Câu hỏi ôn tập</a></li>
+    <li><a href="#31-câu-hỏi-trắc-nghiệm-10-câu">3.1. Câu hỏi trắc nghiệm (10 câu)</a></li>
+    <li><a href="#32-câu-hỏi-tự-luận-10-câu">3.2. Câu hỏi tự luận (10 câu)</a></li>
+  <li><a href="#4-mini-project-phân-tích-1-sản-phẩm-ai-thực-tế-peas-analysis">4. Mini Project: Phân tích 1 sản phẩm AI thực tế (PEAS analysis)</a></li>
+  <li><a href="#5-paper-reading-tóm-tắt-computing-machinery-and-intelligence-turing-1950">5. Paper Reading: Tóm tắt "Computing Machinery and Intelligence" (Turing, 1950)</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 Mô phỏng Môi trường Làm Việc Thực Tế</a></li>
+    <li><a href="#51-quy-trình-ml-pipeline-trong-công-ty-ai">5.1. Quy trình ML Pipeline trong công ty AI</a></li>
+    <li><a href="#52-jupyter-notebook-best-practices">5.2. Jupyter Notebook Best Practices</a></li>
+<li><a href="#import-thư-viện-pandas"><strong>Import thư viện pandas</strong></a></li>
+<li><a href="#đọc-dữ-liệu-từ-file-csv"><strong>Đọc dữ liệu từ file CSV</strong></a></li>
+<li><a href="#in-ra-5-dòng-đầu-tiên-của-dữ-liệu"><strong>In ra 5 dòng đầu tiên của dữ liệu</strong></a></li>
+    <li><a href="#53-experiment-tracking-mlflow-weights-biases">5.3. Experiment Tracking: MLflow, Weights & Biases</a></li>
+    <li><a href="#54-data-versioning-dvc">5.4. Data Versioning: DVC</a></li>
+<li><a href="#khởi-tạo-dvc"><strong>Khởi tạo DVC</strong></a></li>
+<li><a href="#thêm-dữ-liệu-vào-dvc"><strong>Thêm dữ liệu vào DVC</strong></a></li>
+<li><a href="#commit-các-thay-đổi"><strong>Commit các thay đổi</strong></a></li>
+<li><a href="#đẩy-dữ-liệu-lên-remote-storage"><strong>Đẩy dữ liệu lên remote storage</strong></a></li>
+    <li><a href="#55-model-deployment-workflow">5.5. Model Deployment Workflow</a></li>
+<li><a href="#load-mô-hình"><strong>Load mô hình</strong></a></li>
+    <li><a href="#56-collaboration-how-data-scientists-work-in-teams">5.6. Collaboration: How Data Scientists Work in Teams</a></li>
+    <li><a href="#57-ai-ethics-review-process">5.7. AI Ethics Review Process</a></li>
+    <li><a href="#58-technical-report-writing">5.8. Technical Report Writing</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 Tài liệu hướng dẫn thực hành</a></li>
+    <li><a href="#61-google-colab-setup-và-tips">6.1. Google Colab Setup và Tips</a></li>
+    <li><a href="#62-dataset-loading-và-preprocessing-pipeline">6.2. Dataset Loading và Preprocessing Pipeline</a></li>
+<li><a href="#load-dataset"><strong>Load dataset</strong></a></li>
+<li><a href="#xử-lý-dữ-liệu-thiếu"><strong>Xử lý dữ liệu thiếu</strong></a></li>
+<li><a href="#chia-dữ-liệu-thành-tập-huấn-luyện-và-tập-kiểm-tra"><strong>Chia dữ liệu thành tập huấn luyện và tập kiểm tra</strong></a></li>
+<li><a href="#chuẩn-hóa-dữ-liệu"><strong>Chuẩn hóa dữ liệu</strong></a></li>
+    <li><a href="#63-model-evaluation-checklist">6.3. Model Evaluation Checklist</a></li>
+    <li><a href="#64-hyperparameter-tuning-workflow">6.4. Hyperparameter Tuning Workflow</a></li>
+<li><a href="#định-nghĩa-các-siêu-tham-số-cần-điều-chỉnh"><strong>Định nghĩa các siêu tham số cần điều chỉnh</strong></a></li>
+<li><a href="#tạo-mô-hình"><strong>Tạo mô hình</strong></a></li>
+<li><a href="#sử-dụng-gridsearchcv-để-tìm-các-siêu-tham-số-tốt-nhất"><strong>Sử dụng GridSearchCV để tìm các siêu tham số tốt nhất</strong></a></li>
+<li><a href="#in-ra-các-siêu-tham-số-tốt-nhất"><strong>In ra các siêu tham số tốt nhất</strong></a></li>
+<li><a href="#đánh-giá-mô-hình-với-các-siêu-tham-số-tốt-nhất"><strong>Đánh giá mô hình với các siêu tham số tốt nhất</strong></a></li>
+    <li><a href="#65-error-analysis-framework">6.5. Error Analysis Framework</a></li>
+    <li><a href="#66-ablation-study-methodology">6.6. Ablation Study Methodology</a></li>
+  <li><a href="#-dự-án-mini">🎯 Dự án Mini</a></li>
+    <li><a href="#71-hands-on-project-với-dataset-thực-tế">7.1. Hands-on Project với Dataset Thực Tế</a></li>
+    <li><a href="#72-kaggle-competition-simulation">7.2. Kaggle Competition Simulation</a></li>
+    <li><a href="#73-paper-reading-exercise">7.3. Paper Reading Exercise</a></li>
+  <li><a href="#-từ-cơ-bản-đến-nâng-cao">⬆️ Từ Cơ Bản Đến Nâng Cao</a></li>
+    <li><a href="#81-level-1-hiểu-concept-chạy">8.1. Level 1: Hiểu Concept, Chạy</a></li>
+    <li><a href="#81-level-1-hiểu-concept-chạy-code">8.1. Level 1: Hiểu Concept, Chạy Code</a></li>
+    <li><a href="#82-level-2-xây-dựng-pipeline-tối-ưu-hóa">8.2. Level 2: Xây Dựng Pipeline, Tối Ưu Hóa</a></li>
+    <li><a href="#83-level-3-nghiên-cứu-sâu-triển-khai-thực-tế">8.3. Level 3: Nghiên Cứu Sâu, Triển Khai Thực Tế</a></li>
+  <li><a href="#-tài-liệu-tham-khảo-thêm">📚 Tài Liệu Tham Khảo Thêm</a></li>
+  <li><a href="#-lời-kết">📝 Lời Kết</a></li>
+</ul>
+</div>
+
+            <h1 id="-ai-basics-and-applications-tuần-1">📚 AI Basics and Applications - Tuần 1</h1>
+<h2 id="giới-thiệu-ai-lịch-sử-và-khái-niệm">Giới thiệu AI - Lịch sử và Khái niệm</h2>
+<blockquote><strong>Môn:</strong> AI Basics and Applications<br><strong>Giáo trình:</strong> Lecture materials provided<br><strong>Tuần:</strong> 1<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>인공지능</td><td>Artificial Intelligence (AI)</td><td>Trí tuệ nhân tạo (AI)</td><td>in-gong-ji-neung</td></tr>
+<tr><td>개요</td><td>Overview</td><td>Tổng quan</td><td>gae-yo</td></tr>
+<tr><td>역사</td><td>History</td><td>Lịch sử</td><td>yeok-sa</td></tr>
+<tr><td>튜링 기계</td><td>Turing Machine</td><td>Máy Turing</td><td>tyu-ring gi-gye</td></tr>
+<tr><td>약한 AI</td><td>Weak AI / Narrow AI</td><td>AI yếu</td><td>yak-han ei-ai</td></tr>
+<tr><td>강한 AI</td><td>Strong AI / General AI</td><td>AI mạnh</td><td>gang-han ei-ai</td></tr>
+<tr><td>기계 학습</td><td>Machine Learning (ML)</td><td>Học máy</td><td>gi-gye hak-seup</td></tr>
+<tr><td>알고리즘</td><td>Algorithm</td><td>Thuật toán</td><td>al-go-ri-jeum</td></tr>
+<tr><td>데이터</td><td>Data</td><td>Dữ liệu</td><td>de-i-teo</td></tr>
+<tr><td>모델</td><td>Model</td><td>Mô hình</td><td>mo-del</td></tr>
+<tr><td>학습</td><td>Learning</td><td>Học</td><td>hak-seup</td></tr>
+<tr><td>예측</td><td>Prediction</td><td>Dự đoán</td><td>ye-cheuk</td></tr>
+<tr><td>분류</td><td>Classification</td><td>Phân loại</td><td>bun-lyu</td></tr>
+<tr><td>회귀</td><td>Regression</td><td>Hồi quy</td><td>hoe-gwi</td></tr>
+<tr><td>지도 학습</td><td>Supervised Learning</td><td>Học có giám sát</td><td>ji-do hak-seup</td></tr>
+<tr><td>비지도 학습</td><td>Unsupervised Learning</td><td>Học không giám sát</td><td>bi-ji-do hak-seup</td></tr>
+<tr><td>강화 학습</td><td>Reinforcement Learning</td><td>Học tăng cường</td><td>gang-hwa hak-seup</td></tr>
+<tr><td>특징</td><td>Feature</td><td>Đặc trưng</td><td>teuk-jing</td></tr>
+<tr><td>성능</td><td>Performance</td><td>Hiệu năng</td><td>seong-neung</td></tr>
+<tr><td>평가</td><td>Evaluation</td><td>Đánh giá</td><td>pyeong-ga</td></tr>
+<tr><td>정확도</td><td>Accuracy</td><td>Độ chính xác</td><td>jeong-hwak-do</td></tr>
+<tr><td>오차</td><td>Error</td><td>Sai số</td><td>o-cha</td></tr>
+<tr><td>매개변수</td><td>Parameter</td><td>Tham số</td><td>mae-gae-byeon-su</td></tr>
+<tr><td>최적화</td><td>Optimization</td><td>Tối ưu hóa</td><td>choe-jeok-hwa</td></tr>
+<tr><td>신경망</td><td>Neural Network</td><td>Mạng nơ-ron</td><td>sin-gyeong-mang</td></tr>
+<tr><td>딥러닝</td><td>Deep Learning</td><td>Học sâu</td><td>dip-leo-ning</td></tr>
+<tr><td>과적합</td><td>Overfitting</td><td>Quá khớp</td><td>gwa-jeok-hap</td></tr>
+<tr><td>일반화</td><td>Generalization</td><td>Tổng quát hóa</td><td>il-ban-hwa</td></tr>
+<tr><td>활용</td><td>Application</td><td>Ứng dụng</td><td>hwal-yong</td></tr>
+<tr><td>예시</td><td>Example</td><td>Ví dụ</td><td>ye-si</td></tr>
+<tr><td>중요</td><td>Important</td><td>Quan trọng</td><td>jung-yo</td></tr>
+<tr><td>설명</td><td>Explanation</td><td>Giải thích</td><td>seol-myeong</td></tr>
+<tr><td>질문</td><td>Question</td><td>Câu hỏi</td><td>jil-mun</td></tr>
+<tr><td>답변</td><td>Answer</td><td>Câu trả lời</td><td>dap-byeon</td></tr>
+<tr><td>이해</td><td>Understanding</td><td>Hiểu</td><td>i-hae</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>오늘 수업에서는 인공지능의 기본 개념을 다룰 것입니다. → (Trong buổi học hôm nay, chúng ta sẽ đề cập đến các khái niệm cơ bản của trí tuệ nhân tạo.)</li>
+<li>이 슬라이드를 보시면... → (Nếu các bạn nhìn vào slide này...)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음으로 넘어가겠습니다. → (Chúng ta sẽ chuyển sang phần tiếp theo.)</li>
+<li>이것이 중요한 포인트입니다. → (Đây là một điểm quan trọng.)</li>
+<li>이 알고리즘은 어떻게 작동하는지 설명해 주세요. → (Hãy giải thích thuật toán này hoạt động như thế nào.)</li>
+<li>이 모델의 성능을 어떻게 평가할 수 있을까요? → (Chúng ta có thể đánh giá hiệu năng của mô hình này như thế nào?)</li>
+<li>이 부분은 시험에 나올 수 있습니다. → (Phần này có thể xuất hiện trong bài thi.)</li>
+<li>이 코드를 실행해 보세요. → (Hãy chạy đoạn code này.)</li>
+<li>다음 주에 뵙겠습니다. → (Hẹn gặp lại các bạn vào tuần sau.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>인공지능의 정의를 설명하시오. → (Hãy giải thích định nghĩa của trí tuệ nhân tạo.)</li>
+<li>튜링 테스트는 무엇이며, 그 의미는 무엇인가? → (Bài kiểm tra Turing là gì và ý nghĩa của nó là gì?)</li>
+<li>약한 AI와 강한 AI의 차이점을 설명하시오. → (Hãy giải thích sự khác biệt giữa AI yếu và AI mạnh.)</li>
+<li>다음 중 지도 학습 알고리즘이 아닌 것은? (1) 선형 회귀 (2) K-평균 (3) 서포트 벡터 머신 (4) 결정 트리 → (Trong những thuật toán sau, thuật toán nào không phải là thuật toán học có giám sát? (1) Hồi quy tuyến tính (2) K-means (3) Máy vector hỗ trợ (4) Cây quyết định)</li>
+<li>과적합을 방지하기 위한 방법은 무엇인가? → (Phương pháp nào để ngăn chặn quá khớp?)</li>
+<li>다음 코드를 보고 출력 결과를 예측하시오. → (Hãy dự đoán kết quả output của đoạn code sau.)</li>
+<li>기계 학습 모델을 평가하는 지표를 세 가지 이상 설명하시오. → (Hãy giải thích ít nhất ba chỉ số để đánh giá mô hình học máy.)</li>
+<li>강화 학습의 기본 원리를 설명하고, 실제 적용 사례를 제시하시오. → (Hãy giải thích nguyên tắc cơ bản của học tăng cường và đưa ra ví dụ ứng dụng thực tế.)</li>
+<li>신경망의 구조와 작동 방식을 간단히 설명하시오. → (Hãy giải thích ngắn gọn cấu trúc và cách thức hoạt động của mạng nơ-ron.)</li>
+<li>다음 빈칸을 채우시오: 인공지능은 ( )을 통해 학습하고, ( )을 기반으로 예측한다. → (Hãy điền vào chỗ trống: Trí tuệ nhân tạo học thông qua ( ) và dự đoán dựa trên ( ).)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ul>
+<li>인공지능은 인간의 지능을 모방하여 컴퓨터가 학습, 추론, 문제 해결 등의 능력을 수행하도록 하는 기술입니다.  이는 다양한 분야에서 혁신을 가져오고 있습니다. → (Trí tuệ nhân tạo là công nghệ mô phỏng trí thông minh của con người, cho phép máy tính thực hiện các khả năng như học tập, suy luận và giải quyết vấn đề. Nó đang mang lại sự đổi mới trong nhiều lĩnh vực khác nhau.)</li>
+<li>기계 학습은 데이터를 기반으로 모델을 학습시켜 예측 또는 의사 결정을 수행하는 인공지능의 한 분야입니다. 지도 학습, 비지도 학습, 강화 학습 등이 있습니다. → (Học máy là một lĩnh vực của trí tuệ nhân tạo, trong đó các mô hình được học dựa trên dữ liệu để thực hiện dự đoán hoặc ra quyết định. Có học có giám sát, học không giám sát và học tăng cường.)</li>
+<li>튜링 기계는 이론적인 계산 모델로서, 현대 컴퓨터의 기초가 되었습니다.  튜링 테스트는 기계가 인간과 구별할 수 없을 정도로 지능적인지 평가하는 방법입니다. → (Máy Turing là một mô hình tính toán lý thuyết, là nền tảng của máy tính hiện đại. Bài kiểm tra Turing là một phương pháp để đánh giá xem một máy có đủ thông minh để không thể phân biệt được với con người hay không.)</li>
+<li>약한 AI는 특정 작업에 특화된 인공지능을 의미하며, 강한 AI는 인간과 유사한 수준의 일반적인 지능을 가진 인공지능을 의미합니다.  현재 대부분의 AI는 약한 AI에 속합니다. → (AI yếu đề cập đến trí tuệ nhân tạo chuyên về một nhiệm vụ cụ thể, trong khi AI mạnh đề cập đến trí tuệ nhân tạo có trí thông minh chung ở mức độ tương tự như con người. Hầu hết các AI hiện tại thuộc loại AI yếu.)</li>
+<li>모델의 성능을 평가할 때는 정확도, 정밀도, 재현율 등의 지표를 사용합니다.  과적합을 방지하기 위해 교차 검증 등의 방법을 사용하기도 합니다. → (Khi đánh giá hiệu năng của mô hình, chúng ta sử dụng các chỉ số như độ chính xác, độ chính xác và độ phủ. Để ngăn chặn quá khớp, chúng ta cũng có thể sử dụng các phương pháp như xác thực chéo.)</li>
+</ul>
+<hr>
+<h1 id="-giới-thiệu-trí-tuệ-nhân-tạo-lịch-sử-và-khái-niệm-tuần-1">🤖 Giới thiệu Trí tuệ Nhân tạo - Lịch sử và Khái niệm (Tuần 1)</h1>
+<p>Chào mừng các bạn đến với môn học "AI Basics and Applications"! Tuần này, chúng ta sẽ cùng nhau khám phá những nền tảng cơ bản nhất của Trí tuệ Nhân tạo (AI), từ lịch sử hình thành đến những khái niệm cốt lõi và ứng dụng thực tế.</p>
+<h2 id="1-lý-thuyết-chi-tiết">1. Lý thuyết Chi tiết</h2>
+<h3 id="11-định-nghĩa-ai-artificial-intelligence">1.1. Định nghĩa AI (Artificial Intelligence)</h3>
+<p>Có nhiều cách tiếp cận để định nghĩa AI, mỗi cách nhấn mạnh một khía cạnh khác nhau:</p>
+<ul>
+<li><strong>Thinking Humanly (Tư duy như con người):</strong> Tập trung vào việc xây dựng các hệ thống có thể suy nghĩ, học hỏi và giải quyết vấn đề giống như con người.  Ví dụ: Phát triển phần mềm có khả năng chơi cờ vua, chứng minh định lý toán học, hoặc viết văn bản sáng tạo.</li>
+<li><strong>Acting Humanly (Hành động như con người):</strong>  Tập trung vào việc tạo ra các hệ thống có thể thực hiện các hành động mà nếu con người làm thì cần đến trí thông minh. Ví dụ: Robot có thể đi lại, giao tiếp, hoặc thực hiện các công việc chân tay.</li>
+<li><strong>Thinking Rationally (Tư duy hợp lý):</strong>  Tập trung vào việc xây dựng các hệ thống có thể suy luận và đưa ra quyết định dựa trên logic và lý trí. Ví dụ: Hệ thống chẩn đoán y tế, hệ thống tư vấn tài chính.</li>
+<li><strong>Acting Rationally (Hành động hợp lý):</strong> Tập trung vào việc xây dựng các hệ thống có thể hành động để đạt được mục tiêu của mình một cách hiệu quả nhất. Ví dụ: Hệ thống điều khiển tự động, hệ thống tối ưu hóa logistics.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><strong>Thinking Humanly:</strong> Một hệ thống AI có thể viết một bài thơ theo phong cách Shakespeare.</li>
+<li><strong>Acting Humanly:</strong> Một chatbot có thể trò chuyện với bạn một cách tự nhiên và trả lời các câu hỏi của bạn.</li>
+<li><strong>Thinking Rationally:</strong> Một hệ thống AI có thể phân tích dữ liệu tài chính và đưa ra lời khuyên đầu tư.</li>
+<li><strong>Acting Rationally:</strong> Một hệ thống AI có thể điều khiển một chiếc xe tự lái để đến đích an toàn và nhanh chóng.</li>
+</ul>
+<h3 id="12-turing-test-và-chinese-room-argument">1.2. Turing Test và Chinese Room Argument</h3>
+<ul>
+<li><strong>Turing Test:</strong> Một bài kiểm tra được Alan Turing đề xuất để đánh giá khả năng "suy nghĩ" của một máy tính.  Một máy tính vượt qua Turing Test nếu một người thẩm phán (judge) không thể phân biệt được giữa cuộc trò chuyện với máy tính và cuộc trò chuyện với người thật.</li>
+<li><strong>Ví dụ:</strong>  Một chatbot có thể lừa được một người thẩm phán tin rằng họ đang trò chuyện với một người thật.</li>
+<li><strong>Chinese Room Argument:</strong> Một phản biện của John Searle đối với Turing Test, cho rằng một máy tính có thể vượt qua Turing Test mà không thực sự "hiểu" ngôn ngữ.  Searle mô tả một người ở trong một căn phòng, nhận các ký tự tiếng Trung Quốc, và sử dụng một bộ quy tắc để trả lời bằng các ký tự tiếng Trung Quốc khác. Người đó không hiểu tiếng Trung Quốc, nhưng vẫn có thể trả lời chính xác các câu hỏi.</li>
+<li><strong>Ý nghĩa:</strong>  Đặt ra câu hỏi liệu việc mô phỏng hành vi thông minh có đồng nghĩa với việc thực sự có trí thông minh hay không.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<p>Hãy thảo luận về ưu và nhược điểm của Turing Test trong việc đánh giá trí thông minh của máy móc.</p>
+<h3 id="13-narrow-ai-vs-general-ai-vs-super-ai">1.3. Narrow AI vs General AI vs Super AI</h3>
+<ul>
+<li><strong>Narrow AI (AI hẹp):</strong>  AI được thiết kế để thực hiện một nhiệm vụ cụ thể.  Hầu hết các hệ thống AI hiện nay đều thuộc loại này.</li>
+<li><strong>Ví dụ:</strong>  Hệ thống nhận diện khuôn mặt, hệ thống lọc spam, hệ thống đề xuất sản phẩm.</li>
+<li><strong>General AI (AI tổng quát):</strong>  AI có khả năng thực hiện bất kỳ nhiệm vụ trí tuệ nào mà con người có thể thực hiện.  Đây vẫn là một mục tiêu nghiên cứu.</li>
+<li><strong>Ví dụ:</strong>  Một hệ thống AI có thể học hỏi, suy luận, giải quyết vấn đề, và sáng tạo giống như con người.</li>
+<li><strong>Super AI (Siêu trí tuệ):</strong>  AI vượt trội hơn con người về mọi mặt, bao gồm trí tuệ, sự sáng tạo, và kỹ năng xã hội.  Đây là một khái niệm mang tính giả thuyết và tiềm ẩn nhiều rủi ro.</li>
+<li><strong>Ví dụ:</strong>  Một hệ thống AI có thể giải quyết các vấn đề phức tạp nhất của nhân loại, tạo ra những công nghệ đột phá, hoặc thậm chí kiểm soát thế giới.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><strong>Narrow AI:</strong>  AlphaGo là một ví dụ điển hình của AI hẹp, nó chỉ giỏi chơi cờ vây.</li>
+<li><strong>General AI:</strong>  Hiện tại chưa có General AI nào tồn tại.</li>
+<li><strong>Super AI:</strong>  Đây là một kịch bản giả tưởng, thường được khai thác trong khoa học viễn tưởng.</li>
+</ul>
+<h3 id="14-ai-timeline-chi-tiết-1943-2026">1.4. AI Timeline chi tiết (1943-2026)</h3>
+<table>
+<thead>
+<tr><th>Năm</th><th>Sự kiện</th></tr>
+</thead>
+<tbody>
+<tr><td>1943</td><td>McCulloch và Pitts đề xuất mô hình mạng nơ-ron nhân tạo đầu tiên.</td></tr>
+<tr><td>1950</td><td>Alan Turing công bố bài báo "Computing Machinery and Intelligence", đề xuất Turing Test.</td></tr>
+<tr><td>1956</td><td>Hội nghị Dartmouth, sự kiện được coi là khởi đầu của ngành AI.</td></tr>
+<tr><td>1957</td><td>Frank Rosenblatt phát minh ra Perceptron, một thuật toán học máy tuyến tính đơn giản.</td></tr>
+<tr><td>1970s - 1980s</td><td><strong>AI Winters:</strong> Giai đoạn suy thoái của ngành AI do thiếu kinh phí và các hệ thống AI không đạt được kỳ vọng.</td></tr>
+<tr><td>1980s</td><td>Sự trỗi dậy của <strong>Expert Systems:</strong> Các hệ thống AI được thiết kế để mô phỏng kiến thức và kỹ năng của các chuyên gia trong một lĩnh vực cụ thể.</td></tr>
+<tr><td>1990s</td><td><strong>Machine Learning Revival:</strong> Sự phát triển của các thuật toán học máy mới, như Support Vector Machines (SVMs) và Bayesian Networks.</td></tr>
+<tr><td>1997</td><td>Deep Blue của IBM đánh bại Garry Kasparov trong cờ vua.</td></tr>
+<tr><td>2012</td><td><strong>ImageNet Moment:</strong> AlexNet, một mạng nơ-ron sâu, chiến thắng cuộc thi ImageNet, đánh dấu sự khởi đầu của kỷ nguyên Deep Learning.</td></tr>
+<tr><td>2016</td><td>AlphaGo của DeepMind đánh bại Lee Sedol trong cờ vây.</td></tr>
+<tr><td>2017</td><td>Transformer architecture được giới thiệu, mở đường cho sự phát triển của các mô hình ngôn ngữ lớn (LLMs).</td></tr>
+<tr><td>2018</td><td>GPT (Generative Pre-trained Transformer) được OpenAI giới thiệu.</td></tr>
+<tr><td>2020</td><td>GPT-3 ra mắt, thể hiện khả năng tạo văn bản tự nhiên ấn tượng.</td></tr>
+<tr><td>2022</td><td>Sự bùng nổ của <strong>LLMs:</strong> Các mô hình ngôn ngữ lớn như ChatGPT, LaMDA, Bard trở nên phổ biến.</td></tr>
+<tr><td>2023</td><td>Sự phát triển của <strong>Multimodal AI:</strong> Các hệ thống AI có thể xử lý nhiều loại dữ liệu khác nhau, như văn bản, hình ảnh, âm thanh, và video.</td></tr>
+<tr><td>2026 (Dự đoán)</td><td>AI tiếp tục phát triển mạnh mẽ, được ứng dụng rộng rãi trong nhiều lĩnh vực của đời sống.</td></tr>
+</tbody>
+</table>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>"AI Winters" là một giai đoạn quan trọng trong lịch sử AI, cho thấy sự khó khăn trong việc đạt được những kỳ vọng ban đầu.</li>
+<li>"ImageNet Moment" đánh dấu sự chuyển mình của AI từ các phương pháp truyền thống sang Deep Learning.</li>
+</ul>
+<h3 id="15-ai-subfields">1.5. AI Subfields</h3>
+<ul>
+<li><strong>Machine Learning (ML):</strong>  Nghiên cứu và phát triển các thuật toán cho phép máy tính học hỏi từ dữ liệu mà không cần được lập trình một cách rõ ràng.</li>
+<li><strong>Ví dụ:</strong>  Học máy có giám sát (Supervised Learning), học máy không giám sát (Unsupervised Learning), học tăng cường (Reinforcement Learning).</li>
+<li><strong>Deep Learning (DL):</strong>  Một nhánh của ML sử dụng các mạng nơ-ron sâu (deep neural networks) để học hỏi các biểu diễn phức tạp từ dữ liệu.</li>
+<li><strong>Ví dụ:</strong>  Mạng nơ-ron tích chập (Convolutional Neural Networks - CNNs), mạng nơ-ron hồi quy (Recurrent Neural Networks - RNNs).</li>
+<li><strong>Natural Language Processing (NLP):</strong>  Xử lý ngôn ngữ tự nhiên, cho phép máy tính hiểu, diễn giải, và tạo ra ngôn ngữ của con người.</li>
+<li><strong>Ví dụ:</strong>  Phân tích cú pháp, phân tích ngữ nghĩa, dịch máy, tạo văn bản.</li>
+<li><strong>Computer Vision (CV):</strong>  Thị giác máy tính, cho phép máy tính "nhìn" và hiểu hình ảnh và video.</li>
+<li><strong>Ví dụ:</strong>  Nhận diện đối tượng, phân loại hình ảnh, theo dõi chuyển động.</li>
+<li><strong>Robotics:</strong>  Robot học, thiết kế, xây dựng, vận hành, và ứng dụng robot.</li>
+<li><strong>Ví dụ:</strong>  Robot công nghiệp, robot phẫu thuật, robot thám hiểm.</li>
+<li><strong>Expert Systems:</strong>  Hệ thống chuyên gia, mô phỏng kiến thức và kỹ năng của các chuyên gia trong một lĩnh vực cụ thể.</li>
+<li><strong>Ví dụ:</strong>  Hệ thống chẩn đoán y tế, hệ thống tư vấn luật pháp.</li>
+<li><strong>Planning:</strong>  Lập kế hoạch, xây dựng các thuật toán cho phép máy tính lập kế hoạch hành động để đạt được mục tiêu.</li>
+<li><strong>Ví dụ:</strong>  Lập kế hoạch đường đi cho robot, lập kế hoạch sản xuất.</li>
+</ul>
+<h3 id="16-ai-vs-ml-vs-dl-nested-relationship">1.6. AI vs ML vs DL (Nested Relationship)</h3>
+<p>AI, ML và DL có mối quan hệ lồng nhau:</p>
+<ul>
+<li><strong>AI</strong> là khái niệm rộng nhất, bao gồm bất kỳ kỹ thuật nào cho phép máy tính mô phỏng trí thông minh của con người.</li>
+<li><strong>ML</strong> là một nhánh của AI, tập trung vào việc cho phép máy tính học hỏi từ dữ liệu.</li>
+<li><strong>DL</strong> là một nhánh của ML, sử dụng các mạng nơ-ron sâu để học hỏi các biểu diễn phức tạp.</li>
+</ul>
+<pre><code class="language-mermaid">graph LR
+    A[AI] --&gt; B(ML)
+    B --&gt; C(DL)</code></pre>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li>Một hệ thống tự động hóa quy trình sản xuất sử dụng thuật toán lập kế hoạch là một ứng dụng của AI.</li>
+<li>Một hệ thống lọc thư rác sử dụng thuật toán học máy để phân loại email là một ứng dụng của ML.</li>
+<li>Một hệ thống nhận diện khuôn mặt sử dụng mạng nơ-ron sâu là một ứng dụng của DL.</li>
+</ul>
+<h3 id="17-ai-applications">1.7. AI Applications</h3>
+<p>AI đang được ứng dụng rộng rãi trong nhiều lĩnh vực khác nhau:</p>
+<ul>
+<li><strong>Healthcare:</strong> Chẩn đoán bệnh, phát triển thuốc mới, chăm sóc bệnh nhân từ xa.</li>
+<li><strong>Finance:</strong> Phát hiện gian lận, quản lý rủi ro, tư vấn đầu tư.</li>
+<li><strong>Autonomous Vehicles:</strong> Xe tự lái, máy bay không người lái.</li>
+<li><strong>Creative AI:</strong> Tạo ra âm nhạc, nghệ thuật, văn bản.</li>
+<li><strong>Scientific Discovery:</strong> Phân tích dữ liệu khoa học, mô phỏng các hiện tượng tự nhiên.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><strong>Healthcare:</strong> IBM Watson có thể giúp các bác sĩ chẩn đoán bệnh ung thư.</li>
+<li><strong>Finance:</strong> AI có thể phát hiện các giao dịch gian lận thẻ tín dụng.</li>
+<li><strong>Autonomous Vehicles:</strong> Tesla đang phát triển xe tự lái.</li>
+<li><strong>Creative AI:</strong> DALL-E 2 có thể tạo ra hình ảnh từ mô tả văn bản.</li>
+<li><strong>Scientific Discovery:</strong> AI có thể giúp các nhà khoa học tìm ra các loại thuốc mới.</li>
+</ul>
+<h3 id="18-ai-industry">1.8. AI Industry</h3>
+<p>Một số công ty hàng đầu trong ngành AI:</p>
+<ul>
+<li><strong>OpenAI:</strong> Nổi tiếng với các mô hình ngôn ngữ lớn như GPT-3 và ChatGPT.</li>
+<li><strong>Google DeepMind:</strong> Phát triển AlphaGo và các hệ thống AI tiên tiến khác.</li>
+<li><strong>Meta AI:</strong> Nghiên cứu và phát triển AI cho các sản phẩm của Meta (Facebook, Instagram, WhatsApp).</li>
+<li><strong>Samsung AI:</strong> Tập trung vào phát triển AI cho các thiết bị điện tử tiêu dùng và các ứng dụng công nghiệp.</li>
+<li><strong>Naver:</strong> Công ty công nghệ Hàn Quốc, phát triển AI cho các dịch vụ tìm kiếm, dịch thuật, và các ứng dụng khác.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<p>Hãy nghiên cứu về một công ty AI cụ thể và trình bày về các sản phẩm và dự án của họ.</p>
+<h2 id="2-hands-on-thử-nghiệm-các-ai-tools">2. Hands-on: Thử nghiệm các AI Tools</h2>
+<p>Chúng ta sẽ cùng nhau thử nghiệm một số AI tools phổ biến để hiểu rõ hơn về khả năng của chúng.</p>
+<h3 id="21-chatgpt">2.1. ChatGPT</h3>
+<p>ChatGPT là một mô hình ngôn ngữ lớn có thể tạo ra văn bản, dịch ngôn ngữ, viết các loại nội dung sáng tạo khác nhau và trả lời các câu hỏi của bạn một cách thông tin.</p>
+<p><strong>Hướng dẫn:</strong></p>
+<ol>
+<li>Truy cập trang web của OpenAI: <a href="https://chat.openai.com/">https://chat.openai.com/</a></li>
+<li>Tạo một tài khoản hoặc đăng nhập nếu bạn đã có tài khoản.</li>
+<li>Nhập câu hỏi hoặc yêu cầu của bạn vào hộp chat và nhấn Enter.</li>
+<li>Đọc câu trả lời của ChatGPT.</li>
+</ol>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li>Hỏi ChatGPT: "Hãy viết một đoạn thơ ngắn về mùa thu."</li>
+<li>Hỏi ChatGPT: "Dịch câu 'Hello, world!' sang tiếng Pháp."</li>
+<li>Hỏi ChatGPT: "Giải thích về thuyết tương đối của Einstein."</li>
+</ul>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Sử dụng các câu hỏi và yêu cầu cụ thể để nhận được câu trả lời tốt nhất.</li>
+<li>Thử nghiệm với các loại câu hỏi và yêu cầu khác nhau để khám phá khả năng của ChatGPT.</li>
+</ul>
+<h3 id="22-gemini">2.2. Gemini</h3>
+<p>Gemini là một mô hình ngôn ngữ lớn khác của Google. Tương tự như ChatGPT, Gemini có thể tạo văn bản, dịch ngôn ngữ và nhiều hơn nữa.</p>
+<p><strong>Hướng dẫn:</strong></p>
+<p>Hiện tại, Gemini (trước đây là Bard) được tích hợp vào các sản phẩm của Google. Bạn có thể truy cập thông qua:</p>
+<ol>
+<li>Google AI Studio: <a href="https://makersuite.google.com/app/bard">https://makersuite.google.com/app/bard</a></li>
+<li>Sử dụng các tính năng AI được tích hợp trong Google Search.</li>
+</ol>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li>Hỏi Gemini: "Hãy viết một email xin việc cho vị trí kỹ sư AI."</li>
+<li>Hỏi Gemini: "So sánh ưu và nhược điểm của Python và Java."</li>
+</ul>
+<h3 id="23-dall-e-2-và-midjourney">2.3. DALL-E 2 và Midjourney</h3>
+<p>DALL-E 2 (OpenAI) và Midjourney là các công cụ tạo hình ảnh từ văn bản. Bạn có thể nhập một mô tả văn bản và chúng sẽ tạo ra một hình ảnh tương ứng.</p>
+<p><strong>Hướng dẫn:</strong></p>
+<ul>
+<li><strong>DALL-E 2:</strong> Truy cập <a href="https://openai.com/dall-e-2/">https://openai.com/dall-e-2/</a> và tạo tài khoản.</li>
+<li><strong>Midjourney:</strong> Truy cập <a href="https://www.midjourney.com/">https://www.midjourney.com/</a> và tham gia server Discord của họ.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li>DALL-E 2: "A cat wearing a hat, sitting on a chair, in the style of Van Gogh."</li>
+<li>Midjourney: "/imagine a futuristic city with flying cars"</li>
+</ul>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Sử dụng các mô tả chi tiết và sáng tạo để tạo ra những hình ảnh độc đáo.</li>
+<li>Thử nghiệm với các phong cách nghệ thuật khác nhau.</li>
+</ul>
+<h2 id="3-câu-hỏi-ôn-tập">3. Câu hỏi ôn tập</h2>
+<h3 id="31-câu-hỏi-trắc-nghiệm-10-câu">3.1. Câu hỏi trắc nghiệm (10 câu)</h3>
+<ol>
+<li>Định nghĩa nào sau đây mô tả đúng nhất về AI?</li>
+</ol>
+<p>    a) Lập trình máy tính để thực hiện các tác vụ cụ thể.     b) Xây dựng các hệ thống có thể suy nghĩ và hành động giống như con người.     c) Tạo ra các chương trình phần mềm phức tạp.     d) Tự động hóa các quy trình công nghiệp.</p>
+<ol>
+<li>Turing Test được sử dụng để đánh giá điều gì?</li>
+</ol>
+<p>    a) Khả năng xử lý dữ liệu của máy tính.     b) Khả năng học hỏi của máy tính.     c) Khả năng "suy nghĩ" của máy tính.     d) Khả năng kết nối mạng của máy tính.</p>
+<ol>
+<li>Loại AI nào có khả năng thực hiện bất kỳ nhiệm vụ trí tuệ nào mà con người có thể thực hiện?</li>
+</ol>
+<p>    a) Narrow AI.     b) General AI.     c) Super AI.     d) Weak AI.</p>
+<ol>
+<li>Sự kiện nào được coi là khởi đầu của ngành AI?</li>
+</ol>
+<p>    a) Phát minh ra máy tính.     b) Hội nghị Dartmouth.     c) Phát minh ra Perceptron.     d) Sự ra đời của Internet.</p>
+<ol>
+<li>"AI Winters" là gì?</li>
+</ol>
+<p>    a) Giai đoạn phát triển mạnh mẽ của ngành AI.     b) Giai đoạn suy thoái của ngành AI do thiếu kinh phí.     c) Một loại thuật toán học máy.     d) Một hội nghị khoa học về AI.</p>
+<ol>
+<li>Thuật ngữ nào sau đây không phải là một nhánh của AI?</li>
+</ol>
+<p>    a) Machine Learning.     b) Deep Learning.     c) Natural Language Processing.     d) Quantum Computing.</p>
+<ol>
+<li>Mối quan hệ giữa AI, ML và DL là gì?</li>
+</ol>
+<p>    a) AI ⊆ ML ⊆ DL     b) DL ⊆ ML ⊆ AI     c) ML ⊆ AI ⊆ DL     d) AI = ML = DL</p>
+<ol>
+<li>Công ty nào phát triển AlphaGo?</li>
+</ol>
+<p>    a) OpenAI.     b) Google DeepMind.     c) Meta AI.     d) Samsung AI.</p>
+<ol>
+<li>Công cụ nào có thể tạo ra hình ảnh từ mô tả văn bản?</li>
+</ol>
+<p>    a) ChatGPT.     b) Gemini.     c) DALL-E 2.     d) AlphaGo.</p>
+<ol>
+<li>Ứng dụng nào sau đây không phải là ứng dụng của AI trong lĩnh vực y tế?</li>
+</ol>
+<p>    a) Chẩn đoán bệnh.     b) Phát triển thuốc mới.     c) Chăm sóc bệnh nhân từ xa.     d) Tự động hóa dây chuyền sản xuất.</p>
+<h3 id="32-câu-hỏi-tự-luận-10-câu">3.2. Câu hỏi tự luận (10 câu)</h3>
+<ol>
+<li>Hãy trình bày 4 cách tiếp cận khác nhau để định nghĩa AI và cho ví dụ minh họa cho mỗi cách tiếp cận.</li>
+<li>Giải thích Turing Test và Chinese Room Argument. Bạn nghĩ gì về những tranh luận này?</li>
+<li>Phân biệt Narrow AI, General AI và Super AI. Cho ví dụ minh họa cho mỗi loại.</li>
+<li>Trình bày chi tiết về AI Timeline từ 1943 đến nay, nêu bật những sự kiện quan trọng.</li>
+<li>Liệt kê và mô tả ngắn gọn về các AI subfields chính.</li>
+<li>Giải thích mối quan hệ lồng nhau giữa AI, ML và DL.</li>
+<li>Nêu 5 ứng dụng của AI trong các lĩnh vực khác nhau và giải thích cách AI được sử dụng trong mỗi ứng dụng.</li>
+<li>Giới thiệu về 3 công ty hàng đầu trong ngành AI và các sản phẩm/dự án nổi bật của họ.</li>
+<li>Thử nghiệm một AI tool cụ thể (ví dụ: ChatGPT, DALL-E 2) và mô tả trải nghiệm của bạn.</li>
+<li>Theo bạn, những thách thức và cơ hội nào đang chờ đợi ngành AI trong tương lai?</li>
+</ol>
+<h2 id="4-mini-project-phân-tích-1-sản-phẩm-ai-thực-tế-peas-analysis">4. Mini Project: Phân tích 1 sản phẩm AI thực tế (PEAS analysis)</h2>
+<p>Chọn một sản phẩm AI thực tế (ví dụ: xe tự lái Tesla, hệ thống đề xuất phim của Netflix, trợ lý ảo Siri) và thực hiện phân tích PEAS:</p>
+<ul>
+<li><strong>Performance Measure (Hiệu suất):</strong>  Đo lường hiệu suất của hệ thống như thế nào? (Ví dụ: độ chính xác, tốc độ, hiệu quả năng lượng).</li>
+<li><strong>Environment (Môi trường):</strong>  Hệ thống hoạt động trong môi trường nào? (Ví dụ: đường phố, môi trường trực tuyến, nhà ở).</li>
+<li><strong>Actuators (Bộ truyền động):</strong>  Hệ thống có thể thực hiện những hành động gì? (Ví dụ: điều khiển xe, đề xuất phim, trả lời câu hỏi).</li>
+<li><strong>Sensors (Cảm biến):</strong>  Hệ thống sử dụng những cảm biến nào để thu thập thông tin? (Ví dụ: camera, radar, micro, dữ liệu người dùng).</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p><strong>Sản phẩm:</strong> Xe tự lái Tesla</p>
+<ul>
+<li><strong>Performance Measure:</strong> Số km đi được an toàn, số vụ tai nạn, thời gian di chuyển, mức tiêu thụ năng lượng.</li>
+<li><strong>Environment:</strong> Đường phố, đường cao tốc, khu dân cư, thời tiết khác nhau.</li>
+<li><strong>Actuators:</strong> Vô lăng, phanh, ga, đèn tín hiệu.</li>
+<li><strong>Sensors:</strong> Camera, radar, lidar, GPS, cảm biến siêu âm.</li>
+</ul>
+<h2 id="5-paper-reading-tóm-tắt-computing-machinery-and-intelligence-turing-1950">5. Paper Reading: Tóm tắt "Computing Machinery and Intelligence" (Turing, 1950)</h2>
+<p>Đọc bài báo "Computing Machinery and Intelligence" của Alan Turing (1950) và viết một bản tóm tắt (khoảng 500 từ) về những ý chính của bài báo, bao gồm:</p>
+<ul>
+<li>Đề xuất về Turing Test.</li>
+<li>Các phản biện tiềm năng đối với Turing Test và cách Turing trả lời những phản biện đó.</li>
+<li>Tầm quan trọng của bài báo đối với sự phát triển của ngành AI.</li>
+</ul>
+<p>Bạn có thể tìm thấy bài báo này trên Internet bằng cách tìm kiếm "Computing Machinery and Intelligence Turing 1950".</p>
+<h2 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 Mô phỏng Môi trường Làm Việc Thực Tế</h2>
+<h3 id="51-quy-trình-ml-pipeline-trong-công-ty-ai">5.1. Quy trình ML Pipeline trong công ty AI</h3>
+<p>Trong các công ty AI như Google AI, OpenAI, Samsung AI Center, quy trình phát triển một mô hình học máy (ML pipeline) thường bao gồm các bước sau:</p>
+<ol>
+<li><strong>Data Collection (Thu thập dữ liệu):</strong> Thu thập dữ liệu từ nhiều nguồn khác nhau (ví dụ: cơ sở dữ liệu, API, cảm biến).</li>
+<li><strong>Data Preprocessing (Tiền xử lý dữ liệu):</strong> Làm sạch, chuyển đổi, và chuẩn hóa dữ liệu để chuẩn bị cho việc huấn luyện mô hình.</li>
+<li><strong>Model Training (Huấn luyện mô hình):</strong> Chọn một thuật toán học máy phù hợp và huấn luyện mô hình trên dữ liệu đã được tiền xử lý.</li>
+<li><strong>Model Evaluation (Đánh giá mô hình):</strong> Đánh giá hiệu suất của mô hình trên một tập dữ liệu kiểm tra (test set) để đảm bảo rằng nó hoạt động tốt.</li>
+<li><strong>Hyperparameter Tuning (Điều chỉnh siêu tham số):</strong> Tinh chỉnh các siêu tham số của mô hình để cải thiện hiệu suất.</li>
+<li><strong>Model Deployment (Triển khai mô hình):</strong> Triển khai mô hình đã được huấn luyện lên một hệ thống sản xuất để sử dụng trong thực tế.</li>
+<li><strong>Monitoring and Maintenance (Giám sát và bảo trì):</strong> Giám sát hiệu suất của mô hình trong quá trình sử dụng và thực hiện các bảo trì cần thiết để đảm bảo rằng nó tiếp tục hoạt động tốt.</li>
+</ol>
+<h3 id="52-jupyter-notebook-best-practices">5.2. Jupyter Notebook Best Practices</h3>
+<p>Jupyter Notebook là một công cụ phổ biến để phát triển và thử nghiệm các mô hình học máy. Một số best practices khi sử dụng Jupyter Notebook:</p>
+<ul>
+<li><strong>Viết code rõ ràng và dễ đọc:</strong> Sử dụng các biến có ý nghĩa, thêm comment để giải thích code, và tuân thủ các quy ước coding style.</li>
+<li><strong>Chia code thành các cell nhỏ:</strong> Mỗi cell nên thực hiện một tác vụ cụ thể.</li>
+<li><strong>Sử dụng Markdown cell để giải thích:</strong> Sử dụng Markdown cell để giải thích mục đích của code, các bước thực hiện, và kết quả.</li>
+<li><strong>Sử dụng các thư viện hỗ trợ:</strong> Sử dụng các thư viện như <code>pandas</code>, <code>numpy</code>, <code>matplotlib</code>, và <code>seaborn</code> để xử lý dữ liệu, tính toán, và trực quan hóa.</li>
+<li><strong>Lưu trữ Notebook một cách có tổ chức:</strong> Sử dụng các thư mục để phân loại Notebook theo dự án, chủ đề, hoặc mục đích sử dụng.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python"># Import thư viện pandas
+import pandas as pd
+
+# Đọc dữ liệu từ file CSV
+data = pd.read_csv(&quot;data.csv&quot;)
+
+# In ra 5 dòng đầu tiên của dữ liệu
+print(data.head())</code></pre>
+<h3 id="53-experiment-tracking-mlflow-weights-biases">5.3. Experiment Tracking: MLflow, Weights & Biases</h3>
+<p>Experiment tracking là quá trình ghi lại các thông tin về các thử nghiệm học máy, bao gồm các siêu tham số, metrics, và artifacts. Các công cụ như MLflow và Weights & Biases giúp đơn giản hóa quá trình này.</p>
+<ul>
+<li><strong>MLflow:</strong> Một nền tảng mã nguồn mở để quản lý toàn bộ vòng đời của các mô hình học máy, bao gồm theo dõi thử nghiệm, đóng gói mô hình, và triển khai mô hình.</li>
+<li><strong>Weights & Biases:</strong> Một nền tảng đám mây để theo dõi và trực quan hóa các thử nghiệm học máy, giúp bạn hiểu rõ hơn về hiệu suất của mô hình và tìm ra các siêu tham số tốt nhất.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">import mlflow
+
+with mlflow.start_run():
+    # Ghi lại siêu tham số
+    mlflow.log_param(&quot;learning_rate&quot;, 0.01)
+
+    # Huấn luyện mô hình
+    model = train_model(data, learning_rate=0.01)
+
+    # Đánh giá mô hình
+    accuracy = evaluate_model(model, test_data)
+
+    # Ghi lại metric
+    mlflow.log_metric(&quot;accuracy&quot;, accuracy)
+
+    # Lưu trữ mô hình
+    mlflow.sklearn.log_model(model, &quot;model&quot;)</code></pre>
+<h3 id="54-data-versioning-dvc">5.4. Data Versioning: DVC</h3>
+<p>Data versioning là quá trình theo dõi các thay đổi đối với dữ liệu, cho phép bạn tái tạo các thử nghiệm cũ và đảm bảo tính nhất quán của dữ liệu. DVC (Data Version Control) là một công cụ mã nguồn mở để quản lý phiên bản dữ liệu và các mô hình học máy lớn.</p>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-bash"># Khởi tạo DVC
+dvc init
+
+# Thêm dữ liệu vào DVC
+dvc add data.csv
+
+# Commit các thay đổi
+git add data.csv.dvc .gitignore
+git commit -m &quot;Add data&quot;
+
+# Đẩy dữ liệu lên remote storage
+dvc push</code></pre>
+<h3 id="55-model-deployment-workflow">5.5. Model Deployment Workflow</h3>
+<p>Quy trình triển khai mô hình học máy thường bao gồm các bước sau:</p>
+<ol>
+<li><strong>Training:</strong> Huấn luyện mô hình trên dữ liệu huấn luyện.</li>
+<li><strong>Evaluation:</strong> Đánh giá hiệu suất của mô hình trên dữ liệu kiểm tra.</li>
+<li><strong>Serving:</strong> Cung cấp mô hình dưới dạng một API để các ứng dụng khác có thể sử dụng.</li>
+</ol>
+<p><strong>Ví dụ:</strong></p>
+<p>Sử dụng Flask để tạo một API đơn giản cho mô hình:</p>
+<pre><code class="language-python">from flask import Flask, request
+import pickle
+
+app = Flask(__name__)
+
+# Load mô hình
+model = pickle.load(open(&quot;model.pkl&quot;, &quot;rb&quot;))
+
+@app.route(&quot;/predict&quot;, methods=[&quot;POST&quot;])
+def predict():
+    data = request.get_json()
+    prediction = model.predict([data[&quot;features&quot;]])
+    return str(prediction[0])
+
+if __name__ == &quot;__main__&quot;:
+    app.run(port=5000)</code></pre>
+<h3 id="56-collaboration-how-data-scientists-work-in-teams">5.6. Collaboration: How Data Scientists Work in Teams</h3>
+<p>Các nhà khoa học dữ liệu thường làm việc trong các nhóm để giải quyết các vấn đề phức tạp. Một số kỹ năng quan trọng để làm việc hiệu quả trong nhóm:</p>
+<ul>
+<li><strong>Communication:</strong> Giao tiếp rõ ràng và hiệu quả với các thành viên khác trong nhóm.</li>
+<li><strong>Collaboration:</strong> Hợp tác với các thành viên khác trong nhóm để đạt được mục tiêu chung.</li>
+<li><strong>Version Control:</strong> Sử dụng hệ thống quản lý phiên bản (ví dụ: Git) để theo dõi các thay đổi đối với code và dữ liệu.</li>
+<li><strong>Code Review:</strong> Đánh giá code của các thành viên khác trong nhóm để đảm bảo chất lượng code.</li>
+</ul>
+<h3 id="57-ai-ethics-review-process">5.7. AI Ethics Review Process</h3>
+<p>AI Ethics Review Process là quy trình đánh giá các hệ thống AI để đảm bảo rằng chúng được phát triển và sử dụng một cách có đạo đức và trách nhiệm. Quy trình này thường bao gồm các bước sau:</p>
+<ol>
+<li><strong>Identify potential ethical risks:</strong> Xác định các rủi ro đạo đức tiềm ẩn liên quan đến hệ thống AI.</li>
+<li><strong>Assess the risks:</strong> Đánh giá mức độ nghiêm trọng và khả năng xảy ra của các rủi ro.</li>
+<li><strong>Develop mitigation strategies:</strong> Phát triển các chiến lược để giảm thiểu hoặc loại bỏ các rủi ro.</li>
+<li><strong>Implement the strategies:</strong> Triển khai các chiến lược đã được phát triển.</li>
+<li><strong>Monitor and evaluate:</strong> Giám sát và đánh giá hiệu quả của các chiến lược.</li>
+</ol>
+<h3 id="58-technical-report-writing">5.8. Technical Report Writing</h3>
+<p>Viết báo cáo kỹ thuật là một kỹ năng quan trọng đối với các nhà khoa học dữ liệu. Một báo cáo kỹ thuật thường bao gồm các phần sau:</p>
+<ol>
+<li><strong>Abstract:</strong> Tóm tắt ngắn gọn về nội dung của báo cáo.</li>
+<li><strong>Introduction:</strong> Giới thiệu về vấn đề cần giải quyết và mục tiêu của nghiên cứu.</li>
+<li><strong>Related Work:</strong> Tổng quan về các nghiên cứu liên quan đã được thực hiện trước đó.</li>
+<li><strong>Methodology:</strong> Mô tả chi tiết về phương pháp nghiên cứu được sử dụng.</li>
+<li><strong>Results:</strong> Trình bày kết quả nghiên cứu.</li>
+<li><strong>Discussion:</strong> Thảo luận về ý nghĩa của kết quả và so sánh với các nghiên cứu khác.</li>
+<li><strong>Conclusion:</strong> Tóm tắt các kết luận chính của nghiên cứu và đề xuất các hướng nghiên cứu tiếp theo.</li>
+<li><strong>References:</strong> Liệt kê các tài liệu tham khảo.</li>
+</ol>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành">📋 Tài liệu hướng dẫn thực hành</h2>
+<h3 id="61-google-colab-setup-và-tips">6.1. Google Colab Setup và Tips</h3>
+<p>Google Colab là một môi trường phát triển Python miễn phí trên đám mây, rất phù hợp cho việc học tập và thử nghiệm các mô hình học máy.</p>
+<p><strong>Hướng dẫn:</strong></p>
+<ol>
+<li>Truy cập <a href="https://colab.research.google.com/">https://colab.research.google.com/</a></li>
+<li>Đăng nhập bằng tài khoản Google của bạn.</li>
+<li>Tạo một Notebook mới.</li>
+</ol>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Sử dụng GPU miễn phí của Colab để tăng tốc quá trình huấn luyện mô hình.</li>
+<li>Sử dụng các phím tắt để tăng hiệu quả làm việc.</li>
+<li>Sử dụng các tiện ích mở rộng của Colab để tùy chỉnh giao diện và chức năng.</li>
+</ul>
+<h3 id="62-dataset-loading-và-preprocessing-pipeline">6.2. Dataset Loading và Preprocessing Pipeline</h3>
+<pre><code class="language-python">import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+# Load dataset
+data = pd.read_csv(&quot;data.csv&quot;)
+
+# Xử lý dữ liệu thiếu
+data = data.fillna(data.mean())
+
+# Chia dữ liệu thành tập huấn luyện và tập kiểm tra
+X = data.drop(&quot;target&quot;, axis=1)
+y = data[&quot;target&quot;]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Chuẩn hóa dữ liệu
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)</code></pre>
+<h3 id="63-model-evaluation-checklist">6.3. Model Evaluation Checklist</h3>
+<p>Khi đánh giá một mô hình học máy, cần xem xét các yếu tố sau:</p>
+<ul>
+<li><strong>Accuracy:</strong> Độ chính xác của mô hình.</li>
+<li><strong>Precision:</strong> Tỷ lệ các dự đoán dương tính đúng.</li>
+<li><strong>Recall:</strong> Tỷ lệ các trường hợp dương tính được dự đoán đúng.</li>
+<li><strong>F1-score:</strong> Trung bình điều hòa của Precision và Recall.</li>
+<li><strong>AUC:</strong> Diện tích dưới đường cong ROC.</li>
+<li><strong>Confusion Matrix:</strong> Ma trận hiển thị số lượng các dự đoán đúng và sai cho mỗi lớp.</li>
+</ul>
+<h3 id="64-hyperparameter-tuning-workflow">6.4. Hyperparameter Tuning Workflow</h3>
+<pre><code class="language-python">from sklearn.model_selection import GridSearchCV
+from sklearn.ensemble import RandomForestClassifier
+
+# Định nghĩa các siêu tham số cần điều chỉnh
+param_grid = {
+    &quot;n_estimators&quot;: [100, 200, 300],
+    &quot;max_depth&quot;: [5, 10, 15]
+}
+
+# Tạo mô hình
+model = RandomForestClassifier(random_state=42)
+
+# Sử dụng GridSearchCV để tìm các siêu tham số tốt nhất
+grid_search = GridSearchCV(model, param_grid, cv=5, scoring=&quot;accuracy&quot;)
+grid_search.fit(X_train, y_train)
+
+# In ra các siêu tham số tốt nhất
+print(grid_search.best_params_)
+
+# Đánh giá mô hình với các siêu tham số tốt nhất
+best_model = grid_search.best_estimator_
+accuracy = best_model.score(X_test, y_test)
+print(f&quot;Accuracy: {accuracy}&quot;)</code></pre>
+<h3 id="65-error-analysis-framework">6.5. Error Analysis Framework</h3>
+<p>Error analysis là quá trình phân tích các lỗi mà mô hình mắc phải để hiểu rõ hơn về điểm yếu của mô hình và tìm cách cải thiện.</p>
+<ul>
+<li><strong>Phân loại lỗi:</strong> Phân loại các lỗi theo loại (ví dụ: false positive, false negative).</li>
+<li><strong>Phân tích nguyên nhân:</strong> Tìm hiểu nguyên nhân gây ra các lỗi.</li>
+<li><strong>Đề xuất giải pháp:</strong> Đề xuất các giải pháp để giảm thiểu các lỗi.</li>
+</ul>
+<h3 id="66-ablation-study-methodology">6.6. Ablation Study Methodology</h3>
+<p>Ablation study là một phương pháp để đánh giá tầm quan trọng của các thành phần khác nhau của một mô hình học máy.</p>
+<ul>
+<li><strong>Loại bỏ từng thành phần:</strong> Loại bỏ từng thành phần của mô hình và đánh giá hiệu suất.</li>
+<li><strong>So sánh hiệu suất:</strong> So sánh hiệu suất của mô hình với và không có thành phần đó.</li>
+<li><strong>Kết luận:</strong> Rút ra kết luận về tầm quan trọng của thành phần đó.</li>
+</ul>
+<h2 id="-dự-án-mini">🎯 Dự án Mini</h2>
+<h3 id="71-hands-on-project-với-dataset-thực-tế">7.1. Hands-on Project với Dataset Thực Tế</h3>
+<p>Chọn một dataset thực tế từ Kaggle (<a href="https://www.kaggle.com/">https://www.kaggle.com/</a>) và thực hiện các bước sau:</p>
+<ol>
+<li><strong>Data Exploration:</strong> Khám phá dữ liệu và tìm hiểu về các thuộc tính.</li>
+<li><strong>Data Preprocessing:</strong> Tiền xử lý dữ liệu để chuẩn bị cho việc huấn luyện mô hình.</li>
+<li><strong>Model Training:</strong> Huấn luyện một mô hình học máy trên dữ liệu.</li>
+<li><strong>Model Evaluation:</strong> Đánh giá hiệu suất của mô hình.</li>
+<li><strong>Improvement:</strong> Tìm cách cải thiện hiệu suất của mô hình (ví dụ: điều chỉnh siêu tham số, thêm dữ liệu, sử dụng một thuật toán khác).</li>
+</ol>
+<h3 id="72-kaggle-competition-simulation">7.2. Kaggle Competition Simulation</h3>
+<p>Tham gia một cuộc thi Kaggle và cố gắng đạt được kết quả tốt nhất có thể.</p>
+<h3 id="73-paper-reading-exercise">7.3. Paper Reading Exercise</h3>
+<p>Chọn một bài báo khoa học liên quan đến AI và viết một bản tóm tắt.</p>
+<h2 id="-từ-cơ-bản-đến-nâng-cao">⬆️ Từ Cơ Bản Đến Nâng Cao</h2>
+<h3 id="81-level-1-hiểu-concept-chạy">8.1. Level 1: Hiểu Concept, Chạy</h3>
+<h3 id="81-level-1-hiểu-concept-chạy-code">8.1. Level 1: Hiểu Concept, Chạy Code</h3>
+<p>Ở cấp độ này, mục tiêu là nắm vững các khái niệm cơ bản và có thể thực thi các đoạn mã đơn giản.</p>
+<ul>
+<li><strong>Hiểu rõ các thuật toán:</strong>  Nắm vững nguyên lý hoạt động của các thuật toán học máy cơ bản như Linear Regression, Logistic Regression, Decision Tree, K-Nearest Neighbors, và Naive Bayes.</li>
+<li><strong>Thực hành coding:</strong>  Thực hành viết code để triển khai các thuật toán này trên các dataset đơn giản.</li>
+<li><strong>Sử dụng các thư viện:</strong>  Làm quen với các thư viện phổ biến như Scikit-learn, Pandas, và NumPy.</li>
+<li><strong>Hiểu các metric đánh giá:</strong>  Hiểu và sử dụng các metric đánh giá hiệu suất mô hình như accuracy, precision, recall, F1-score.</li>
+</ul>
+<h3 id="82-level-2-xây-dựng-pipeline-tối-ưu-hóa">8.2. Level 2: Xây Dựng Pipeline, Tối Ưu Hóa</h3>
+<p>Ở cấp độ này, bạn sẽ học cách xây dựng một pipeline hoàn chỉnh và tối ưu hóa hiệu suất của mô hình.</p>
+<ul>
+<li><strong>Xây dựng pipeline:</strong>  Xây dựng một pipeline từ đầu đến cuối, bao gồm các bước như data loading, preprocessing, feature engineering, model training, và evaluation.</li>
+<li><strong>Feature engineering:</strong>  Học cách tạo ra các features mới từ dữ liệu hiện có để cải thiện hiệu suất của mô hình.</li>
+<li><strong>Hyperparameter tuning:</strong>  Sử dụng các kỹ thuật như GridSearchCV và RandomizedSearchCV để tìm ra các siêu tham số tốt nhất cho mô hình.</li>
+<li><strong>Regularization:</strong>  Hiểu và sử dụng các kỹ thuật regularization như L1 và L2 regularization để tránh overfitting.</li>
+</ul>
+<h3 id="83-level-3-nghiên-cứu-sâu-triển-khai-thực-tế">8.3. Level 3: Nghiên Cứu Sâu, Triển Khai Thực Tế</h3>
+<p>Ở cấp độ này, bạn sẽ đi sâu vào nghiên cứu các thuật toán phức tạp hơn và triển khai các mô hình AI trong thực tế.</p>
+<ul>
+<li><strong>Deep Learning:</strong>  Học về các mạng neural sâu và các kiến trúc phổ biến như CNN, RNN, và Transformer.</li>
+<li><strong>Unsupervised Learning:</strong>  Nghiên cứu các thuật toán học không giám sát như clustering và dimensionality reduction.</li>
+<li><strong>Reinforcement Learning:</strong>  Tìm hiểu về học tăng cường và cách áp dụng nó vào các bài toán thực tế.</li>
+<li><strong>Deployment:</strong>  Học cách triển khai các mô hình AI lên cloud hoặc các thiết bị edge.</li>
+</ul>
+<h2 id="-tài-liệu-tham-khảo-thêm">📚 Tài Liệu Tham Khảo Thêm</h2>
+<ul>
+<li><strong>Sách:</strong></li>
+<li>"Hands-On Machine Learning with Scikit-Learn, Keras & TensorFlow" của Aurélien Géron</li>
+<li>"Pattern Recognition and Machine Learning" của Christopher Bishop</li>
+<li>"Deep Learning" của Ian Goodfellow, Yoshua Bengio, và Aaron Courville</li>
+<li><strong>Khóa học trực tuyến:</strong></li>
+<li>Coursera: Machine Learning by Andrew Ng</li>
+<li>edX: MIT 6.S041 Introduction to Deep Learning</li>
+<li>Udacity: Machine Learning Nanodegree</li>
+</ul>
+<h2 id="-lời-kết">📝 Lời Kết</h2>
+<p>Hành trình khám phá AI là một hành trình liên tục và đầy thú vị. Hy vọng tài liệu này sẽ là một khởi đầu tốt đẹp cho bạn trên con đường chinh phục lĩnh vực đầy tiềm năng này. Hãy luôn kiên trì học hỏi, thực hành và không ngừng khám phá những điều mới mẻ. Chúc bạn thành công!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="02_AI_BASICS_ROADMAP.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">AI Basics Roadmap</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week02_Intelligent_Agents.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 2: Intelligent Agents</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

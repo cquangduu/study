@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Math 2 Roadmap - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="03_AI_MATH_2_ROADMAP.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item active" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="03_AI_MATH_2_ROADMAP.html">📐 AI Math 2</a> / 
+                    AI Math 2 Roadmap
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-lộ-trình-chi-tiết-인공지능수학2-ai-mathematics-2-linear-algebra"><strong>📐 LỘ TRÌNH CHI TIẾT: 인공지능수학2 (AI Mathematics 2 - Linear Algebra)</strong></a></li>
+  <li><a href="#-mục-tiêu-môn-học">🎯 MỤC TIÊU MÔN HỌC</a></li>
+  <li><a href="#-công-cụ-học-tập">🔧 CÔNG CỤ HỌC TẬP</a></li>
+  <li><a href="#-phần-1-nền-tảng-tuần-1-4">📚 PHẦN 1: NỀN TẢNG (Tuần 1-4)</a></li>
+    <li><a href="#-tuần-1-hệ-phương-trình-tuyến-tính-và-ma-trận">📖 Tuần 1: Hệ phương trình tuyến tính và Ma trận</a></li>
+<li><a href="#giải-hệ-phương-trình-ax-b"><strong>Giải hệ phương trình Ax = b</strong></a></li>
+<li><a href="#kiểm-tra-a-x-b-"><strong>Kiểm tra: A @ x = b ?</strong></a></li>
+    <li><a href="#-tuần-2-phép-toán-ma-trận">📖 Tuần 2: Phép toán Ma trận</a></li>
+<li><a href="#phép-toán-ma-trận"><strong>Phép toán ma trận</strong></a></li>
+<li><a href="#verify-a-a-1-i"><strong>Verify: A @ A^(-1) = I</strong></a></li>
+    <li><a href="#-tuần-3-vector-trong-ℝⁿ">📖 Tuần 3: Vector trong ℝⁿ</a></li>
+<li><a href="#dot-product"><strong>Dot product</strong></a></li>
+<li><a href="#norm"><strong>Norm</strong></a></li>
+<li><a href="#cosine-similarity-quan-trọng-cho-ai"><strong>Cosine similarity (QUAN TRỌNG cho AI)</strong></a></li>
+<li><a href="#projection"><strong>Projection</strong></a></li>
+<li><a href="#visualization"><strong>Visualization</strong></a></li>
+    <li><a href="#-tuần-4-không-gian-vector-vector-spaces">📖 Tuần 4: Không gian Vector (Vector Spaces)</a></li>
+  <li><a href="#-phần-2-phép-biến-đổi-tuyến-tính-tuần-5-8">📚 PHẦN 2: PHÉP BIẾN ĐỔI TUYẾN TÍNH (Tuần 5-8)</a></li>
+    <li><a href="#-tuần-5-phép-biến-đổi-tuyến-tính-linear-transformations">📖 Tuần 5: Phép biến đổi tuyến tính (Linear Transformations)</a></li>
+<li><a href="#rotation-matrix"><strong>Rotation matrix</strong></a></li>
+<li><a href="#apply-to-a-shape-square"><strong>Apply to a shape (square)</strong></a></li>
+    <li><a href="#-tuần-6-trực-giao-hóa-orthogonality">📖 Tuần 6: Trực giao hóa (Orthogonality)</a></li>
+<li><a href="#test"><strong>Test</strong></a></li>
+    <li><a href="#-tuần-7-giá-trị-riêng-và-vector-riêng-eigenvalues-eigenvectors">📖 Tuần 7: Giá trị riêng và Vector riêng (Eigenvalues & Eigenvectors)</a></li>
+<li><a href="#tìm-eigenvalues-và-eigenvectors"><strong>Tìm eigenvalues và eigenvectors</strong></a></li>
+<li><a href="#verify-a-v-λ-v"><strong>Verify: A @ v = λ * v</strong></a></li>
+<li><a href="#diagonalization-a-p-d-p-1"><strong>Diagonalization: A = P D P^(-1)</strong></a></li>
+<li><a href="#compute-a10"><strong>Compute A^10</strong></a></li>
+    <li><a href="#-tuần-8-singular-value-decomposition-svd">📖 Tuần 8: Singular Value Decomposition (SVD)</a></li>
+<li><a href="#svd-image-compression"><strong>SVD Image Compression</strong></a></li>
+<li><a href="#reconstruct-with-k-singular-values"><strong>Reconstruct with k singular values</strong></a></li>
+<li><a href="#pca-using-svd"><strong>PCA using SVD</strong></a></li>
+  <li><a href="#-phần-3-ứng-dụng-cho-ai-tuần-9-12">📚 PHẦN 3: ỨNG DỤNG CHO AI (Tuần 9-12)</a></li>
+    <li><a href="#-tuần-9-ma-trận-và-hệ-thống-tuyến-tính-trong-ml">📖 Tuần 9: Ma trận và Hệ thống tuyến tính trong ML</a></li>
+    <li><a href="#-tuần-10-pca-chi-tiết">📖 Tuần 10: PCA chi tiết</a></li>
+    <li><a href="#-tuần-11-neural-networks-dưới-góc-nhìn-toán">📖 Tuần 11: Neural Networks dưới góc nhìn toán</a></li>
+    <li><a href="#-tuần-12-tổng-hợp-ứng-dụng">📖 Tuần 12: Tổng hợp ứng dụng</a></li>
+  <li><a href="#-phần-4-ôn-thi-tuần-13-16">📚 PHẦN 4: ÔN THI (Tuần 13-16)</a></li>
+    <li><a href="#checklist-ôn-tập">Checklist ôn tập:</a></li>
+    <li><a href="#dạng-đề-thi">Dạng đề thi:</a></li>
+  <li><a href="#-tài-liệu-bổ-sung">📎 TÀI LIỆU BỔ SUNG</a></li>
+</ul>
+</div>
+
+            <h1 id="-lộ-trình-chi-tiết-인공지능수학2-ai-mathematics-2-linear-algebra">📐 LỘ TRÌNH CHI TIẾT: 인공지능수학2 (AI Mathematics 2 - Linear Algebra)</h1>
+<blockquote><strong>Giảng viên:</strong> 김주아 (Kim Ju-ah)<br><strong>Tín chỉ:</strong> 3-3-0<br><strong>Loại:</strong> Chuyên ngành bắt buộc<br><strong>Thời gian:</strong> Wed 7A,7B,8A / Fri 1A,1B,2A<br><strong>Phòng:</strong> IT대학1호관(공대10호관) 111<br><strong>Giáo trình:</strong> 기초 선형대수학 (Basic Linear Algebra) - Hanbit Academy, 2021</blockquote>
+<hr>
+<h2 id="-mục-tiêu-môn-học">🎯 MỤC TIÊU MÔN HỌC</h2>
+<ul>
+<li>Nắm vững đại số tuyến tính: nền tảng toán học cho AI/ML</li>
+<li>Hiểu Vector, Ma trận, Không gian vector, Giá trị riêng</li>
+<li>Ứng dụng toán học vào Machine Learning và Data Science</li>
+<li>Có khả năng implement các phép toán tuyến tính bằng code</li>
+</ul>
+<hr>
+<h2 id="-công-cụ-học-tập">🔧 CÔNG CỤ HỌC TẬP</h2>
+<ul>
+<li><strong>Python + NumPy</strong> - Tính toán số học</li>
+<li><strong>GeoGebra</strong> - Trực quan hóa 2D/3D</li>
+<li><strong>Symbolab / WolframAlpha</strong> - Kiểm tra kết quả</li>
+<li><strong>Anki</strong> - Flashcards công thức</li>
+</ul>
+<hr>
+<h2 id="-phần-1-nền-tảng-tuần-1-4">📚 PHẦN 1: NỀN TẢNG (Tuần 1-4)</h2>
+<h3 id="-tuần-1-hệ-phương-trình-tuyến-tính-và-ma-trận">📖 Tuần 1: Hệ phương trình tuyến tính và Ma trận</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Hệ phương trình tuyến tính (Systems of Linear Equations)</li>
+<li>Dạng ma trận: Ax = b</li>
+<li>Nghiệm duy nhất, vô số nghiệm, vô nghiệm</li>
+<li>Ma trận (Matrix):</li>
+<li>Định nghĩa, kích thước m × n</li>
+<li>Các loại ma trận đặc biệt: vuông, đơn vị (I), không (O), đối xứng, tam giác</li>
+<li>Augmented matrix (Ma trận mở rộng)</li>
+<li><strong>Row Echelon Form (REF)</strong> và <strong>Reduced REF (RREF)</strong></li>
+</ul>
+<p><strong>Công thức quan trọng:</strong> $$Ax = b$$ $$\begin{bmatrix} a_{11} & a_{12} & \cdots & a_{1n} \\ a_{21} & a_{22} & \cdots & a_{2n} \\ \vdots & \vdots & \ddots & \vdots \\ a_{m1} & a_{m2} & \cdots & a_{mn} \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{bmatrix} = \begin{bmatrix} b_1 \\ b_2 \\ \vdots \\ b_m \end{bmatrix}$$</p>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Giải hệ phương trình 2×2, 3×3 bằng tay</li>
+<li>[ ] Khử Gauss (Gaussian Elimination) bằng tay</li>
+<li>[ ] Implement Gaussian Elimination bằng Python/NumPy</li>
+<li>[ ] Kiểm tra kết quả với numpy.linalg.solve()</li>
+</ul>
+<p><strong>Code thực hành:</strong></p>
+<pre><code class="language-python">import numpy as np
+
+# Giải hệ phương trình Ax = b
+A = np.array([[2, 1, -1],
+              [-3, -1, 2],
+              [-2, 1, 2]])
+b = np.array([8, -11, -3])
+
+x = np.linalg.solve(A, b)
+print(f&quot;Nghiệm: x = {x}&quot;)
+# Kiểm tra: A @ x = b ?
+print(f&quot;Kiểm tra: Ax = {A @ x}&quot;)</code></pre>
+<p><strong>Bài tập (20 bài):</strong></p>
+<pre><code>Cơ bản (1-10):
+1. Giải hệ: 2x + y = 5, x - y = 1
+2. Giải hệ: x + 2y + 3z = 14, 2x + y + z = 7, 3x + y + 2z = 10
+3. Tìm RREF của ma trận [[1,2,3],[4,5,6],[7,8,9]]
+4-5. Xác định số nghiệm của hệ phương trình cho trước
+6-10. Giải hệ phương trình 3×3 và 4×4
+
+Nâng cao (11-20):
+11-15. Tìm RREF và xác định nghiệm tổng quát
+16-18. Ứng dụng: cân bằng phương trình hóa học bằng hệ pt tuyến tính
+19-20. Ứng dụng: mạch điện, kinh tế</code></pre>
+<hr>
+<h3 id="-tuần-2-phép-toán-ma-trận">📖 Tuần 2: Phép toán Ma trận</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Phép cộng, trừ ma trận</li>
+<li>Nhân số với ma trận (scalar multiplication)</li>
+<li><strong>Nhân ma trận</strong> (Matrix multiplication) - QUAN TRỌNG</li>
+<li>Điều kiện nhân: (m×n) × (n×p) = (m×p)</li>
+<li>Không giao hoán: AB ≠ BA (nói chung)</li>
+<li>Ma trận chuyển vị (Transpose): $A^T$</li>
+<li>$(AB)^T = B^T A^T$</li>
+<li>Ma trận nghịch đảo (Inverse): $A^{-1}$</li>
+<li>$AA^{-1} = A^{-1}A = I$</li>
+<li>Tìm $A^{-1}$ bằng phương pháp Gauss-Jordan: $[A|I] → [I|A^{-1}]$</li>
+<li><strong>Định thức (Determinant)</strong></li>
+<li>det(2×2): $ad - bc$</li>
+<li>Khai triển theo hàng/cột (Cofactor expansion)</li>
+<li>Tính chất: det(AB) = det(A)·det(B)</li>
+<li>Ma trận khả nghịch ⟺ det(A) ≠ 0</li>
+</ul>
+<p><strong>Công thức quan trọng:</strong> $$\det\begin{bmatrix} a & b \\ c & d \end{bmatrix} = ad - bc$$</p>
+<p>$$A^{-1} = \frac{1}{\det(A)} \text{adj}(A)$$</p>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Nhân ma trận bằng tay (2×2, 3×3)</li>
+<li>[ ] Tìm ma trận nghịch đảo bằng tay</li>
+<li>[ ] Tính định thức 3×3, 4×4</li>
+<li>[ ] Verify bằng NumPy</li>
+</ul>
+<p><strong>Code thực hành:</strong></p>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[1, 2], [3, 4]])
+B = np.array([[5, 6], [7, 8]])
+
+# Phép toán ma trận
+print(&quot;A + B =\n&quot;, A + B)
+print(&quot;A × B =\n&quot;, A @ B)          # hoặc np.dot(A, B)
+print(&quot;A^T =\n&quot;, A.T)
+print(&quot;det(A) =&quot;, np.linalg.det(A))
+print(&quot;A^(-1) =\n&quot;, np.linalg.inv(A))
+
+# Verify: A @ A^(-1) = I
+print(&quot;A × A^(-1) =\n&quot;, A @ np.linalg.inv(A))</code></pre>
+<p><strong>Bài tập (20 bài):</strong></p>
+<pre><code>Cơ bản (1-10):
+1-3. Tính AB, BA, so sánh
+4-5. Tìm A^T cho ma trận 3×4
+6-7. Tính det(A) cho ma trận 3×3
+8-10. Tìm A^(-1) bằng Gauss-Jordan
+
+Nâng cao (11-20):
+11-13. Chứng minh (AB)^T = B^T A^T cho ma trận cụ thể
+14-16. Giải phương trình ma trận: AX = B
+17-18. Tính A^n (lũy thừa ma trận)
+19-20. Ứng dụng: mã hóa Hill cipher</code></pre>
+<hr>
+<h3 id="-tuần-3-vector-trong-ℝⁿ">📖 Tuần 3: Vector trong ℝⁿ</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Vector trong ℝ², ℝ³, ℝⁿ</li>
+<li>Phép cộng vector, nhân scalar</li>
+<li><strong>Tích vô hướng (Dot Product):</strong> $\vec{u} \cdot \vec{v} = \sum u_i v_i = |u||v|\cos\theta$</li>
+<li><strong>Tích có hướng (Cross Product)</strong> (chỉ trong ℝ³)</li>
+<li>Độ dài (Norm): $||\vec{v}|| = \sqrt{v_1^2 + v_2^2 + \cdots + v_n^2}$</li>
+<li>Vector đơn vị (Unit vector): $\hat{v} = \frac{\vec{v}}{||\vec{v}||}$</li>
+<li>Góc giữa 2 vectors: $\cos\theta = \frac{\vec{u} \cdot \vec{v}}{||\vec{u}|| \cdot ||\vec{v}||}$</li>
+<li><strong>Orthogonality</strong> (Trực giao): $\vec{u} \cdot \vec{v} = 0$</li>
+<li>Projection (Hình chiếu): $\text{proj}_{\vec{v}}\vec{u} = \frac{\vec{u} \cdot \vec{v}}{||\vec{v}||^2} \vec{v}$</li>
+</ul>
+<p><strong>Ứng dụng AI:</strong></p>
+<ul>
+<li>Cosine similarity trong NLP (so sánh văn bản)</li>
+<li>Word embeddings (Word2Vec)</li>
+<li>Feature vectors trong ML</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Tính dot product, cross product bằng tay</li>
+<li>[ ] Tìm góc giữa 2 vectors</li>
+<li>[ ] Tính cosine similarity</li>
+<li>[ ] Vẽ vector 2D/3D bằng matplotlib</li>
+</ul>
+<p><strong>Code thực hành:</strong></p>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+u = np.array([3, 4])
+v = np.array([1, 2])
+
+# Dot product
+dot = np.dot(u, v)
+print(f&quot;u · v = {dot}&quot;)
+
+# Norm
+norm_u = np.linalg.norm(u)
+print(f&quot;||u|| = {norm_u}&quot;)
+
+# Cosine similarity (QUAN TRỌNG cho AI)
+cos_sim = np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v))
+print(f&quot;cos(θ) = {cos_sim}&quot;)
+angle = np.arccos(cos_sim) * 180 / np.pi
+print(f&quot;θ = {angle:.2f}°&quot;)
+
+# Projection
+proj = (np.dot(u, v) / np.dot(v, v)) * v
+print(f&quot;proj_v(u) = {proj}&quot;)
+
+# Visualization
+origin = [0, 0]
+plt.quiver(*origin, *u, angles=&#x27;xy&#x27;, scale_units=&#x27;xy&#x27;, scale=1, color=&#x27;r&#x27;, label=&#x27;u&#x27;)
+plt.quiver(*origin, *v, angles=&#x27;xy&#x27;, scale_units=&#x27;xy&#x27;, scale=1, color=&#x27;b&#x27;, label=&#x27;v&#x27;)
+plt.quiver(*origin, *proj, angles=&#x27;xy&#x27;, scale_units=&#x27;xy&#x27;, scale=1, color=&#x27;g&#x27;, label=&#x27;proj&#x27;)
+plt.xlim(-1, 5); plt.ylim(-1, 5)
+plt.grid(); plt.legend(); plt.show()</code></pre>
+<hr>
+<h3 id="-tuần-4-không-gian-vector-vector-spaces">📖 Tuần 4: Không gian Vector (Vector Spaces)</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Định nghĩa không gian vector (8 tiên đề)</li>
+<li>Không gian con (Subspace)</li>
+<li><strong>Tổ hợp tuyến tính (Linear Combination)</strong></li>
+<li><strong>Span</strong> - Tập sinh</li>
+<li><strong>Độc lập tuyến tính (Linear Independence)</strong></li>
+<li>Kiểm tra: giải hệ $c_1\vec{v_1} + c_2\vec{v_2} + \cdots + c_n\vec{v_n} = \vec{0}$</li>
+<li>Chỉ có nghiệm tầm thường ⟹ độc lập tuyến tính</li>
+<li><strong>Cơ sở (Basis)</strong> và <strong>Dimension</strong> (Số chiều)</li>
+<li>Rank của ma trận</li>
+</ul>
+<p><strong>Công thức quan trọng:</strong> $$\text{rank}(A) = \text{dim}(\text{Col}(A)) = \text{dim}(\text{Row}(A))$$ $$\text{rank}(A) + \text{nullity}(A) = n$$</p>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Kiểm tra tổ hợp tuyến tính</li>
+<li>[ ] Xác định độc lập/phụ thuộc tuyến tính</li>
+<li>[ ] Tìm cơ sở và chiều của không gian</li>
+<li>[ ] Tính rank ma trận</li>
+</ul>
+<p><strong>Bài tập (15 bài):</strong></p>
+<pre><code>1-3. Kiểm tra tập vector có phải cơ sở của ℝ³ không
+4-6. Biểu diễn vector dưới dạng tổ hợp tuyến tính
+7-9. Tìm rank và nullity
+10-12. Tìm cơ sở cho Col(A), Row(A), Null(A)
+13-15. Ứng dụng: nén dữ liệu, feature selection</code></pre>
+<hr>
+<h2 id="-phần-2-phép-biến-đổi-tuyến-tính-tuần-5-8">📚 PHẦN 2: PHÉP BIẾN ĐỔI TUYẾN TÍNH (Tuần 5-8)</h2>
+<h3 id="-tuần-5-phép-biến-đổi-tuyến-tính-linear-transformations">📖 Tuần 5: Phép biến đổi tuyến tính (Linear Transformations)</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Định nghĩa: $T(\vec{u} + \vec{v}) = T(\vec{u}) + T(\vec{v})$ và $T(c\vec{u}) = cT(\vec{u})$</li>
+<li>Ma trận của phép biến đổi tuyến tính</li>
+<li>Kernel (Nhân) và Image (Ảnh) của T</li>
+<li>Các phép biến đổi trong ℝ²:</li>
+<li>Rotation (Quay): $\begin{bmatrix}\cos\theta & -\sin\theta \\ \sin\theta & \cos\theta\end{bmatrix}$</li>
+<li>Reflection (Phản xạ)</li>
+<li>Scaling (Co giãn)</li>
+<li>Shearing (Biến dạng)</li>
+<li>Projection (Chiếu)</li>
+<li>Composition of transformations (Hợp phép biến đổi)</li>
+</ul>
+<p><strong>Ứng dụng AI:</strong></p>
+<ul>
+<li>Image transformations (Data augmentation)</li>
+<li>Dimension reduction</li>
+<li>Feature transformations</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Compute ma trận biến đổi cho rotation, reflection</li>
+<li>[ ] Apply transformation lên tập điểm</li>
+<li>[ ] Visualize biến đổi 2D</li>
+<li>[ ] Composite transformations</li>
+</ul>
+<p><strong>Code thực hành:</strong></p>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+# Rotation matrix
+theta = np.pi / 4  # 45 degrees
+R = np.array([[np.cos(theta), -np.sin(theta)],
+              [np.sin(theta),  np.cos(theta)]])
+
+# Apply to a shape (square)
+square = np.array([[0,0], [1,0], [1,1], [0,1], [0,0]]).T
+rotated = R @ square
+
+plt.figure(figsize=(8, 8))
+plt.plot(square[0], square[1], &#x27;b-&#x27;, label=&#x27;Original&#x27;)
+plt.plot(rotated[0], rotated[1], &#x27;r-&#x27;, label=&#x27;Rotated 45°&#x27;)
+plt.grid(); plt.legend(); plt.axis(&#x27;equal&#x27;); plt.show()</code></pre>
+<hr>
+<h3 id="-tuần-6-trực-giao-hóa-orthogonality">📖 Tuần 6: Trực giao hóa (Orthogonality)</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Tập trực giao (Orthogonal set)</li>
+<li>Tập trực chuẩn (Orthonormal set)</li>
+<li><strong>Ma trận trực giao:</strong> $Q^TQ = I$ ⟺ $Q^{-1} = Q^T$</li>
+<li><strong>Gram-Schmidt Process</strong> (Trực giao hóa)</li>
+<li>Input: tập vector độc lập tuyến tính</li>
+<li>Output: tập trực chuẩn</li>
+<li><strong>QR Decomposition:</strong> $A = QR$</li>
+<li>Least Squares Solution: $\hat{x} = (A^TA)^{-1}A^Tb$</li>
+<li>Phân rã trực giao (Orthogonal decomposition)</li>
+</ul>
+<p><strong>Công thức quan trọng:</strong> $$\vec{v_k'} = \vec{v_k} - \sum_{i=1}^{k-1} \frac{\vec{v_k} \cdot \vec{u_i}}{||\vec{u_i}||^2} \vec{u_i}$$ $$\vec{u_k} = \frac{\vec{v_k'}}{||\vec{v_k'}||}$$</p>
+<p><strong>Ứng dụng AI:</strong></p>
+<ul>
+<li>Linear Regression (Least Squares)</li>
+<li>PCA preprocessing</li>
+<li>QR decomposition trong numerical methods</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Gram-Schmidt bằng tay (3 vectors)</li>
+<li>[ ] Implement Gram-Schmidt bằng Python</li>
+<li>[ ] QR decomposition</li>
+<li>[ ] Least Squares fitting</li>
+</ul>
+<p><strong>Code thực hành:</strong></p>
+<pre><code class="language-python">import numpy as np
+
+def gram_schmidt(V):
+    &quot;&quot;&quot;Gram-Schmidt orthonormalization&quot;&quot;&quot;
+    n = V.shape[1]
+    U = np.zeros_like(V, dtype=float)
+    
+    for k in range(n):
+        U[:, k] = V[:, k].astype(float)
+        for i in range(k):
+            U[:, k] -= np.dot(U[:, i], V[:, k]) * U[:, i]
+        U[:, k] /= np.linalg.norm(U[:, k])
+    
+    return U
+
+# Test
+V = np.array([[1, 1, 0],
+              [1, 0, 1],
+              [0, 1, 1]])
+U = gram_schmidt(V)
+print(&quot;Orthonormal basis:\n&quot;, U)
+print(&quot;Verify U^T U = I:\n&quot;, U.T @ U)  # Should be identity</code></pre>
+<hr>
+<h3 id="-tuần-7-giá-trị-riêng-và-vector-riêng-eigenvalues-eigenvectors">📖 Tuần 7: Giá trị riêng và Vector riêng (Eigenvalues & Eigenvectors)</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Định nghĩa: $A\vec{v} = \lambda\vec{v}$</li>
+<li>$\lambda$: Eigenvalue (Giá trị riêng)</li>
+<li>$\vec{v}$: Eigenvector (Vector riêng)</li>
+<li><strong>Phương trình đặc trưng:</strong> $\det(A - \lambda I) = 0$</li>
+<li>Tìm eigenvalues → tìm eigenvectors</li>
+<li>Tính chất:</li>
+<li>$\sum \lambda_i = \text{trace}(A)$</li>
+<li>$\prod \lambda_i = \det(A)$</li>
+<li><strong>Chéo hóa (Diagonalization):</strong> $A = PDP^{-1}$</li>
+<li>Khi nào có thể chéo hóa?</li>
+<li>Ứng dụng: tính $A^n = PD^nP^{-1}$</li>
+<li>Ma trận đối xứng: luôn chéo hóa được, eigenvectors trực giao</li>
+</ul>
+<p><strong>Công thức quan trọng:</strong> $$\det(A - \lambda I) = 0 \quad \text{(tìm } \lambda\text{)}$$ $$A = PDP^{-1}, \quad D = \begin{bmatrix}\lambda_1 & & \\ & \lambda_2 & \\ & & \ddots\end{bmatrix}$$</p>
+<p><strong>Ứng dụng AI:</strong></p>
+<ul>
+<li>PCA (Principal Component Analysis) - Eigenvalues = phương sai theo mỗi PC</li>
+<li>Google PageRank (eigenvector của ma trận chuyển tiếp)</li>
+<li>Spectral clustering</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Tìm eigenvalues/eigenvectors bằng tay (2×2, 3×3)</li>
+<li>[ ] Chéo hóa ma trận bằng tay</li>
+<li>[ ] Verify bằng NumPy</li>
+<li>[ ] Ứng dụng: tính A^100</li>
+</ul>
+<p><strong>Code thực hành:</strong></p>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[4, -2],
+              [1,  1]])
+
+# Tìm eigenvalues và eigenvectors
+eigenvalues, eigenvectors = np.linalg.eig(A)
+print(f&quot;Eigenvalues: {eigenvalues}&quot;)
+print(f&quot;Eigenvectors:\n{eigenvectors}&quot;)
+
+# Verify: A @ v = λ * v
+for i in range(len(eigenvalues)):
+    v = eigenvectors[:, i]
+    lam = eigenvalues[i]
+    print(f&quot;\nλ_{i+1} = {lam}&quot;)
+    print(f&quot;A @ v = {A @ v}&quot;)
+    print(f&quot;λ * v = {lam * v}&quot;)
+    print(f&quot;Match: {np.allclose(A @ v, lam * v)}&quot;)
+
+# Diagonalization: A = P D P^(-1)
+P = eigenvectors
+D = np.diag(eigenvalues)
+P_inv = np.linalg.inv(P)
+print(f&quot;\nA = P D P^(-1):\n{P @ D @ P_inv}&quot;)
+
+# Compute A^10
+A_10 = P @ np.diag(eigenvalues**10) @ P_inv
+print(f&quot;\nA^10 =\n{A_10}&quot;)</code></pre>
+<hr>
+<h3 id="-tuần-8-singular-value-decomposition-svd">📖 Tuần 8: Singular Value Decomposition (SVD)</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li><strong>SVD:</strong> $A = U\Sigma V^T$ (Bất kỳ ma trận nào)</li>
+<li>U: m×m orthogonal (left singular vectors)</li>
+<li>Σ: m×n diagonal (singular values)</li>
+<li>V: n×n orthogonal (right singular vectors)</li>
+<li>Singular values: $\sigma_i = \sqrt{\lambda_i(A^TA)}$</li>
+<li><strong>Truncated SVD</strong> (Low-rank approximation)</li>
+<li>$A_k = U_k \Sigma_k V_k^T$ (giữ k giá trị singular lớn nhất)</li>
+<li>Mối liên hệ SVD ↔ Eigendecomposition</li>
+<li><strong>Pseudoinverse:</strong> $A^+ = V\Sigma^+U^T$</li>
+</ul>
+<p><strong>Ứng dụng AI (CỰC KỲ QUAN TRỌNG):</strong></p>
+<ul>
+<li>PCA = SVD trên centered data</li>
+<li>Image compression</li>
+<li>Recommender systems (Netflix Prize)</li>
+<li>Latent Semantic Analysis (NLP)</li>
+<li>Dimensionality reduction</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] SVD bằng tay cho ma trận 2×2</li>
+<li>[ ] SVD cho nén ảnh</li>
+<li>[ ] Implement PCA từ SVD</li>
+<li>[ ] Low-rank approximation</li>
+</ul>
+<p><strong>Code thực hành:</strong></p>
+<pre><code class="language-python">import numpy as np
+from PIL import Image
+import matplotlib.pyplot as plt
+
+# SVD Image Compression
+img = np.array(Image.open(&#x27;photo.jpg&#x27;).convert(&#x27;L&#x27;), dtype=float)
+U, S, Vt = np.linalg.svd(img, full_matrices=False)
+
+# Reconstruct with k singular values
+fig, axes = plt.subplots(1, 4, figsize=(16, 4))
+for idx, k in enumerate([5, 20, 50, len(S)]):
+    reconstructed = U[:, :k] @ np.diag(S[:k]) @ Vt[:k, :]
+    axes[idx].imshow(reconstructed, cmap=&#x27;gray&#x27;)
+    axes[idx].set_title(f&#x27;k = {k}&#x27;)
+    compression = k * (img.shape[0] + img.shape[1] + 1) / (img.shape[0] * img.shape[1])
+    axes[idx].set_xlabel(f&#x27;Compression: {compression:.1%}&#x27;)
+plt.tight_layout(); plt.show()
+
+# PCA using SVD
+def pca_svd(X, n_components):
+    X_centered = X - X.mean(axis=0)
+    U, S, Vt = np.linalg.svd(X_centered, full_matrices=False)
+    return X_centered @ Vt[:n_components].T, S[:n_components]**2 / (len(X)-1)</code></pre>
+<hr>
+<h2 id="-phần-3-ứng-dụng-cho-ai-tuần-9-12">📚 PHẦN 3: ỨNG DỤNG CHO AI (Tuần 9-12)</h2>
+<h3 id="-tuần-9-ma-trận-và-hệ-thống-tuyến-tính-trong-ml">📖 Tuần 9: Ma trận và Hệ thống tuyến tính trong ML</h3>
+<p><strong>Nội dung:</strong></p>
+<ul>
+<li>Linear Regression dưới góc nhìn đại số tuyến tính</li>
+<li>Normal equation: $\hat{\beta} = (X^TX)^{-1}X^Ty$</li>
+<li>Gradient Descent và ma trận Jacobian</li>
+<li>Regularization: Ridge (L2), Lasso (L1)</li>
+<li>Convolution như phép nhân ma trận</li>
+</ul>
+<h3 id="-tuần-10-pca-chi-tiết">📖 Tuần 10: PCA chi tiết</h3>
+<p><strong>Nội dung:</strong></p>
+<ul>
+<li>PCA step by step:</li>
+</ul>
+<ol>
+<li>Center data (trừ mean)</li>
+<li>Tính covariance matrix</li>
+<li>Eigendecomposition / SVD</li>
+<li>Chọn top k principal components</li>
+<li>Project data</li>
+</ol>
+<ul>
+<li>Explained variance ratio</li>
+<li>Chọn k components tối ưu (Elbow method)</li>
+</ul>
+<h3 id="-tuần-11-neural-networks-dưới-góc-nhìn-toán">📖 Tuần 11: Neural Networks dưới góc nhìn toán</h3>
+<p><strong>Nội dung:</strong></p>
+<ul>
+<li>Mỗi layer = phép biến đổi tuyến tính + activation</li>
+<li>Weight matrices, bias vectors</li>
+<li>Forward pass = chuỗi phép nhân ma trận</li>
+<li>Backpropagation = chain rule + Jacobian</li>
+</ul>
+<h3 id="-tuần-12-tổng-hợp-ứng-dụng">📖 Tuần 12: Tổng hợp ứng dụng</h3>
+<p><strong>Nội dung:</strong></p>
+<ul>
+<li>Recommender system (SVD)</li>
+<li>PageRank (Eigenvectors)</li>
+<li>Word Embeddings (Vector space model)</li>
+<li>Image processing (transformations)</li>
+</ul>
+<hr>
+<h2 id="-phần-4-ôn-thi-tuần-13-16">📚 PHẦN 4: ÔN THI (Tuần 13-16)</h2>
+<h3 id="checklist-ôn-tập">Checklist ôn tập:</h3>
+<ul>
+<li>[ ] Giải hệ phương trình tuyến tính (Gauss elimination)</li>
+<li>[ ] Phép toán ma trận (nhân, transpose, inverse, determinant)</li>
+<li>[ ] Vector operations (dot, cross, norm, projection)</li>
+<li>[ ] Không gian vector (independence, basis, dimension, rank)</li>
+<li>[ ] Phép biến đổi tuyến tính (rotation, reflection, kernel, image)</li>
+<li>[ ] Orthogonality (Gram-Schmidt, QR, Least Squares)</li>
+<li>[ ] Eigenvalues/Eigenvectors (tìm, chéo hóa)</li>
+<li>[ ] SVD (tính, ứng dụng)</li>
+<li>[ ] Ứng dụng AI (PCA, regression, etc.)</li>
+</ul>
+<h3 id="dạng-đề-thi">Dạng đề thi:</h3>
+<ol>
+<li>Giải hệ phương trình (khử Gauss)</li>
+<li>Tính determinant, inverse</li>
+<li>Tìm basis, rank, nullity</li>
+<li>Gram-Schmidt</li>
+<li>Eigenvalues/Eigenvectors + chéo hóa</li>
+<li>SVD đơn giản</li>
+<li>Ứng dụng (least squares, PCA)</li>
+</ol>
+<hr>
+<h2 id="-tài-liệu-bổ-sung">📎 TÀI LIỆU BỔ SUNG</h2>
+<ul>
+<li>📘 "Linear Algebra and Its Applications" - David C. Lay (Giáo trình chuẩn)</li>
+<li>🎥 <a href="https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab">3Blue1Brown - Essence of Linear Algebra</a> ⭐⭐⭐⭐⭐ BẮT BUỘC XEM</li>
+<li>🎥 <a href="https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/">MIT 18.06 - Gilbert Strang</a></li>
+<li>🎥 <a href="https://www.khanacademy.org/math/linear-algebra">Khan Academy - Linear Algebra</a></li>
+<li>💻 <a href="http://immersivemath.com/ila/">Immersive Linear Algebra</a> - Sách tương tác</li>
+<li>💻 Python + NumPy documentation</li>
+</ul>
+
+            <div class="nav-footer">
+    <a class="nav-btn next" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 1: Hệ phương trình tuyến tính và...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

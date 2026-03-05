@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 5: Matplotlib - Data Visualization - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week05_Matplotlib_-_Data_Visualization.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item active" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="04_DATA_ANALYSIS_ROADMAP.html">📊 Data Analysis</a> / 
+                    Week 5: Matplotlib - Data Visualization
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-fundamentals-of-data-analysis-tuần-5"><strong>📚 Fundamentals of Data Analysis - Tuần 5</strong></a></li>
+  <li><a href="#matplotlib-data-visualization">Matplotlib - Data Visualization</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+  <li><a href="#-tuần-5-matplotlib-chi-tiết-data-visualization">📊 Tuần 5: Matplotlib Chi Tiết - Data Visualization</a></li>
+    <li><a href="#1-lý-thuyết">1. Lý Thuyết</a></li>
+<li><a href="#pyplot-interface"><strong>Pyplot Interface</strong></a></li>
+<li><a href="#oop-interface"><strong>OOP Interface</strong></a></li>
+<li><a href="#line-plot"><strong>Line Plot</strong></a></li>
+<li><a href="#scatter-plot"><strong>Scatter Plot</strong></a></li>
+<li><a href="#bar-chart"><strong>Bar Chart</strong></a></li>
+<li><a href="#histogram"><strong>Histogram</strong></a></li>
+<li><a href="#pie-chart"><strong>Pie Chart</strong></a></li>
+<li><a href="#sử-dụng-colormap"><strong>Sử dụng colormap</strong></a></li>
+<li><a href="#thêm-text"><strong>Thêm text</strong></a></li>
+<li><a href="#thêm-arrow"><strong>Thêm arrow</strong></a></li>
+<li><a href="#thêm-annotate"><strong>Thêm annotate</strong></a></li>
+<li><a href="#thêm-đường-ngang"><strong>Thêm đường ngang</strong></a></li>
+<li><a href="#subplot"><strong>subplot</strong></a></li>
+<li><a href="#subplots"><strong>subplots</strong></a></li>
+<li><a href="#plot3d"><strong>plot3D</strong></a></li>
+<li><a href="#scatter3d"><strong>scatter3D</strong></a></li>
+<li><a href="#surface"><strong>surface</strong></a></li>
+<li><a href="#error-bars"><strong>Error Bars</strong></a></li>
+<li><a href="#fill_between"><strong>fill_between</strong></a></li>
+<li><a href="#sử-dụng-style-sheet"><strong>Sử dụng style sheet</strong></a></li>
+<li><a href="#tùy-chỉnh-rcparams"><strong>Tùy chỉnh rcParams</strong></a></li>
+    <li><a href="#2-code-mẫu-20-publication-quality-charts">2. Code Mẫu (20+ Publication-Quality Charts)</a></li>
+    <li><a href="#3-bài-tập-12-bài-mini-project-data-story-create-5-charts-telling-a-story">3. Bài Tập (12 Bài) + Mini Project: "Data Story" (create 5 charts telling a story)</a></li>
+    <li><a href="#4-industry-data-visualization-best-practices-dashboard-design-principles-color-accessibility">4. INDUSTRY: Data visualization best practices, dashboard design principles, color accessibility</a></li>
+    <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</a></li>
+    <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</a></li>
+    <li><a href="#-dự-án-mini">🎯 DỰ ÁN MINI</a></li>
+    <li><a href="#-từ-cơ-bản-đến-nâng-cao">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO</a></li>
+</ul>
+</div>
+
+            <h1 id="-fundamentals-of-data-analysis-tuần-5">📚 Fundamentals of Data Analysis - Tuần 5</h1>
+<h2 id="matplotlib-data-visualization">Matplotlib - Data Visualization</h2>
+<blockquote><strong>Môn:</strong> Fundamentals of Data Analysis<br><strong>Giáo trình:</strong> Lecture slides via LMS<br><strong>Tuần:</strong> 5<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>데이터 분석 기초</td><td>Introduction to Data Analysis</td><td>Nhập môn Phân tích Dữ liệu</td><td>데-이-터 분-석 기-초</td></tr>
+<tr><td>Matplotlib</td><td>Matplotlib</td><td>Matplotlib</td><td>맷플롯립</td></tr>
+<tr><td>데이터 시각화</td><td>Data Visualization</td><td>Trực quan hóa dữ liệu</td><td>데-이-터 시-각-화</td></tr>
+<tr><td>선 그래프</td><td>Line Graph</td><td>Đồ thị đường</td><td>선 그-래-프</td></tr>
+<tr><td>막대 그래프</td><td>Bar Graph</td><td>Đồ thị cột/thanh</td><td>막-대 그-래-프</td></tr>
+<tr><td>산점도</td><td>Scatter Plot</td><td>Biểu đồ phân tán</td><td>산-점-도</td></tr>
+<tr><td>히스토그램</td><td>Histogram</td><td>Biểu đồ tần suất</td><td>히-스-토-그-램</td></tr>
+<tr><td>서브플롯</td><td>Subplot</td><td>Biểu đồ con</td><td>서-브-플-롯</td></tr>
+<tr><td>축</td><td>Axis</td><td>Trục</td><td>축</td></tr>
+<tr><td>제목</td><td>Title</td><td>Tiêu đề</td><td>제-목</td></tr>
+<tr><td>레이블</td><td>Label</td><td>Nhãn</td><td>레-이-블</td></tr>
+<tr><td>범례</td><td>Legend</td><td>Chú giải</td><td>범-례</td></tr>
+<tr><td>색상</td><td>Color</td><td>Màu sắc</td><td>색-상</td></tr>
+<tr><td>크기</td><td>Size</td><td>Kích thước</td><td>크-기</td></tr>
+<tr><td>모양</td><td>Shape</td><td>Hình dạng</td><td>모-양</td></tr>
+<tr><td>투명도</td><td>Transparency</td><td>Độ trong suốt</td><td>투-명-도</td></tr>
+<tr><td>데이터 세트</td><td>Data Set</td><td>Tập dữ liệu</td><td>데-이-터 세-트</td></tr>
+<tr><td>변수</td><td>Variable</td><td>Biến</td><td>변-수</td></tr>
+<tr><td>상관 관계</td><td>Correlation</td><td>Tương quan</td><td>상-관 관-계</td></tr>
+<tr><td>분포</td><td>Distribution</td><td>Phân phối</td><td>분-포</td></tr>
+<tr><td>빈도</td><td>Frequency</td><td>Tần số</td><td>빈-도</td></tr>
+<tr><td>구간</td><td>Interval</td><td>Khoảng</td><td>구-간</td></tr>
+<tr><td>이상치</td><td>Outlier</td><td>Giá trị ngoại lệ</td><td>이-상-치</td></tr>
+<tr><td>시각적 요소</td><td>Visual Element</td><td>Yếu tố trực quan</td><td>시-각-적 요-소</td></tr>
+<tr><td>정보 전달</td><td>Information Delivery</td><td>Truyền tải thông tin</td><td>정-보 전-달</td></tr>
+<tr><td>효과적인</td><td>Effective</td><td>Hiệu quả</td><td>효-과-적</td></tr>
+<tr><td>명확한</td><td>Clear</td><td>Rõ ràng</td><td>명-확-한</td></tr>
+<tr><td>이해하기 쉬운</td><td>Easy to understand</td><td>Dễ hiểu</td><td>이-해-하-기 쉬-운</td></tr>
+<tr><td>분석 결과</td><td>Analysis Result</td><td>Kết quả phân tích</td><td>분-석 결-과</td></tr>
+<tr><td>시각화 라이브러리</td><td>Visualization Library</td><td>Thư viện trực quan hóa</td><td>시-각-화 라-이-브-러-리</td></tr>
+<tr><td>파이썬</td><td>Python</td><td>Python</td><td>파-이-썬</td></tr>
+<tr><td>넘파이</td><td>NumPy</td><td>NumPy</td><td>넘-파-이</td></tr>
+<tr><td>판다스</td><td>Pandas</td><td>Pandas</td><td>판-다-스</td></tr>
+<tr><td>모듈</td><td>Module</td><td>Module</td><td>모-듈</td></tr>
+<tr><td>임포트</td><td>Import</td><td>Import</td><td>임-포-트</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>오늘은 Matplotlib을 사용하여 데이터 시각화하는 방법을 배우겠습니다. → (Hôm nay chúng ta sẽ học cách trực quan hóa dữ liệu bằng Matplotlib.)</li>
+<li>먼저 선 그래프를 그리는 방법을 살펴보겠습니다. → (Đầu tiên, chúng ta hãy xem cách vẽ đồ thị đường.)</li>
+<li>이 코드를 실행하면 막대 그래프가 표시됩니다. → (Nếu bạn chạy đoạn code này, đồ thị cột sẽ được hiển thị.)</li>
+<li>산점도는 두 변수 간의 관계를 보여줍니다. → (Biểu đồ phân tán cho thấy mối quan hệ giữa hai biến.)</li>
+<li>히스토그램은 데이터의 분포를 시각적으로 나타냅니다. → (Biểu đồ tần suất biểu diễn trực quan sự phân phối của dữ liệu.)</li>
+<li>서브플롯을 사용하면 여러 그래프를 하나의 그림에 표시할 수 있습니다. → (Sử dụng subplot cho phép bạn hiển thị nhiều đồ thị trong một hình.)</li>
+<li>축 레이블을 추가하는 것을 잊지 마세요. → (Đừng quên thêm nhãn trục.)</li>
+<li>범례는 각 데이터 계열이 무엇을 나타내는지 설명합니다. → (Chú giải giải thích mỗi chuỗi dữ liệu đại diện cho điều gì.)</li>
+<li>이제 실습을 통해 더 자세히 알아보겠습니다. → (Bây giờ chúng ta hãy tìm hiểu chi tiết hơn thông qua thực hành.)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 중 Matplotlib을 사용하여 그릴 수 없는 그래프는 무엇입니까? (객관식) → (Trong những đồ thị sau, đồ thị nào không thể vẽ bằng Matplotlib? (Trắc nghiệm))</li>
+<li>산점도를 사용하여 무엇을 알 수 있습니까? (주관식) → (Bạn có thể biết điều gì bằng cách sử dụng biểu đồ phân tán? (Tự luận))</li>
+<li>히스토그램에서 각 막대는 무엇을 나타냅니까? (주관식) → (Trong biểu đồ tần suất, mỗi cột đại diện cho điều gì? (Tự luận))</li>
+<li>다음 Python 코드를 사용하여 선 그래프를 그리시오. (서술형) → (Sử dụng đoạn code Python sau để vẽ đồ thị đường. (Tự luận))</li>
+<li>서브플롯을 사용하는 이유는 무엇입니까? (객관식) → (Tại sao lại sử dụng subplot? (Trắc nghiệm))</li>
+<li>다음 코드의 출력 결과를 쓰시오. (서술형) → (Hãy viết kết quả output của đoạn code sau. (Tự luận))</li>
+<li>Matplotlib에서 그래프의 제목을 설정하는 방법은 무엇입니까? (객관식) → (Cách đặt tiêu đề cho đồ thị trong Matplotlib là gì? (Trắc nghiệm))</li>
+<li>데이터 시각화의 중요성에 대해 설명하시오. (서술형) → (Hãy giải thích tầm quan trọng của trực quan hóa dữ liệu. (Tự luận))</li>
+<li>다음 그래프를 보고, 어떤 정보를 얻을 수 있는지 설명하시오. (서술형) → (Hãy xem đồ thị sau và giải thích bạn có thể thu được thông tin gì. (Tự luận))</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li><strong>데이터 시각화는 데이터를 이해하고 분석하는 데 매우 중요한 도구입니다. Matplotlib은 파이썬에서 가장 널리 사용되는 시각화 라이브러리 중 하나입니다.</strong> (Trực quan hóa dữ liệu là một công cụ rất quan trọng để hiểu và phân tích dữ liệu. Matplotlib là một trong những thư viện trực quan hóa được sử dụng rộng rãi nhất trong Python.)</li>
+<li><strong>선 그래프는 시간의 흐름에 따른 데이터의 변화를 보여주는 데 유용합니다. 주식 시장의 가격 변동을 시각화하는 데 자주 사용됩니다.</strong> (Đồ thị đường rất hữu ích để hiển thị sự thay đổi của dữ liệu theo thời gian. Nó thường được sử dụng để trực quan hóa biến động giá trên thị trường chứng khoán.)</li>
+<li><strong>막대 그래프는 여러 범주 간의 값을 비교하는 데 적합합니다. 예를 들어, 각 국가의 인구수를 비교하는 데 사용할 수 있습니다.</strong> (Đồ thị cột phù hợp để so sánh các giá trị giữa các danh mục khác nhau. Ví dụ, nó có thể được sử dụng để so sánh dân số của mỗi quốc gia.)</li>
+<li><strong>산점도는 두 변수 간의 상관 관계를 파악하는 데 도움이 됩니다. 데이터 포인트가 어떻게 분포되어 있는지 시각적으로 보여줍니다.</strong> (Biểu đồ phân tán giúp xác định mối tương quan giữa hai biến. Nó hiển thị trực quan cách các điểm dữ liệu được phân phối.)</li>
+<li><strong>히스토그램은 데이터의 분포를 시각적으로 표현합니다. 각 막대는 특정 구간에 속하는 데이터의 빈도를 나타냅니다.</strong> (Biểu đồ tần suất biểu diễn trực quan sự phân phối của dữ liệu. Mỗi cột đại diện cho tần số của dữ liệu thuộc một khoảng cụ thể.)</li>
+</ol>
+<hr>
+<h2 id="-tuần-5-matplotlib-chi-tiết-data-visualization">📊 Tuần 5: Matplotlib Chi Tiết - Data Visualization</h2>
+<p>Chào mừng các bạn đến với tuần học thứ 5 của môn Fundamentals of Data Analysis! Trong tuần này, chúng ta sẽ đi sâu vào thư viện Matplotlib, một công cụ mạnh mẽ để trực quan hóa dữ liệu trong Python. Mục tiêu của chúng ta là không chỉ tạo ra các biểu đồ đẹp mắt mà còn hiểu rõ cách lựa chọn và tùy chỉnh chúng để truyền tải thông tin một cách hiệu quả nhất.</p>
+<h3 id="1-lý-thuyết">1. Lý Thuyết</h3>
+<h4 id="11-figureaxes-anatomy-pyplot-vs-oop-interface-prefer-oop">1.1. Figure/Axes Anatomy, Pyplot vs OOP Interface (Prefer OOP!)</h4>
+<ul>
+<li><strong>Figure:</strong> Toàn bộ khung hình chứa tất cả các thành phần của biểu đồ.</li>
+<li><strong>Axes:</strong> Vùng vẽ biểu đồ, bao gồm các trục (axis), nhãn, đường lưới, v.v. Một Figure có thể chứa nhiều Axes.</li>
+<li><strong>Axis:</strong> Trục x hoặc y (hoặc z trong biểu đồ 3D).</li>
+<li><strong>Spines:</strong> Các đường viền của Axes.</li>
+<li><strong>Ticks:</strong> Các điểm đánh dấu trên trục.</li>
+<li><strong>Labels:</strong> Nhãn của trục và tiêu đề của biểu đồ.</li>
+</ul>
+<p><strong>Pyplot Interface:</strong> Cung cấp một giao diện đơn giản, giống như MATLAB, để tạo biểu đồ. Thích hợp cho các biểu đồ nhanh và đơn giản.</p>
+<p><strong>OOP (Object-Oriented Programming) Interface:</strong> Cung cấp nhiều quyền kiểm soát hơn đối với các thành phần của biểu đồ. <strong>Nên ưu tiên sử dụng OOP interface</strong> vì tính linh hoạt và khả năng tùy chỉnh cao hơn.</p>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+
+# Pyplot Interface
+plt.plot([1, 2, 3, 4], [5, 6, 7, 8])
+plt.xlabel(&quot;X-axis&quot;)
+plt.ylabel(&quot;Y-axis&quot;)
+plt.title(&quot;Pyplot Example&quot;)
+plt.show()
+
+# OOP Interface
+fig, ax = plt.subplots()  # Tạo Figure và Axes object
+ax.plot([1, 2, 3, 4], [5, 6, 7, 8])
+ax.set_xlabel(&quot;X-axis&quot;)
+ax.set_ylabel(&quot;Y-axis&quot;)
+ax.set_title(&quot;OOP Example&quot;)
+plt.show()</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li>Trong ví dụ Pyplot, chúng ta sử dụng các hàm <code>plt.plot()</code>, <code>plt.xlabel()</code>, v.v. để tạo và tùy chỉnh biểu đồ.</li>
+<li>Trong ví dụ OOP, chúng ta tạo một Figure và một Axes object bằng <code>plt.subplots()</code>, sau đó sử dụng các phương thức của Axes object (<code>ax.plot()</code>, <code>ax.set_xlabel()</code>, v.v.) để tạo và tùy chỉnh biểu đồ.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tạo một biểu đồ đường đơn giản bằng cả Pyplot và OOP interface. So sánh sự khác biệt.</li>
+<li>Sử dụng OOP interface để tạo một Figure chứa hai Axes, mỗi Axes vẽ một biểu đồ khác nhau.</li>
+</ol>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Luôn ưu tiên OOP interface để có khả năng tùy chỉnh cao hơn.</li>
+<li>Sử dụng <code>fig, ax = plt.subplots()</code> để tạo Figure và Axes object cùng một lúc.</li>
+</ul>
+<h4 id="12-plot-types-line-scatter-bar-grouped-stacked-horizontal-histogram-pie-box-violin-area-step">1.2. Plot Types: line, scatter, bar (grouped, stacked, horizontal), histogram, pie, box, violin, area, step</h4>
+<p>Matplotlib cung cấp nhiều loại biểu đồ khác nhau để trực quan hóa dữ liệu. Dưới đây là một số loại biểu đồ phổ biến:</p>
+<ul>
+<li><strong>Line Plot:</strong> Biểu đồ đường, thích hợp để hiển thị xu hướng theo thời gian hoặc mối quan hệ giữa hai biến liên tục.</li>
+<li><strong>Scatter Plot:</strong> Biểu đồ phân tán, thích hợp để hiển thị mối quan hệ giữa hai biến và xác định các cụm hoặc outlier.</li>
+<li><strong>Bar Chart:</strong> Biểu đồ cột, thích hợp để so sánh các giá trị giữa các nhóm. Có thể là grouped (cột nhóm), stacked (cột chồng) hoặc horizontal (cột ngang).</li>
+<li><strong>Histogram:</strong> Biểu đồ tần suất, thích hợp để hiển thị phân phối của một biến.</li>
+<li><strong>Pie Chart:</strong> Biểu đồ tròn, thích hợp để hiển thị tỷ lệ phần trăm của các phần so với tổng thể.</li>
+<li><strong>Box Plot:</strong> Biểu đồ hộp, thích hợp để hiển thị phân phối của một biến, bao gồm trung vị, quartiles và outliers.</li>
+<li><strong>Violin Plot:</strong> Tương tự như box plot, nhưng hiển thị ước lượng mật độ của dữ liệu.</li>
+<li><strong>Area Chart:</strong> Biểu đồ vùng, tương tự như line plot, nhưng vùng dưới đường được tô màu. Thích hợp để nhấn mạnh sự thay đổi về độ lớn theo thời gian.</li>
+<li><strong>Step Chart:</strong> Biểu đồ bậc thang, hiển thị dữ liệu dưới dạng các bước.</li>
+<li><strong>Contour Plot:</strong> Biểu đồ đường đồng mức, hiển thị dữ liệu 3D dưới dạng các đường có cùng giá trị.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+import numpy as np
+
+# Line Plot
+x = np.linspace(0, 10, 100)
+y = np.sin(x)
+plt.plot(x, y)
+plt.title(&quot;Line Plot&quot;)
+plt.show()
+
+# Scatter Plot
+x = np.random.rand(50)
+y = np.random.rand(50)
+plt.scatter(x, y)
+plt.title(&quot;Scatter Plot&quot;)
+plt.show()
+
+# Bar Chart
+categories = [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;D&#x27;]
+values = [25, 40, 30, 35]
+plt.bar(categories, values)
+plt.title(&quot;Bar Chart&quot;)
+plt.show()
+
+# Histogram
+data = np.random.randn(1000)
+plt.hist(data, bins=30)
+plt.title(&quot;Histogram&quot;)
+plt.show()
+
+# Pie Chart
+labels = [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;D&#x27;]
+sizes = [15, 30, 45, 10]
+plt.pie(sizes, labels=labels, autopct=&#x27;%1.1f%%&#x27;)
+plt.title(&quot;Pie Chart&quot;)
+plt.show()</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tạo một grouped bar chart để so sánh doanh số bán hàng của ba sản phẩm khác nhau trong bốn quý khác nhau.</li>
+<li>Tạo một stacked bar chart để hiển thị tổng doanh số bán hàng của một công ty theo từng khu vực (North, South, East, West). Mỗi khu vực được chia thành các loại sản phẩm khác nhau.</li>
+<li>Tạo một box plot và violin plot để so sánh phân phối của hai tập dữ liệu khác nhau.</li>
+</ol>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Chọn loại biểu đồ phù hợp với loại dữ liệu và mục đích trực quan hóa.</li>
+<li>Sử dụng chú thích (labels, titles, legends) để làm cho biểu đồ dễ hiểu hơn.</li>
+</ul>
+<h4 id="13-customization-colors-hex-named-cmap-markers-linestyles-linewidth">1.3. Customization: colors (hex, named, cmap), markers, linestyles, linewidth</h4>
+<p>Matplotlib cho phép bạn tùy chỉnh nhiều thuộc tính của biểu đồ, bao gồm:</p>
+<ul>
+<li><strong>Colors:</strong> Màu sắc của đường, điểm, cột, v.v. Có thể sử dụng tên màu (ví dụ: 'red', 'blue'), mã hex (ví dụ: '#FF0000'), hoặc colormap.</li>
+<li><strong>Markers:</strong> Hình dạng của điểm trong scatter plot hoặc line plot. Ví dụ: 'o' (circle), 's' (square), '^' (triangle).</li>
+<li><strong>Linestyles:</strong> Kiểu đường trong line plot. Ví dụ: '-' (solid), '--' (dashed), ':' (dotted).</li>
+<li><strong>Linewidth:</strong> Độ dày của đường.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+import numpy as np
+
+x = np.linspace(0, 10, 100)
+y = np.sin(x)
+
+plt.plot(x, y, color=&#x27;red&#x27;, linestyle=&#x27;--&#x27;, linewidth=2, marker=&#x27;o&#x27;, markersize=5)
+plt.xlabel(&quot;X-axis&quot;)
+plt.ylabel(&quot;Y-axis&quot;)
+plt.title(&quot;Customized Line Plot&quot;)
+plt.show()
+
+# Sử dụng colormap
+data = np.random.rand(10, 10)
+plt.imshow(data, cmap=&#x27;viridis&#x27;)
+plt.colorbar() # Thêm colorbar để giải thích màu sắc
+plt.title(&quot;Colormap Example&quot;)
+plt.show()</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li>Trong ví dụ đầu tiên, chúng ta tùy chỉnh màu sắc, kiểu đường, độ dày đường và marker của line plot.</li>
+<li>Trong ví dụ thứ hai, chúng ta sử dụng <code>imshow()</code> để hiển thị một ma trận dữ liệu dưới dạng hình ảnh, và sử dụng colormap 'viridis' để gán màu sắc cho các giá trị dữ liệu. <code>colorbar()</code> được thêm vào để giải thích mối quan hệ giữa màu sắc và giá trị dữ liệu.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tạo một scatter plot với các điểm có màu sắc khác nhau dựa trên giá trị của một biến thứ ba. Sử dụng colormap để gán màu.</li>
+<li>Tạo một line plot với nhiều đường, mỗi đường có màu sắc, kiểu đường và độ dày khác nhau.</li>
+<li>Tìm hiểu về các colormap khác nhau trong Matplotlib và thử nghiệm với chúng.</li>
+</ol>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Sử dụng colormap phù hợp với loại dữ liệu và mục đích trực quan hóa. Ví dụ: sử dụng colormap sequential cho dữ liệu có thứ tự, colormap diverging cho dữ liệu có điểm trung tâm, và colormap qualitative cho dữ liệu phân loại.</li>
+<li>Sử dụng <code>plt.colorbar()</code> để thêm colorbar vào biểu đồ khi sử dụng colormap.</li>
+</ul>
+<h4 id="14-annotations-text-arrows-annotate-axhlineaxvline">1.4. Annotations: text, arrows, annotate, axhline/axvline</h4>
+<p>Annotations giúp làm nổi bật các điểm quan trọng trên biểu đồ và cung cấp thông tin bổ sung.</p>
+<ul>
+<li><strong>Text:</strong> Thêm văn bản vào biểu đồ.</li>
+<li><strong>Arrows:</strong> Thêm mũi tên vào biểu đồ để chỉ ra một điểm cụ thể.</li>
+<li><strong>Annotate:</strong> Kết hợp văn bản và mũi tên.</li>
+<li><strong>axhline/axvline:</strong> Vẽ đường ngang hoặc đường dọc trên biểu đồ.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+import numpy as np
+
+x = np.linspace(0, 10, 100)
+y = np.sin(x)
+
+plt.plot(x, y)
+plt.xlabel(&quot;X-axis&quot;)
+plt.ylabel(&quot;Y-axis&quot;)
+plt.title(&quot;Annotations Example&quot;)
+
+# Thêm text
+plt.text(2, 0.5, &quot;Important Point&quot;)
+
+# Thêm arrow
+plt.arrow(4, 0, 1, -0.5, head_width=0.2, head_length=0.3, fc=&#x27;red&#x27;, ec=&#x27;red&#x27;)
+
+# Thêm annotate
+plt.annotate(&#x27;Maximum Value&#x27;, xy=(np.pi/2, 1), xytext=(3, 1.5),
+             arrowprops=dict(facecolor=&#x27;black&#x27;, shrink=0.05))
+
+# Thêm đường ngang
+plt.axhline(y=0, color=&#x27;gray&#x27;, linestyle=&#x27;--&#x27;)
+
+plt.show()</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Thêm annotations vào một scatter plot để đánh dấu các outliers.</li>
+<li>Sử dụng <code>axhline</code> và <code>axvline</code> để vẽ đường trung bình của dữ liệu trên biểu đồ.</li>
+<li>Thử nghiệm với các tham số khác nhau của <code>annotate</code> để tùy chỉnh vị trí, kiểu dáng và màu sắc của annotations.</li>
+</ol>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Sử dụng annotations một cách cẩn thận để tránh làm rối biểu đồ.</li>
+<li>Đảm bảo rằng annotations dễ đọc và dễ hiểu.</li>
+</ul>
+<h4 id="15-subplots-subplot-subplots-gridspec-add_subplot">1.5. Subplots: subplot, subplots, gridspec, add_subplot</h4>
+<p>Subplots cho phép bạn hiển thị nhiều biểu đồ trong cùng một Figure.</p>
+<ul>
+<li><strong>subplot:</strong> Tạo một Axes trong một grid.</li>
+<li><strong>subplots:</strong> Tạo một Figure và một mảng các Axes.</li>
+<li><strong>gridspec:</strong> Cho phép bạn tạo các layout phức tạp hơn cho subplots.</li>
+<li><strong>add_subplot:</strong> Thêm một Axes vào một Figure đã có.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+import numpy as np
+
+# subplot
+plt.subplot(2, 1, 1)  # 2 rows, 1 column, first subplot
+plt.plot(np.sin(np.linspace(0, 10, 100)))
+plt.title(&quot;Subplot 1&quot;)
+
+plt.subplot(2, 1, 2)  # 2 rows, 1 column, second subplot
+plt.plot(np.cos(np.linspace(0, 10, 100)))
+plt.title(&quot;Subplot 2&quot;)
+
+plt.tight_layout() # Điều chỉnh khoảng cách giữa các subplot
+plt.show()
+
+# subplots
+fig, axes = plt.subplots(2, 2, figsize=(10, 8))  # Tạo Figure và mảng 2x2 các Axes
+
+axes[0, 0].plot(np.random.rand(10))
+axes[0, 0].set_title(&quot;Subplot 1&quot;)
+
+axes[0, 1].scatter(np.random.rand(50), np.random.rand(50))
+axes[0, 1].set_title(&quot;Subplot 2&quot;)
+
+axes[1, 0].bar([&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;], [20, 30, 25])
+axes[1, 0].set_title(&quot;Subplot 3&quot;)
+
+axes[1, 1].hist(np.random.randn(1000), bins=30)
+axes[1, 1].set_title(&quot;Subplot 4&quot;)
+
+plt.tight_layout()
+plt.show()</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Sử dụng <code>subplots</code> để tạo một Figure chứa một line plot, một scatter plot, một bar chart và một histogram.</li>
+<li>Sử dụng <code>gridspec</code> để tạo một layout phức tạp hơn với các subplot có kích thước khác nhau.</li>
+<li>Tìm hiểu về các tham số khác nhau của <code>plt.tight_layout()</code> để điều chỉnh khoảng cách giữa các subplot.</li>
+</ol>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Sử dụng <code>plt.tight_layout()</code> để tự động điều chỉnh khoảng cách giữa các subplot.</li>
+<li>Sử dụng <code>figsize</code> để điều chỉnh kích thước của Figure.</li>
+</ul>
+<h4 id="16-twin-axes-twinx-twiny">1.6. Twin Axes (twinx, twiny)</h4>
+<p>Twin axes cho phép bạn vẽ hai biểu đồ với hai trục y khác nhau trên cùng một Axes.</p>
+<ul>
+<li><strong>twinx:</strong> Tạo một Axes mới chia sẻ trục x với Axes hiện tại.</li>
+<li><strong>twiny:</strong> Tạo một Axes mới chia sẻ trục y với Axes hiện tại.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+import numpy as np
+
+x = np.linspace(0, 10, 100)
+y1 = np.sin(x)
+y2 = np.exp(-x)
+
+fig, ax1 = plt.subplots()
+
+ax2 = ax1.twinx()  # Tạo twin axes chia sẻ trục x
+
+ax1.plot(x, y1, &#x27;g-&#x27;, label=&#x27;sin(x)&#x27;)
+ax2.plot(x, y2, &#x27;b-&#x27;, label=&#x27;exp(-x)&#x27;)
+
+ax1.set_xlabel(&quot;X-axis&quot;)
+ax1.set_ylabel(&quot;sin(x)&quot;, color=&#x27;g&#x27;)
+ax2.set_ylabel(&quot;exp(-x)&quot;, color=&#x27;b&#x27;)
+
+plt.title(&quot;Twin Axes Example&quot;)
+fig.legend() # Hiển thị legend cho cả hai axes
+plt.show()</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Vẽ một biểu đồ hiển thị doanh thu và lợi nhuận của một công ty theo thời gian. Sử dụng twin axes để hiển thị doanh thu và lợi nhuận trên hai trục y khác nhau.</li>
+<li>Vẽ một biểu đồ hiển thị nhiệt độ và độ ẩm theo thời gian.</li>
+</ol>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Sử dụng màu sắc khác nhau cho các đường trên các axes khác nhau để dễ phân biệt.</li>
+<li>Đảm bảo rằng các nhãn của trục y rõ ràng và dễ hiểu.</li>
+</ul>
+<h4 id="17-3d-plots-plot3d-scatter3d-surface">1.7. 3D Plots: plot3D, scatter3D, surface</h4>
+<p>Matplotlib cũng hỗ trợ vẽ biểu đồ 3D.</p>
+<ul>
+<li><strong>plot3D:</strong> Vẽ đường trong không gian 3D.</li>
+<li><strong>scatter3D:</strong> Vẽ điểm trong không gian 3D.</li>
+<li><strong>surface:</strong> Vẽ bề mặt trong không gian 3D.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+import numpy as np
+from mpl_toolkits.mplot3d import Axes3D
+
+# plot3D
+fig = plt.figure()
+ax = fig.add_subplot(111, projection=&#x27;3d&#x27;)
+
+z = np.linspace(0, 10, 100)
+x = np.sin(z)
+y = np.cos(z)
+
+ax.plot(x, y, z)
+ax.set_xlabel(&quot;X-axis&quot;)
+ax.set_ylabel(&quot;Y-axis&quot;)
+ax.set_zlabel(&quot;Z-axis&quot;)
+plt.title(&quot;3D Line Plot&quot;)
+plt.show()
+
+# scatter3D
+fig = plt.figure()
+ax = fig.add_subplot(111, projection=&#x27;3d&#x27;)
+
+x = np.random.rand(50)
+y = np.random.rand(50)
+z = np.random.rand(50)
+
+ax.scatter(x, y, z)
+ax.set_xlabel(&quot;X-axis&quot;)
+ax.set_ylabel(&quot;Y-axis&quot;)
+ax.set_zlabel(&quot;Z-axis&quot;)
+plt.title(&quot;3D Scatter Plot&quot;)
+plt.show()
+
+# surface
+fig = plt.figure()
+ax = fig.add_subplot(111, projection=&#x27;3d&#x27;)
+
+x = np.linspace(-5, 5, 50)
+y = np.linspace(-5, 5, 50)
+X, Y = np.meshgrid(x, y)
+Z = np.sin(np.sqrt(X**2 + Y**2))
+
+ax.plot_surface(X, Y, Z, cmap=&#x27;viridis&#x27;)
+ax.set_xlabel(&quot;X-axis&quot;)
+ax.set_ylabel(&quot;Y-axis&quot;)
+ax.set_zlabel(&quot;Z-axis&quot;)
+plt.title(&quot;3D Surface Plot&quot;)
+plt.show()</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Vẽ một biểu đồ 3D hiển thị một hình xoắn ốc.</li>
+<li>Vẽ một biểu đồ 3D hiển thị một hàm toán học phức tạp.</li>
+</ol>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Sử dụng <code>projection=&#x27;3d&#x27;</code> để tạo một Axes 3D.</li>
+<li>Sử dụng <code>np.meshgrid()</code> để tạo lưới tọa độ cho surface plot.</li>
+</ul>
+<h4 id="18-error-bars-fill_between">1.8. Error Bars, Fill_between</h4>
+<ul>
+<li><strong>Error Bars:</strong> Hiển thị độ không chắc chắn của dữ liệu.</li>
+<li><strong>fill_between:</strong> Tô màu vùng giữa hai đường.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+import numpy as np
+
+# Error Bars
+x = np.linspace(0, 10, 10)
+y = np.sin(x)
+error = 0.1 * np.random.rand(10)
+
+plt.errorbar(x, y, yerr=error, fmt=&#x27;o&#x27;)
+plt.title(&quot;Error Bars Example&quot;)
+plt.show()
+
+# fill_between
+x = np.linspace(0, 10, 100)
+y1 = np.sin(x)
+y2 = np.cos(x)
+
+plt.plot(x, y1, label=&#x27;sin(x)&#x27;)
+plt.plot(x, y2, label=&#x27;cos(x)&#x27;)
+plt.fill_between(x, y1, y2, alpha=0.2)
+plt.title(&quot;Fill Between Example&quot;)
+plt.legend()
+plt.show()</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Vẽ một biểu đồ hiển thị giá trị trung bình và độ lệch chuẩn của một tập dữ liệu.</li>
+<li>Sử dụng <code>fill_between</code> để tô màu vùng giữa hai đường biểu diễn giới hạn trên và giới hạn dưới của một khoảng tin cậy.</li>
+</ol>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Sử dụng <code>alpha</code> để điều chỉnh độ trong suốt của vùng tô màu.</li>
+</ul>
+<h4 id="19-saving-savefig-dpi-format-pngpdfsvg-bbox_inchestight">1.9. Saving: savefig (dpi, format: png/pdf/svg, bbox_inches='tight')</h4>
+<p>Matplotlib cho phép bạn lưu biểu đồ vào các định dạng khác nhau.</p>
+<ul>
+<li><strong>savefig:</strong> Lưu biểu đồ vào một file.</li>
+<li><code>dpi</code>: Độ phân giải của hình ảnh.</li>
+<li><code>format</code>: Định dạng của file (ví dụ: 'png', 'pdf', 'svg').</li>
+<li><code>bbox_inches=&#x27;tight&#x27;</code>: Cắt bỏ khoảng trắng thừa xung quanh biểu đồ.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+import numpy as np
+
+x = np.linspace(0, 10, 100)
+y = np.sin(x)
+
+plt.plot(x, y)
+plt.xlabel(&quot;X-axis&quot;)
+plt.ylabel(&quot;Y-axis&quot;)
+plt.title(&quot;Saving Example&quot;)
+
+plt.savefig(&quot;my_plot.png&quot;, dpi=300, bbox_inches=&#x27;tight&#x27;) # Lưu vào file PNG
+plt.savefig(&quot;my_plot.pdf&quot;, format=&#x27;pdf&#x27;, bbox_inches=&#x27;tight&#x27;) # Lưu vào file PDF</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Lưu một biểu đồ vào các định dạng khác nhau (PNG, PDF, SVG) và so sánh chất lượng của chúng.</li>
+<li>Thử nghiệm với các giá trị <code>dpi</code> khác nhau để điều chỉnh độ phân giải của hình ảnh.</li>
+</ol>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Sử dụng <code>bbox_inches=&#x27;tight&#x27;</code> để cắt bỏ khoảng trắng thừa xung quanh biểu đồ.</li>
+<li>Sử dụng định dạng vector (ví dụ: SVG, PDF) để có chất lượng hình ảnh tốt nhất khi phóng to.</li>
+</ul>
+<h4 id="110-style-sheets-pltstyleuse-rcparams-customization">1.10. Style Sheets: plt.style.use, rcParams customization</h4>
+<p>Style sheets cho phép bạn tùy chỉnh giao diện của biểu đồ một cách nhất quán.</p>
+<ul>
+<li><strong>plt.style.use:</strong> Sử dụng một style sheet đã được định nghĩa trước.</li>
+<li><strong>rcParams:</strong> Tùy chỉnh các tham số cấu hình của Matplotlib.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+import numpy as np
+
+# Sử dụng style sheet
+plt.style.use(&#x27;ggplot&#x27;) # Hoặc &#x27;seaborn&#x27;, &#x27;dark_background&#x27;, v.v.
+
+x = np.linspace(0, 10, 100)
+y = np.sin(x)
+
+plt.plot(x, y)
+plt.xlabel(&quot;X-axis&quot;)
+plt.ylabel(&quot;Y-axis&quot;)
+plt.title(&quot;Style Sheet Example&quot;)
+plt.show()
+
+# Tùy chỉnh rcParams
+plt.rcParams[&#x27;lines.linewidth&#x27;] = 2
+plt.rcParams[&#x27;axes.facecolor&#x27;] = &#x27;lightgray&#x27;
+
+x = np.linspace(0, 10, 100)
+y = np.sin(x)
+
+plt.plot(x, y)
+plt.xlabel(&quot;X-axis&quot;)
+plt.ylabel(&quot;Y-axis&quot;)
+plt.title(&quot;rcParams Example&quot;)
+plt.show()</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Thử nghiệm với các style sheet khác nhau và so sánh giao diện của chúng.</li>
+<li>Tùy chỉnh các tham số cấu hình của Matplotlib để tạo một style sheet của riêng bạn.</li>
+<li>Tìm hiểu về các tham số cấu hình khác nhau trong Matplotlib và cách sử dụng chúng.</li>
+</ol>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Sử dụng style sheet để đảm bảo tính nhất quán trong giao diện của các biểu đồ.</li>
+<li>Sử dụng <code>plt.rcParams.keys()</code> để xem danh sách tất cả các tham số cấu hình có thể tùy chỉnh.</li>
+</ul>
+<h4 id="111-color-maps-sequential-diverging-qualitative">1.11. Color Maps: sequential, diverging, qualitative</h4>
+<p>Color maps (bảng màu) là một dãy màu được sử dụng để biểu diễn giá trị dữ liệu.</p>
+<ul>
+<li><strong>Sequential:</strong> Màu sắc thay đổi liên tục từ sáng đến tối (hoặc ngược lại). Thích hợp cho dữ liệu có thứ tự. Ví dụ: 'viridis', 'gray', 'Blues'.</li>
+<li><strong>Diverging:</strong> Màu sắc thay đổi từ một màu trung tâm đến hai màu khác nhau ở hai đầu. Thích hợp cho dữ liệu có điểm trung tâm. Ví dụ: 'coolwarm', 'RdBu'.</li>
+<li><strong>Qualitative:</strong> Màu sắc khác biệt rõ rệt. Thích hợp cho dữ liệu phân loại. Ví dụ: 'Set1', 'Paired'.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+import numpy as np
+
+data = np.random.rand(10, 10)
+
+plt.imshow(data, cmap=&#x27;viridis&#x27;)
+plt.colorbar()
+plt.title(&quot;Sequential Colormap Example&quot;)
+plt.show()
+
+data = np.random.randn(10, 10) # Dữ liệu có giá trị âm và dương
+plt.imshow(data, cmap=&#x27;coolwarm&#x27;)
+plt.colorbar()
+plt.title(&quot;Diverging Colormap Example&quot;)
+plt.show()</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Sử dụng các colormap khác nhau để hiển thị cùng một tập dữ liệu và so sánh kết quả.</li>
+<li>Tìm hiểu về các colormap khác nhau trong Matplotlib và cách lựa chọn colormap phù hợp.</li>
+<li>Sử dụng colormap để hiển thị dữ liệu trên bản đồ.</li>
+</ol>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Chọn colormap phù hợp với loại dữ liệu và mục đích trực quan hóa.</li>
+<li>Sử dụng <code>plt.colorbar()</code> để thêm colorbar vào biểu đồ khi sử dụng colormap.</li>
+<li>Cân nhắc khả năng tiếp cận của màu sắc, đặc biệt đối với người mù màu.</li>
+</ul>
+<h4 id="112-choosing-the-right-chart-type-decision-flowchart">1.12. Choosing the Right Chart Type (decision flowchart)</h4>
+<p>Việc lựa chọn loại biểu đồ phù hợp là rất quan trọng để truyền tải thông tin một cách hiệu quả. Dưới đây là một flowchart đơn giản để giúp bạn lựa chọn:</p>
+<pre><code class="language-mermaid">graph TD
+    A[Bắt đầu] --&gt; B{Bạn muốn so sánh giá trị?};
+    B -- Có --&gt; C{Bạn muốn so sánh giữa các nhóm?};
+    C -- Có --&gt; D{Bạn muốn so sánh một vài nhóm hay nhiều?};
+    D -- Vài nhóm --&gt; E[Bar Chart];
+    D -- Nhiều nhóm --&gt; F[Horizontal Bar Chart];
+    C -- Không --&gt; G{Bạn muốn so sánh tỷ lệ phần trăm?};
+    G -- Có --&gt; H[Pie Chart];
+    G -- Không --&gt; I{Bạn muốn so sánh giá trị theo thời gian?};
+    I -- Có --&gt; J[Line Chart];
+    I -- Không --&gt; K{Bạn muốn hiển thị mối quan hệ giữa hai biến?};
+    K -- Có --&gt; L[Scatter Plot];
+    K -- Không --&gt; M{Bạn muốn hiển thị phân phối của dữ liệu?};
+    M -- Có --&gt; N[Histogram / Box Plot / Violin Plot];
+    M -- Không --&gt; O[Loại biểu đồ khác (ví dụ: Heatmap)];
+    B -- Không --&gt; P{Bạn muốn hiển thị phân phối?};
+    P -- Có --&gt; N;
+    P -- Không --&gt; O;</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><strong>So sánh giá trị:</strong> Nếu bạn muốn so sánh giá trị giữa các nhóm hoặc theo thời gian.</li>
+<li><strong>So sánh giữa các nhóm:</strong> Sử dụng bar chart (cột đứng hoặc cột ngang) hoặc pie chart.</li>
+<li><strong>So sánh theo thời gian:</strong> Sử dụng line chart.</li>
+<li><strong>Hiển thị mối quan hệ giữa hai biến:</strong> Sử dụng scatter plot.</li>
+<li><strong>Hiển thị phân phối của dữ liệu:</strong> Sử dụng histogram, box plot hoặc violin plot.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Cho một tập dữ liệu, xác định loại biểu đồ phù hợp nhất để trực quan hóa dữ liệu đó.</li>
+<li>Tìm kiếm các flowchart khác nhau để lựa chọn loại biểu đồ và so sánh chúng.</li>
+</ol>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Không có một loại biểu đồ nào phù hợp cho tất cả các tình huống.</li>
+<li>Hãy thử nghiệm với các loại biểu đồ khác nhau để xem loại nào truyền tải thông tin một cách hiệu quả nhất.</li>
+<li>Luôn cân nhắc đối tượng của bạn khi lựa chọn loại biểu đồ.</li>
+</ul>
+<h3 id="2-code-mẫu-20-publication-quality-charts">2. Code Mẫu (20+ Publication-Quality Charts)</h3>
+<p>(Do giới hạn về độ dài, 20+ code mẫu sẽ được cung cấp trong tài liệu đi kèm. Các bạn sẽ nhận được notebook Jupyter hoàn chỉnh với các ví dụ này.)</p>
+<h3 id="3-bài-tập-12-bài-mini-project-data-story-create-5-charts-telling-a-story">3. Bài Tập (12 Bài) + Mini Project: "Data Story" (create 5 charts telling a story)</h3>
+<p>(Tương tự, 12 bài tập và chi tiết mini project sẽ được cung cấp trong tài liệu đi kèm.)</p>
+<h3 id="4-industry-data-visualization-best-practices-dashboard-design-principles-color-accessibility">4. INDUSTRY: Data visualization best practices, dashboard design principles, color accessibility</h3>
+<h4 id="41-data-visualization-best-practices">4.1. Data Visualization Best Practices</h4>
+<ul>
+<li><strong>Rõ ràng và chính xác:</strong> Biểu đồ phải dễ đọc, dễ hiểu và truyền tải thông tin một cách chính xác.</li>
+<li><strong>Đơn giản:</strong> Tránh làm rối biểu đồ với quá nhiều chi tiết.</li>
+<li><strong>Phù hợp:</strong> Chọn loại biểu đồ phù hợp với loại dữ liệu và mục đích trực quan hóa.</li>
+<li><strong>Hấp dẫn:</strong> Sử dụng màu sắc, kiểu dáng và bố cục để làm cho biểu đồ hấp dẫn và thu hút sự chú ý.</li>
+<li><strong>Chú thích đầy đủ:</strong> Thêm labels, titles, legends và annotations để làm cho biểu đồ dễ hiểu hơn.</li>
+</ul>
+<h4 id="42-dashboard-design-principles">4.2. Dashboard Design Principles</h4>
+<ul>
+<li><strong>Mục tiêu rõ ràng:</strong> Xác định mục tiêu của dashboard và đối tượng sử dụng.</li>
+<li><strong>Bố cục hợp lý:</strong> Sắp xếp các thành phần của dashboard một cách logic và dễ nhìn.</li>
+<li><strong>Thông tin quan trọng nhất ở trên cùng:</strong> Đặt các chỉ số quan trọng nhất ở vị trí dễ thấy nhất.</li>
+<li><strong>Tương tác:</strong> Cho phép người dùng tương tác với dashboard để khám phá dữ liệu.</li>
+<li><strong>Hiệu suất:</strong> Đảm bảo rằng dashboard tải nhanh và hoạt động mượt mà.</li>
+</ul>
+<h4 id="43-color-accessibility">4.3. Color Accessibility</h4>
+<ul>
+<li><strong>Sử dụng màu sắc một cách cẩn thận:</strong> Tránh sử dụng quá nhiều màu sắc hoặc các màu sắc tương phản mạnh.</li>
+<li><strong>Kiểm tra khả năng tiếp cận:</strong> Sử dụng các công cụ để kiểm tra khả năng tiếp cận của màu sắc đối với người mù màu.</li>
+<li><strong>Cung cấp các lựa chọn thay thế:</strong> Cung cấp các lựa chọn thay thế cho màu sắc, chẳng hạn như kiểu dáng hoặc kích thước.</li>
+</ul>
+<p><strong>Ứng dụng thực tế:</strong></p>
+<ul>
+<li><strong>Grab, Shopee, Tiki, VNG:</strong> Sử dụng data visualization để theo dõi hiệu suất kinh doanh, phân tích hành vi người dùng và đưa ra quyết định chiến lược.</li>
+<li><strong>Ngân hàng:</strong> Sử dụng data visualization để phát hiện gian lận, quản lý rủi ro và cải thiện dịch vụ khách hàng.</li>
+<li><strong>Y tế:</strong> Sử dụng data visualization để theo dõi dịch bệnh, phân tích dữ liệu bệnh nhân và cải thiện chất lượng điều trị.</li>
+</ul>
+<h3 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</h3>
+<ul>
+<li><strong>Jupyter Notebook → Dashboard workflow:</strong> Sử dụng Jupyter Notebook để khám phá và phân tích dữ liệu, sau đó chuyển kết quả vào dashboard để chia sẻ với người khác.</li>
+<li><strong>SQL + Python integration:</strong> Sử dụng SQL để truy vấn dữ liệu từ cơ sở dữ liệu, sau đó sử dụng Python và Matplotlib để trực quan hóa dữ liệu.</li>
+<li><strong>Business Intelligence:</strong> Từ data → insight → action → report.</li>
+<li><strong>Stakeholder communication:</strong> Viết data report cho non-technical audience.</li>
+<li><strong>A/B Testing workflow:</strong> Sử dụng data visualization để phân tích kết quả A/B testing.</li>
+<li><strong>ETL pipeline concepts:</strong> Hiểu về quy trình ETL (Extract, Transform, Load) và cách sử dụng data visualization để giám sát quy trình.</li>
+<li><strong>Data governance và privacy (GDPR, PDPA):</strong> Hiểu về các quy định về bảo vệ dữ liệu và cách đảm bảo tuân thủ khi trực quan hóa dữ liệu.</li>
+</ul>
+<h3 id="-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</h3>
+<ul>
+<li><strong>Real-world dataset analysis (Kaggle datasets):</strong> Phân tích các tập dữ liệu thực tế từ Kaggle và tạo các biểu đồ trực quan.</li>
+<li><strong>Dashboard creation workflow:</strong> Hướng dẫn từng bước để tạo dashboard.</li>
+<li><strong>Report template cho data insights:</strong> Mẫu báo cáo để trình bày kết quả phân tích dữ liệu.</li>
+<li><strong>Code organization: functions, modules, notebooks structure:</strong> Cách tổ chức code một cách hiệu quả.</li>
+<li><strong>Version control cho notebooks:</strong> Sử dụng Git để quản lý phiên bản của notebooks.</li>
+</ul>
+<h3 id="-dự-án-mini">🎯 DỰ ÁN MINI</h3>
+<ul>
+<li><strong>Mỗi tuần: 1 end-to-end analysis project.</strong></li>
+<li><strong>Business case studies (e-commerce analytics, marketing, finance).</strong></li>
+<li><strong>Portfolio-ready projects.</strong></li>
+</ul>
+<h3 id="-từ-cơ-bản-đến-nâng-cao">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO</h3>
+<h4 id="level-1-đọc-data-tạo-biểu-đồ-cơ-bản">Level 1: Đọc data, tạo biểu đồ cơ bản</h4>
+<ul>
+<li>Đọc dữ liệu từ file CSV, Excel.</li>
+<li>Tạo line plot, scatter plot, bar chart, histogram, pie chart.</li>
+<li>Tùy chỉnh màu sắc, labels, titles.</li>
+</ul>
+<h4 id="level-2-eda-hoàn-chỉnh-feature-engineering">Level 2: EDA hoàn chỉnh, feature engineering</h4>
+<ul>
+<li>Thực hiện EDA (Exploratory Data Analysis) để khám phá dữ liệu.</li>
+<li>Sử dụng data visualization để xác định các pattern, outlier và mối quan hệ giữa các biến.</li>
+<li>Thực hiện feature engineering để tạo các biến mới từ các biến hiện có.</li>
+</ul>
+<h4 id="level-3-advanced-analytics-predictive-models-automated-pipelines">Level 3: Advanced analytics, predictive models, automated pipelines</h4>
+<ul>
+<li>Sử dụng data visualization để đánh giá hiệu suất của các mô hình dự đoán.</li>
+<li>Tạo automated pipelines để tự động hóa quy trình phân tích dữ liệu và trực quan hóa.</li>
+</ul>
+<p><strong>MÔ PHỎNG MÔI TRƯỜNG THI CỬ:</strong></p>
+<p>(Các bạn sẽ được cung cấp một bài kiểm tra mẫu với các câu hỏi lý thuyết và bài tập thực hành để đánh giá kiến thức về Matplotlib.)</p>
+<p>Chúc các bạn học tốt và có một tuần học hiệu quả!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week04_Pandas_nâng_cao.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 4: Pandas nâng cao</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week06_Seaborn_và_Advanced_Visualization.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 6: Seaborn và Advanced Visualiza...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 7: Eigenvalues và Eigenvectors - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week07_Eigenvalues_và_Eigenvectors.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item active" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="03_AI_MATH_2_ROADMAP.html">📐 AI Math 2</a> / 
+                    Week 7: Eigenvalues và Eigenvectors
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ai-mathematics-2-linear-algebra-tuần-7"><strong>📚 AI Mathematics 2 - Linear Algebra - Tuần 7</strong></a></li>
+  <li><a href="#eigenvalues-và-eigenvectors">Eigenvalues và Eigenvectors</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#ai-mathematics-2-linear-algebra-eigenvalues-và-eigenvectors-"><strong>AI Mathematics 2 - Linear Algebra: Eigenvalues và Eigenvectors 🚀</strong></a></li>
+  <li><a href="#1-lý-thuyết-">1. Lý Thuyết 📚</a></li>
+    <li><a href="#11-định-nghĩa-eigenvalue-và-eigenvector">1.1. Định nghĩa Eigenvalue và Eigenvector</a></li>
+    <li><a href="#12-phương-trình-đặc-trưng-characteristic-equation">1.2. Phương trình đặc trưng (Characteristic equation)</a></li>
+    <li><a href="#13-tìm-eigenvalues">1.3. Tìm Eigenvalues</a></li>
+    <li><a href="#14-tìm-eigenvectors">1.4. Tìm Eigenvectors</a></li>
+    <li><a href="#15-tính-chất-của-eigenvalues-và-eigenvectors">1.5. Tính chất của Eigenvalues và Eigenvectors</a></li>
+    <li><a href="#16-algebraic-vs-geometric-multiplicity">1.6. Algebraic vs. Geometric Multiplicity</a></li>
+    <li><a href="#17-diagonalization-chéo-hóa">1.7. Diagonalization (Chéo hóa)</a></li>
+    <li><a href="#18-powers-lũy-thừa-của-ma-trận">1.8. Powers (Lũy thừa) của Ma trận</a></li>
+    <li><a href="#19-symmetric-matrices-ma-trận-đối-xứng">1.9. Symmetric Matrices (Ma trận đối xứng)</a></li>
+    <li><a href="#110-spectral-theorem-định-lý-phổ-và-spectral-decomposition-phân-tích-phổ">1.10. Spectral Theorem (Định lý Phổ) và Spectral Decomposition (Phân tích Phổ)</a></li>
+    <li><a href="#111-positive-definitesemi-definite-matrices-ma-trận-xác-định-dươngnửa-dương">1.11. Positive Definite/Semi-Definite Matrices (Ma trận xác định dương/nửa dương)</a></li>
+    <li><a href="#112-cayley-hamilton-theorem">1.12. Cayley-Hamilton Theorem</a></li>
+  <li><a href="#2-ví-dụ-15-code-numpy-">2. Ví dụ (15) + Code NumPy 💻</a></li>
+<li><a href="#tính-eigenvalues-và-eigenvectors"><strong>Tính eigenvalues và eigenvectors</strong></a></li>
+<li><a href="#tính-eigenvalues-và-eigenvectors"><strong>Tính eigenvalues và eigenvectors</strong></a></li>
+<li><a href="#chọn-eigenvalue-và-eigenvector-đầu-tiên"><strong>Chọn eigenvalue và eigenvector đầu tiên</strong></a></li>
+<li><a href="#tính-av"><strong>Tính Av</strong></a></li>
+<li><a href="#tính-lambdav"><strong>Tính lambda*v</strong></a></li>
+<li><a href="#so-sánh"><strong>So sánh</strong></a></li>
+<li><a href="#tạo-ma-trận-p-ma-trận-eigenvectors"><strong>Tạo ma trận P (ma trận eigenvectors)</strong></a></li>
+<li><a href="#tạo-ma-trận-d-ma-trận-đường-chéo-eigenvalues"><strong>Tạo ma trận D (ma trận đường chéo eigenvalues)</strong></a></li>
+<li><a href="#tính-p-1"><strong>Tính P^-1</strong></a></li>
+<li><a href="#tính-pdp-1"><strong>Tính PDP^-1</strong></a></li>
+<li><a href="#tạo-ma-trận-p-và-d-như-trên"><strong>Tạo ma trận P và D như trên</strong></a></li>
+<li><a href="#tính-a3"><strong>Tính A^3</strong></a></li>
+<li><a href="#kiểm-tra-tính-trực-giao-của-eigenvectors"><strong>Kiểm tra tính trực giao của eigenvectors</strong></a></li>
+<li><a href="#chuẩn-hóa-eigenvectors"><strong>Chuẩn hóa eigenvectors</strong></a></li>
+<li><a href="#tính-qdqt"><strong>Tính QDQ^T</strong></a></li>
+<li><a href="#tính-đa-thức-đặc-trưng"><strong>Tính đa thức đặc trưng</strong></a></li>
+<li><a href="#tính-a2-4a-3i"><strong>Tính A^2 - 4A + 3I</strong></a></li>
+  <li><a href="#3-bài-tập-20-bài-">3. Bài Tập (20 bài) 📝</a></li>
+  <li><a href="#4-ai-connection-">4. AI Connection 🤖</a></li>
+    <li><a href="#41-principal-component-analysis-pca">4.1. Principal Component Analysis (PCA)</a></li>
+    <li><a href="#42-principal-modes">4.2. Principal Modes</a></li>
+    <li><a href="#43-google-pagerank">4.3. Google PageRank</a></li>
+    <li><a href="#44-stability-of-dynamical-systems-tính-ổn-định-của-hệ-thống-động-lực-học">4.4. Stability of Dynamical Systems (Tính ổn định của hệ thống động lực học)</a></li>
+    <li><a href="#45-spectral-clustering-phân-cụm-phổ">4.5. Spectral Clustering (Phân cụm phổ)</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 Mô Phỏng Môi Trường Làm Việc Thực Tế</a></li>
+    <li><a href="#41-ứng-dụng-linear-algebra-trong-ngành-aiml-thực-tế">4.1. Ứng dụng Linear Algebra trong ngành AI/ML thực tế</a></li>
+    <li><a href="#42-numpyscipy-workflow-cho-data-scientist">4.2. NumPy/SciPy workflow cho data scientist</a></li>
+<li><a href="#tạo-ma-trận"><strong>Tạo ma trận</strong></a></li>
+<li><a href="#tính-eigenvalues-và-eigenvectors"><strong>Tính eigenvalues và eigenvectors</strong></a></li>
+<li><a href="#tính-định-thức"><strong>Tính định thức</strong></a></li>
+<li><a href="#giải-hệ-phương-trình-tuyến-tính"><strong>Giải hệ phương trình tuyến tính</strong></a></li>
+    <li><a href="#43-visualization-matplotlibplotly-cho-trực-quan-hoá-toán-học">4.3. Visualization: matplotlib/plotly cho trực quan hoá toán học</a></li>
+<li><a href="#ví-dụ-vẽ-eigenvectors"><strong>Ví dụ: Vẽ eigenvectors</strong></a></li>
+<li><a href="#vẽ-hệ-trục-tọa-độ"><strong>Vẽ hệ trục tọa độ</strong></a></li>
+<li><a href="#vẽ-eigenvectors"><strong>Vẽ eigenvectors</strong></a></li>
+    <li><a href="#44-latex-writing-cho-báo-cáo-khoa-học">4.4. LaTeX writing cho báo cáo khoa học</a></li>
+    <li><a href="#45-computational-thinking-từ-công-thức-algorithm-code">4.5. Computational thinking: từ công thức → algorithm → code</a></li>
+    <li><a href="#46-numerical-stability-và-floating-point-issues">4.6. Numerical stability và floating point issues</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 Tài Liệu Hướng Dẫn Thực Hành</a></li>
+    <li><a href="#51-bài-toán-thực-tế-từng-bước-formulate-solve-by-hand-verify-by-code">5.1. Bài toán thực tế từng bước: formulate → solve by hand → verify by code</a></li>
+<li><a href="#giải-bài-toán-eigenvalue-tổng-quát"><strong>Giải bài toán eigenvalue tổng quát</strong></a></li>
+    <li><a href="#52-geometric-intuition-cho-mỗi-concept">5.2. Geometric intuition cho mỗi concept</a></li>
+    <li><a href="#53-connection-to-machine-learning-pca-regression-neural-networks">5.3. Connection to Machine Learning (PCA, regression, neural networks)</a></li>
+    <li><a href="#54-matlab-vs-numpy-comparison">5.4. MATLAB vs NumPy comparison</a></li>
+    <li><a href="#55-interview-questions-tech-companies">5.5. Interview questions (tech companies)</a></li>
+  <li><a href="#-dự-án-mini">🎯 Dự Án Mini</a></li>
+    <li><a href="#61-mỗi-tuần-1-ứng-dụng-ai-sử-dụng-kiến-thức-toán-vừa-học">6.1. Mỗi tuần: 1 ứng dụng AI sử dụng kiến thức toán vừa học</a></li>
+    <li><a href="#62-image-processing-với-ma-trận">6.2. Image processing với ma trận</a></li>
+    <li><a href="#63-data-compression-với-svd">6.3. Data compression với SVD</a></li>
+    <li><a href="#64-recommender-system-cơ-bản">6.4. Recommender system cơ bản</a></li>
+  <li><a href="#-từ-cơ-bản-đến-nâng-cao">⬆️ Từ Cơ Bản Đến Nâng Cao</a></li>
+    <li><a href="#71-level-1-hiểu-khái-niệm-giải-bài-tập-cơ-bản-bằng-tay">7.1. Level 1: Hiểu khái niệm, giải bài tập cơ bản bằng tay</a></li>
+    <li><a href="#72-level-2-chứng-minh-tính-chất-giải-bài-phức-tạp-code-numpy">7.2. Level 2: Chứng minh tính chất, giải bài phức tạp, code NumPy</a></li>
+    <li><a href="#73-level-3-ứng-dụng-vào-ml-optimize-computation-research-problems">7.3. Level 3: Ứng dụng vào ML, optimize computation, research problems</a></li>
+</ul>
+</div>
+
+            <h1 id="-ai-mathematics-2-linear-algebra-tuần-7">📚 AI Mathematics 2 - Linear Algebra - Tuần 7</h1>
+<h2 id="eigenvalues-và-eigenvectors">Eigenvalues và Eigenvectors</h2>
+<blockquote><strong>Môn:</strong> AI Mathematics 2 - Linear Algebra<br><strong>Giáo trình:</strong> 기초 선형대수학 - Hanbit Academy, 2021<br><strong>Tuần:</strong> 7<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>고유값</td><td>Eigenvalue</td><td>Giá trị riêng</td><td>go-yu-gap</td></tr>
+<tr><td>고유벡터</td><td>Eigenvector</td><td>Vector riêng</td><td>go-yu-bek-teo</td></tr>
+<tr><td>특성 방정식</td><td>Characteristic equation</td><td>Phương trình đặc trưng</td><td>teuk-seong bang-jeong-sik</td></tr>
+<tr><td>대각화</td><td>Diagonalization</td><td>Chéo hóa</td><td>dae-gak-hwa</td></tr>
+<tr><td>고유 공간</td><td>Eigenspace</td><td>Không gian riêng</td><td>go-yu gong-gan</td></tr>
+<tr><td>스펙트럼 정리</td><td>Spectral theorem</td><td>Định lý phổ</td><td>seu-pek-teu-reom jeong-ri</td></tr>
+<tr><td>행렬</td><td>Matrix</td><td>Ma trận</td><td>haeng-nyeol</td></tr>
+<tr><td>선형 변환</td><td>Linear transformation</td><td>Phép biến đổi tuyến tính</td><td>seon-hyeong byeon-hwan</td></tr>
+<tr><td>벡터 공간</td><td>Vector space</td><td>Không gian vector</td><td>bek-teo gong-gan</td></tr>
+<tr><td>기저</td><td>Basis</td><td>Cơ sở</td><td>gi-jeo</td></tr>
+<tr><td>차원</td><td>Dimension</td><td>Chiều</td><td>cha-won</td></tr>
+<tr><td>선형 독립</td><td>Linear independence</td><td>Độc lập tuyến tính</td><td>seon-hyeong dok-rip</td></tr>
+<tr><td>선형 종속</td><td>Linear dependence</td><td>Phụ thuộc tuyến tính</td><td>seon-hyeong jong-sok</td></tr>
+<tr><td>정사영</td><td>Orthogonal projection</td><td>Phép chiếu trực giao</td><td>jeong-sa-yeong</td></tr>
+<tr><td>내적</td><td>Inner product</td><td>Tích trong</td><td>nae-jeok</td></tr>
+<tr><td>직교</td><td>Orthogonal</td><td>Trực giao</td><td>jik-gyo</td></tr>
+<tr><td>정규 직교</td><td>Orthonormal</td><td>Trực chuẩn</td><td>jeong-gyu jik-gyo</td></tr>
+<tr><td>기약 다항식</td><td>Irreducible polynomial</td><td>Đa thức bất khả quy</td><td>gi-yak da-hang-sik</td></tr>
+<tr><td>복소수</td><td>Complex number</td><td>Số phức</td><td>bok-so-su</td></tr>
+<tr><td>실수</td><td>Real number</td><td>Số thực</td><td>sil-su</td></tr>
+<tr><td>증명</td><td>Proof</td><td>Chứng minh</td><td>jeung-myeong</td></tr>
+<tr><td>정의</td><td>Definition</td><td>Định nghĩa</td><td>jeong-ui</td></tr>
+<tr><td>정리</td><td>Theorem</td><td>Định lý</td><td>jeong-ri</td></tr>
+<tr><td>예제</td><td>Example</td><td>Ví dụ</td><td>ye-je</td></tr>
+<tr><td>풀이</td><td>Solution</td><td>Lời giải</td><td>pul-i</td></tr>
+<tr><td>계산</td><td>Calculation</td><td>Tính toán</td><td>gye-san</td></tr>
+<tr><td>가정</td><td>Assumption</td><td>Giả thiết</td><td>ga-jeong</td></tr>
+<tr><td>결론</td><td>Conclusion</td><td>Kết luận</td><td>gyeol-lon</td></tr>
+<tr><td>필요충분조건</td><td>Necessary and sufficient condition</td><td>Điều kiện cần và đủ</td><td>pil-yo-chung-bun-jo-geon</td></tr>
+<tr><td>역행렬</td><td>Inverse matrix</td><td>Ma trận nghịch đảo</td><td>yeok-haeng-nyeol</td></tr>
+<tr><td>전치 행렬</td><td>Transpose matrix</td><td>Ma trận chuyển vị</td><td>jeon-chi haeng-nyeol</td></tr>
+<tr><td>대칭 행렬</td><td>Symmetric matrix</td><td>Ma trận đối xứng</td><td>dae-ching haeng-nyeol</td></tr>
+<tr><td>직교 행렬</td><td>Orthogonal matrix</td><td>Ma trận trực giao</td><td>jik-gyo haeng-nyeol</td></tr>
+<tr><td>단위 행렬</td><td>Identity matrix</td><td>Ma trận đơn vị</td><td>dan-wi haeng-nyeol</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>이 행렬의 고유값을 구하시오. → (Hãy tìm giá trị riêng của ma trận này.)</li>
+<li>다음 벡터가 고유벡터인지 확인해 봅시다. → (Hãy kiểm tra xem vector sau có phải là vector riêng hay không.)</li>
+<li>특성 방정식을 이용하여 고유값을 찾을 수 있습니다. → (Chúng ta có thể tìm giá trị riêng bằng cách sử dụng phương trình đặc trưng.)</li>
+<li>이 행렬은 대각화 가능합니다. → (Ma trận này có thể chéo hóa được.)</li>
+<li>고유 공간은 고유벡터들로 이루어진 공간입니다. → (Không gian riêng là không gian được tạo thành từ các vector riêng.)</li>
+<li>스펙트럼 정리는 매우 중요한 정리입니다. → (Định lý phổ là một định lý rất quan trọng.)</li>
+<li>이제 다음 예제를 풀어보겠습니다. → (Bây giờ chúng ta sẽ giải ví dụ tiếp theo.)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>이 부분은 시험에 나올 수 있습니다. → (Phần này có thể xuất hiện trong bài thi.)</li>
+<li>다음 시간에는 대각화의 응용에 대해 배우겠습니다. → (Buổi học sau chúng ta sẽ học về ứng dụng của chéo hóa.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 행렬의 고유값과 고유벡터를 구하시오. → (Hãy tìm giá trị riêng và vector riêng của ma trận sau.)</li>
+<li>다음 행렬이 대각화 가능한지 판별하고, 가능하다면 대각화하시오. → (Hãy xác định xem ma trận sau có chéo hóa được không, và nếu có thể, hãy chéo hóa nó.)</li>
+<li>특성 방정식을 이용하여 다음 행렬의 고유값을 구하는 과정을 서술하시오. → (Hãy mô tả quá trình tìm giá trị riêng của ma trận sau bằng cách sử dụng phương trình đặc trưng.)</li>
+<li>다음 중 고유값과 고유벡터에 대한 설명으로 옳지 않은 것은? (1) ... (2) ... (3) ... (4) ... → (Điều nào sau đây không đúng về giá trị riêng và vector riêng? (1) ... (2) ... (3) ... (4) ...)</li>
+<li>고유 공간의 정의를 설명하고, 예시를 들어 설명하시오. → (Hãy giải thích định nghĩa của không gian riêng và giải thích bằng một ví dụ.)</li>
+<li>스펙트럼 정리를 설명하고, 그 중요성을 논하시오. → (Hãy giải thích định lý phổ và thảo luận về tầm quan trọng của nó.)</li>
+<li>다음 행렬의 고유값을 모두 더한 값은? (선택지) → (Tổng của tất cả các giá trị riêng của ma trận sau là bao nhiêu? (Các lựa chọn))</li>
+<li>다음 행렬이 직교 행렬인지 판별하시오. → (Hãy xác định xem ma trận sau có phải là ma trận trực giao hay không.)</li>
+<li>선형 변환 T의 고유값과 고유벡터를 구하는 방법을 설명하시오. → (Hãy giải thích phương pháp tìm giá trị riêng và vector riêng của phép biến đổi tuyến tính T.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li>고유값은 행렬 A에 의해 변환될 때 방향이 변하지 않는 벡터(고유벡터)의 스케일링 인자입니다. 즉, Av = λv를 만족하는 λ입니다.</li>
+</ol>
+<p>    → (Giá trị riêng là hệ số tỷ lệ của vector (vector riêng) mà hướng của nó không thay đổi khi được biến đổi bởi ma trận A. Nói cách khác, nó là λ thỏa mãn Av = λv.)</p>
+<ol>
+<li>특성 방정식 det(A - λI) = 0을 풀면 행렬 A의 고유값을 구할 수 있습니다. 여기서 I는 단위 행렬입니다.</li>
+</ol>
+<p>    → (Bằng cách giải phương trình đặc trưng det(A - λI) = 0, chúng ta có thể tìm được giá trị riêng của ma trận A. Ở đây, I là ma trận đơn vị.)</p>
+<ol>
+<li>대각화는 행렬을 고유값으로 이루어진 대각 행렬로 변환하는 과정입니다. 이는 선형 시스템을 단순화하는 데 유용합니다.</li>
+</ol>
+<p>    → (Chéo hóa là quá trình biến đổi một ma trận thành một ma trận đường chéo bao gồm các giá trị riêng. Điều này hữu ích trong việc đơn giản hóa các hệ tuyến tính.)</p>
+<ol>
+<li>고유 공간은 특정 고유값에 대응하는 모든 고유벡터들의 집합입니다. 이는 벡터 공간을 형성합니다.</li>
+</ol>
+<p>    → (Không gian riêng là tập hợp của tất cả các vector riêng tương ứng với một giá trị riêng cụ thể. Nó tạo thành một không gian vector.)</p>
+<ol>
+<li>스펙트럼 정리는 대칭 행렬은 항상 직교 행렬에 의해 대각화될 수 있다는 것을 보장합니다. 이는 많은 응용 분야에서 중요한 결과입니다.</li>
+</ol>
+<p>    → (Định lý phổ đảm bảo rằng một ma trận đối xứng luôn có thể được chéo hóa bởi một ma trận trực giao. Đây là một kết quả quan trọng trong nhiều lĩnh vực ứng dụng.)</p>
+<hr>
+<h1 id="ai-mathematics-2-linear-algebra-eigenvalues-và-eigenvectors-">AI Mathematics 2 - Linear Algebra: Eigenvalues và Eigenvectors 🚀</h1>
+<p><strong>Giáo trình:</strong> 기초 선형대수학 - Hanbit Academy, 2021 <strong>Tuần:</strong> 7</p>
+<h2 id="1-lý-thuyết-">1. Lý Thuyết 📚</h2>
+<h3 id="11-định-nghĩa-eigenvalue-và-eigenvector">1.1. Định nghĩa Eigenvalue và Eigenvector</h3>
+<p>Eigenvector (vector riêng) của một ma trận vuông <em>A</em> là một vector khác không <em>v</em> mà khi <em>A</em> tác động lên <em>v</em>, kết quả là một vector cùng hướng hoặc ngược hướng với <em>v</em>. Eigenvalue (giá trị riêng) <em>λ</em> là một hệ số tỉ lệ cho biết mức độ "kéo dài" hoặc "co lại" của eigenvector <em>v</em> khi biến đổi tuyến tính <em>A</em> tác động lên nó.</p>
+<p><strong>Công thức:</strong></p>
+<ul>
+<li><em>Av</em> = <em>λv</em></li>
+</ul>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><em>A</em>: Ma trận vuông (n x n)</li>
+<li><em>v</em>: Eigenvector (vector cột n x 1)</li>
+<li><em>λ</em>: Eigenvalue (một số vô hướng)</li>
+</ul>
+<p><strong>Geometric Interpretation (Diễn giải hình học):</strong></p>
+<ul>
+<li><strong>Stretching (Kéo dài):</strong> Nếu <em>λ</em> > 1, eigenvector <em>v</em> bị kéo dài.</li>
+<li><strong>Flipping (Lật):</strong> Nếu <em>λ</em> < 0, eigenvector <em>v</em> bị lật ngược hướng.</li>
+<li><strong>Shrinking (Co lại):</strong> Nếu 0 < <em>λ</em> < 1, eigenvector <em>v</em> bị co lại.</li>
+<li><strong>λ = 1:</strong> Vector không đổi hướng và độ dài.</li>
+<li><strong>λ = 0:</strong> Vector bị biến thành vector không (zero vector).</li>
+</ul>
+<h3 id="12-phương-trình-đặc-trưng-characteristic-equation">1.2. Phương trình đặc trưng (Characteristic equation)</h3>
+<p>Để tìm eigenvalues, ta giải phương trình đặc trưng. Phương trình này được suy ra từ định nghĩa <em>Av</em> = <em>λv</em>.</p>
+<ul>
+<li><em>Av</em> = <em>λv</em></li>
+<li><em>Av</em> = <em>λIv</em> (với <em>I</em> là ma trận đơn vị)</li>
+<li><em>Av</em> - <em>λIv</em> = 0</li>
+<li>(A - <em>λI</em>)v = 0</li>
+</ul>
+<p>Để <em>v</em> là một eigenvector (khác vector không), ma trận (A - <em>λI</em>) phải không khả nghịch (singular), tức là định thức của nó bằng 0.</p>
+<p><strong>Công thức:</strong></p>
+<ul>
+<li>det(A - <em>λI</em>) = 0</li>
+</ul>
+<h3 id="13-tìm-eigenvalues">1.3. Tìm Eigenvalues</h3>
+<p>Eigenvalues được tìm bằng cách giải phương trình đặc trưng: det(A - <em>λI</em>) = 0. Phương trình này là một đa thức bậc <em>n</em> theo <em>λ</em>, được gọi là đa thức đặc trưng.</p>
+<p><strong>Ví dụ:</strong></p>
+<p>Cho ma trận A = [[2, 1], [1, 2]].</p>
+<ol>
+<li><strong>Tính A - λI:</strong></li>
+</ol>
+<p>    A - λI = [[2 - λ, 1], [1, 2 - λ]]</p>
+<ol>
+<li><strong>Tính định thức:</strong></li>
+</ol>
+<p>    det(A - λI) = (2 - λ)(2 - λ) - 1*1 = λ² - 4λ + 3</p>
+<ol>
+<li><strong>Giải phương trình đặc trưng:</strong></li>
+</ol>
+<p>    λ² - 4λ + 3 = 0  => (λ - 1)(λ - 3) = 0  => λ = 1 hoặc λ = 3</p>
+<h3 id="14-tìm-eigenvectors">1.4. Tìm Eigenvectors</h3>
+<p>Sau khi tìm được eigenvalues, ta tìm eigenvectors tương ứng bằng cách giải hệ phương trình tuyến tính (A - <em>λI</em>)v = 0.</p>
+<p><strong>Ví dụ (tiếp theo ví dụ trên):</strong></p>
+<ol>
+<li><strong>Với λ = 1:</strong></li>
+</ol>
+<p>    (A - λI)v = [[1, 1], [1, 1]]v = 0</p>
+<p>    Giải hệ phương trình, ta được v = k*[-1, 1] (k là hằng số khác 0).  Vậy eigenvector tương ứng với λ = 1 là [-1, 1] (hoặc bất kỳ bội số nào của nó).</p>
+<ol>
+<li><strong>Với λ = 3:</strong></li>
+</ol>
+<p>    (A - λI)v = [[-1, 1], [1, -1]]v = 0</p>
+<p>    Giải hệ phương trình, ta được v = k*[1, 1] (k là hằng số khác 0). Vậy eigenvector tương ứng với λ = 3 là [1, 1] (hoặc bất kỳ bội số nào của nó).</p>
+<h3 id="15-tính-chất-của-eigenvalues-và-eigenvectors">1.5. Tính chất của Eigenvalues và Eigenvectors</h3>
+<ul>
+<li><strong>Trace (Vết) của ma trận:</strong> Tổng các phần tử trên đường chéo chính của ma trận bằng tổng các eigenvalues.</li>
+<li>trace(A) = Σλᵢ</li>
+<li><strong>Định thức của ma trận:</strong> Bằng tích các eigenvalues.</li>
+<li>det(A) = Πλᵢ</li>
+<li><strong>Eigenvalues của Aⁿ:</strong> Nếu <em>λ</em> là eigenvalue của A, thì <em>λⁿ</em> là eigenvalue của Aⁿ.</li>
+<li>Eigenvalues(Aⁿ) = λⁿ</li>
+<li><strong>Eigenvalues của A⁻¹:</strong> Nếu <em>λ</em> là eigenvalue của A, thì <em>1/λ</em> là eigenvalue của A⁻¹.</li>
+<li>Eigenvalues(A⁻¹) = 1/λ</li>
+</ul>
+<h3 id="16-algebraic-vs-geometric-multiplicity">1.6. Algebraic vs. Geometric Multiplicity</h3>
+<ul>
+<li><strong>Algebraic Multiplicity (Bội đại số):</strong> Số lần một eigenvalue xuất hiện như là một nghiệm của phương trình đặc trưng.</li>
+<li><strong>Geometric Multiplicity (Bội hình học):</strong> Số lượng các eigenvectors độc lập tuyến tính tương ứng với một eigenvalue.  Bội hình học luôn nhỏ hơn hoặc bằng bội đại số.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p>Xét ma trận A = [[2, 0], [0, 2]].</p>
+<ul>
+<li>Phương trình đặc trưng: (2 - λ)² = 0</li>
+<li>Eigenvalue: λ = 2 (bội đại số là 2)</li>
+<li>Eigenvector: Giải (A - 2I)v = 0, ta được [[0, 0], [0, 0]]v = 0.  Có hai eigenvectors độc lập tuyến tính: [1, 0] và [0, 1].</li>
+<li>Vậy bội hình học của eigenvalue 2 là 2.</li>
+</ul>
+<p>Xét ma trận A = [[2, 1], [0, 2]].</p>
+<ul>
+<li>Phương trình đặc trưng: (2 - λ)² = 0</li>
+<li>Eigenvalue: λ = 2 (bội đại số là 2)</li>
+<li>Eigenvector: Giải (A - 2I)v = 0, ta được [[0, 1], [0, 0]]v = 0. Chỉ có một eigenvector độc lập tuyến tính: [1, 0].</li>
+<li>Vậy bội hình học của eigenvalue 2 là 1.</li>
+</ul>
+<h3 id="17-diagonalization-chéo-hóa">1.7. Diagonalization (Chéo hóa)</h3>
+<p>Một ma trận vuông <em>A</em> có thể chéo hóa được nếu tồn tại một ma trận khả nghịch <em>P</em> và một ma trận đường chéo <em>D</em> sao cho A = PDP⁻¹.</p>
+<p><strong>Điều kiện chéo hóa được:</strong></p>
+<ul>
+<li><em>A</em> có <em>n</em> eigenvectors độc lập tuyến tính (với <em>n</em> là kích thước của ma trận <em>A</em>).</li>
+</ul>
+<p><strong>Quá trình chéo hóa:</strong></p>
+<ol>
+<li>Tìm <em>n</em> eigenvectors độc lập tuyến tính của <em>A</em>: v₁, v₂, ..., vₙ.</li>
+<li>Tạo ma trận <em>P</em> bằng cách đặt các eigenvectors làm các cột của <em>P</em>: P = [v₁ v₂ ... vₙ].</li>
+<li>Tạo ma trận đường chéo <em>D</em> bằng cách đặt các eigenvalues tương ứng với các eigenvectors trên đường chéo chính: D = diag(λ₁, λ₂, ..., λₙ).</li>
+<li>Tính P⁻¹ (ma trận nghịch đảo của P).</li>
+<li>Kiểm tra: A = PDP⁻¹</li>
+</ol>
+<h3 id="18-powers-lũy-thừa-của-ma-trận">1.8. Powers (Lũy thừa) của Ma trận</h3>
+<p>Nếu A = PDP⁻¹, thì Aⁿ = PDⁿP⁻¹. Điều này giúp tính lũy thừa của ma trận một cách hiệu quả hơn.</p>
+<p><strong>Công thức:</strong></p>
+<ul>
+<li>Aⁿ = PDⁿP⁻¹</li>
+</ul>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li>Dⁿ là ma trận đường chéo với các phần tử trên đường chéo là λ₁ⁿ, λ₂ⁿ, ..., λₙⁿ.</li>
+</ul>
+<h3 id="19-symmetric-matrices-ma-trận-đối-xứng">1.9. Symmetric Matrices (Ma trận đối xứng)</h3>
+<p>Một ma trận <em>A</em> là đối xứng nếu A = Aᵀ (chuyển vị của A bằng chính nó). Ma trận đối xứng có những tính chất quan trọng sau:</p>
+<ul>
+<li><strong>Real Eigenvalues (Eigenvalues thực):</strong> Tất cả các eigenvalues của ma trận đối xứng đều là số thực.</li>
+<li><strong>Orthogonal Eigenvectors (Eigenvectors trực giao):</strong> Các eigenvectors tương ứng với các eigenvalues khác nhau của ma trận đối xứng là trực giao.</li>
+</ul>
+<h3 id="110-spectral-theorem-định-lý-phổ-và-spectral-decomposition-phân-tích-phổ">1.10. Spectral Theorem (Định lý Phổ) và Spectral Decomposition (Phân tích Phổ)</h3>
+<p><strong>Spectral Theorem:</strong> Một ma trận vuông <em>A</em> là đối xứng nếu và chỉ nếu nó có thể chéo hóa trực giao được.  Điều này có nghĩa là tồn tại một ma trận trực giao <em>Q</em> (QᵀQ = I) và một ma trận đường chéo <em>D</em> sao cho A = QDQᵀ.</p>
+<p><strong>Spectral Decomposition:</strong></p>
+<ul>
+<li>A = Σ λᵢ vᵢ vᵢᵀ, trong đó λᵢ là các eigenvalues và vᵢ là các eigenvectors trực chuẩn tương ứng.</li>
+</ul>
+<h3 id="111-positive-definitesemi-definite-matrices-ma-trận-xác-định-dươngnửa-dương">1.11. Positive Definite/Semi-Definite Matrices (Ma trận xác định dương/nửa dương)</h3>
+<ul>
+<li><strong>Positive Definite (Xác định dương):</strong> Tất cả các eigenvalues đều lớn hơn 0 (λ > 0).</li>
+<li><strong>Positive Semi-Definite (Nửa xác định dương):</strong> Tất cả các eigenvalues đều lớn hơn hoặc bằng 0 (λ ≥ 0).</li>
+</ul>
+<p><strong>Ứng dụng:</strong> Các ma trận này thường xuất hiện trong tối ưu hóa (optimization) và thống kê (statistics).</p>
+<h3 id="112-cayley-hamilton-theorem">1.12. Cayley-Hamilton Theorem</h3>
+<p>Mọi ma trận vuông đều thỏa mãn phương trình đặc trưng của nó.  Nếu p(λ) là đa thức đặc trưng của A, thì p(A) = 0 (ma trận không).</p>
+<p><strong>Ví dụ:</strong></p>
+<p>Cho ma trận A = [[2, 1], [1, 2]].</p>
+<ul>
+<li>Đa thức đặc trưng: p(λ) = λ² - 4λ + 3</li>
+<li>Theo định lý Cayley-Hamilton: A² - 4A + 3I = 0</li>
+</ul>
+<h2 id="2-ví-dụ-15-code-numpy-">2. Ví dụ (15) + Code NumPy 💻</h2>
+<p><strong>Lưu ý:</strong> Tất cả các ví dụ dưới đây đều có code NumPy đi kèm.</p>
+<p><strong>Ví dụ 1: Ma trận 2x2 - Tìm Eigenvalues và Eigenvectors</strong></p>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[2, 1], [1, 2]])
+
+# Tính eigenvalues và eigenvectors
+eigenvalues, eigenvectors = np.linalg.eig(A)
+
+print(&quot;Eigenvalues:&quot;, eigenvalues)
+print(&quot;Eigenvectors:\n&quot;, eigenvectors)</code></pre>
+<p><strong>Ví dụ 2: Ma trận 3x3 - Tìm Eigenvalues và Eigenvectors</strong></p>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[1, 2, 3], [0, 4, 5], [0, 0, 6]])
+
+# Tính eigenvalues và eigenvectors
+eigenvalues, eigenvectors = np.linalg.eig(A)
+
+print(&quot;Eigenvalues:&quot;, eigenvalues)
+print(&quot;Eigenvectors:\n&quot;, eigenvectors)</code></pre>
+<p><strong>Ví dụ 3: Kiểm tra Av = λv</strong></p>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[2, 1], [1, 2]])
+eigenvalues, eigenvectors = np.linalg.eig(A)
+
+# Chọn eigenvalue và eigenvector đầu tiên
+lambda_1 = eigenvalues[0]
+v_1 = eigenvectors[:, 0]
+
+# Tính Av
+Av = np.dot(A, v_1)
+
+# Tính lambda*v
+lambda_v = lambda_1 * v_1
+
+# So sánh
+print(&quot;Av:&quot;, Av)
+print(&quot;lambda*v:&quot;, lambda_v)
+print(&quot;Av == lambda*v:&quot;, np.allclose(Av, lambda_v)) # Sử dụng allclose để so sánh số thực</code></pre>
+<p><strong>Ví dụ 4: Chéo hóa Ma trận</strong></p>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[2, 1], [1, 2]])
+eigenvalues, eigenvectors = np.linalg.eig(A)
+
+# Tạo ma trận P (ma trận eigenvectors)
+P = eigenvectors
+
+# Tạo ma trận D (ma trận đường chéo eigenvalues)
+D = np.diag(eigenvalues)
+
+# Tính P^-1
+P_inv = np.linalg.inv(P)
+
+# Tính PDP^-1
+PDP_inv = np.dot(P, np.dot(D, P_inv))
+
+print(&quot;A:\n&quot;, A)
+print(&quot;PDP^-1:\n&quot;, PDP_inv)
+print(&quot;A == PDP^-1:&quot;, np.allclose(A, PDP_inv))</code></pre>
+<p><strong>Ví dụ 5: Tính lũy thừa của ma trận bằng chéo hóa</strong></p>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[2, 1], [1, 2]])
+eigenvalues, eigenvectors = np.linalg.eig(A)
+
+# Tạo ma trận P và D như trên
+P = eigenvectors
+D = np.diag(eigenvalues)
+P_inv = np.linalg.inv(P)
+
+# Tính A^3
+n = 3
+D_n = np.diag(eigenvalues**n)
+A_n = np.dot(P, np.dot(D_n, P_inv))
+
+print(&quot;A^3:\n&quot;, A_n)
+print(&quot;A^3 (kiểm tra bằng np.linalg.matrix_power):\n&quot;, np.linalg.matrix_power(A, n))</code></pre>
+<p><strong>Ví dụ 6: Ma trận đối xứng - Kiểm tra Eigenvalues thực và Eigenvectors trực giao</strong></p>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[4, 1, 2], [1, 5, 3], [2, 3, 6]])
+
+eigenvalues, eigenvectors = np.linalg.eig(A)
+
+print(&quot;Eigenvalues (real):&quot;, np.all(np.isreal(eigenvalues))) # Kiểm tra eigenvalues là số thực
+print(&quot;Eigenvectors:\n&quot;, eigenvectors)
+
+# Kiểm tra tính trực giao của eigenvectors
+v1 = eigenvectors[:, 0]
+v2 = eigenvectors[:, 1]
+v3 = eigenvectors[:, 2]
+
+print(&quot;v1.v2:&quot;, np.dot(v1, v2))
+print(&quot;v1.v3:&quot;, np.dot(v1, v3))
+print(&quot;v2.v3:&quot;, np.dot(v2, v3))</code></pre>
+<p><strong>Ví dụ 7: Spectral Decomposition</strong></p>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[4, 1, 2], [1, 5, 3], [2, 3, 6]])
+eigenvalues, eigenvectors = np.linalg.eig(A)
+
+# Chuẩn hóa eigenvectors
+Q = eigenvectors
+for i in range(Q.shape[1]):
+    Q[:, i] = Q[:, i] / np.linalg.norm(Q[:, i])
+
+D = np.diag(eigenvalues)
+
+# Tính QDQ^T
+A_reconstructed = Q @ D @ Q.T
+
+print(&quot;A:\n&quot;, A)
+print(&quot;QDQ^T:\n&quot;, A_reconstructed)
+print(&quot;A == QDQ^T:&quot;, np.allclose(A, A_reconstructed))</code></pre>
+<p><strong>Ví dụ 8: Positive Definite Matrix</strong></p>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[2, 1], [1, 2]])
+
+eigenvalues, _ = np.linalg.eig(A)
+
+print(&quot;Eigenvalues:&quot;, eigenvalues)
+print(&quot;Positive Definite:&quot;, np.all(eigenvalues &gt; 0))</code></pre>
+<p><strong>Ví dụ 9: Positive Semi-Definite Matrix</strong></p>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[1, 1], [1, 1]])
+
+eigenvalues, _ = np.linalg.eig(A)
+
+print(&quot;Eigenvalues:&quot;, eigenvalues)
+print(&quot;Positive Semi-Definite:&quot;, np.all(eigenvalues &gt;= 0))</code></pre>
+<p><strong>Ví dụ 10: Cayley-Hamilton Theorem</strong></p>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[2, 1], [1, 2]])
+
+# Tính đa thức đặc trưng
+eigenvalues = np.linalg.eigvals(A)
+p = np.poly(eigenvalues)
+
+# Tính A^2 - 4A + 3I
+A2 = np.linalg.matrix_power(A, 2)
+I = np.eye(2)
+result = A2 - 4*A + 3*I
+
+print(&quot;A^2 - 4A + 3I:\n&quot;, result)
+print(&quot;A^2 - 4A + 3I == 0:&quot;, np.allclose(result, np.zeros((2, 2))))</code></pre>
+<p><strong>Ví dụ 11: Tìm eigenvalues và eigenvectors của ma trận đường chéo</strong></p>
+<pre><code class="language-python">import numpy as np
+
+A = np.diag([1, 2, 3])
+
+eigenvalues, eigenvectors = np.linalg.eig(A)
+
+print(&quot;Eigenvalues:&quot;, eigenvalues)
+print(&quot;Eigenvectors:\n&quot;, eigenvectors)</code></pre>
+<p><strong>Ví dụ 12: Tìm eigenvalues và eigenvectors của ma trận tam giác trên</strong></p>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[1, 2, 3], [0, 4, 5], [0, 0, 6]])
+
+eigenvalues, eigenvectors = np.linalg.eig(A)
+
+print(&quot;Eigenvalues:&quot;, eigenvalues)
+print(&quot;Eigenvectors:\n&quot;, eigenvectors)</code></pre>
+<p><strong>Ví dụ 13: Tìm eigenvalues và eigenvectors của ma trận tam giác dưới</strong></p>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[1, 0, 0], [2, 4, 0], [3, 5, 6]])
+
+eigenvalues, eigenvectors = np.linalg.eig(A)
+
+print(&quot;Eigenvalues:&quot;, eigenvalues)
+print(&quot;Eigenvectors:\n&quot;, eigenvectors)</code></pre>
+<p><strong>Ví dụ 14: Ma trận với eigenvalues phức</strong></p>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[0, 1], [-1, 0]])
+
+eigenvalues, eigenvectors = np.linalg.eig(A)
+
+print(&quot;Eigenvalues:&quot;, eigenvalues)
+print(&quot;Eigenvectors:\n&quot;, eigenvectors)</code></pre>
+<p>**Ví dụ 15: Sử dụng <code>scipy.linalg.eig</code> để tìm eigenvalues và eigenvectors (cho ma trận không đối xứng)**</p>
+<pre><code class="language-python">import numpy as np
+from scipy.linalg import eig
+
+A = np.array([[1, 2], [3, 4]])
+
+eigenvalues, eigenvectors = eig(A)
+
+print(&quot;Eigenvalues:&quot;, eigenvalues)
+print(&quot;Eigenvectors:\n&quot;, eigenvectors)</code></pre>
+<h2 id="3-bài-tập-20-bài-">3. Bài Tập (20 bài) 📝</h2>
+<p><strong>Level 1 (Beginner):</strong></p>
+<ol>
+<li>Tìm eigenvalues và eigenvectors của ma trận A = [[1, 0], [0, 2]].</li>
+<li>Tìm eigenvalues và eigenvectors của ma trận A = [[3, 1], [1, 3]].</li>
+<li>Cho ma trận A = [[5, 0], [0, -2]]. Tính trace(A) và det(A) bằng cách sử dụng eigenvalues.</li>
+<li>Kiểm tra xem ma trận A = [[2, 1], [1, 2]] có chéo hóa được không.</li>
+<li>Tìm eigenvalues của ma trận A = [[2, 0, 0], [0, 3, 0], [0, 0, 4]].</li>
+</ol>
+<p><strong>Level 2 (Intermediate):</strong></p>
+<ol>
+<li>Chứng minh rằng nếu <em>λ</em> là eigenvalue của A, thì <em>λ + k</em> là eigenvalue của A + kI.</li>
+<li>Chứng minh rằng nếu <em>λ</em> là eigenvalue của A, thì <em>λⁿ</em> là eigenvalue của Aⁿ.</li>
+<li>Tìm ma trận P để chéo hóa ma trận A = [[1, 1], [0, 2]].</li>
+<li>Cho ma trận A = [[3, 1], [0, 3]]. Tính bội đại số và bội hình học của eigenvalue 3.</li>
+<li>Chứng minh rằng các eigenvectors tương ứng với các eigenvalues khác nhau của một ma trận đối xứng là trực giao.</li>
+<li>Cho ma trận A = [[1, 2], [2, 1]]. Tìm ma trận trực giao Q và ma trận đường chéo D sao cho A = QDQᵀ.</li>
+<li>Kiểm tra xem ma trận A = [[2, 1], [1, 2]] có phải là positive definite hay không.</li>
+<li>Kiểm tra xem ma trận A = [[1, 1], [1, 1]] có phải là positive semi-definite hay không.</li>
+<li>Áp dụng định lý Cayley-Hamilton để tính A⁻¹ cho ma trận A = [[2, 1], [1, 2]].</li>
+<li>Tìm eigenvalues và eigenvectors của ma trận A = [[0, 1, 0], [1, 0, 1], [0, 1, 0]].</li>
+</ol>
+<p><strong>Level 3 (Advanced):</strong></p>
+<ol>
+<li>Cho ma trận A là positive definite. Chứng minh rằng tất cả các phần tử trên đường chéo chính của A đều dương.</li>
+<li>Chứng minh rằng nếu A là ma trận đối xứng và positive definite, thì A có căn bậc hai (tức là tồn tại ma trận B sao cho BᵀB = A).</li>
+<li>Cho A và B là hai ma trận vuông cùng kích thước. Chứng minh rằng tr(AB) = tr(BA).</li>
+<li>Ứng dụng diagonalization để giải hệ phương trình vi phân tuyến tính.</li>
+<li>Nghiên cứu và trình bày về ứng dụng của eigenvalues và eigenvectors trong thuật toán PageRank của Google.</li>
+</ol>
+<h2 id="4-ai-connection-">4. AI Connection 🤖</h2>
+<p>Eigenvalues và eigenvectors có rất nhiều ứng dụng quan trọng trong lĩnh vực AI và Machine Learning.</p>
+<h3 id="41-principal-component-analysis-pca">4.1. Principal Component Analysis (PCA)</h3>
+<p>PCA là một kỹ thuật giảm chiều dữ liệu sử dụng eigenvalues và eigenvectors để tìm ra các "principal components" (thành phần chính) của dữ liệu. Các principal components là các eigenvectors của ma trận hiệp phương sai (covariance matrix) của dữ liệu, và các eigenvalues tương ứng cho biết phương sai (variance) của dữ liệu theo hướng của các eigenvectors đó.</p>
+<h3 id="42-principal-modes">4.2. Principal Modes</h3>
+<p>Trong các hệ thống động lực học, các "principal modes" (chế độ chính) là các eigenvectors của ma trận mô tả hệ thống. Các eigenvalues tương ứng cho biết tốc độ tăng trưởng hoặc suy giảm của các chế độ đó.</p>
+<h3 id="43-google-pagerank">4.3. Google PageRank</h3>
+<p>Thuật toán PageRank của Google sử dụng eigenvalues và eigenvectors để đánh giá độ quan trọng của các trang web. Ma trận liên kết (link matrix) giữa các trang web được sử dụng để tính toán một eigenvector đặc biệt, và các phần tử của eigenvector này cho biết PageRank của mỗi trang web.</p>
+<h3 id="44-stability-of-dynamical-systems-tính-ổn-định-của-hệ-thống-động-lực-học">4.4. Stability of Dynamical Systems (Tính ổn định của hệ thống động lực học)</h3>
+<p>Eigenvalues được sử dụng để phân tích tính ổn định của các hệ thống động lực học. Nếu tất cả các eigenvalues có phần thực âm, hệ thống ổn định. Nếu có ít nhất một eigenvalue có phần thực dương, hệ thống không ổn định.</p>
+<h3 id="45-spectral-clustering-phân-cụm-phổ">4.5. Spectral Clustering (Phân cụm phổ)</h3>
+<p>Spectral clustering là một kỹ thuật phân cụm dữ liệu sử dụng eigenvalues và eigenvectors của ma trận kề (adjacency matrix) hoặc ma trận Laplacian của đồ thị biểu diễn dữ liệu.</p>
+<h2 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 Mô Phỏng Môi Trường Làm Việc Thực Tế</h2>
+<h3 id="41-ứng-dụng-linear-algebra-trong-ngành-aiml-thực-tế">4.1. Ứng dụng Linear Algebra trong ngành AI/ML thực tế</h3>
+<ul>
+<li><strong>Xử lý ảnh:</strong> Ma trận được sử dụng để biểu diễn ảnh, và các phép biến đổi tuyến tính được sử dụng để thực hiện các thao tác như xoay, lật, và co giãn ảnh.</li>
+<li><strong>Xử lý ngôn ngữ tự nhiên (NLP):</strong> Word embeddings (ví dụ: Word2Vec, GloVe) biểu diễn các từ dưới dạng vector, và các phép toán tuyến tính được sử dụng để tính toán sự tương đồng giữa các từ.</li>
+<li><strong>Hệ thống khuyến nghị (Recommender Systems):</strong> Ma trận được sử dụng để biểu diễn dữ liệu người dùng và sản phẩm, và các kỹ thuật như Singular Value Decomposition (SVD) được sử dụng để tìm ra các sản phẩm mà người dùng có thể thích.</li>
+<li><strong>Mạng nơ-ron (Neural Networks):</strong> Các phép toán tuyến tính là nền tảng của mạng nơ-ron, và eigenvalues/eigenvectors có thể được sử dụng để phân tích và tối ưu hóa mạng.</li>
+</ul>
+<h3 id="42-numpyscipy-workflow-cho-data-scientist">4.2. NumPy/SciPy workflow cho data scientist</h3>
+<p>NumPy và SciPy là hai thư viện Python quan trọng cho các nhà khoa học dữ liệu. NumPy cung cấp các công cụ để làm việc với mảng và ma trận, trong khi SciPy cung cấp các thuật toán toán học và khoa học.</p>
+<pre><code class="language-python">import numpy as np
+from scipy import linalg
+
+# Tạo ma trận
+A = np.array([[1, 2], [3, 4]])
+
+# Tính eigenvalues và eigenvectors
+eigenvalues, eigenvectors = linalg.eig(A)
+
+# Tính định thức
+det_A = linalg.det(A)
+
+# Giải hệ phương trình tuyến tính
+b = np.array([5, 11])
+x = linalg.solve(A, b)
+
+print(&quot;Eigenvalues:&quot;, eigenvalues)
+print(&quot;Eigenvectors:\n&quot;, eigenvectors)
+print(&quot;Determinant:&quot;, det_A)
+print(&quot;Solution:&quot;, x)</code></pre>
+<h3 id="43-visualization-matplotlibplotly-cho-trực-quan-hoá-toán-học">4.3. Visualization: matplotlib/plotly cho trực quan hoá toán học</h3>
+<p>Matplotlib và Plotly là hai thư viện Python để tạo ra các biểu đồ và hình ảnh trực quan. Chúng có thể được sử dụng để trực quan hóa eigenvalues, eigenvectors, và các khái niệm toán học khác.</p>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+import numpy as np
+
+# Ví dụ: Vẽ eigenvectors
+A = np.array([[2, 1], [1, 2]])
+eigenvalues, eigenvectors = np.linalg.eig(A)
+
+# Vẽ hệ trục tọa độ
+plt.axhline(0, color=&#x27;black&#x27;, linewidth=0.5)
+plt.axvline(0, color=&#x27;black&#x27;, linewidth=0.5)
+
+# Vẽ eigenvectors
+for i in range(eigenvectors.shape[1]):
+    v = eigenvectors[:, i]
+    plt.arrow(0, 0, v[0], v[1], head_width=0.1, head_length=0.1, fc=&#x27;red&#x27;, ec=&#x27;red&#x27;)
+
+plt.xlim(-2, 2)
+plt.ylim(-2, 2)
+plt.xlabel(&#x27;x&#x27;)
+plt.ylabel(&#x27;y&#x27;)
+plt.title(&#x27;Eigenvectors of A&#x27;)
+plt.grid(True)
+plt.show()</code></pre>
+<h3 id="44-latex-writing-cho-báo-cáo-khoa-học">4.4. LaTeX writing cho báo cáo khoa học</h3>
+<p>LaTeX là một ngôn ngữ đánh dấu được sử dụng để tạo ra các tài liệu khoa học và kỹ thuật. Nó cung cấp các công cụ để viết các công thức toán học một cách dễ dàng và đẹp mắt.</p>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-latex">\documentclass{article}
+\usepackage{amsmath}
+
+\begin{document}
+
+The definition of eigenvalues and eigenvectors is:
+
+\[
+Av = \lambda v
+\]
+
+where $A$ is a square matrix, $v$ is an eigenvector, and $\lambda$ is an eigenvalue.
+
+\end{document}</code></pre>
+<h3 id="45-computational-thinking-từ-công-thức-algorithm-code">4.5. Computational thinking: từ công thức → algorithm → code</h3>
+<p>Kỹ năng computational thinking (tư duy tính toán) là khả năng giải quyết vấn đề bằng cách sử dụng các khái niệm và kỹ thuật từ khoa học máy tính. Trong Linear Algebra, điều này có nghĩa là hiểu rõ các công thức toán học, xây dựng các thuật toán dựa trên các công thức đó, và sau đó viết code để thực hiện các thuật toán đó.</p>
+<h3 id="46-numerical-stability-và-floating-point-issues">4.6. Numerical stability và floating point issues</h3>
+<p>Khi làm việc với số thực trên máy tính, cần lưu ý đến các vấn đề về numerical stability (tính ổn định số) và floating point issues (vấn đề về số dấu phẩy động). Các lỗi làm tròn (rounding errors) có thể tích lũy và dẫn đến kết quả không chính xác.</p>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Sử dụng các thư viện toán học được tối ưu hóa như NumPy và SciPy.</li>
+<li>Sử dụng các hàm <code>np.allclose</code> hoặc <code>np.isclose</code> để so sánh các số thực thay vì sử dụng <code>==</code>.</li>
+<li>Hiểu rõ các giới hạn của số dấu phẩy động và các kỹ thuật để giảm thiểu lỗi làm tròn.</li>
+</ul>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành">📋 Tài Liệu Hướng Dẫn Thực Hành</h2>
+<h3 id="51-bài-toán-thực-tế-từng-bước-formulate-solve-by-hand-verify-by-code">5.1. Bài toán thực tế từng bước: formulate → solve by hand → verify by code</h3>
+<p><strong>Bài toán:</strong> Tìm eigenvalues và eigenvectors của ma trận biểu diễn một hệ thống lò xo và khối lượng.</p>
+<p><strong>1. Formulate:</strong></p>
+<p>Giả sử ta có một hệ thống gồm hai khối lượng <em>m₁</em> và <em>m₂</em> được nối với nhau và với hai bức tường bằng ba lò xo có độ cứng <em>k₁</em>, <em>k₂</em>, và <em>k₃</em>. Phương trình chuyển động của hệ thống có thể được viết dưới dạng:</p>
+<pre><code>m₁x₁&#x27;&#x27; = -k₁x₁ + k₂(x₂ - x₁)
+m₂x₂&#x27;&#x27; = -k₂(x₂ - x₁) - k₃x₂</code></pre>
+<p>Đặt x = [x₁, x₂]ᵀ, ta có thể viết lại hệ thống dưới dạng ma trận:</p>
+<pre><code>M x&#x27;&#x27; = -K x</code></pre>
+<p>trong đó M = diag([m₁, m₂]) và K = [[k₁ + k₂, -k₂], [-k₂, k₂ + k₃]].</p>
+<p>Để tìm các mode dao động tự nhiên của hệ thống, ta giải bài toán eigenvalue:</p>
+<pre><code>K v = λ M v</code></pre>
+<p><strong>2. Solve by hand:</strong></p>
+<p>Giả sử m₁ = m₂ = 1 và k₁ = k₂ = k₃ = 1. Khi đó, K = [[2, -1], [-1, 2]] và M = [[1, 0], [0, 1]].  Bài toán eigenvalue trở thành:</p>
+<pre><code>[[2, -1], [-1, 2]] v = λ v</code></pre>
+<p>Giải phương trình đặc trưng det(K - λI) = 0, ta được:</p>
+<pre><code>(2 - λ)² - 1 = 0  =&gt;  λ² - 4λ + 3 = 0  =&gt;  λ = 1 hoặc λ = 3</code></pre>
+<p>Với λ = 1, ta giải (K - λI)v = 0:</p>
+<pre><code>[[1, -1], [-1, 1]] v = 0  =&gt;  v = k[1, 1]ᵀ</code></pre>
+<p>Với λ = 3, ta giải (K - λI)v = 0:</p>
+<pre><code>[[-1, -1], [-1, -1]] v = 0  =&gt;  v = k[1, -1]ᵀ</code></pre>
+<p><strong>3. Verify by code:</strong></p>
+<pre><code class="language-python">import numpy as np
+
+m1 = m2 = 1
+k1 = k2 = k3 = 1
+
+K = np.array([[k1 + k2, -k2], [-k2, k2 + k3]])
+M = np.array([[m1, 0], [0, m2]])
+
+# Giải bài toán eigenvalue tổng quát
+eigenvalues, eigenvectors = np.linalg.eig(np.linalg.inv(M) @ K)
+
+print(&quot;Eigenvalues:&quot;, eigenvalues)
+print(&quot;Eigenvectors:\n&quot;, eigenvectors)</code></pre>
+<h3 id="52-geometric-intuition-cho-mỗi-concept">5.2. Geometric intuition cho mỗi concept</h3>
+<ul>
+<li><strong>Eigenvalues:</strong> Đo lường mức độ "kéo dài" hoặc "co lại" của eigenvector khi ma trận tác động lên nó.</li>
+<li><strong>Eigenvectors:</strong> Chỉ hướng mà vector không bị thay đổi hướng khi ma trận tác động lên nó.</li>
+<li><strong>Diagonalization:</strong> Biến đổi một ma trận thành dạng đường chéo, giúp đơn giản hóa các phép tính toán.</li>
+<li><strong>Spectral Theorem:</strong> Cho phép phân tích một ma trận đối xứng thành các thành phần trực giao, giúp hiểu rõ hơn về cấu trúc của ma trận.</li>
+</ul>
+<h3 id="53-connection-to-machine-learning-pca-regression-neural-networks">5.3. Connection to Machine Learning (PCA, regression, neural networks)</h3>
+<ul>
+<li><strong>PCA:</strong> Eigenvectors của ma trận hiệp phương sai cho biết hướng của các thành phần chính, giúp giảm chiều dữ liệu.</li>
+<li><strong>Regression:</strong> Eigenvalues và eigenvectors có thể được sử dụng để phân tích và giải các bài toán hồi quy tuyến tính.</li>
+<li><strong>Neural Networks:</strong> Eigenvalues và eigenvectors có thể được sử dụng để phân tích và tối ưu hóa mạng nơ-ron.</li>
+</ul>
+<h3 id="54-matlab-vs-numpy-comparison">5.4. MATLAB vs NumPy comparison</h3>
+<table>
+<thead>
+<tr><th>Tính năng</th><th>MATLAB</th><th>NumPy (Python)</th></tr>
+</thead>
+<tbody>
+<tr><td>Ma trận</td><td>Dữ liệu cơ bản</td><td>Sử dụng NumPy</td></tr>
+<tr><td>Indexing</td><td>Bắt đầu từ 1</td><td>Bắt đầu từ 0</td></tr>
+<tr><td>Eigenvalues/vectors</td><td><code>eig(A)</code></td><td><code>np.linalg.eig(A)</code></td></tr>
+<tr><td>Định thức</td><td><code>det(A)</code></td><td><code>np.linalg.det(A)</code></td></tr>
+<tr><td>Nghịch đảo</td><td><code>inv(A)</code></td><td><code>np.linalg.inv(A)</code></td></tr>
+</tbody>
+</table>
+<h3 id="55-interview-questions-tech-companies">5.5. Interview questions (tech companies)</h3>
+<ul>
+<li>What are eigenvalues and eigenvectors?</li>
+<li>How are eigenvalues and eigenvectors used in PCA?</li>
+<li>How can you determine if a matrix is positive definite?</li>
+<li>Explain the concept of diagonalization.</li>
+<li>What is the spectral theorem?</li>
+</ul>
+<h2 id="-dự-án-mini">🎯 Dự Án Mini</h2>
+<h3 id="61-mỗi-tuần-1-ứng-dụng-ai-sử-dụng-kiến-thức-toán-vừa-học">6.1. Mỗi tuần: 1 ứng dụng AI sử dụng kiến thức toán vừa học</h3>
+<h3 id="62-image-processing-với-ma-trận">6.2. Image processing với ma trận</h3>
+<ul>
+<li>Biểu diễn ảnh xám dưới dạng ma trận.</li>
+<li>Sử dụng SVD (Singular Value Decomposition) để nén ảnh.</li>
+<li>Thực hiện các phép biến đổi tuyến tính trên ảnh (ví dụ: làm mờ, làm sắc nét).</li>
+</ul>
+<h3 id="63-data-compression-với-svd">6.3. Data compression với SVD</h3>
+<ul>
+<li>Sử dụng SVD để giảm kích thước của một tập dữ liệu.</li>
+<li>So sánh chất lượng của dữ liệu sau khi nén với dữ liệu gốc.</li>
+</ul>
+<h3 id="64-recommender-system-cơ-bản">6.4. Recommender system cơ bản</h3>
+<ul>
+<li>Xây dựng một hệ thống khuyến nghị đơn giản dựa trên ma trận người dùng-sản phẩm.</li>
+<li>Sử dụng các kỹ thuật như SVD hoặc PCA để tìm ra các sản phẩm mà người dùng có thể thích.</li>
+</ul>
+<h2 id="-từ-cơ-bản-đến-nâng-cao">⬆️ Từ Cơ Bản Đến Nâng Cao</h2>
+<h3 id="71-level-1-hiểu-khái-niệm-giải-bài-tập-cơ-bản-bằng-tay">7.1. Level 1: Hiểu khái niệm, giải bài tập cơ bản bằng tay</h3>
+<ul>
+<li>Hiểu định nghĩa của eigenvalues và eigenvectors.</li>
+<li>Tìm eigenvalues và eigenvectors của các ma trận 2x2 và 3x3 đơn giản.</li>
+<li>Tính trace và định thức của ma trận bằng cách sử dụng eigenvalues.</li>
+</ul>
+<h3 id="72-level-2-chứng-minh-tính-chất-giải-bài-phức-tạp-code-numpy">7.2. Level 2: Chứng minh tính chất, giải bài phức tạp, code NumPy</h3>
+<ul>
+<li>Chứng minh các tính chất của eigenvalues và eigenvectors.</li>
+<li>Giải các bài toán diagonalization và spectral decomposition.</li>
+<li>Viết code NumPy để thực hiện các phép tính toán liên quan đến eigenvalues và eigenvectors.</li>
+</ul>
+<h3 id="73-level-3-ứng-dụng-vào-ml-optimize-computation-research-problems">7.3. Level 3: Ứng dụng vào ML, optimize computation, research problems</h3>
+<ul>
+<li>Ứng dụng eigenvalues và eigenvectors vào các bài toán Machine Learning như PCA, regression, và neural networks.</li>
+<li>Tối ưu hóa các phép tính toán liên quan đến eigenvalues và eigenvectors để cải thiện hiệu suất.</li>
+<li>Nghiên cứu và giải quyết các bài toán nghiên cứu liên quan đến eigenvalues và eigenvectors.</li>
+</ul>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week06_Orthogonality_và_Gram-Schmidt.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 6: Orthogonality và Gram-Schmidt</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week08_SVD_-_Singular_Value_Decomposition.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 8: SVD - Singular Value Decompos...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

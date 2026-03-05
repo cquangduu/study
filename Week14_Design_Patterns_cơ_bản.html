@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 14: Design Patterns cơ bản - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week14_Design_Patterns_cơ_bản.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item active" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="01_OOP_CPP_ROADMAP.html">💻 OOP C++</a> / 
+                    Week 14: Design Patterns cơ bản
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-object-oriented-programming-c-tuần-14"><strong>📚 Object-Oriented Programming (C++) - Tuần 14</strong></a></li>
+  <li><a href="#design-patterns-cơ-bản">Design Patterns cơ bản</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</a></li>
+<li><a href="#-tuần-14-design-patterns-cơ-bản-c"><strong>🎓 Tuần 14: Design Patterns Cơ Bản (C++)</strong></a></li>
+  <li><a href="#-mục-tiêu">🎯 Mục tiêu</a></li>
+  <li><a href="#1-lý-thuyết">1. LÝ THUYẾT</a></li>
+    <li><a href="#11-solid-principles">1.1. SOLID Principles</a></li>
+    <li><a href="#12-creational-patterns">1.2. Creational Patterns</a></li>
+    <li><a href="#13-structural-patterns">1.3. Structural Patterns</a></li>
+    <li><a href="#14-kết-luận">1.4. Kết luận</a></li>
+</ul>
+</div>
+
+            <h1 id="-object-oriented-programming-c-tuần-14">📚 Object-Oriented Programming (C++) - Tuần 14</h1>
+<h2 id="design-patterns-cơ-bản">Design Patterns cơ bản</h2>
+<blockquote><strong>Môn:</strong> Object-Oriented Programming (C++)<br><strong>Giáo trình:</strong> 명품 C++ Programming - Saengneung, 2025<br><strong>Tuần:</strong> 14<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>디자인 패턴</td><td>Design Pattern</td><td>Mẫu thiết kế</td><td>Di-jain Pa-teon</td></tr>
+<tr><td>싱글톤 패턴</td><td>Singleton Pattern</td><td>Mẫu Singleton</td><td>Sing-geul-ton Pa-teon</td></tr>
+<tr><td>팩토리 패턴</td><td>Factory Pattern</td><td>Mẫu Factory</td><td>Paek-to-ri Pa-teon</td></tr>
+<tr><td>옵저버 패턴</td><td>Observer Pattern</td><td>Mẫu Observer</td><td>Op-jeo-beo Pa-teon</td></tr>
+<tr><td>스트래티지 패턴</td><td>Strategy Pattern</td><td>Mẫu Strategy</td><td>Seu-teu-rae-ti-ji Pa-teon</td></tr>
+<tr><td>생성 패턴</td><td>Creational Pattern</td><td>Mẫu khởi tạo</td><td>Saeng-seong Pa-teon</td></tr>
+<tr><td>구조 패턴</td><td>Structural Pattern</td><td>Mẫu cấu trúc</td><td>Gu-jo Pa-teon</td></tr>
+<tr><td>행위 패턴</td><td>Behavioral Pattern</td><td>Mẫu hành vi</td><td>Haeng-wi Pa-teon</td></tr>
+<tr><td>클래스</td><td>Class</td><td>Lớp</td><td>Keul-rae-seu</td></tr>
+<tr><td>객체</td><td>Object</td><td>Đối tượng</td><td>Gaek-che</td></tr>
+<tr><td>인터페이스</td><td>Interface</td><td>Giao diện</td><td>In-teo-pei-seu</td></tr>
+<tr><td>상속</td><td>Inheritance</td><td>Kế thừa</td><td>Sang-sok</td></tr>
+<tr><td>다형성</td><td>Polymorphism</td><td>Đa hình</td><td>Da-hyeong-seong</td></tr>
+<tr><td>캡슐화</td><td>Encapsulation</td><td>Đóng gói</td><td>Kaep-syul-hwa</td></tr>
+<tr><td>추상화</td><td>Abstraction</td><td>Trừu tượng hóa</td><td>Chu-sang-hwa</td></tr>
+<tr><td>구현</td><td>Implementation</td><td>Triển khai</td><td>Gu-hyeon</td></tr>
+<tr><td>의존성</td><td>Dependency</td><td>Sự phụ thuộc</td><td>Ui-jon-seong</td></tr>
+<tr><td>결합도</td><td>Coupling</td><td>Độ liên kết</td><td>Gyeol-hap-do</td></tr>
+<tr><td>응집도</td><td>Cohesion</td><td>Độ gắn kết</td><td>Eung-jip-do</td></tr>
+<tr><td>추상 클래스</td><td>Abstract Class</td><td>Lớp trừu tượng</td><td>Chu-sang Keul-rae-seu</td></tr>
+<tr><td>구체 클래스</td><td>Concrete Class</td><td>Lớp cụ thể</td><td>Gu-che Keul-rae-seu</td></tr>
+<tr><td>인스턴스</td><td>Instance</td><td>Thể hiện</td><td>In-seu-teon-seu</td></tr>
+<tr><td>생성자</td><td>Constructor</td><td>Hàm tạo</td><td>Saeng-seong-ja</td></tr>
+<tr><td>접근 제어자</td><td>Access Modifier</td><td>Bộ điều khiển truy cập</td><td>Jeop-geun Je-eo-ja</td></tr>
+<tr><td>정적 멤버</td><td>Static Member</td><td>Thành viên tĩnh</td><td>Jeong-jeok Mem-beo</td></tr>
+<tr><td>예외 처리</td><td>Exception Handling</td><td>Xử lý ngoại lệ</td><td>Ye-oe Cheo-ri</td></tr>
+<tr><td>UML (통합 모델링 언어)</td><td>UML (Unified Modeling Language)</td><td>UML (Ngôn ngữ mô hình hóa thống nhất)</td><td>U-em-el (Tong-hap Mo-del-ling Eon-eo)</td></tr>
+<tr><td>디자인 원칙</td><td>Design Principle</td><td>Nguyên tắc thiết kế</td><td>Di-jain Won-chik</td></tr>
+<tr><td>유지보수</td><td>Maintenance</td><td>Bảo trì</td><td>Yu-ji-bo-su</td></tr>
+<tr><td>확장성</td><td>Extensibility</td><td>Khả năng mở rộng</td><td>Hwak-jang-seong</td></tr>
+<tr><td>재사용성</td><td>Reusability</td><td>Khả năng tái sử dụng</td><td>Jae-sa-yong-seong</td></tr>
+<tr><td>유연성</td><td>Flexibility</td><td>Tính linh hoạt</td><td>Yu-yeon-seong</td></tr>
+<tr><td>가독성</td><td>Readability</td><td>Tính dễ đọc</td><td>Ga-dok-seong</td></tr>
+<tr><td>효율성</td><td>Efficiency</td><td>Tính hiệu quả</td><td>Hyo-yul-seong</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</h3>
+<ul>
+<li>이 디자인 패턴은 코드의 재사용성을 높입니다. → (Mẫu thiết kế này giúp tăng khả năng tái sử dụng code.)</li>
+<li>싱글톤 패턴은 인스턴스를 하나만 생성합니다. → (Mẫu Singleton chỉ tạo một instance duy nhất.)</li>
+<li>팩토리 패턴은 객체 생성을 캡슐화합니다. → (Mẫu Factory đóng gói việc tạo đối tượng.)</li>
+<li>옵저버 패턴은 객체 간의 일대다 의존성을 정의합니다. → (Mẫu Observer định nghĩa sự phụ thuộc một-nhiều giữa các đối tượng.)</li>
+<li>스트래티지 패턴은 알고리즘을 캡슐화하여 교환 가능하게 만듭니다. → (Mẫu Strategy đóng gói các thuật toán để làm cho chúng có thể hoán đổi cho nhau.)</li>
+<li>이 코드를 실행하면 어떤 결과가 나올까요? → (Khi chạy đoạn code này thì kết quả sẽ như thế nào?)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음 슬라이드를 보겠습니다. → (Chúng ta hãy xem slide tiếp theo.)</li>
+<li>이 부분은 중요합니다. → (Phần này quan trọng.)</li>
+<li>이 개념을 이해하는 것이 중요합니다. → (Điều quan trọng là phải hiểu khái niệm này.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</h3>
+<ul>
+<li>싱글톤 패턴의 장점과 단점을 설명하시오. → (Hãy giải thích ưu điểm và nhược điểm của mẫu Singleton.)</li>
+<li>팩토리 패턴을 사용하는 이유를 설명하시오. → (Hãy giải thích lý do sử dụng mẫu Factory.)</li>
+<li>다음 UML 다이어그램을 보고 코드를 작성하시오. → (Hãy viết code dựa trên sơ đồ UML sau.)</li>
+<li>옵저버 패턴을 구현하는 코드를 작성하시오. → (Hãy viết code triển khai mẫu Observer.)</li>
+<li>다음 코드의 출력 결과를 쓰시오. → (Hãy viết kết quả output của đoạn code sau.)</li>
+<li>다음 중 디자인 패턴이 아닌 것은? (a) 싱글톤 (b) 팩토리 (c) 버블 정렬 (d) 옵저버 → (Cái nào sau đây không phải là một mẫu thiết kế? (a) Singleton (b) Factory (c) Bubble Sort (d) Observer)</li>
+<li>스트래티지 패턴을 사용하여 정렬 알고리즘을 구현하는 방법을 설명하시오. → (Hãy giải thích cách triển khai thuật toán sắp xếp bằng cách sử dụng mẫu Strategy.)</li>
+<li>디자인 패턴을 사용하는 목적은 무엇인가? → (Mục đích của việc sử dụng mẫu thiết kế là gì?)</li>
+<li>객체지향 프로그래밍의 4가지 주요 개념을 설명하시오. → (Hãy giải thích 4 khái niệm chính của lập trình hướng đối tượng.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</h3>
+<ul>
+<li>디자인 패턴은 소프트웨어 디자인 문제를 해결하기 위한 재사용 가능한 해결책입니다. 각 패턴은 특정 컨텍스트에서 발생하는 일반적인 문제를 해결하는 방법을 설명합니다. 패턴을 사용하면 코드의 재사용성, 유지보수성, 확장성을 향상시킬 수 있습니다.</li>
+</ul>
+<p>    → (Mẫu thiết kế là một giải pháp có thể tái sử dụng để giải quyết các vấn đề thiết kế phần mềm. Mỗi mẫu mô tả cách giải quyết một vấn đề phổ biến xảy ra trong một ngữ cảnh cụ thể. Sử dụng các mẫu có thể cải thiện khả năng tái sử dụng, bảo trì và mở rộng của code.)</p>
+<ul>
+<li>싱글톤 패턴은 클래스의 인스턴스가 하나만 존재하도록 보장하는 디자인 패턴입니다. 전역 변수를 사용하는 대신 싱글톤 패턴을 사용하면 인스턴스에 대한 전역 액세스 지점을 제공하면서 인스턴스 생성을 제어할 수 있습니다.</li>
+</ul>
+<p>    → (Mẫu Singleton là một mẫu thiết kế đảm bảo rằng chỉ có một instance của một class tồn tại. Thay vì sử dụng biến toàn cục, mẫu Singleton cho phép bạn kiểm soát việc tạo instance trong khi cung cấp một điểm truy cập toàn cục vào instance đó.)</p>
+<ul>
+<li>팩토리 패턴은 객체 생성 로직을 캡슐화하는 디자인 패턴입니다. 팩토리 패턴을 사용하면 클라이언트 코드가 객체 생성 방법에 대해 알 필요 없이 객체를 생성할 수 있습니다. 이는 코드의 결합도를 줄이고 유연성을 높이는 데 도움이 됩니다.</li>
+</ul>
+<p>    → (Mẫu Factory là một mẫu thiết kế đóng gói logic tạo đối tượng. Sử dụng mẫu Factory cho phép code client tạo đối tượng mà không cần biết cách đối tượng được tạo. Điều này giúp giảm độ liên kết của code và tăng tính linh hoạt.)</p>
+<ul>
+<li>옵저버 패턴은 객체 간의 일대다 의존성을 정의하는 디자인 패턴입니다. 한 객체의 상태가 변경되면 해당 객체에 의존하는 모든 객체에 알림이 전송되고 자동으로 업데이트됩니다.</li>
+</ul>
+<p>    → (Mẫu Observer là một mẫu thiết kế định nghĩa sự phụ thuộc một-nhiều giữa các đối tượng. Khi trạng thái của một đối tượng thay đổi, tất cả các đối tượng phụ thuộc vào đối tượng đó sẽ nhận được thông báo và tự động cập nhật.)</p>
+<ul>
+<li>스트래티지 패턴은 알고리즘을 캡슐화하여 교환 가능하게 만드는 디자인 패턴입니다. 스트래티지 패턴을 사용하면 런타임에 알고리즘을 선택할 수 있습니다. 이는 코드의 유연성을 높이고 유지보수를 용이하게 합니다.</li>
+</ul>
+<p>    → (Mẫu Strategy là một mẫu thiết kế đóng gói các thuật toán để làm cho chúng có thể hoán đổi cho nhau. Sử dụng mẫu Strategy cho phép bạn chọn thuật toán tại thời điểm chạy. Điều này làm tăng tính linh hoạt của code và giúp bảo trì dễ dàng hơn.)</p>
+<hr>
+<h1 id="-tuần-14-design-patterns-cơ-bản-c">🎓 Tuần 14: Design Patterns Cơ Bản (C++)</h1>
+<p>Chào mừng các bạn đến với tuần học thứ 14 của môn Lập Trình Hướng Đối Tượng (C++)! Trong tuần này, chúng ta sẽ khám phá một chủ đề vô cùng quan trọng và hữu ích cho sự nghiệp lập trình của bạn: <strong>Design Patterns</strong>.</p>
+<h2 id="-mục-tiêu">🎯 Mục tiêu</h2>
+<ul>
+<li>Hiểu rõ các nguyên tắc SOLID và tầm quan trọng của chúng.</li>
+<li>Nắm vững các design patterns cơ bản (Creational, Structural, Behavioral).</li>
+<li>Áp dụng design patterns vào giải quyết các vấn đề thực tế trong lập trình.</li>
+<li>Làm quen với quy trình phát triển phần mềm chuyên nghiệp.</li>
+<li>Nâng cao kỹ năng debug, test, và tối ưu hóa code.</li>
+</ul>
+<h2 id="1-lý-thuyết">1. LÝ THUYẾT</h2>
+<h3 id="11-solid-principles">1.1. SOLID Principles</h3>
+<p>SOLID là một tập hợp năm nguyên tắc thiết kế hướng đối tượng giúp tạo ra các hệ thống phần mềm dễ bảo trì, mở rộng và tái sử dụng.</p>
+<ul>
+<li><strong>S</strong>ingle Responsibility Principle (SRP): Một class chỉ nên có một lý do để thay đổi.</li>
+<li><strong>O</strong>pen/Closed Principle (OCP): Các thực thể phần mềm (classes, modules, functions,...) nên mở để mở rộng, nhưng đóng để sửa đổi.</li>
+<li><strong>L</strong>iskov Substitution Principle (LSP): Các lớp con phải có khả năng thay thế hoàn toàn các lớp cha mà không làm thay đổi tính đúng đắn của chương trình.</li>
+<li><strong>I</strong>nterface Segregation Principle (ISP): Không nên ép các class phải implement các interface mà chúng không sử dụng.</li>
+<li><strong>D</strong>ependency Inversion Principle (DIP): Các module cấp cao không nên phụ thuộc vào các module cấp thấp. Cả hai nên phụ thuộc vào abstraction. Abstraction không nên phụ thuộc vào details. Details nên phụ thuộc vào abstraction.</li>
+</ul>
+<h4 id="111-single-responsibility-principle-srp">1.1.1. Single Responsibility Principle (SRP)</h4>
+<p><strong>Lý thuyết:</strong> Một class chỉ nên có một và chỉ một trách nhiệm.</p>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;fstream&gt;
+#include &lt;string&gt;
+
+// Vi phạm SRP - Class này vừa quản lý User vừa lưu vào file
+class UserManagement {
+public:
+    UserManagement(const std::string&amp; username, const std::string&amp; email) : username_(username), email_(email) {}
+
+    void saveToFile(const std::string&amp; filename) {
+        std::ofstream file(filename);
+        if (file.is_open()) {
+            file &lt;&lt; &quot;Username: &quot; &lt;&lt; username_ &lt;&lt; std::endl;
+            file &lt;&lt; &quot;Email: &quot; &lt;&lt; email_ &lt;&lt; std::endl;
+            file.close();
+        } else {
+            std::cerr &lt;&lt; &quot;Unable to open file&quot; &lt;&lt; std::endl;
+        }
+    }
+
+private:
+    std::string username_;
+    std::string email_;
+};
+
+// Correct SRP - Class User chỉ quản lý thông tin user
+class User {
+public:
+    User(const std::string&amp; username, const std::string&amp; email) : username_(username), email_(email) {}
+
+    std::string getUsername() const { return username_; }
+    std::string getEmail() const { return email_; }
+
+private:
+    std::string username_;
+    std::string email_;
+};
+
+// Class UserPersistence chịu trách nhiệm lưu trữ User
+class UserPersistence {
+public:
+    void saveToFile(const User&amp; user, const std::string&amp; filename) {
+        std::ofstream file(filename);
+        if (file.is_open()) {
+            file &lt;&lt; &quot;Username: &quot; &lt;&lt; user.getUsername() &lt;&lt; std::endl;
+            file &lt;&lt; &quot;Email: &quot; &lt;&lt; user.getEmail() &lt;&lt; std::endl;
+            file.close();
+        } else {
+            std::cerr &lt;&lt; &quot;Unable to open file&quot; &lt;&lt; std::endl;
+        }
+    }
+};
+
+
+int main() {
+    // Vi phạm SRP
+    // UserManagement user(&quot;john_doe&quot;, &quot;john.doe@example.com&quot;);
+    // user.saveToFile(&quot;user_data.txt&quot;);
+
+    // Đúng SRP
+    User user(&quot;john_doe&quot;, &quot;john.doe@example.com&quot;);
+    UserPersistence persistence;
+    persistence.saveToFile(user, &quot;user_data.txt&quot;);
+
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong> Trong ví dụ vi phạm SRP, <code>UserManagement</code> vừa quản lý thông tin người dùng, vừa chịu trách nhiệm lưu trữ thông tin đó vào file. Khi có sự thay đổi về cách lưu trữ (ví dụ: chuyển sang database), bạn phải sửa đổi class <code>UserManagement</code>.</p>
+<p>Ví dụ đúng SRP chia trách nhiệm rõ ràng: <code>User</code> quản lý thông tin, <code>UserPersistence</code> lưu trữ.  Sự thay đổi về cách lưu trữ không ảnh hưởng đến class <code>User</code>.</p>
+<h4 id="112-openclosed-principle-ocp">1.1.2. Open/Closed Principle (OCP)</h4>
+<p><strong>Lý thuyết:</strong> Các thực thể phần mềm (classes, modules, functions,...) nên mở để mở rộng, nhưng đóng để sửa đổi.</p>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+// Vi phạm OCP - Khi có thêm shape mới, phải sửa code
+enum class ShapeType {
+    CIRCLE,
+    SQUARE
+};
+
+class Shape {
+public:
+    ShapeType type;
+    double radius;
+    double side;
+};
+
+class AreaCalculator {
+public:
+    double calculateArea(const std::vector&lt;Shape&gt;&amp; shapes) {
+        double area = 0;
+        for (const auto&amp; shape : shapes) {
+            if (shape.type == ShapeType::CIRCLE) {
+                area += 3.14159 * shape.radius * shape.radius;
+            } else if (shape.type == ShapeType::SQUARE) {
+                area += shape.side * shape.side;
+            }
+            // Nếu thêm hình mới, phải thêm if else
+        }
+        return area;
+    }
+};
+
+// Correct OCP - Sử dụng tính kế thừa để mở rộng
+class ShapeOCP {
+public:
+    virtual double calculateArea() const = 0;
+    virtual ~ShapeOCP() = default;
+};
+
+class Circle : public ShapeOCP {
+public:
+    Circle(double radius) : radius_(radius) {}
+    double calculateArea() const override { return 3.14159 * radius_ * radius_; }
+private:
+    double radius_;
+};
+
+class Square : public ShapeOCP {
+public:
+    Square(double side) : side_(side) {}
+    double calculateArea() const override { return side_ * side_; }
+private:
+    double side_;
+};
+
+class AreaCalculatorOCP {
+public:
+    double calculateArea(const std::vector&lt;ShapeOCP*&gt;&amp; shapes) {
+        double area = 0;
+        for (const auto* shape : shapes) {
+            area += shape-&gt;calculateArea();
+        }
+        return area;
+    }
+};
+
+
+int main() {
+    // Vi phạm OCP
+    // Shape circle;
+    // circle.type = ShapeType::CIRCLE;
+    // circle.radius = 5;
+    // Shape square;
+    // square.type = ShapeType::SQUARE;
+    // square.side = 4;
+    // std::vector&lt;Shape&gt; shapes = {circle, square};
+    // AreaCalculator calculator;
+    // std::cout &lt;&lt; &quot;Total area: &quot; &lt;&lt; calculator.calculateArea(shapes) &lt;&lt; std::endl;
+
+    // Đúng OCP
+    Circle circle(5);
+    Square square(4);
+    std::vector&lt;ShapeOCP*&gt; shapes = {&amp;circle, &amp;square};
+    AreaCalculatorOCP calculator;
+    std::cout &lt;&lt; &quot;Total area: &quot; &lt;&lt; calculator.calculateArea(shapes) &lt;&lt; std::endl;
+
+    // Thêm hình tam giác mà không cần sửa AreaCalculator
+    // Triangle triangle(3, 4);
+    // shapes.push_back(&amp;triangle);
+    // std::cout &lt;&lt; &quot;Total area: &quot; &lt;&lt; calculator.calculateArea(shapes) &lt;&lt; std::endl;
+
+
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong> Ví dụ vi phạm OCP, khi muốn thêm một loại hình mới (ví dụ: tam giác), bạn phải sửa đổi class <code>AreaCalculator</code> để thêm một nhánh <code>if else</code>.</p>
+<p>Ví dụ đúng OCP sử dụng tính kế thừa. Các class <code>Circle</code> và <code>Square</code> kế thừa từ class <code>ShapeOCP</code> abstract.  Khi muốn thêm hình mới, bạn chỉ cần tạo một class mới kế thừa từ <code>ShapeOCP</code> mà không cần sửa đổi <code>AreaCalculatorOCP</code>.</p>
+<h4 id="113-liskov-substitution-principle-lsp">1.1.3. Liskov Substitution Principle (LSP)</h4>
+<p><strong>Lý thuyết:</strong> Các lớp con phải có khả năng thay thế hoàn toàn các lớp cha mà không làm thay đổi tính đúng đắn của chương trình.</p>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+// Vi phạm LSP
+class Rectangle {
+public:
+    virtual void setWidth(double width) { width_ = width; }
+    virtual void setHeight(double height) { height_ = height; }
+    virtual double getWidth() const { return width_; }
+    virtual double getHeight() const { return height_; }
+    virtual double calculateArea() const { return width_ * height_; }
+
+protected:
+    double width_;
+    double height_;
+};
+
+class Square : public Rectangle {
+public:
+    void setWidth(double width) override {
+        width_ = width;
+        height_ = width;
+    }
+    void setHeight(double height) override {
+        width_ = height;
+        height_ = height;
+    }
+};
+
+void processRectangle(Rectangle&amp; rect) {
+    rect.setWidth(5);
+    rect.setHeight(4);
+    if (rect.calculateArea() != 20) {
+        std::cout &lt;&lt; &quot;Error: Area is not 20&quot; &lt;&lt; std::endl;
+    } else {
+        std::cout &lt;&lt; &quot;Area is 20&quot; &lt;&lt; std::endl;
+    }
+}
+
+int main() {
+    Rectangle rect;
+    processRectangle(rect); // Area is 20
+
+    Square square;
+    processRectangle(square); // Error: Area is not 20 - Vi phạm LSP
+
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong> Trong ví dụ trên, class <code>Square</code> kế thừa từ <code>Rectangle</code>. Tuy nhiên, <code>Square</code> có một ràng buộc riêng: chiều rộng và chiều cao phải bằng nhau.  Khi hàm <code>processRectangle</code> được gọi với một đối tượng <code>Square</code>, kết quả sẽ sai lệch so với mong đợi (diện tích không phải là 20), vi phạm LSP.</p>
+<p><strong>Cách khắc phục:</strong> Không nên cho <code>Square</code> kế thừa từ <code>Rectangle</code>. Thay vào đó, có thể tạo một interface chung cho cả hai.</p>
+<h4 id="114-interface-segregation-principle-isp">1.1.4. Interface Segregation Principle (ISP)</h4>
+<p><strong>Lý thuyết:</strong> Không nên ép các class phải implement các interface mà chúng không sử dụng.</p>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+// Vi phạm ISP
+class Machine {
+public:
+    virtual void print() = 0;
+    virtual void scan() = 0;
+    virtual void fax() = 0;
+};
+
+class OldFashionedPrinter : public Machine {
+public:
+    void print() override {
+        std::cout &lt;&lt; &quot;Printing...&quot; &lt;&lt; std::endl;
+    }
+    void scan() override {
+        throw std::runtime_error(&quot;Scan not supported&quot;);
+    }
+    void fax() override {
+        throw std::runtime_error(&quot;Fax not supported&quot;);
+    }
+};
+
+// Correct ISP
+class Printer {
+public:
+    virtual void print() = 0;
+};
+
+class Scanner {
+public:
+    virtual void scan() = 0;
+};
+
+class Fax {
+public:
+    virtual void fax() = 0;
+};
+
+class MultiFunctionPrinter : public Printer, public Scanner, public Fax {
+public:
+    void print() override {
+        std::cout &lt;&lt; &quot;Printing...&quot; &lt;&lt; std::endl;
+    }
+    void scan() override {
+        std::cout &lt;&lt; &quot;Scanning...&quot; &lt;&lt; std::endl;
+    }
+    void fax() override {
+        std::cout &lt;&lt; &quot;Faxing...&quot; &lt;&lt; std::endl;
+    }
+};
+
+class SimplePrinter : public Printer {
+public:
+    void print() override {
+        std::cout &lt;&lt; &quot;Printing...&quot; &lt;&lt; std::endl;
+    }
+};
+
+int main() {
+    // Vi phạm ISP
+    // OldFashionedPrinter printer;
+    // printer.print();
+    // printer.scan(); // throws exception
+
+    // Đúng ISP
+    SimplePrinter printer;
+    printer.print();
+
+    MultiFunctionPrinter mfp;
+    mfp.print();
+    mfp.scan();
+    mfp.fax();
+
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong> Trong ví dụ vi phạm ISP, class <code>OldFashionedPrinter</code> phải implement cả ba phương thức <code>print</code>, <code>scan</code>, và <code>fax</code>, mặc dù nó chỉ hỗ trợ chức năng in.  Điều này dẫn đến việc phải throw exception hoặc implement một cách rỗng (no-op) cho các phương thức không được hỗ trợ.</p>
+<p>Ví dụ đúng ISP chia <code>Machine</code> thành ba interface riêng biệt: <code>Printer</code>, <code>Scanner</code>, và <code>Fax</code>. Các class chỉ implement các interface mà chúng thực sự cần.</p>
+<h4 id="115-dependency-inversion-principle-dip">1.1.5. Dependency Inversion Principle (DIP)</h4>
+<p><strong>Lý thuyết:</strong> Các module cấp cao không nên phụ thuộc vào các module cấp thấp. Cả hai nên phụ thuộc vào abstraction. Abstraction không nên phụ thuộc vào details. Details nên phụ thuộc vào abstraction.</p>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+// Vi phạm DIP
+class LightBulb {
+public:
+    void turnOn() {
+        std::cout &lt;&lt; &quot;LightBulb: Turn On&quot; &lt;&lt; std::endl;
+        isOn = true;
+    }
+    void turnOff() {
+        std::cout &lt;&lt; &quot;LightBulb: Turn Off&quot; &lt;&lt; std::endl;
+        isOn = false;
+    }
+private:
+    bool isOn = false;
+};
+
+class Switch {
+public:
+    Switch(LightBulb&amp; bulb) : bulb_(bulb) {}
+    void operate() {
+        if (isOn) {
+            bulb_.turnOff();
+            isOn = false;
+        } else {
+            bulb_.turnOn();
+            isOn = true;
+        }
+    }
+private:
+    LightBulb&amp; bulb_;
+    bool isOn = false;
+};
+
+// Correct DIP
+class Switchable {
+public:
+    virtual void turnOn() = 0;
+    virtual void turnOff() = 0;
+    virtual ~Switchable() = default;
+};
+
+class LightBulbDIP : public Switchable {
+public:
+    void turnOn() override {
+        std::cout &lt;&lt; &quot;LightBulb: Turn On&quot; &lt;&lt; std::endl;
+        isOn = true;
+    }
+    void turnOff() override {
+        std::cout &lt;&lt; &quot;LightBulb: Turn Off&quot; &lt;&lt; std::endl;
+        isOn = false;
+    }
+private:
+    bool isOn = false;
+};
+
+class SwitchDIP {
+public:
+    SwitchDIP(Switchable&amp; device) : device_(device) {}
+    void operate() {
+        if (isOn) {
+            device_.turnOff();
+            isOn = false;
+        } else {
+            device_.turnOn();
+            isOn = true;
+        }
+    }
+private:
+    Switchable&amp; device_;
+    bool isOn = false;
+};
+
+
+int main() {
+    // Vi phạm DIP
+    // LightBulb bulb;
+    // Switch button(bulb);
+    // button.operate();
+    // button.operate();
+
+    // Đúng DIP
+    LightBulbDIP bulb;
+    SwitchDIP button(bulb);
+    button.operate();
+    button.operate();
+
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong> Trong ví dụ vi phạm DIP, class <code>Switch</code> phụ thuộc trực tiếp vào class <code>LightBulb</code>.  Nếu bạn muốn điều khiển một thiết bị khác (ví dụ: quạt), bạn phải sửa đổi class <code>Switch</code>.</p>
+<p>Ví dụ đúng DIP sử dụng abstraction <code>Switchable</code>.  Class <code>Switch</code> phụ thuộc vào <code>Switchable</code>, không phụ thuộc trực tiếp vào <code>LightBulb</code>.  Bạn có thể dễ dàng tạo một class <code>Fan</code> kế thừa từ <code>Switchable</code> và sử dụng nó với <code>Switch</code> mà không cần sửa đổi.</p>
+<h3 id="12-creational-patterns">1.2. Creational Patterns</h3>
+<p>Các design patterns nhóm Creational cung cấp các cách khác nhau để tạo ra các đối tượng, giúp tăng tính linh hoạt và khả năng tái sử dụng của code.</p>
+<ul>
+<li>Singleton</li>
+<li>Factory Method</li>
+<li>Abstract Factory</li>
+<li>Builder</li>
+<li>Prototype</li>
+</ul>
+<h4 id="121-singleton">1.2.1. Singleton</h4>
+<p><strong>Lý thuyết:</strong> Đảm bảo rằng một class chỉ có một instance duy nhất và cung cấp một điểm truy cập toàn cục đến instance đó.</p>
+<p><strong>Ví dụ (Thread-safe, Meyer's Singleton):</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;mutex&gt;
+
+class Singleton {
+private:
+    Singleton() {}
+    Singleton(const Singleton&amp;);
+    Singleton&amp; operator=(const Singleton&amp;);
+    ~Singleton() {}
+
+public:
+    static Singleton&amp; getInstance() {
+        static Singleton instance; // Meyer&#x27;s Singleton
+        return instance;
+    }
+
+    void doSomething() {
+        std::cout &lt;&lt; &quot;Singleton is doing something!&quot; &lt;&lt; std::endl;
+    }
+};
+
+int main() {
+    Singleton&amp; instance1 = Singleton::getInstance();
+    Singleton&amp; instance2 = Singleton::getInstance();
+
+    if (&amp;instance1 == &amp;instance2) {
+        std::cout &lt;&lt; &quot;Both instances are the same!&quot; &lt;&lt; std::endl;
+    }
+
+    instance1.doSomething();
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li>Constructor, copy constructor, và assignment operator được đặt là private để ngăn việc tạo instance từ bên ngoài class.</li>
+<li><code>getInstance()</code> là một static method trả về instance duy nhất của class.</li>
+<li><code>static Singleton instance;</code> sử dụng Meyer's Singleton, đảm bảo thread-safety và chỉ khởi tạo instance một lần duy nhất.</li>
+</ul>
+<p><strong>Ứng dụng thực tế:</strong> Logger, configuration manager, database connection pool.</p>
+<h4 id="122-factory-method">1.2.2. Factory Method</h4>
+<p><strong>Lý thuyết:</strong> Định nghĩa một interface để tạo đối tượng, nhưng để các lớp con quyết định lớp nào sẽ được khởi tạo. Factory Method cho phép một class trì hoãn việc khởi tạo instance cho các lớp con.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+// Product
+class Shape {
+public:
+    virtual void draw() = 0;
+    virtual ~Shape() = default;
+};
+
+class Circle : public Shape {
+public:
+    void draw() override {
+        std::cout &lt;&lt; &quot;Drawing a Circle&quot; &lt;&lt; std::endl;
+    }
+};
+
+class Square : public Shape {
+public:
+    void draw() override {
+        std::cout &lt;&lt; &quot;Drawing a Square&quot; &lt;&lt; std::endl;
+    }
+};
+
+// Creator
+class ShapeFactory {
+public:
+    virtual Shape* createShape(const std::string&amp; type) = 0;
+    virtual ~ShapeFactory() = default;
+};
+
+// Concrete Creator
+class ConcreteShapeFactory : public ShapeFactory {
+public:
+    Shape* createShape(const std::string&amp; type) override {
+        if (type == &quot;circle&quot;) {
+            return new Circle();
+        } else if (type == &quot;square&quot;) {
+            return new Square();
+        } else {
+            return nullptr;
+        }
+    }
+};
+
+int main() {
+    ShapeFactory* factory = new ConcreteShapeFactory();
+    Shape* circle = factory-&gt;createShape(&quot;circle&quot;);
+    Shape* square = factory-&gt;createShape(&quot;square&quot;);
+
+    if (circle) {
+        circle-&gt;draw();
+        delete circle;
+    }
+    if (square) {
+        square-&gt;draw();
+        delete square;
+    }
+
+    delete factory;
+
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><code>Shape</code> là interface cho các đối tượng (Product) sẽ được tạo.</li>
+<li><code>ShapeFactory</code> là interface cho các factory tạo ra các đối tượng <code>Shape</code>.</li>
+<li><code>ConcreteShapeFactory</code> là concrete factory, implement logic tạo ra các đối tượng <code>Shape</code> cụ thể.</li>
+</ul>
+<p><strong>Ứng dụng thực tế:</strong> Tạo các đối tượng UI (button, text field), tạo các đối tượng database (MySQL connection, PostgreSQL connection).</p>
+<h4 id="123-abstract-factory">1.2.3. Abstract Factory</h4>
+<p><strong>Lý thuyết:</strong> Cung cấp một interface để tạo ra các họ đối tượng liên quan hoặc phụ thuộc lẫn nhau mà không cần chỉ định các class cụ thể của chúng.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+// Abstract Products
+class Button {
+public:
+    virtual void paint() = 0;
+    virtual ~Button() = default;
+};
+
+class Checkbox {
+public:
+    virtual void paint() = 0;
+    virtual ~Checkbox() = default;
+};
+
+// Concrete Products
+class WindowsButton : public Button {
+public:
+    void paint() override {
+        std::cout &lt;&lt; &quot;Rendering Windows Button&quot; &lt;&lt; std::endl;
+    }
+};
+
+class WindowsCheckbox : public Checkbox {
+public:
+    void paint() override {
+        std::cout &lt;&lt; &quot;Rendering Windows Checkbox&quot; &lt;&lt; std::endl;
+    }
+};
+
+class MacButton : public Button {
+public:
+    void paint() override {
+        std::cout &lt;&lt; &quot;Rendering Mac Button&quot; &lt;&lt; std::endl;
+    }
+};
+
+class MacCheckbox : public Checkbox {
+public:
+    void paint() override {
+        std::cout &lt;&lt; &quot;Rendering Mac Checkbox&quot; &lt;&lt; std::endl;
+    }
+};
+
+// Abstract Factory
+class GUIFactory {
+public:
+    virtual Button* createButton() = 0;
+    virtual Checkbox* createCheckbox() = 0;
+    virtual ~GUIFactory() = default;
+};
+
+// Concrete Factories
+class WindowsFactory : public GUIFactory {
+public:
+    Button* createButton() override {
+        return new WindowsButton();
+    }
+    Checkbox* createCheckbox() override {
+        return new WindowsCheckbox();
+    }
+};
+
+class MacFactory : public GUIFactory {
+public:
+    Button* createButton() override {
+        return new MacButton();
+    }
+    Checkbox* createCheckbox() override {
+        return new MacCheckbox();
+    }
+};
+
+// Client
+class Application {
+public:
+    Application(GUIFactory* factory) : factory_(factory) {
+        button_ = factory_-&gt;createButton();
+        checkbox_ = factory_-&gt;createCheckbox();
+    }
+
+    void paint() {
+        button_-&gt;paint();
+        checkbox_-&gt;paint();
+    }
+
+private:
+    GUIFactory* factory_;
+    Button* button_;
+    Checkbox* checkbox_;
+};
+
+int main() {
+    GUIFactory* factory = new WindowsFactory(); // or new MacFactory();
+    Application* app = new Application(factory);
+    app-&gt;paint();
+
+    delete app;
+    delete factory;
+
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><code>Button</code> và <code>Checkbox</code> là các abstract products.</li>
+<li><code>WindowsButton</code>, <code>WindowsCheckbox</code>, <code>MacButton</code>, <code>MacCheckbox</code> là các concrete products.</li>
+<li><code>GUIFactory</code> là abstract factory, định nghĩa interface để tạo các products.</li>
+<li><code>WindowsFactory</code> và <code>MacFactory</code> là concrete factories, implement logic tạo ra các products cụ thể.</li>
+</ul>
+<p><strong>Ứng dụng thực tế:</strong> Tạo các đối tượng UI cho các nền tảng khác nhau (Windows, macOS, Linux), tạo các đối tượng database cho các hệ quản trị khác nhau (MySQL, PostgreSQL, SQL Server).</p>
+<h4 id="124-builder">1.2.4. Builder</h4>
+<p><strong>Lý thuyết:</strong> Tách biệt việc xây dựng (construction) một đối tượng phức tạp khỏi biểu diễn (representation) của nó, cho phép cùng một quy trình xây dựng có thể tạo ra các biểu diễn khác nhau.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+// Product
+class Computer {
+public:
+    void setCPU(const std::string&amp; cpu) { cpu_ = cpu; }
+    void setRAM(const std::string&amp; ram) { ram_ = ram; }
+    void setStorage(const std::string&amp; storage) { storage_ = storage; }
+    void setGraphicsCard(const std::string&amp; graphicsCard) { graphicsCard_ = graphicsCard; }
+
+    void display() const {
+        std::cout &lt;&lt; &quot;CPU: &quot; &lt;&lt; cpu_ &lt;&lt; std::endl;
+        std::cout &lt;&lt; &quot;RAM: &quot; &lt;&lt; ram_ &lt;&lt; std::endl;
+        std::cout &lt;&lt; &quot;Storage: &quot; &lt;&lt; storage_ &lt;&lt; std::endl;
+        std::cout &lt;&lt; &quot;Graphics Card: &quot; &lt;&lt; graphicsCard_ &lt;&lt; std::endl;
+    }
+
+private:
+    std::string cpu_;
+    std::string ram_;
+    std::string storage_;
+    std::string graphicsCard_;
+};
+
+// Builder
+class ComputerBuilder {
+public:
+    virtual void buildCPU() = 0;
+    virtual void buildRAM() = 0;
+    virtual void buildStorage() = 0;
+    virtual void buildGraphicsCard() = 0;
+    virtual Computer* getComputer() = 0;
+    virtual ~ComputerBuilder() = default;
+};
+
+// Concrete Builders
+class GamingComputerBuilder : public ComputerBuilder {
+public:
+    GamingComputerBuilder() : computer_(new Computer()) {}
+
+    void buildCPU() override {
+        computer_-&gt;setCPU(&quot;Intel Core i9&quot;);
+    }
+    void buildRAM() override {
+        computer_-&gt;setRAM(&quot;32GB&quot;);
+    }
+    void buildStorage() override {
+        computer_-&gt;setStorage(&quot;1TB SSD&quot;);
+    }
+    void buildGraphicsCard() override {
+        computer_-&gt;setGraphicsCard(&quot;NVIDIA GeForce RTX 3080&quot;);
+    }
+    Computer* getComputer() override {
+        return computer_;
+    }
+
+private:
+    Computer* computer_;
+};
+
+class OfficeComputerBuilder : public ComputerBuilder {
+public:
+    OfficeComputerBuilder() : computer_(new Computer()) {}
+
+    void buildCPU() override {
+        computer_-&gt;setCPU(&quot;Intel Core i5&quot;);
+    }
+    void buildRAM() override {
+        computer_-&gt;setRAM(&quot;8GB&quot;);
+    }
+    void buildStorage() override {
+        computer_-&gt;setStorage(&quot;256GB SSD&quot;);
+    }
+    void buildGraphicsCard() override {
+        computer_-&gt;setGraphicsCard(&quot;Integrated Graphics&quot;);
+    }
+    Computer* getComputer() override {
+        return computer_;
+    }
+
+private:
+    Computer* computer_;
+};
+
+// Director
+class ComputerAssembler {
+public:
+    ComputerAssembler(ComputerBuilder* builder) : builder_(builder) {}
+
+    void assembleComputer() {
+        builder_-&gt;buildCPU();
+        builder_-&gt;buildRAM();
+        builder_-&gt;buildStorage();
+        builder_-&gt;buildGraphicsCard();
+    }
+
+    Computer* getComputer() {
+        return builder_-&gt;getComputer();
+    }
+
+private:
+    ComputerBuilder* builder_;
+};
+
+int main() {
+    GamingComputerBuilder* gamingBuilder = new GamingComputerBuilder();
+    ComputerAssembler gamingAssembler(gamingBuilder);
+    gamingAssembler.assembleComputer();
+    Computer* gamingComputer = gamingAssembler.getComputer();
+    gamingComputer-&gt;display();
+
+    delete gamingComputer;
+    delete gamingBuilder;
+
+    OfficeComputerBuilder* officeBuilder = new OfficeComputerBuilder();
+    ComputerAssembler officeAssembler(officeBuilder);
+    officeAssembler.assembleComputer();
+    Computer* officeComputer = officeAssembler.getComputer();
+    officeComputer-&gt;display();
+
+    delete officeComputer;
+    delete officeBuilder;
+
+
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><code>Computer</code> là product, đối tượng phức tạp cần được xây dựng.</li>
+<li><code>ComputerBuilder</code> là abstract builder, định nghĩa các bước để xây dựng <code>Computer</code>.</li>
+<li><code>GamingComputerBuilder</code> và <code>OfficeComputerBuilder</code> là concrete builders, implement các bước xây dựng cụ thể cho từng loại computer.</li>
+<li><code>ComputerAssembler</code> (Director) điều khiển quá trình xây dựng bằng cách gọi các phương thức của builder theo một thứ tự nhất định.</li>
+</ul>
+<p><strong>Ứng dụng thực tế:</strong> Xây dựng các đối tượng phức tạp như HTML documents, SQL queries, hoặc các đối tượng có nhiều cấu hình khác nhau.</p>
+<h4 id="125-prototype">1.2.5. Prototype</h4>
+<p><strong>Lý thuyết:</strong> Chỉ định các loại đối tượng để tạo bằng cách sử dụng một instance prototype, và tạo ra các đối tượng mới bằng cách sao chép prototype này.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+// Prototype
+class Shape {
+public:
+    virtual Shape* clone() = 0;
+    virtual void draw() = 0;
+    virtual ~Shape() = default;
+};
+
+// Concrete Prototypes
+class Circle : public Shape {
+public:
+    Circle(double radius) : radius_(radius) {}
+
+    Circle* clone() override {
+        return new Circle(*this);
+    }
+
+    void draw() override {
+        std::cout &lt;&lt; &quot;Drawing a Circle with radius &quot; &lt;&lt; radius_ &lt;&lt; std::endl;
+    }
+
+private:
+    double radius_;
+};
+
+class Square : public Shape {
+public:
+    Square(double side) : side_(side) {}
+
+    Square* clone() override {
+        return new Square(*this);
+    }
+
+    void draw() override {
+        std::cout &lt;&lt; &quot;Drawing a Square with side &quot; &lt;&lt; side_ &lt;&lt; std::endl;
+    }
+
+private:
+    double side_;
+};
+
+int main() {
+    Circle* circlePrototype = new Circle(5);
+    Square* squarePrototype = new Square(4);
+
+    Shape* circle1 = circlePrototype-&gt;clone();
+    Shape* circle2 = circlePrototype-&gt;clone();
+    Shape* square1 = squarePrototype-&gt;clone();
+
+    circle1-&gt;draw();
+    circle2-&gt;draw();
+    square1-&gt;draw();
+
+    delete circle1;
+    delete circle2;
+    delete square1;
+    delete circlePrototype;
+    delete squarePrototype;
+
+
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><code>Shape</code> là abstract prototype, định nghĩa phương thức <code>clone()</code>.</li>
+<li><code>Circle</code> và <code>Square</code> là concrete prototypes, implement phương thức <code>clone()</code> bằng cách tạo một bản sao của chính nó.</li>
+</ul>
+<p><strong>Ứng dụng thực tế:</strong> Tạo các đối tượng phức tạp một cách nhanh chóng, đặc biệt khi việc khởi tạo đối tượng tốn nhiều tài nguyên.  Ví dụ: tạo các đối tượng game (enemies, projectiles), tạo các bản sao của documents.</p>
+<h3 id="13-structural-patterns">1.3. Structural Patterns</h3>
+<p>Các design patterns thuộc nhóm Structural tập trung vào cách các class và object được cấu trúc để tạo thành các cấu trúc lớn hơn.</p>
+<ul>
+<li>Adapter</li>
+<li>Decorator</li>
+<li>Facade</li>
+<li>Proxy</li>
+<li>Composite</li>
+</ul>
+<h4 id="131-adapter">1.3.1. Adapter</h4>
+<p><strong>Lý thuyết:</strong> Cho phép các classes với các interface không tương thích làm việc cùng nhau. Adapter chuyển đổi interface của một class thành một interface khác mà client mong đợi.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+// Target Interface
+class Target {
+public:
+    virtual std::string request() {
+        return &quot;Target: The default target&#x27;s behavior.&quot;;
+    }
+    virtual ~Target() = default;
+};
+
+// Adaptee
+class Adaptee {
+public:
+    std::string specificRequest() {
+        return &quot;.eetpadA eht fo roivaheb laicepseht&quot;;
+    }
+};
+
+// Adapter
+class Adapter : public Target {
+private:
+    Adaptee* adaptee_;
+
+public:
+    Adapter(Adaptee* adaptee) : adaptee_(adaptee) {}
+
+    std::string request() override {
+        std::string result = adaptee_-&gt;specificRequest();
+        std::reverse(result.begin(), result.end());
+        return &quot;Adapter: (TRANSLATED) &quot; + result;
+    }
+};
+
+// Client
+void clientCode(Target* target) {
+    std::cout &lt;&lt; target-&gt;request() &lt;&lt; std::endl;
+}
+
+int main() {
+    Adaptee* adaptee = new Adaptee();
+    Target* adapter = new Adapter(adaptee);
+    clientCode(adapter);
+
+    delete adapter;
+    delete adaptee;
+
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><code>Target</code> là interface mà client mong đợi.</li>
+<li><code>Adaptee</code> là class có interface không tương thích.</li>
+<li><code>Adapter</code> chuyển đổi interface của <code>Adaptee</code> thành interface của <code>Target</code>.</li>
+</ul>
+<p><strong>Ứng dụng thực tế:</strong> Kết nối các thư viện bên ngoài với code của bạn, tích hợp các hệ thống cũ với hệ thống mới.</p>
+<h4 id="132-decorator">1.3.2. Decorator</h4>
+<p><strong>Lý thuyết:</strong> Cho phép bạn thêm các trách nhiệm mới vào một đối tượng một cách động mà không sửa đổi cấu trúc của nó. Decorator cung cấp một sự thay thế linh hoạt cho subclassing để mở rộng chức năng.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+// Component
+class Component {
+public:
+    virtual std::string operation() const {
+        return &quot;Component&quot;;
+    }
+    virtual ~Component() = default;
+};
+
+// Concrete Component
+class ConcreteComponent : public Component {
+public:
+    std::string operation() const override {
+        return &quot;ConcreteComponent&quot;;
+    }
+};
+
+// Decorator
+class Decorator : public Component {
+protected:
+    Component* component_;
+
+public:
+    Decorator(Component* component) : component_(component) {}
+
+    std::string operation() const override {
+        return &quot;Decorator(&quot; + component_-&gt;operation() + &quot;)&quot;;
+    }
+    virtual ~Decorator() = default;
+};
+
+// Concrete Decorators
+class ConcreteDecoratorA : public Decorator {
+public:
+    ConcreteDecoratorA(Component* component) : Decorator(component) {}
+
+    std::string operation() const override {
+        return &quot;ConcreteDecoratorA(&quot; + Decorator::operation() + &quot;)&quot;;
+    }
+};
+
+class ConcreteDecoratorB : public Decorator {
+public:
+    ConcreteDecoratorB(Component* component) : Decorator(component) {}
+
+    std::string operation() const override {
+        return &quot;ConcreteDecoratorB(&quot; + Decorator::operation() + &quot;)&quot;;
+    }
+};
+
+// Client
+void clientCode(Component* component) {
+    std::cout &lt;&lt; &quot;RESULT: &quot; &lt;&lt; component-&gt;operation() &lt;&lt; std::endl;
+}
+
+int main() {
+    Component* simple = new ConcreteComponent();
+    std::cout &lt;&lt; &quot;Client: I&#x27;ve got a simple component:&quot; &lt;&lt; std::endl;
+    clientCode(simple);
+    std::cout &lt;&lt; std::endl;
+
+    Component* decorator1 = new ConcreteDecoratorA(simple);
+    Component* decorator2 = new ConcreteDecoratorB(decorator1);
+    std::cout &lt;&lt; &quot;Client: Now I&#x27;ve got a decorated component:&quot; &lt;&lt; std::endl;
+    clientCode(decorator2);
+
+    delete simple;
+    delete decorator1;
+    delete decorator2;
+
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><code>Component</code> là interface cho các đối tượng có thể được decorated.</li>
+<li><code>ConcreteComponent</code> là một concrete component.</li>
+<li><code>Decorator</code> là abstract decorator, giữ một tham chiếu đến component và thêm chức năng.</li>
+<li><code>ConcreteDecoratorA</code> và <code>ConcreteDecoratorB</code> là concrete decorators, implement các chức năng cụ thể.</li>
+</ul>
+<p><strong>Ứng dụng thực tế:</strong> Thêm chức năng logging, caching, hoặc encryption vào các đối tượng mà không sửa đổi chúng.  Ví dụ: Decorator cho I/O streams (thêm buffering, compression).</p>
+<h4 id="133-facade">1.3.3. Facade</h4>
+<p><strong>Lý thuyết:</strong> Cung cấp một interface thống nhất cho một tập hợp các interfaces trong một hệ thống con. Facade định nghĩa một interface cấp cao hơn giúp hệ thống con dễ sử dụng hơn.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+// Subsystem Classes
+class CPU {
+public:
+    void freeze() {
+        std::cout &lt;&lt; &quot;CPU: Freezing&quot; &lt;&lt; std::endl;
+    }
+    void jump(long position) {
+        std::cout &lt;&lt; &quot;CPU: Jumping to &quot; &lt;&lt; position &lt;&lt; std::endl;
+    }
+    void execute() {
+        std::
+cpp
+cout &lt;&lt; &quot;CPU: Executing&quot; &lt;&lt; std::endl;
+    }
+};
+
+class Memory {
+public:
+    void load(long position, void* data) {
+        std::cout &lt;&lt; &quot;Memory: Loading data from &quot; &lt;&lt; position &lt;&lt; std::endl;
+    }
+};
+
+class HardDrive {
+public:
+    void read(long lba, int size, void* data) {
+        std::cout &lt;&lt; &quot;Hard Drive: Reading &quot; &lt;&lt; size &lt;&lt; &quot; bytes from LBA &quot; &lt;&lt; lba &lt;&lt; std::endl;
+    }
+};
+
+// Facade Class
+class Computer {
+private:
+    CPU cpu;
+    Memory memory;
+    HardDrive hardDrive;
+
+public:
+    void startComputer() {
+        cpu.freeze();
+        memory.load(0x1000, (void*)&quot;Boot Sector&quot;);
+        hardDrive.read(0, 1024, (void*)&quot;Boot Sector Data&quot;);
+        cpu.jump(0x1000);
+        cpu.execute();
+    }
+};
+
+// Client
+int main() {
+    Computer computer;
+    computer.startComputer();
+
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><code>CPU</code>, <code>Memory</code>, và <code>HardDrive</code> là các subsystem classes.</li>
+<li><code>Computer</code> là Facade, cung cấp một interface đơn giản để khởi động máy tính.  Client không cần phải biết về các chi tiết phức tạp của quá trình khởi động.</li>
+</ul>
+<p><strong>Ứng dụng thực tế:</strong>  Che giấu sự phức tạp của một hệ thống, cung cấp một điểm truy cập duy nhất vào hệ thống. Ví dụ: Một Facade cho một thư viện đồ họa 3D.</p>
+<h4 id="134-proxy">1.3.4. Proxy</h4>
+<p><strong>Lý thuyết:</strong> Cung cấp một đối tượng đại diện cho một đối tượng khác để kiểm soát truy cập vào đối tượng đó. Proxy có thể thực hiện các tác vụ như logging, caching, hoặc kiểm soát truy cập trước khi chuyển yêu cầu đến đối tượng thực.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+// Subject Interface
+class Subject {
+public:
+    virtual void request() = 0;
+    virtual ~Subject() = default;
+};
+
+// Real Subject
+class RealSubject : public Subject {
+public:
+    void request() override {
+        std::cout &lt;&lt; &quot;RealSubject: Handling request.&quot; &lt;&lt; std::endl;
+    }
+};
+
+// Proxy
+class Proxy : public Subject {
+private:
+    RealSubject* realSubject_;
+
+public:
+    Proxy(RealSubject* realSubject) : realSubject_(realSubject) {}
+
+    void request() override {
+        // Kiểm soát truy cập trước khi gọi realSubject
+        if (checkAccess()) {
+            realSubject_-&gt;request();
+            logAccess();
+        } else {
+            std::cout &lt;&lt; &quot;Proxy: Access denied.&quot; &lt;&lt; std::endl;
+        }
+    }
+
+private:
+    bool checkAccess() const {
+        // Kiểm tra quyền truy cập (ví dụ: kiểm tra user credentials)
+        std::cout &lt;&lt; &quot;Proxy: Checking access prior to firing a real request.&quot; &lt;&lt; std::endl;
+        return true;
+    }
+
+    void logAccess() const {
+        std::cout &lt;&lt; &quot;Proxy: Logging the time of request.&quot; &lt;&lt; std::endl;
+    }
+};
+
+// Client
+void clientCode(Subject* subject) {
+    subject-&gt;request();
+}
+
+int main() {
+    RealSubject* realSubject = new RealSubject();
+    Proxy* proxy = new Proxy(realSubject);
+    clientCode(proxy);
+
+    delete realSubject;
+    delete proxy;
+
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><code>Subject</code> là interface mà client sử dụng.</li>
+<li><code>RealSubject</code> là đối tượng thực mà client muốn truy cập.</li>
+<li><code>Proxy</code> kiểm soát truy cập vào <code>RealSubject</code>, có thể thêm các chức năng bổ sung như kiểm tra quyền truy cập hoặc logging.</li>
+</ul>
+<p><strong>Ứng dụng thực tế:</strong> Kiểm soát truy cập vào tài nguyên, lazy initialization, remote proxies (đại diện cho một đối tượng ở một máy khác).</p>
+<h3 id="14-kết-luận">1.4. Kết luận</h3>
+<p>Trong bài học này, chúng ta đã tìm hiểu về một số Design Patterns cơ bản trong C++ thuộc nhóm Structural Patterns: Adapter, Decorator, Facade, và Proxy.  Việc nắm vững các Design Patterns này giúp bạn viết code dễ bảo trì, tái sử dụng, và mở rộng hơn. Hãy luyện tập áp dụng chúng vào các dự án thực tế để hiểu rõ hơn về cách chúng hoạt động và khi nào nên sử dụng chúng. Chúc bạn thành công!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week13_Smart_Pointers_và_Modern_C++.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 13: Smart Pointers và Modern C++</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

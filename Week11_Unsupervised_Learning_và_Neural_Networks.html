@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 11: Unsupervised Learning và Neural Networks - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week11_Unsupervised_Learning_và_Neural_Networks.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item active" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="02_AI_BASICS_ROADMAP.html">🤖 AI Basics</a> / 
+                    Week 11: Unsupervised Learning và Neural Networks
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ai-basics-and-applications-tuần-11"><strong>📚 AI Basics and Applications - Tuần 11</strong></a></li>
+  <li><a href="#unsupervised-learning-và-neural-networks">Unsupervised Learning và Neural Networks</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</a></li>
+<li><a href="#-tuần-11-unsupervised-learning-và-neural-networks-cơ-bản"><strong>🤖 Tuần 11: Unsupervised Learning và Neural Networks cơ bản</strong></a></li>
+  <li><a href="#1-unsupervised-learning-">1. Unsupervised Learning 🧩</a></li>
+    <li><a href="#11-k-means-clustering-">1.1. K-Means Clustering 🧮</a></li>
+<li><a href="#tạo-dữ-liệu-giả"><strong>Tạo dữ liệu giả</strong></a></li>
+<li><a href="#tìm-k-tối-ưu-bằng-elbow-method"><strong>Tìm K tối ưu bằng Elbow Method</strong></a></li>
+<li><a href="#đánh-giá-bằng-silhouette-score"><strong>Đánh giá bằng Silhouette Score</strong></a></li>
+<li><a href="#áp-dụng-k-means-với-k-3"><strong>Áp dụng K-Means với K = 3</strong></a></li>
+<li><a href="#visualize-kết-quả"><strong>Visualize kết quả</strong></a></li>
+    <li><a href="#12-hierarchical-clustering-">1.2. Hierarchical Clustering 🌲</a></li>
+<li><a href="#tạo-dữ-liệu-giả"><strong>Tạo dữ liệu giả</strong></a></li>
+<li><a href="#agglomerative-clustering"><strong>Agglomerative Clustering</strong></a></li>
+<li><a href="#visualize-kết-quả"><strong>Visualize kết quả</strong></a></li>
+<li><a href="#tạo-dendrogram"><strong>Tạo Dendrogram</strong></a></li>
+<li><a href="#setting-distance_threshold0-ensures-we-compute-the-full-tree"><strong>Setting distance_threshold=0 ensures we compute the full tree.</strong></a></li>
+<li><a href="#plot-the-top-three-levels-of-the-dendrogram"><strong>plot the top three levels of the dendrogram</strong></a></li>
+    <li><a href="#13-dbscan-">1.3. DBSCAN 🌠</a></li>
+<li><a href="#tạo-dữ-liệu-giả-moon-shapes"><strong>Tạo dữ liệu giả (moon shapes)</strong></a></li>
+<li><a href="#dbscan"><strong>DBSCAN</strong></a></li>
+<li><a href="#visualize-kết-quả"><strong>Visualize kết quả</strong></a></li>
+    <li><a href="#14-principal-component-analysis-pca-">1.4. Principal Component Analysis (PCA) 📉</a></li>
+<li><a href="#load-iris-dataset"><strong>Load Iris dataset</strong></a></li>
+<li><a href="#chuẩn-hóa-dữ-liệu"><strong>Chuẩn hóa dữ liệu</strong></a></li>
+<li><a href="#pca"><strong>PCA</strong></a></li>
+<li><a href="#explained-variance-ratio"><strong>Explained variance ratio</strong></a></li>
+<li><a href="#visualize-kết-quả"><strong>Visualize kết quả</strong></a></li>
+  <li><a href="#2-neural-networks-">2. Neural Networks 🧠</a></li>
+    <li><a href="#21-perceptron">2.1. Perceptron</a></li>
+<li><a href="#and-gate"><strong>AND gate</strong></a></li>
+<li><a href="#visualize-the-decision-boundary-for-2d-data"><strong>Visualize the decision boundary (for 2D data)</strong></a></li>
+<li><a href="#xor-gate-perceptron-cant-solve-this"><strong>XOR gate - Perceptron can't solve this</strong></a></li>
+    <li><a href="#22-multilayer-perceptron-mlp">2.2. Multilayer Perceptron (MLP)</a></li>
+<li><a href="#xor-data"><strong>XOR data</strong></a></li>
+<li><a href="#create-a-neural-network-with-2-inputs-2-hidden-neurons-and-1-output-neuron"><strong>Create a neural network with 2 inputs, 2 hidden neurons, and 1 output neuron</strong></a></li>
+<li><a href="#predictions"><strong>Predictions</strong></a></li>
+<li><a href="#xor-data"><strong>XOR data</strong></a></li>
+<li><a href="#create-mlpclassifier"><strong>Create MLPClassifier</strong></a></li>
+<li><a href="#train-the-model"><strong>Train the model</strong></a></li>
+<li><a href="#predictions"><strong>Predictions</strong></a></li>
+  <li><a href="#3-bài-tập-tổng-hợp-và-mini-project">3. Bài tập tổng hợp và Mini Project</a></li>
+  <li><a href="#4-các-chủ-đề-nâng-cao">4. Các chủ đề nâng cao</a></li>
+  <li><a href="#5-kết-luận">5. Kết luận</a></li>
+</ul>
+</div>
+
+            <h1 id="-ai-basics-and-applications-tuần-11">📚 AI Basics and Applications - Tuần 11</h1>
+<h2 id="unsupervised-learning-và-neural-networks">Unsupervised Learning và Neural Networks</h2>
+<blockquote><strong>Môn:</strong> AI Basics and Applications<br><strong>Giáo trình:</strong> Lecture materials provided<br><strong>Tuần:</strong> 11<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>비지도 학습</td><td>Unsupervised Learning</td><td>Học không giám sát</td><td>비지도 학습 (bi-ji-do hak-seup)</td></tr>
+<tr><td>군집화</td><td>Clustering</td><td>Phân cụm</td><td>군집화 (gun-jip-hwa)</td></tr>
+<tr><td>K-평균 군집화</td><td>K-Means Clustering</td><td>Phân cụm K-Means</td><td>케이-평균 군집화 (ke-i-pyeong-gyun gun-jip-hwa)</td></tr>
+<tr><td>계층적 군집화</td><td>Hierarchical Clustering</td><td>Phân cụm phân cấp</td><td>계층적 군집화 (gye-cheung-jeok gun-jip-hwa)</td></tr>
+<tr><td>주성분 분석 (PCA)</td><td>Principal Component Analysis (PCA)</td><td>Phân tích thành phần chính (PCA)</td><td>주성분 분석 (ju-seong-bun bun-seok)</td></tr>
+<tr><td>신경망</td><td>Neural Network</td><td>Mạng nơ-ron</td><td>신경망 (sin-gyeong-mang)</td></tr>
+<tr><td>퍼셉트론</td><td>Perceptron</td><td>Perceptron</td><td>퍼셉트론 (peo-sep-teu-ron)</td></tr>
+<tr><td>다층 퍼셉트론 (MLP)</td><td>Multilayer Perceptron (MLP)</td><td>Perceptron đa lớp (MLP)</td><td>다층 퍼셉트론 (da-cheung peo-sep-teu-ron)</td></tr>
+<tr><td>알고리즘</td><td>Algorithm</td><td>Thuật toán</td><td>알고리즘 (al-go-ri-jeum)</td></tr>
+<tr><td>데이터</td><td>Data</td><td>Dữ liệu</td><td>데이터 (de-i-teo)</td></tr>
+<tr><td>특징</td><td>Feature</td><td>Đặc trưng</td><td>특징 (teuk-jing)</td></tr>
+<tr><td>차원</td><td>Dimension</td><td>Chiều</td><td>차원 (cha-won)</td></tr>
+<tr><td>거리</td><td>Distance</td><td>Khoảng cách</td><td>거리 (geo-ri)</td></tr>
+<tr><td>중심</td><td>Center</td><td>Tâm</td><td>중심 (jung-sim)</td></tr>
+<tr><td>반복</td><td>Iteration</td><td>Vòng lặp</td><td>반복 (ban-bok)</td></tr>
+<tr><td>수렴</td><td>Convergence</td><td>Sự hội tụ</td><td>수렴 (su-ryeom)</td></tr>
+<tr><td>분산</td><td>Variance</td><td>Phương sai</td><td>분산 (bun-san)</td></tr>
+<tr><td>손실 함수</td><td>Loss Function</td><td>Hàm mất mát</td><td>손실 함수 (son-sil ham-su)</td></tr>
+<tr><td>가중치</td><td>Weight</td><td>Trọng số</td><td>가중치 (ga-jung-chi)</td></tr>
+<tr><td>활성화 함수</td><td>Activation Function</td><td>Hàm kích hoạt</td><td>활성화 함수 (hwal-seong-hwa ham-su)</td></tr>
+<tr><td>학습률</td><td>Learning Rate</td><td>Tốc độ học</td><td>학습률 (hak-seup-nyul)</td></tr>
+<tr><td>최적화</td><td>Optimization</td><td>Tối ưu hóa</td><td>최적화 (choe-jeok-hwa)</td></tr>
+<tr><td>평가</td><td>Evaluation</td><td>Đánh giá</td><td>평가 (pyeong-ga)</td></tr>
+<tr><td>성능</td><td>Performance</td><td>Hiệu suất</td><td>성능 (seong-neung)</td></tr>
+<tr><td>결과</td><td>Result</td><td>Kết quả</td><td>결과 (gyeol-gwa)</td></tr>
+<tr><td>분석</td><td>Analysis</td><td>Phân tích</td><td>분석 (bun-seok)</td></tr>
+<tr><td>설명</td><td>Explanation</td><td>Giải thích</td><td>설명 (seol-myeong)</td></tr>
+<tr><td>예시</td><td>Example</td><td>Ví dụ</td><td>예시 (ye-si)</td></tr>
+<tr><td>적용</td><td>Application</td><td>Ứng dụng</td><td>적용 (jeok-yong)</td></tr>
+<tr><td>과정</td><td>Process</td><td>Quá trình</td><td>과정 (gwa-jeong)</td></tr>
+<tr><td>이해</td><td>Understanding</td><td>Hiểu</td><td>이해 (i-hae)</td></tr>
+<tr><td>중요</td><td>Important</td><td>Quan trọng</td><td>중요 (jung-yo)</td></tr>
+<tr><td>고려</td><td>Consideration</td><td>Cân nhắc</td><td>고려 (go-ryeo)</td></tr>
+<tr><td>선택</td><td>Selection</td><td>Lựa chọn</td><td>선택 (seon-taek)</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</h3>
+<ul>
+<li>이 알고리즘은 비지도 학습의 한 종류입니다. → (Thuật toán này là một loại của học không giám sát.)</li>
+<li>K-평균 군집화는 데이터를 K개의 클러스터로 나눕니다. → (Phân cụm K-Means chia dữ liệu thành K cụm.)</li>
+<li>PCA는 데이터의 차원을 축소하는 데 사용됩니다. → (PCA được sử dụng để giảm số chiều của dữ liệu.)</li>
+<li>신경망은 인간의 뇌를 모방한 모델입니다. → (Mạng nơ-ron là một mô hình mô phỏng não người.)</li>
+<li>퍼셉트론은 가장 기본적인 신경망 모델입니다. → (Perceptron là mô hình mạng nơ-ron cơ bản nhất.)</li>
+<li>MLP는 여러 층의 퍼셉트론으로 구성됩니다. → (MLP được cấu tạo từ nhiều lớp perceptron.)</li>
+<li>이 코드를 실행하면 어떤 결과가 나올까요? → (Khi chạy đoạn code này thì kết quả sẽ như thế nào?)</li>
+<li>궁금한 점이 있으면 언제든지 질문하세요. → (Nếu có điểm nào thắc mắc thì hãy hỏi bất cứ lúc nào.)</li>
+<li>다음 슬라이드를 보겠습니다. → (Chúng ta hãy xem slide tiếp theo.)</li>
+<li>이 개념을 이해하는 것이 중요합니다. → (Việc hiểu khái niệm này là rất quan trọng.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</h3>
+<ul>
+<li>K-평균 군집화 알고리즘의 작동 방식을 설명하시오. → (Hãy giải thích cách thức hoạt động của thuật toán phân cụm K-Means.)</li>
+<li>다음 중 비지도 학습 알고리즘이 아닌 것은 무엇입니까? (객관식) → (Trong những thuật toán sau, thuật toán nào không phải là thuật toán học không giám sát? (Trắc nghiệm))</li>
+<li>PCA의 목적과 장점을 설명하시오. → (Hãy giải thích mục đích và ưu điểm của PCA.)</li>
+<li>신경망에서 활성화 함수의 역할은 무엇입니까? → (Vai trò của hàm kích hoạt trong mạng nơ-ron là gì?)</li>
+<li>퍼셉트론의 학습 과정을 설명하시오. → (Hãy giải thích quá trình học của perceptron.)</li>
+<li>MLP의 구조와 작동 원리를 설명하시오. → (Hãy giải thích cấu trúc và nguyên lý hoạt động của MLP.)</li>
+<li>다음 데이터셋에 K-평균 군집화를 적용했을 때, K=3일 경우 클러스터 중심은 어디에 위치할까요? → (Khi áp dụng phân cụm K-Means vào dataset sau, nếu K=3 thì tâm của các cụm sẽ nằm ở đâu?)</li>
+<li>다음 코드를 보고, 주석을 채우시오. (빈칸 채우기) → (Hãy xem đoạn code sau và điền vào chỗ trống. (Điền vào chỗ trống))</li>
+<li>비지도 학습과 지도 학습의 차이점을 설명하시오. → (Hãy giải thích sự khác biệt giữa học không giám sát và học có giám sát.)</li>
+<li>계층적 군집화의 종류 (병합 군집화, 분할 군집화)에 대해 설명하시오. → (Hãy giải thích về các loại phân cụm phân cấp (phân cụm hợp nhất, phân cụm phân chia).)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</h3>
+<ul>
+<li><strong>비지도 학습은 레이블이 없는 데이터를 사용하여 모델을 학습시키는 방법입니다. 군집화는 비지도 학습의 대표적인 예시입니다.</strong> (Học không giám sát là phương pháp huấn luyện mô hình bằng cách sử dụng dữ liệu không có nhãn. Phân cụm là một ví dụ điển hình của học không giám sát.)</li>
+<li><strong>K-평균 군집화는 각 데이터를 가장 가까운 클러스터 중심으로 할당하는 과정을 반복합니다. 중심은 클러스터에 속한 데이터들의 평균으로 갱신됩니다.</strong> (Phân cụm K-Means lặp lại quá trình gán mỗi dữ liệu vào tâm cụm gần nhất. Tâm được cập nhật bằng giá trị trung bình của các dữ liệu thuộc cụm.)</li>
+<li><strong>PCA는 데이터의 분산을 최대화하는 주성분을 찾아서 차원을 축소합니다. 이를 통해 데이터의 시각화 및 분석이 용이해집니다.</strong> (PCA giảm số chiều bằng cách tìm các thành phần chính tối đa hóa phương sai của dữ liệu. Điều này giúp cho việc trực quan hóa và phân tích dữ liệu trở nên dễ dàng hơn.)</li>
+<li><strong>신경망은 입력층, 은닉층, 출력층으로 구성됩니다. 각 층은 노드(뉴런)로 이루어져 있으며, 노드 간에는 가중치가 연결되어 있습니다.</strong> (Mạng nơ-ron bao gồm lớp đầu vào, lớp ẩn và lớp đầu ra. Mỗi lớp bao gồm các nút (nơ-ron), và giữa các nút có các trọng số kết nối.)</li>
+<li><strong>퍼셉트론은 입력값에 가중치를 곱하고 활성화 함수를 적용하여 출력을 생성합니다. 학습을 통해 가중치를 조정하여 원하는 출력을 얻을 수 있습니다.</strong> (Perceptron tạo ra đầu ra bằng cách nhân giá trị đầu vào với trọng số và áp dụng hàm kích hoạt. Có thể thu được đầu ra mong muốn bằng cách điều chỉnh trọng số thông qua quá trình học.)</li>
+</ul>
+<hr>
+<h1 id="-tuần-11-unsupervised-learning-và-neural-networks-cơ-bản">🤖 Tuần 11: Unsupervised Learning và Neural Networks cơ bản</h1>
+<p>Chào mừng các bạn đến với tuần học thứ 11 của môn "AI Basics and Applications"! Tuần này, chúng ta sẽ khám phá thế giới của Unsupervised Learning (học không giám sát) và đặt nền móng cho Neural Networks (mạng nơ-ron). Chúng ta sẽ đi từ lý thuyết cơ bản đến các ứng dụng thực tế, và đặc biệt, sẽ có rất nhiều bài tập thực hành để các bạn làm quen với môi trường làm việc của một kỹ sư AI.</p>
+<h2 id="1-unsupervised-learning-">1. Unsupervised Learning 🧩</h2>
+<p>Unsupervised Learning là một nhánh của Machine Learning, nơi chúng ta cung cấp cho thuật toán dữ liệu <em>không có nhãn</em>. Mục tiêu là để thuật toán tự tìm ra cấu trúc ẩn, các nhóm (clusters) hoặc các chiều quan trọng trong dữ liệu.</p>
+<h3 id="11-k-means-clustering-">1.1. K-Means Clustering 🧮</h3>
+<h4 id="111-lý-thuyết">1.1.1. Lý thuyết</h4>
+<p>K-Means là một thuật toán phân cụm đơn giản nhưng hiệu quả. Nó chia dữ liệu thành <em>K</em> cụm, sao cho mỗi điểm dữ liệu thuộc về cụm có khoảng cách gần nhất với trung tâm của cụm đó (centroid).</p>
+<p><strong>Thuật toán:</strong></p>
+<ol>
+<li><strong>Khởi tạo:</strong> Chọn ngẫu nhiên <em>K</em> điểm làm trung tâm cụm ban đầu.</li>
+<li><strong>Gán cụm:</strong> Gán mỗi điểm dữ liệu vào cụm có trung tâm gần nhất.</li>
+<li><strong>Cập nhật trung tâm:</strong> Tính lại trung tâm của mỗi cụm bằng cách lấy trung bình của tất cả các điểm trong cụm đó.</li>
+<li><strong>Lặp lại:</strong> Lặp lại bước 2 và 3 cho đến khi trung tâm cụm không thay đổi đáng kể hoặc đạt đến số lần lặp tối đa.</li>
+</ol>
+<p><strong>Elbow Method:</strong></p>
+<p>Elbow method là một kỹ thuật để tìm ra số lượng cụm tối ưu <em>K</em>. Chúng ta vẽ đồ thị tổng khoảng cách vuông từ mỗi điểm đến trung tâm cụm gần nhất (Within-Cluster Sum of Squares - WCSS) theo số lượng cụm <em>K</em>. Điểm "khuỷu tay" trên đồ thị (nơi WCSS giảm chậm lại) thường được chọn làm <em>K</em> tối ưu.</p>
+<p><strong>Silhouette Score:</strong></p>
+<p>Silhouette Score đo lường mức độ một điểm dữ liệu "khớp" với cụm của nó so với các cụm khác. Giá trị này nằm trong khoảng [-1, 1], với giá trị cao hơn cho thấy các cụm được phân tách tốt hơn.</p>
+<ul>
+<li>Gần 1: Điểm được gán vào cụm đúng và khác biệt rõ ràng với các cụm khác.</li>
+<li>Gần 0: Điểm gần với ranh giới quyết định giữa hai cụm.</li>
+<li>Gần -1: Điểm có thể đã được gán vào cụm sai.</li>
+</ul>
+<p><strong>K-Means++:</strong></p>
+<p>K-Means++ là một cải tiến so với K-Means, giúp khởi tạo trung tâm cụm một cách thông minh hơn. Thay vì chọn ngẫu nhiên, nó chọn các trung tâm sao cho chúng cách xa nhau, giúp thuật toán hội tụ nhanh hơn và đạt được kết quả tốt hơn.</p>
+<h4 id="112-ví-dụ">1.1.2. Ví dụ</h4>
+<p>Giả sử chúng ta có dữ liệu về chi tiêu và thu nhập của khách hàng. Chúng ta muốn phân loại khách hàng thành các nhóm khác nhau dựa trên hai yếu tố này.</p>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+# Tạo dữ liệu giả
+np.random.seed(42)
+X = np.concatenate([np.random.randn(50, 2) + [2, 2],
+                    np.random.randn(50, 2) + [-2, -2],
+                    np.random.randn(50, 2) + [2, -2]])
+
+# Tìm K tối ưu bằng Elbow Method
+wcss = []
+for i in range(1, 11):
+    kmeans = KMeans(n_clusters=i, init=&#x27;k-means++&#x27;, max_iter=300, n_init=10, random_state=0)
+    kmeans.fit(X)
+    wcss.append(kmeans.inertia_)
+
+plt.plot(range(1, 11), wcss)
+plt.title(&#x27;Elbow Method&#x27;)
+plt.xlabel(&#x27;Number of clusters&#x27;)
+plt.ylabel(&#x27;WCSS&#x27;)
+plt.show()
+
+# Đánh giá bằng Silhouette Score
+silhouette_scores = []
+for n_cluster in range(2, 11):
+    kmeans = KMeans(n_clusters=n_cluster, init=&#x27;k-means++&#x27;, max_iter=300, n_init=10, random_state=0)
+    cluster_labels = kmeans.fit_predict(X)
+    silhouette_avg = silhouette_score(X, cluster_labels)
+    silhouette_scores.append(silhouette_avg)
+    print(&quot;For n_clusters =&quot;, n_cluster,
+          &quot;The average silhouette_score is :&quot;, silhouette_avg)
+
+plt.plot(range(2, 11), silhouette_scores)
+plt.title(&#x27;Silhouette Score&#x27;)
+plt.xlabel(&#x27;Number of clusters&#x27;)
+plt.ylabel(&#x27;Silhouette Score&#x27;)
+plt.show()
+
+# Áp dụng K-Means với K = 3
+kmeans = KMeans(n_clusters=3, init=&#x27;k-means++&#x27;, max_iter=300, n_init=10, random_state=0)
+y_kmeans = kmeans.fit_predict(X)
+
+# Visualize kết quả
+plt.scatter(X[y_kmeans == 0, 0], X[y_kmeans == 0, 1], s=50, c=&#x27;red&#x27;, label=&#x27;Cluster 1&#x27;)
+plt.scatter(X[y_kmeans == 1, 0], X[y_kmeans == 1, 1], s=50, c=&#x27;blue&#x27;, label=&#x27;Cluster 2&#x27;)
+plt.scatter(X[y_kmeans == 2, 0], X[y_kmeans == 2, 1], s=50, c=&#x27;green&#x27;, label=&#x27;Cluster 3&#x27;)
+plt.scatter(kmeans.cluster_centers_[:, 0], kmeans.cluster_centers_[:, 1], s=200, c=&#x27;yellow&#x27;, label=&#x27;Centroids&#x27;)
+plt.title(&#x27;K-Means Clustering&#x27;)
+plt.xlabel(&#x27;Chi tiêu&#x27;)
+plt.ylabel(&#x27;Thu nhập&#x27;)
+plt.legend()
+plt.show()</code></pre>
+<p><strong>Giải thích code:</strong></p>
+<ul>
+<li>Chúng ta tạo dữ liệu giả với 3 cụm.</li>
+<li>Sử dụng Elbow Method để tìm số lượng cụm tối ưu.</li>
+<li>Sử dụng Silhouette Score để đánh giá chất lượng phân cụm.</li>
+<li>Áp dụng K-Means với số lượng cụm tìm được và trực quan hóa kết quả.</li>
+</ul>
+<h4 id="113-bài-tập">1.1.3. Bài tập</h4>
+<ol>
+<li><strong>Level 1:</strong> Thay đổi số lượng cụm trong ví dụ trên và quan sát sự thay đổi của đồ thị Elbow Method và Silhouette Score.</li>
+<li><strong>Level 2:</strong> Áp dụng K-Means trên một dataset khác (ví dụ: Iris dataset) và thử các phương pháp khởi tạo khác nhau (random vs. k-means++).</li>
+<li><strong>Level 3:</strong> Implement thuật toán K-Means từ đầu (không sử dụng thư viện sklearn).</li>
+</ol>
+<p><strong>Tips/Tricks/Common Mistakes/Best Practices:</strong></p>
+<ul>
+<li><strong>Chuẩn hóa dữ liệu:</strong> K-Means nhạy cảm với tỷ lệ của các features. Hãy chuẩn hóa dữ liệu trước khi áp dụng thuật toán.</li>
+<li><strong>Chọn K:</strong> Elbow Method và Silhouette Score chỉ là gợi ý. Hãy thử nghiệm với các giá trị khác nhau của K và đánh giá kết quả dựa trên ngữ cảnh bài toán.</li>
+<li><strong>Khởi tạo:</strong> K-Means++ thường cho kết quả tốt hơn so với khởi tạo ngẫu nhiên.</li>
+</ul>
+<h3 id="12-hierarchical-clustering-">1.2. Hierarchical Clustering 🌲</h3>
+<h4 id="121-lý-thuyết">1.2.1. Lý thuyết</h4>
+<p>Hierarchical Clustering (phân cụm phân cấp) xây dựng một hệ thống phân cấp các cụm. Có hai loại chính:</p>
+<ul>
+<li><strong>Agglomerative (bottom-up):</strong> Bắt đầu với mỗi điểm dữ liệu là một cụm riêng biệt, sau đó hợp nhất các cụm gần nhau nhất cho đến khi chỉ còn lại một cụm duy nhất.</li>
+<li><strong>Divisive (top-down):</strong> Bắt đầu với tất cả các điểm dữ liệu trong một cụm duy nhất, sau đó chia cụm này thành các cụm nhỏ hơn cho đến khi mỗi điểm dữ liệu là một cụm riêng biệt.</li>
+</ul>
+<p><strong>Dendrogram:</strong></p>
+<p>Dendrogram là một biểu đồ hình cây thể hiện cấu trúc phân cấp của các cụm. Chiều cao của các nhánh trên dendrogram thể hiện khoảng cách giữa các cụm được hợp nhất.</p>
+<h4 id="122-ví-dụ">1.2.2. Ví dụ</h4>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.cluster import AgglomerativeClustering
+from scipy.cluster.hierarchy import dendrogram
+
+# Tạo dữ liệu giả
+np.random.seed(42)
+X = np.concatenate([np.random.randn(50, 2) + [2, 2],
+                    np.random.randn(50, 2) + [-2, -2]])
+
+# Agglomerative Clustering
+agg_clustering = AgglomerativeClustering(n_clusters=2, linkage=&#x27;ward&#x27;)
+y_agg = agg_clustering.fit_predict(X)
+
+# Visualize kết quả
+plt.scatter(X[y_agg == 0, 0], X[y_agg == 0, 1], s=50, c=&#x27;red&#x27;, label=&#x27;Cluster 1&#x27;)
+plt.scatter(X[y_agg == 1, 0], X[y_agg == 1, 1], s=50, c=&#x27;blue&#x27;, label=&#x27;Cluster 2&#x27;)
+plt.title(&#x27;Agglomerative Clustering&#x27;)
+plt.xlabel(&#x27;Feature 1&#x27;)
+plt.ylabel(&#x27;Feature 2&#x27;)
+plt.legend()
+plt.show()
+
+# Tạo Dendrogram
+def plot_dendrogram(model, **kwargs):
+    # Create linkage matrix and then plot the dendrogram
+
+    # create the counts of samples under each node
+    counts = np.zeros(model.children_.shape[0])
+    n_samples = len(model.labels_)
+    for i, merge in enumerate(model.children_):
+        current_count = 0
+        for child_idx in merge:
+            if child_idx &lt; n_samples:
+                current_count += 1  # leaf node
+            else:
+                current_count += counts[child_idx - n_samples]
+        counts[i] = current_count
+
+    linkage_matrix = np.column_stack([model.children_, model.distances_,
+                                      counts]).astype(float)
+
+    # Plot the corresponding dendrogram
+    dendrogram(linkage_matrix, **kwargs)
+
+# Setting distance_threshold=0 ensures we compute the full tree.
+model = AgglomerativeClustering(distance_threshold=0, n_clusters=None, linkage=&#x27;ward&#x27;)
+
+model = model.fit(X)
+plt.title(&#x27;Hierarchical Clustering Dendrogram&#x27;)
+# plot the top three levels of the dendrogram
+plot_dendrogram(model, truncate_mode=&#x27;level&#x27;, p=3)
+plt.xlabel(&quot;Number of points in node (or index of point if no parenthesis).&quot;)
+plt.show()</code></pre>
+<p><strong>Giải thích code:</strong></p>
+<ul>
+<li>Chúng ta tạo dữ liệu giả với 2 cụm.</li>
+<li>Áp dụng Agglomerative Clustering với <code>linkage=&#x27;ward&#x27;</code> (Ward linkage minimizes the variance within each cluster).</li>
+<li>Trực quan hóa kết quả và vẽ dendrogram.</li>
+</ul>
+<h4 id="123-bài-tập">1.2.3. Bài tập</h4>
+<ol>
+<li><strong>Level 1:</strong> Thay đổi tham số <code>linkage</code> (ví dụ: 'single', 'complete', 'average') và quan sát sự thay đổi của kết quả phân cụm và dendrogram.</li>
+<li><strong>Level 2:</strong> Áp dụng Hierarchical Clustering trên một dataset khác và so sánh kết quả với K-Means.</li>
+<li><strong>Level 3:</strong> Implement thuật toán Agglomerative Clustering từ đầu.</li>
+</ol>
+<p><strong>Tips/Tricks/Common Mistakes/Best Practices:</strong></p>
+<ul>
+<li><strong>Linkage:</strong> Lựa chọn linkage function ảnh hưởng lớn đến kết quả. Hãy thử nghiệm và chọn linkage phù hợp với dữ liệu của bạn.</li>
+<li><strong>Dendrogram:</strong> Dendrogram giúp bạn hiểu cấu trúc phân cấp của dữ liệu và chọn số lượng cụm phù hợp.</li>
+</ul>
+<h3 id="13-dbscan-">1.3. DBSCAN 🌠</h3>
+<h4 id="131-lý-thuyết">1.3.1. Lý thuyết</h4>
+<p>DBSCAN (Density-Based Spatial Clustering of Applications with Noise) là một thuật toán phân cụm dựa trên mật độ. Nó nhóm các điểm dữ liệu gần nhau (dựa trên một hàm khoảng cách) thành một cụm.</p>
+<p><strong>Các khái niệm:</strong></p>
+<ul>
+<li><strong>Eps (ε):</strong> Bán kính của vùng lân cận xung quanh một điểm.</li>
+<li><strong>MinPts:</strong> Số lượng điểm tối thiểu cần thiết trong vùng lân cận của một điểm để điểm đó được coi là một "core point".</li>
+<li><strong>Core Point:</strong> Một điểm có ít nhất <code>MinPts</code> điểm khác trong vùng lân cận <code>Eps</code> của nó.</li>
+<li><strong>Border Point:</strong> Một điểm không phải là core point, nhưng nằm trong vùng lân cận <code>Eps</code> của một core point.</li>
+<li><strong>Noise Point:</strong> Một điểm không phải là core point và không nằm trong vùng lân cận <code>Eps</code> của bất kỳ core point nào.</li>
+</ul>
+<p><strong>Thuật toán:</strong></p>
+<ol>
+<li>Chọn một điểm ngẫu nhiên chưa được thăm.</li>
+<li>Tìm tất cả các điểm lân cận trong phạm vi <code>Eps</code> của điểm đó.</li>
+<li>Nếu có ít nhất <code>MinPts</code> điểm lân cận, điểm đó là một core point và một cụm mới được hình thành.</li>
+<li>Tìm đệ quy tất cả các điểm có thể đạt được từ core point này và thêm chúng vào cụm.</li>
+<li>Nếu có ít hơn <code>MinPts</code> điểm lân cận, điểm đó được đánh dấu là một border point.</li>
+<li>Tiếp tục với các điểm chưa được thăm cho đến khi tất cả các điểm đã được xử lý.</li>
+</ol>
+<h4 id="132-ví-dụ">1.3.2. Ví dụ</h4>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.cluster import DBSCAN
+from sklearn.datasets import make_moons
+
+# Tạo dữ liệu giả (moon shapes)
+X, y = make_moons(n_samples=200, noise=0.05, random_state=0)
+
+# DBSCAN
+dbscan = DBSCAN(eps=0.3, min_samples=5)
+y_dbscan = dbscan.fit_predict(X)
+
+# Visualize kết quả
+plt.scatter(X[y_dbscan == 0, 0], X[y_dbscan == 0, 1], s=50, c=&#x27;red&#x27;, label=&#x27;Cluster 1&#x27;)
+plt.scatter(X[y_dbscan == 1, 0], X[y_dbscan == 1, 1], s=50, c=&#x27;blue&#x27;, label=&#x27;Cluster 2&#x27;)
+plt.scatter(X[y_dbscan == -1, 0], X[y_dbscan == -1, 1], s=50, c=&#x27;gray&#x27;, label=&#x27;Noise&#x27;) # Noise points are labeled as -1
+plt.title(&#x27;DBSCAN Clustering&#x27;)
+plt.xlabel(&#x27;Feature 1&#x27;)
+plt.ylabel(&#x27;Feature 2&#x27;)
+plt.legend()
+plt.show()</code></pre>
+<p><strong>Giải thích code:</strong></p>
+<ul>
+<li>Chúng ta tạo dữ liệu giả với hình dạng mặt trăng (moon shapes).</li>
+<li>Áp dụng DBSCAN với <code>eps=0.3</code> và <code>min_samples=5</code>.</li>
+<li>Trực quan hóa kết quả. Các điểm nhiễu được đánh dấu màu xám.</li>
+</ul>
+<h4 id="133-bài-tập">1.3.3. Bài tập</h4>
+<ol>
+<li><strong>Level 1:</strong> Thay đổi tham số <code>eps</code> và <code>min_samples</code> và quan sát sự thay đổi của kết quả phân cụm.</li>
+<li><strong>Level 2:</strong> Áp dụng DBSCAN trên một dataset khác và so sánh kết quả với K-Means và Hierarchical Clustering.</li>
+<li><strong>Level 3:</strong> Implement thuật toán DBSCAN từ đầu.</li>
+</ol>
+<p><strong>Tips/Tricks/Common Mistakes/Best Practices:</strong></p>
+<ul>
+<li><strong>Tham số:</strong> DBSCAN nhạy cảm với các tham số <code>eps</code> và <code>min_samples</code>. Hãy thử nghiệm để tìm các giá trị phù hợp.</li>
+<li><strong>Ưu điểm:</strong> DBSCAN có thể tìm các cụm có hình dạng bất kỳ và không yêu cầu chỉ định số lượng cụm trước.</li>
+<li><strong>Nhược điểm:</strong> DBSCAN có thể gặp khó khăn với dữ liệu có mật độ thay đổi lớn.</li>
+</ul>
+<h3 id="14-principal-component-analysis-pca-">1.4. Principal Component Analysis (PCA) 📉</h3>
+<h4 id="141-lý-thuyết">1.4.1. Lý thuyết</h4>
+<p>PCA là một kỹ thuật giảm chiều dữ liệu. Nó tìm các "principal components" (các thành phần chính) là các hướng mà dữ liệu có phương sai lớn nhất. Bằng cách chiếu dữ liệu lên các thành phần chính này, chúng ta có thể giảm số lượng chiều mà vẫn giữ lại phần lớn thông tin quan trọng.</p>
+<p><strong>Các khái niệm:</strong></p>
+<ul>
+<li><strong>Variance:</strong> Phương sai đo lường mức độ phân tán của dữ liệu.</li>
+<li><strong>Covariance Matrix:</strong> Ma trận hiệp phương sai cho biết mối quan hệ tuyến tính giữa các cặp biến.</li>
+<li><strong>Eigenvectors:</strong> Các vector riêng của ma trận hiệp phương sai. Mỗi eigenvector chỉ ra một hướng mà dữ liệu có phương sai lớn nhất.</li>
+<li><strong>Eigenvalues:</strong> Các giá trị riêng tương ứng với các eigenvectors. Giá trị riêng lớn hơn cho biết eigenvector tương ứng quan trọng hơn.</li>
+<li><strong>Explained Variance Ratio:</strong> Tỷ lệ phương sai được giải thích bởi mỗi thành phần chính.</li>
+</ul>
+<p><strong>Thuật toán:</strong></p>
+<ol>
+<li><strong>Chuẩn hóa dữ liệu:</strong> Đưa dữ liệu về mean = 0 và variance = 1.</li>
+<li><strong>Tính ma trận hiệp phương sai.</strong></li>
+<li><strong>Tính eigenvectors và eigenvalues của ma trận hiệp phương sai.</strong></li>
+<li><strong>Sắp xếp eigenvectors theo thứ tự giảm dần của eigenvalues.</strong></li>
+<li><strong>Chọn <em>k</em> eigenvectors đầu tiên (tương ứng với <em>k</em> thành phần chính).</strong></li>
+<li><strong>Chiếu dữ liệu lên <em>k</em> thành phần chính đã chọn.</strong></li>
+</ol>
+<h4 id="142-ví-dụ">1.4.2. Ví dụ</h4>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.decomposition import PCA
+from sklearn.preprocessing import StandardScaler
+from sklearn.datasets import load_iris
+
+# Load Iris dataset
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+# Chuẩn hóa dữ liệu
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# PCA
+pca = PCA(n_components=2) # Giảm xuống 2 chiều
+X_pca = pca.fit_transform(X_scaled)
+
+# Explained variance ratio
+print(&quot;Explained variance ratio:&quot;, pca.explained_variance_ratio_)
+
+# Visualize kết quả
+plt.scatter(X_pca[:, 0], X_pca[:, 1], c=y, cmap=&#x27;viridis&#x27;)
+plt.title(&#x27;PCA on Iris Dataset&#x27;)
+plt.xlabel(&#x27;Principal Component 1&#x27;)
+plt.ylabel(&#x27;Principal Component 2&#x27;)
+plt.colorbar()
+plt.show()</code></pre>
+<p><strong>Giải thích code:</strong></p>
+<ul>
+<li>Chúng ta load Iris dataset.</li>
+<li>Chuẩn hóa dữ liệu bằng StandardScaler.</li>
+<li>Áp dụng PCA để giảm số lượng chiều xuống 2.</li>
+<li>In ra tỷ lệ phương sai được giải thích bởi mỗi thành phần chính.</li>
+<li>Trực quan hóa kết quả.</li>
+</ul>
+<h4 id="143-bài-tập">1.4.3. Bài tập</h4>
+<ol>
+<li><strong>Level 1:</strong> Thay đổi số lượng thành phần chính và quan sát sự thay đổi của explained variance ratio.</li>
+<li><strong>Level 2:</strong> Áp dụng PCA trên một dataset khác và đánh giá hiệu quả của việc giảm chiều trong bài toán phân loại hoặc hồi quy.</li>
+<li><strong>Level 3:</strong> Implement thuật toán PCA từ đầu.</li>
+</ol>
+<p><strong>Tips/Tricks/Common Mistakes/Best Practices:</strong></p>
+<ul>
+<li><strong>Chuẩn hóa dữ liệu:</strong> PCA rất nhạy cảm với tỷ lệ của các features. Hãy chuẩn hóa dữ liệu trước khi áp dụng thuật toán.</li>
+<li><strong>Số lượng thành phần chính:</strong> Chọn số lượng thành phần chính sao cho tổng explained variance ratio đạt một ngưỡng nhất định (ví dụ: 95%).</li>
+<li><strong>Ứng dụng:</strong> PCA thường được sử dụng để giảm chiều dữ liệu trước khi áp dụng các thuật toán Machine Learning khác, giúp cải thiện hiệu suất và giảm overfitting.</li>
+</ul>
+<h2 id="2-neural-networks-">2. Neural Networks 🧠</h2>
+<h3 id="21-perceptron">2.1. Perceptron</h3>
+<h4 id="211-lý-thuyết">2.1.1. Lý thuyết</h4>
+<p>Perceptron là một thuật toán học có giám sát cho các bài toán phân loại nhị phân. Nó là nền tảng cơ bản cho các mạng nơ-ron phức tạp hơn.</p>
+<p><strong>Thuật toán:</strong></p>
+<ol>
+<li><strong>Khởi tạo:</strong> Khởi tạo các trọng số (weights) và bias ngẫu nhiên.</li>
+<li><strong>Tính tổng có trọng số:</strong> Tính tổng có trọng số của các đầu vào và bias: <code>z = w1*x1 + w2*x2 + ... + b</code>.</li>
+<li><strong>Hàm kích hoạt:</strong> Áp dụng hàm kích hoạt (thường là hàm bước) để tạo ra đầu ra dự đoán: <code>y_hat = step_function(z)</code>.</li>
+<li><strong>Cập nhật trọng số:</strong> Nếu đầu ra dự đoán sai, cập nhật trọng số và bias theo công thức:</li>
+</ol>
+<ul>
+<li><code>w_i = w_i + learning_rate * (y - y_hat) * x_i</code></li>
+<li><code>b = b + learning_rate * (y - y_hat)</code></li>
+</ul>
+<ol>
+<li><strong>Lặp lại:</strong> Lặp lại các bước 2-4 cho đến khi đạt được độ chính xác mong muốn hoặc đến số lần lặp tối đa.</li>
+</ol>
+<p><strong>Limitations (XOR):</strong></p>
+<p>Perceptron chỉ có thể giải quyết các bài toán phân loại tuyến tính. Nó không thể giải quyết bài toán XOR (Exclusive OR), vì bài toán này không thể phân tách tuyến tính.</p>
+<h4 id="212-ví-dụ">2.1.2. Ví dụ</h4>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+class Perceptron:
+    def __init__(self, learning_rate=0.01, n_iters=1000):
+        self.lr = learning_rate
+        self.n_iters = n_iters
+        self.weights = None
+        self.bias = None
+
+    def fit(self, X, y):
+        n_samples, n_features = X.shape
+
+        # Khởi tạo weights và bias
+        self.weights = np.zeros(n_features)
+        self.bias = 0
+
+        # Chuyển đổi y thành {0, 1} nếu cần
+        y_ = np.array([1 if i &gt; 0 else 0 for i in y])
+
+        # Lặp qua các lần lặp
+        for _ in range(self.n_iters):
+            for idx, x_i in enumerate(X):
+                # Tính toán dự đoán
+                linear_output = np.dot(x_i, self.weights) + self.bias
+                y_predicted = self.activation(linear_output)
+
+                # Cập nhật weights và bias
+                update = self.lr * (y_[idx] - y_predicted)
+                self.weights += update * x_i
+                self.bias += update
+
+    def predict(self, X):
+        linear_output = np.dot(X, self.weights) + self.bias
+        y_predicted = self.activation(linear_output)
+        return y_predicted
+
+    def activation(self, x):
+        return np.where(x &gt;= 0, 1, 0)
+
+# AND gate
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+y = np.array([0, 0, 0, 1])
+
+perceptron = Perceptron(learning_rate=0.1, n_iters=10)
+perceptron.fit(X, y)
+predictions = perceptron.predict(X)
+print(&quot;AND Gate Predictions:&quot;, predictions) # Output: [0 0 0 1]
+
+# Visualize the decision boundary (for 2D data)
+if X.shape[1] == 2:
+    # Create a mesh to plot in
+    x_min, x_max = X[:, 0].min() - 0.5, X[:, 0].max() + 0.5
+    y_min, y_max = X[:, 1].min() - 0.5, X[:, 1].max() + 0.5
+    xx, yy = np.meshgrid(np.arange(x_min, x_max, 0.02),
+                         np.arange(y_min, y_max, 0.02))
+
+    # Obtain predictions for each point in mesh
+    Z = perceptron.predict(np.c_[xx.ravel(), yy.ravel()])
+    Z = Z.reshape(xx.shape)
+
+    # Plot the decision boundary
+    plt.contourf(xx, yy, Z, cmap=plt.cm.RdBu, alpha=0.8)
+
+    # Plot the training points
+    plt.scatter(X[:, 0], X[:, 1], c=y, cmap=plt.cm.RdBu, edgecolors=&#x27;k&#x27;)
+    plt.xlabel(&#x27;Feature 1&#x27;)
+    plt.ylabel(&#x27;Feature 2&#x27;)
+    plt.title(&#x27;Perceptron Decision Boundary (AND Gate)&#x27;)
+    plt.show()
+
+# XOR gate - Perceptron can&#x27;t solve this
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+y = np.array([0, 1, 1, 0])
+
+perceptron = Perceptron(learning_rate=0.1, n_iters=10)
+perceptron.fit(X, y)
+predictions = perceptron.predict(X)
+print(&quot;XOR Gate Predictions:&quot;, predictions) # Output: [0 0 0 0] - incorrect</code></pre>
+<p><strong>Giải thích code:</strong></p>
+<ul>
+<li>Chúng ta implement lớp Perceptron từ đầu.</li>
+<li>Hàm <code>fit</code> huấn luyện perceptron trên dữ liệu huấn luyện.</li>
+<li>Hàm <code>predict</code> dự đoán nhãn cho dữ liệu mới.</li>
+<li>Chúng ta thử nghiệm perceptron trên bài toán AND và XOR. Perceptron có thể giải quyết bài toán AND nhưng không thể giải quyết bài toán XOR.</li>
+</ul>
+<h4 id="213-bài-tập">2.1.3. Bài tập</h4>
+<ol>
+<li><strong>Level 1:</strong> Thay đổi learning rate và số lần lặp và quan sát sự thay đổi của kết quả.</li>
+<li><strong>Level 2:</strong> Áp dụng perceptron trên một dataset khác và đánh giá hiệu quả của nó.</li>
+<li><strong>Level 3:</strong> Implement perceptron với các hàm kích hoạt khác nhau (ví dụ: sigmoid, tanh).</li>
+</ol>
+<p><strong>Tips/Tricks/Common Mistakes/Best Practices:</strong></p>
+<ul>
+<li><strong>Learning rate:</strong> Chọn learning rate phù hợp là rất quan trọng. Learning rate quá lớn có thể khiến thuật toán không hội tụ, còn learning rate quá nhỏ có thể khiến thuật toán hội tụ rất chậm.</li>
+<li><strong>Hàm kích hoạt:</strong> Hàm kích hoạt ảnh hưởng đến khả năng biểu diễn của perceptron.</li>
+</ul>
+<h3 id="22-multilayer-perceptron-mlp">2.2. Multilayer Perceptron (MLP)</h3>
+<h4 id="221-lý-thuyết">2.2.1. Lý thuyết</h4>
+<p>MLP là một mạng nơ-ron với nhiều lớp (ít nhất là 3 lớp: input, hidden, output). Các lớp hidden cho phép MLP biểu diễn các hàm phức tạp hơn và giải quyết các bài toán phi tuyến tính, như XOR.</p>
+<p><strong>Kiến trúc:</strong></p>
+<ul>
+<li><strong>Input Layer:</strong> Nhận dữ liệu đầu vào.</li>
+<li><strong>Hidden Layers:</strong> Các lớp ẩn, thực hiện các phép biến đổi phi tuyến tính trên dữ liệu.</li>
+<li><strong>Output Layer:</strong> Tạo ra đầu ra dự đoán.</li>
+</ul>
+<p><strong>Neurons:</strong></p>
+<p>Mỗi neuron trong một lớp thực hiện các phép tính sau:</p>
+<ol>
+<li>Tính tổng có trọng số của các đầu vào và bias: <code>z = w1*x1 + w2*x2 + ... + b</code>.</li>
+<li>Áp dụng hàm kích hoạt để tạo ra đầu ra: <code>a = activation_function(z)</code>.</li>
+</ol>
+<p><strong>Activation Functions:</strong></p>
+<ul>
+<li><strong>Sigmoid:</strong> <code>sigmoid(x) = 1 / (1 + exp(-x))</code> (đầu ra từ 0 đến 1)</li>
+<li><strong>ReLU (Rectified Linear Unit):</strong> <code>relu(x) = max(0, x)</code> (đầu ra là x nếu x > 0, ngược lại là 0)</li>
+<li><strong>Leaky ReLU:</strong> <code>leaky_relu(x) = max(alpha*x, x)</code> (tương tự ReLU nhưng có một độ dốc nhỏ cho x < 0)</li>
+<li><strong>Tanh (Hyperbolic Tangent):</strong> <code>tanh(x) = (exp(x) - exp(-x)) / (exp(x) + exp(-x))</code> (đầu ra từ -1 đến 1)</li>
+<li><strong>Softmax:</strong> <code>softmax(x_i) = exp(x_i) / sum(exp(x_j))</code> (chuyển đổi một vector thành một phân phối xác suất)</li>
+</ul>
+<p><strong>Forward Propagation:</strong></p>
+<p>Quá trình tính toán đầu ra của mạng nơ-ron từ đầu vào đến đầu ra.</p>
+<p><strong>Loss Functions:</strong></p>
+<ul>
+<li><strong>MSE (Mean Squared Error):</strong> <code>MSE = 1/n * sum((y - y_hat)^2)</code> (sử dụng cho bài toán hồi quy)</li>
+<li><strong>Cross-Entropy:</strong> <code>Cross-Entropy = -sum(y * log(y_hat))</code> (sử dụng cho bài toán phân loại)</li>
+</ul>
+<p><strong>Backpropagation:</strong></p>
+<p>Quá trình tính toán gradient của loss function đối với các trọng số và bias, sau đó sử dụng gradient này để cập nhật các trọng số và bias.</p>
+<p><strong>Optimizers:</strong></p>
+<ul>
+<li><strong>SGD (Stochastic Gradient Descent):</strong> Cập nhật trọng số và bias theo hướng ngược lại của gradient.</li>
+<li><strong>Momentum:</strong> Thêm một "đà" vào quá trình cập nhật, giúp thuật toán vượt qua các local minima.</li>
+<li><strong>Adam (Adaptive Moment Estimation):</strong> Kết hợp ý tưởng của Momentum và RMSprop, một thuật toán tối ưu hóa khác.</li>
+</ul>
+<p><strong>Training:</strong></p>
+<ul>
+<li><strong>Epochs:</strong> Số lần lặp qua toàn bộ dataset huấn luyện.</li>
+<li><strong>Batch Size:</strong> Số lượng mẫu được sử dụng để tính gradient trong mỗi lần cập nhật.</li>
+<li><strong>Learning Rate Schedule:</strong> Thay đổi learning rate trong quá trình huấn luyện để cải thiện hiệu suất.</li>
+</ul>
+<h4 id="222-ví-dụ">2.2.2. Ví dụ</h4>
+<p><strong>Simple Neural Network from scratch (XOR problem)</strong></p>
+<pre><code class="language-python">import numpy as np
+
+class NeuralNetwork:
+    def __init__(self, layers, learning_rate=0.1):
+        self.layers = layers
+        self.learning_rate = learning_rate
+        self.weights = []
+        self.biases = []
+
+        # Initialize weights and biases
+        for i in range(len(layers) - 1):
+            self.weights.append(np.random.randn(layers[i], layers[i+1]))
+            self.biases.append(np.zeros((1, layers[i+1])))
+
+    def sigmoid(self, x):
+        return 1 / (1 + np.exp(-x))
+
+    def sigmoid_derivative(self, x):
+        return x * (1 - x)
+
+    def forward(self, X):
+        activations = [X]
+        for i in range(len(self.weights)):
+            z = np.dot(activations[-1], self.weights[i]) + self.biases[i]
+            a = self.sigmoid(z)
+            activations.append(a)
+        return activations
+
+    def backward(self, activations, y):
+        deltas = []
+        # Output layer delta
+        error = y - activations[-1]
+        delta = error * self.sigmoid_derivative(activations[-1])
+        deltas.append(delta)
+
+        # Hidden layers deltas
+        for i in range(len(self.weights) - 2, -1, -1):
+            delta = np.dot(deltas[-1], self.weights[i+1].T) * self.sigmoid_derivative(activations[i+1])
+            deltas.append(delta)
+
+        deltas.reverse()
+        return deltas
+
+    def update(self, activations, deltas, X):
+        for i in range(len(self.weights)):
+            self.weights[i] += self.learning_rate * np.dot(activations[i].T, deltas[i])
+            self.biases[i] += self.learning_rate * np.sum(deltas[i], axis=0, keepdims=True)
+
+    def train(self, X, y, epochs=10000):
+        for epoch in range(epochs):
+            # Forward propagation
+            activations = self.forward(X)
+
+            # Backward propagation
+            deltas = self.backward(activations, y)
+
+            # Update weights and biases
+            self.update(activations, deltas, X)
+
+            if epoch % 1000 == 0:
+                loss = np.mean((y - activations[-1]) ** 2)
+                print(f&quot;Epoch {epoch}, Loss: {loss}&quot;)
+
+    def predict(self, X):
+        activations = self.forward(X)
+        return np.round(activations[-1])
+
+# XOR data
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+y = np.array([[0], [1], [1], [0]])
+
+# Create a neural network with 2 inputs, 2 hidden neurons, and 1 output neuron
+nn = NeuralNetwork([2, 2, 1], learning_rate=0.3)
+nn.train(X, y, epochs=10000)
+
+# Predictions
+predictions = nn.predict(X)
+print(&quot;XOR Predictions:&quot;, predictions)</code></pre>
+<p><strong>MLP with sklearn</strong></p>
+<pre><code class="language-python">from sklearn.neural_network import MLPClassifier
+
+# XOR data
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+y = np.array([0, 1, 1, 0])
+
+# Create MLPClassifier
+mlp = MLPClassifier(hidden_layer_sizes=(2,), activation=&#x27;relu&#x27;, solver=&#x27;adam&#x27;, learning_rate_init=0.3, max_iter=10000, random_state=0)
+
+# Train the model
+mlp.fit(X, y)
+
+# Predictions
+predictions = mlp.predict(X)
+print(&quot;XOR Predictions (sklearn):&quot;, predictions)</code></pre>
+<h4 id="223-bài-tập">2.2.3. Bài tập</h4>
+<ol>
+<li><strong>Level 1:</strong> Thay đổi số lượng lớp ẩn và số lượng neuron trong mỗi lớp và quan sát sự thay đổi của kết quả.</li>
+<li><strong>Level 2:</strong> Áp dụng MLP trên một dataset khác và so sánh kết quả với các thuật toán Machine Learning khác.</li>
+<li><strong>Level 3:</strong> Implement backpropagation từ đầu.</li>
+</ol>
+<p><strong>Tips/Tricks/Common Mistakes/Best Practices:</strong></p>
+<ul>
+<li><strong>Khởi tạo trọng số:</strong> Khởi tạo trọng số một cách cẩn thận là rất quan trọng. Các phương pháp khởi tạo phổ biến bao gồm Xavier initialization và He initialization.</li>
+<li><strong>Regularization:</strong> Sử dụng regularization (ví dụ: L1, L2 regularization) để tránh overfitting.</li>
+<li><strong>Dropout:</strong> Dropout là một kỹ thuật regularization khác, trong đó các neuron được "tắt" một cách ngẫu nhiên trong quá trình huấn luyện.</li>
+<li><strong>Batch Normalization:</strong> Batch Normalization giúp ổn định quá trình huấn luyện và cho phép sử dụng learning rate lớn hơn.</li>
+</ul>
+<h2 id="3-bài-tập-tổng-hợp-và-mini-project">3. Bài tập tổng hợp và Mini Project</h2>
+<p><strong>Bài tập (12 bài):</strong></p>
+<p>(Các bài tập sẽ được cung cấp riêng, bao gồm các bài tập về K-Means, Hierarchical Clustering, DBSCAN, PCA, Perceptron, MLP với độ khó tăng dần)</p>
+<p><strong>Mini Project: "Customer Segmentation"</strong></p>
+<p>Sử dụng thuật toán K-Means Sử dụng thuật toán K-Means để phân nhóm khách hàng dựa trên các đặc điểm như tuổi, thu nhập, và lịch sử mua hàng.</p>
+<p><strong>Mô tả:</strong></p>
+<p>Trong dự án này, bạn sẽ làm việc với một tập dữ liệu khách hàng. Mục tiêu là sử dụng K-Means Clustering để phân đoạn khách hàng thành các nhóm khác nhau dựa trên các đặc điểm của họ. Điều này có thể giúp các doanh nghiệp hiểu rõ hơn về cơ sở khách hàng của họ và điều chỉnh các chiến dịch tiếp thị cho phù hợp.</p>
+<p><strong>Các bước:</strong></p>
+<ol>
+<li><strong>Thu thập và chuẩn bị dữ liệu:</strong> Thu thập dữ liệu khách hàng từ các nguồn khác nhau. Làm sạch và tiền xử lý dữ liệu, bao gồm xử lý các giá trị bị thiếu, chuẩn hóa các đặc trưng, và mã hóa các biến phân loại.</li>
+<li><strong>Phân tích dữ liệu khám phá (EDA):</strong> Thực hiện EDA để hiểu rõ hơn về dữ liệu. Trực quan hóa dữ liệu bằng các biểu đồ như scatter plot, histogram, và box plot.</li>
+<li><strong>Chọn số lượng cụm (K):</strong> Sử dụng các phương pháp như Elbow Method hoặc Silhouette Analysis để xác định số lượng cụm tối ưu (K) cho thuật toán K-Means.</li>
+<li><strong>Huấn luyện mô hình K-Means:</strong> Huấn luyện mô hình K-Means với số lượng cụm đã chọn.</li>
+<li><strong>Đánh giá mô hình:</strong> Đánh giá chất lượng của các cụm bằng các metrics như Silhouette Score hoặc Davies-Bouldin Index.</li>
+<li><strong>Giải thích kết quả:</strong> Phân tích các đặc điểm của từng cụm và đưa ra các giải thích về ý nghĩa của chúng. Ví dụ: một cụm có thể đại diện cho "khách hàng trẻ tuổi có thu nhập cao", trong khi một cụm khác có thể đại diện cho "khách hàng lớn tuổi có thu nhập thấp".</li>
+<li><strong>Ứng dụng kết quả:</strong> Đề xuất các hành động cụ thể mà doanh nghiệp có thể thực hiện dựa trên kết quả phân đoạn khách hàng. Ví dụ: tạo các chiến dịch tiếp thị nhắm mục tiêu riêng cho từng cụm khách hàng.</li>
+</ol>
+<p><strong>Dữ liệu:</strong></p>
+<p>Bạn có thể sử dụng một tập dữ liệu khách hàng có sẵn hoặc tạo một tập dữ liệu giả lập. Một số tập dữ liệu có sẵn bao gồm:</p>
+<ul>
+<li><strong>Mall Customer Segmentation Data:</strong> Có sẵn trên Kaggle.</li>
+<li><strong>Online Retail Data Set:</strong> Có sẵn trên UCI Machine Learning Repository.</li>
+</ul>
+<p><strong>Công cụ:</strong></p>
+<ul>
+<li>Python</li>
+<li>Scikit-learn</li>
+<li>Pandas</li>
+<li>Matplotlib</li>
+<li>Seaborn</li>
+</ul>
+<h2 id="4-các-chủ-đề-nâng-cao">4. Các chủ đề nâng cao</h2>
+<ul>
+<li><strong>Self-Organizing Maps (SOMs):</strong> Một loại mạng nơ-ron nhân tạo không giám sát được sử dụng để giảm chiều dữ liệu và trực quan hóa dữ liệu.</li>
+<li><strong>Autoencoders:</strong> Một loại mạng nơ-ron nhân tạo được sử dụng để học các biểu diễn nén của dữ liệu.</li>
+<li><strong>Generative Adversarial Networks (GANs):</strong> Một loại mạng nơ-ron nhân tạo được sử dụng để tạo ra dữ liệu mới giống với dữ liệu huấn luyện.</li>
+<li><strong>Reinforcement Learning:</strong> Mặc dù thường được coi là một nhánh riêng, Reinforcement Learning có những điểm giao thoa nhất định với Unsupervised Learning, đặc biệt trong việc khám phá môi trường và học các biểu diễn.</li>
+</ul>
+<h2 id="5-kết-luận">5. Kết luận</h2>
+<p>Chúc mừng bạn đã hoàn thành tài liệu học tập chi tiết về Unsupervised Learning và Neural Networks! Hy vọng rằng tài liệu này đã cung cấp cho bạn một nền tảng vững chắc để khám phá và áp dụng các kỹ thuật này trong các dự án thực tế. Hãy tiếp tục học hỏi và thực hành để trở thành một chuyên gia trong lĩnh vực này. Unsupervised Learning và Neural Networks là những lĩnh vực phát triển nhanh chóng, vì vậy việc cập nhật kiến thức liên tục là rất quan trọng. Chúc bạn thành công!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week10_Classification_Algorithms.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 10: Classification Algorithms</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 12: Deep Learning và Ứng dụng AI</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

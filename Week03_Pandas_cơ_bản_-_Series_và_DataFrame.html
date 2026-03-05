@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 3: Pandas cơ bản - Series và DataFrame - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item active" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="04_DATA_ANALYSIS_ROADMAP.html">📊 Data Analysis</a> / 
+                    Week 3: Pandas cơ bản - Series và DataFrame
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-fundamentals-of-data-analysis-tuần-3"><strong>📚 Fundamentals of Data Analysis - Tuần 3</strong></a></li>
+  <li><a href="#pandas-cơ-bản-series-và-dataframe">Pandas cơ bản - Series và DataFrame</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+  <li><a href="#-pandas-cơ-bản-series-và-dataframe">🐼 Pandas Cơ Bản: Series và DataFrame</a></li>
+    <li><a href="#1-series">1. Series</a></li>
+    <li><a href="#2-dataframe">2. DataFrame</a></li>
+<li><a href="#giả-sử-bạn-có-file-datacsv"><strong>Giả sử bạn có file 'data.csv'</strong></a></li>
+<li><a href="#nameagecity"><strong>Name,Age,City</strong></a></li>
+<li><a href="#alice25new-york"><strong>Alice,25,New York</strong></a></li>
+<li><a href="#bob30london"><strong>Bob,30,London</strong></a></li>
+<li><a href="#charlie28paris"><strong>Charlie,28,Paris</strong></a></li>
+<li><a href="#chọn-cột-name"><strong>Chọn cột 'Name'</strong></a></li>
+<li><a href="#chọn-dòng-có-index-là-0"><strong>Chọn dòng có index là 0</strong></a></li>
+<li><a href="#chọn-dòng-đầu-tiên"><strong>Chọn dòng đầu tiên</strong></a></li>
+<li><a href="#chọn-giá-trị-tại-dòng-có-index-a-và-cột-name"><strong>Chọn giá trị tại dòng có index 'a' và cột 'Name'</strong></a></li>
+<li><a href="#giả-sử-df-có-index-a-b-c"><strong>Giả sử df có index 'a', 'b', 'c'</strong></a></li>
+<li><a href="#dfindex-a-b-c-nếu-chưa-có-index"><strong>df.index = ['a', 'b', 'c']  # Nếu chưa có index</strong></a></li>
+<li><a href="#printdfata-name"><strong>print(df.at['a', 'Name'])</strong></a></li>
+<li><a href="#chọn-giá-trị-tại-dòng-đầu-tiên-và-cột-đầu-tiên"><strong>Chọn giá trị tại dòng đầu tiên và cột đầu tiên</strong></a></li>
+<li><a href="#chọn-các-dòng-có-age-25"><strong>Chọn các dòng có Age > 25</strong></a></li>
+<li><a href="#chọn-các-dòng-có-city-là-new-york-hoặc-london"><strong>Chọn các dòng có City là 'New York' hoặc 'London'</strong></a></li>
+<li><a href="#chọn-các-dòng-có-age-25"><strong>Chọn các dòng có Age > 25</strong></a></li>
+<li><a href="#chọn-các-dòng-có-city-là-new-york-hoặc-london"><strong>Chọn các dòng có City là 'New York' hoặc 'London'</strong></a></li>
+<li><a href="#sắp-xếp-theo-cột-age-tăng-dần"><strong>Sắp xếp theo cột 'Age' tăng dần</strong></a></li>
+<li><a href="#sắp-xếp-theo-cột-age-giảm-dần"><strong>Sắp xếp theo cột 'Age' giảm dần</strong></a></li>
+<li><a href="#lấy-2-người-lớn-tuổi-nhất"><strong>Lấy 2 người lớn tuổi nhất</strong></a></li>
+<li><a href="#downcasting"><strong>Downcasting</strong></a></li>
+<li><a href="#category-dtype"><strong>Category dtype</strong></a></li>
+<li><a href="#apply-cho-series"><strong>Apply cho Series</strong></a></li>
+<li><a href="#apply-cho-dataframe-theo-cột"><strong>Apply cho DataFrame (theo cột)</strong></a></li>
+<li><a href="#applymap-cho-dataframe"><strong>Applymap cho DataFrame</strong></a></li>
+    <li><a href="#3-code-mẫu-trên-titanic-dataset">3. Code Mẫu trên Titanic Dataset</a></li>
+<li><a href="#đọc-dữ-liệu-từ-file-csv"><strong>Đọc dữ liệu từ file CSV</strong></a></li>
+<li><a href="#1-xem-thông-tin-cơ-bản"><strong>1. Xem thông tin cơ bản</strong></a></li>
+<li><a href="#2-chọn-các-cột-cần-thiết"><strong>2. Chọn các cột cần thiết</strong></a></li>
+<li><a href="#3-xử-lý-missing-values"><strong>3. Xử lý missing values</strong></a></li>
+<li><a href="#4-chuyển-đổi-kiểu-dữ-liệu"><strong>4. Chuyển đổi kiểu dữ liệu</strong></a></li>
+<li><a href="#5-chuyển-đổi-category-về-số-để-dễ-phân-tích"><strong>5. Chuyển đổi category về số để dễ phân tích</strong></a></li>
+<li><a href="#6-lọc-dữ-liệu"><strong>6. Lọc dữ liệu</strong></a></li>
+<li><a href="#7-tính-toán-thống-kê"><strong>7. Tính toán thống kê</strong></a></li>
+<li><a href="#8-group-by-và-aggregation"><strong>8. Group by và aggregation</strong></a></li>
+<li><a href="#9-apply-function"><strong>9. Apply function</strong></a></li>
+    <li><a href="#4-bài-tập-15-bài">4. Bài Tập (15 bài)</a></li>
+    <li><a href="#5-mini-project-titanic-data-explorer">5. Mini Project: "Titanic Data Explorer"</a></li>
+    <li><a href="#6-industry-pandas-best-practices">6. Industry: Pandas Best Practices</a></li>
+<li><a href="#không-nên"><strong>KHÔNG NÊN:</strong></a></li>
+<li><a href="#dfadfb-0-1"><strong>df['A'][df['B'] > 0] = 1</strong></a></li>
+<li><a href="#nên"><strong>NÊN:</strong></a></li>
+    <li><a href="#7-mô-phỏng-môi-trường-làm-việc-thực-tế">7. Mô Phỏng Môi Trường Làm Việc Thực Tế</a></li>
+<li><a href="#kết-nối-đến-cơ-sở-dữ-liệu"><strong>Kết nối đến cơ sở dữ liệu</strong></a></li>
+<li><a href="#đọc-dữ-liệu-từ-bảng-users"><strong>Đọc dữ liệu từ bảng 'users'</strong></a></li>
+<li><a href="#đóng-kết-nối"><strong>Đóng kết nối</strong></a></li>
+    <li><a href="#8-tài-liệu-hướng-dẫn-thực-hành">8. Tài Liệu Hướng Dẫn Thực Hành</a></li>
+    <li><a href="#9-dự-án-mini">9. Dự Án Mini</a></li>
+    <li><a href="#10-từ-cơ-bản-đến-nâng-cao">10. Từ Cơ Bản Đến Nâng Cao</a></li>
+</ul>
+</div>
+
+            <h1 id="-fundamentals-of-data-analysis-tuần-3">📚 Fundamentals of Data Analysis - Tuần 3</h1>
+<h2 id="pandas-cơ-bản-series-và-dataframe">Pandas cơ bản - Series và DataFrame</h2>
+<blockquote><strong>Môn:</strong> Fundamentals of Data Analysis<br><strong>Giáo trình:</strong> Lecture slides via LMS<br><strong>Tuần:</strong> 3<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>데이터 분석</td><td>Data Analysis</td><td>Phân tích dữ liệu</td><td>데-이-터 분-석</td></tr>
+<tr><td>기초</td><td>Basics</td><td>Cơ bản</td><td>기-초</td></tr>
+<tr><td>판다스</td><td>Pandas</td><td>Pandas</td><td>판-다-스</td></tr>
+<tr><td>시리즈</td><td>Series</td><td>Series</td><td>시-리-즈</td></tr>
+<tr><td>데이터프레임</td><td>DataFrame</td><td>DataFrame</td><td>데-이-터-프레-임</td></tr>
+<tr><td>인덱싱</td><td>Indexing</td><td>Đánh chỉ mục</td><td>인-덱-싱</td></tr>
+<tr><td>데이터 선택</td><td>Data Selection</td><td>Lựa chọn dữ liệu</td><td>데-이-터 선-택</td></tr>
+<tr><td>결측값 처리</td><td>Missing Value Handling</td><td>Xử lý giá trị thiếu</td><td>결-측-값 처-리</td></tr>
+<tr><td>라이브러리</td><td>Library</td><td>Thư viện</td><td>라-이-브-러-리</td></tr>
+<tr><td>모듈</td><td>Module</td><td>Module</td><td>모-듈</td></tr>
+<tr><td>패키지</td><td>Package</td><td>Package</td><td>패-키-지</td></tr>
+<tr><td>가져오다</td><td>Import</td><td>Nhập</td><td>가-져-오-다</td></tr>
+<tr><td>함수</td><td>Function</td><td>Hàm</td><td>함-수</td></tr>
+<tr><td>메소드</td><td>Method</td><td>Phương thức</td><td>메-소-드</td></tr>
+<tr><td>속성</td><td>Attribute</td><td>Thuộc tính</td><td>속-성</td></tr>
+<tr><td>열</td><td>Column</td><td>Cột</td><td>열</td></tr>
+<tr><td>행</td><td>Row</td><td>Hàng</td><td>행</td></tr>
+<tr><td>인덱스</td><td>Index</td><td>Chỉ mục</td><td>인-덱-스</td></tr>
+<tr><td>레이블</td><td>Label</td><td>Nhãn</td><td>레-이-블</td></tr>
+<tr><td>슬라이싱</td><td>Slicing</td><td>Cắt lát</td><td>슬-라-이-싱</td></tr>
+<tr><td>불리언 인덱싱</td><td>Boolean Indexing</td><td>Đánh chỉ mục Boolean</td><td>불-리-언 인-덱-싱</td></tr>
+<tr><td>조건</td><td>Condition</td><td>Điều kiện</td><td>조-건</td></tr>
+<tr><td>필터링</td><td>Filtering</td><td>Lọc</td><td>필-터-링</td></tr>
+<tr><td>결측값</td><td>Missing Value</td><td>Giá trị thiếu</td><td>결-측-값</td></tr>
+<tr><td>NaN (Not a Number)</td><td>NaN (Not a Number)</td><td>NaN (Không phải là số)</td><td>앤-에이-엔</td></tr>
+<tr><td>삭제</td><td>Deletion</td><td>Xóa</td><td>삭제</td></tr>
+<tr><td>대체</td><td>Replacement</td><td>Thay thế</td><td>대-체</td></tr>
+<tr><td>평균</td><td>Average/Mean</td><td>Trung bình</td><td>평-균</td></tr>
+<tr><td>중앙값</td><td>Median</td><td>Trung vị</td><td>중-앙-값</td></tr>
+<tr><td>최빈값</td><td>Mode</td><td>Mode</td><td>최-빈-값</td></tr>
+<tr><td>표준 편차</td><td>Standard Deviation</td><td>Độ lệch chuẩn</td><td>표-준 편-차</td></tr>
+<tr><td>시각화</td><td>Visualization</td><td>Trực quan hóa</td><td>시-각-화</td></tr>
+<tr><td>그래프</td><td>Graph</td><td>Đồ thị</td><td>그-래-프</td></tr>
+<tr><td>분포</td><td>Distribution</td><td>Phân phối</td><td>분-포</td></tr>
+<tr><td>적용하다</td><td>Apply</td><td>Áp dụng</td><td>적-용-하-다</td></tr>
+<tr><td>변환하다</td><td>Transform</td><td>Biến đổi</td><td>변-환-하-다</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>판다스는 데이터 분석을 위한 강력한 도구입니다. → (Pandas là một công cụ mạnh mẽ để phân tích dữ liệu.)</li>
+<li>시리즈는 1차원 배열과 같습니다. → (Series giống như một mảng một chiều.)</li>
+<li>데이터프레임은 2차원 테이블 형태입니다. → (DataFrame có dạng bảng hai chiều.)</li>
+<li>인덱싱을 사용하여 데이터에 접근할 수 있습니다. → (Bạn có thể truy cập dữ liệu bằng cách sử dụng indexing.)</li>
+<li>결측값은 NaN으로 표시됩니다. → (Giá trị thiếu được biểu thị bằng NaN.)</li>
+<li>결측값을 처리하는 방법은 여러 가지가 있습니다. → (Có nhiều cách để xử lý giá trị thiếu.)</li>
+<li>이제 코드를 실행해 봅시다. → (Bây giờ chúng ta hãy chạy code.)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음 주에 뵙겠습니다. → (Hẹn gặp lại vào tuần sau.)</li>
+<li>이 부분은 시험에 나올 수 있습니다. → (Phần này có thể xuất hiện trong bài thi.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 중 판다스 데이터프레임의 특징이 아닌 것은 무엇입니까? (객관식) → (Điều nào sau đây không phải là đặc điểm của Pandas DataFrame? (Trắc nghiệm))</li>
+<li>결측값을 처리하는 방법 3가지를 설명하시오. (주관식) → (Hãy giải thích 3 cách xử lý giá trị thiếu. (Tự luận))</li>
+<li>다음 코드를 실행했을 때 출력되는 결과를 쓰시오. (주관식) → (Hãy viết kết quả được in ra khi chạy đoạn code sau. (Tự luận))</li>
+<li>데이터프레임에서 특정 열을 선택하는 코드를 작성하시오. (주관식) → (Hãy viết code để chọn một cột cụ thể từ DataFrame. (Tự luận))</li>
+<li>인덱싱과 슬라이싱의 차이점을 설명하시오. (주관식) → (Hãy giải thích sự khác biệt giữa indexing và slicing. (Tự luận))</li>
+<li>다음 코드의 오류를 수정하시오. (주관식) → (Hãy sửa lỗi trong đoạn code sau. (Tự luận))</li>
+<li>주어진 데이터셋에서 평균값을 계산하는 코드를 작성하시오. (주관식) → (Hãy viết code để tính giá trị trung bình từ bộ dữ liệu đã cho. (Tự luận))</li>
+<li>데이터 시각화의 중요성에 대해 설명하시오. (주관식) → (Hãy giải thích tầm quan trọng của trực quan hóa dữ liệu. (Tự luận))</li>
+<li>다음 중 판다스 라이브러리를 사용하는 이유로 가장 적절한 것은? (객관식) → (Điều nào sau đây là lý do thích hợp nhất để sử dụng thư viện Pandas? (Trắc nghiệm))</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li>판다스는 파이썬에서 데이터 분석을 쉽게 할 수 있도록 도와주는 라이브러리입니다. 데이터프레임과 시리즈라는 강력한 자료 구조를 제공합니다.</li>
+</ol>
+<p>    → (Pandas là một thư viện giúp bạn dễ dàng phân tích dữ liệu trong Python. Nó cung cấp các cấu trúc dữ liệu mạnh mẽ là DataFrame và Series.)</p>
+<ol>
+<li>결측값은 데이터 분석에서 흔히 발생하는 문제입니다. NaN 값으로 표시되며, 이를 적절히 처리해야 분석 결과의 신뢰성을 높일 수 있습니다.</li>
+</ol>
+<p>    → (Giá trị thiếu là một vấn đề thường gặp trong phân tích dữ liệu. Chúng được biểu thị bằng giá trị NaN và cần được xử lý đúng cách để tăng độ tin cậy của kết quả phân tích.)</p>
+<ol>
+<li>인덱싱은 데이터프레임에서 특정 행이나 열에 접근하는 방법입니다. 레이블 또는 위치 기반 인덱싱을 사용할 수 있습니다.</li>
+</ol>
+<p>    → (Indexing là một phương pháp để truy cập các hàng hoặc cột cụ thể trong DataFrame. Bạn có thể sử dụng indexing dựa trên nhãn hoặc vị trí.)</p>
+<ol>
+<li>데이터 선택은 특정 조건을 만족하는 데이터만 추출하는 과정입니다. 불리언 인덱싱을 사용하여 조건을 설정할 수 있습니다.</li>
+</ol>
+<p>    → (Lựa chọn dữ liệu là quá trình trích xuất chỉ những dữ liệu đáp ứng một điều kiện cụ thể. Bạn có thể sử dụng indexing Boolean để đặt điều kiện.)</p>
+<ol>
+<li>데이터 시각화는 데이터를 그래프나 차트 형태로 표현하여 데이터의 패턴과 추세를 파악하는 데 도움을 줍니다.</li>
+</ol>
+<p>    → (Trực quan hóa dữ liệu giúp bạn xác định các mẫu và xu hướng trong dữ liệu bằng cách biểu diễn dữ liệu dưới dạng đồ thị hoặc biểu đồ.)</p>
+<hr>
+<p>Tuyệt vời, chúng ta sẽ bắt đầu ngay với bài học về Pandas cơ bản, một công cụ không thể thiếu cho bất kỳ nhà phân tích dữ liệu nào.</p>
+<h2 id="-pandas-cơ-bản-series-và-dataframe">🐼 Pandas Cơ Bản: Series và DataFrame</h2>
+<p>Pandas là một thư viện Python mạnh mẽ, cung cấp các cấu trúc dữ liệu linh hoạt và các công cụ phân tích dữ liệu hiệu quả. Hai cấu trúc dữ liệu cốt lõi của Pandas là <code>Series</code> và <code>DataFrame</code>.</p>
+<h3 id="1-series">1. Series</h3>
+<h4 id="11-lý-thuyết">1.1. Lý Thuyết</h4>
+<p><code>Series</code> là một mảng một chiều (1D) được gán nhãn (labeled array) có thể chứa bất kỳ kiểu dữ liệu nào (số nguyên, số thực, chuỗi, v.v.). Nó giống như một cột trong một bảng hoặc một mảng NumPy được tăng cường với khả năng gán nhãn cho các hàng.</p>
+<h4 id="12-tạo-series">1.2. Tạo Series</h4>
+<p>Có nhiều cách để tạo một <code>Series</code>:</p>
+<ul>
+<li><strong>Từ một list:</strong></li>
+</ul>
+<pre><code class="language-python">import pandas as pd
+
+data = [10, 20, 30, 40, 50]
+s = pd.Series(data)
+print(s)</code></pre>
+<pre><code>0    10
+1    20
+2    30
+3    40
+4    50
+dtype: int64</code></pre>
+<ul>
+<li><strong>Từ một dictionary:</strong></li>
+</ul>
+<pre><code class="language-python">data = {&#x27;a&#x27;: 10, &#x27;b&#x27;: 20, &#x27;c&#x27;: 30}
+s = pd.Series(data)
+print(s)</code></pre>
+<pre><code>a    10
+b    20
+c    30
+dtype: int64</code></pre>
+<ul>
+<li><strong>Chỉ định index:</strong></li>
+</ul>
+<pre><code class="language-python">data = [10, 20, 30]
+index = [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;]
+s = pd.Series(data, index=index)
+print(s)</code></pre>
+<pre><code>A    10
+B    20
+C    30
+dtype: int64</code></pre>
+<h4 id="13-indexing-và-selection">1.3. Indexing và Selection</h4>
+<p>Bạn có thể truy cập các phần tử của <code>Series</code> bằng cách sử dụng nhãn (label) hoặc vị trí số (integer position).</p>
+<ul>
+<li><strong>Sử dụng label:</strong></li>
+</ul>
+<pre><code class="language-python">s = pd.Series([1, 2, 3], index=[&#x27;a&#x27;, &#x27;b&#x27;, &#x27;c&#x27;])
+print(s[&#x27;a&#x27;])  # Output: 1</code></pre>
+<ul>
+<li><strong>Sử dụng vị trí số (integer position):</strong></li>
+</ul>
+<pre><code class="language-python">print(s[0])  # Output: 1</code></pre>
+<ul>
+<li><strong>Slicing:</strong></li>
+</ul>
+<pre><code class="language-python">print(s[&#x27;a&#x27;:&#x27;b&#x27;]) # Output: a    1 \nb    2 \ndtype: int64
+print(s[0:2])   # Output: a    1 \nb    2 \ndtype: int64</code></pre>
+<h4 id="14-operations">1.4. Operations</h4>
+<p>Bạn có thể thực hiện các phép toán trên <code>Series</code>, và Pandas sẽ tự động căn chỉnh dữ liệu dựa trên index.</p>
+<pre><code class="language-python">s1 = pd.Series([1, 2, 3], index=[&#x27;a&#x27;, &#x27;b&#x27;, &#x27;c&#x27;])
+s2 = pd.Series([4, 5, 6], index=[&#x27;b&#x27;, &#x27;c&#x27;, &#x27;d&#x27;])
+print(s1 + s2)</code></pre>
+<pre><code>a    NaN
+b    6.0
+c    8.0
+d    NaN
+dtype: float64</code></pre>
+<p>Lưu ý: Khi index không khớp, kết quả sẽ là <code>NaN</code> (Not a Number).</p>
+<h4 id="15-alignment">1.5. Alignment</h4>
+<p>Pandas tự động căn chỉnh dữ liệu dựa trên index khi thực hiện các phép toán. Điều này rất quan trọng để đảm bảo rằng bạn đang thực hiện các phép toán trên các giá trị tương ứng.</p>
+<h4 id="16-bài-tập-series">1.6. Bài Tập Series</h4>
+<ol>
+<li>Tạo một Series từ một list các tên sản phẩm và một list các giá tương ứng.</li>
+<li>Tìm giá trị lớn nhất và nhỏ nhất trong Series giá.</li>
+<li>Tính trung bình cộng của Series giá.</li>
+<li>Lọc ra các sản phẩm có giá lớn hơn một giá trị cho trước.</li>
+<li>Kiểm tra xem một sản phẩm cụ thể có tồn tại trong Series hay không.</li>
+</ol>
+<h3 id="2-dataframe">2. DataFrame</h3>
+<h4 id="21-lý-thuyết">2.1. Lý Thuyết</h4>
+<p><code>DataFrame</code> là một bảng dữ liệu hai chiều (2D) với các cột có thể có các kiểu dữ liệu khác nhau. Nó giống như một bảng trong cơ sở dữ liệu hoặc một spreadsheet.  <code>DataFrame</code> là cấu trúc dữ liệu quan trọng nhất trong Pandas.</p>
+<h4 id="22-tạo-dataframe">2.2. Tạo DataFrame</h4>
+<p>Có nhiều cách để tạo một <code>DataFrame</code>:</p>
+<ul>
+<li><strong>Từ một dictionary các lists:</strong></li>
+</ul>
+<pre><code class="language-python">data = {
+    &#x27;Name&#x27;: [&#x27;Alice&#x27;, &#x27;Bob&#x27;, &#x27;Charlie&#x27;],
+    &#x27;Age&#x27;: [25, 30, 28],
+    &#x27;City&#x27;: [&#x27;New York&#x27;, &#x27;London&#x27;, &#x27;Paris&#x27;]
+}
+df = pd.DataFrame(data)
+print(df)</code></pre>
+<pre><code>      Name  Age      City
+0    Alice   25  New York
+1      Bob   30    London
+2  Charlie   28     Paris</code></pre>
+<ul>
+<li><strong>Từ một list các dictionaries:</strong></li>
+</ul>
+<pre><code class="language-python">data = [
+    {&#x27;Name&#x27;: &#x27;Alice&#x27;, &#x27;Age&#x27;: 25, &#x27;City&#x27;: &#x27;New York&#x27;},
+    {&#x27;Name&#x27;: &#x27;Bob&#x27;, &#x27;Age&#x27;: 30, &#x27;City&#x27;: &#x27;London&#x27;},
+    {&#x27;Name&#x27;: &#x27;Charlie&#x27;, &#x27;Age&#x27;: 28, &#x27;City&#x27;: &#x27;Paris&#x27;}
+]
+df = pd.DataFrame(data)
+print(df)</code></pre>
+<pre><code>      Name  Age      City
+0    Alice   25  New York
+1      Bob   30    London
+2  Charlie   28     Paris</code></pre>
+<ul>
+<li><strong>Từ một CSV file:</strong></li>
+</ul>
+<pre><code class="language-python"># Giả sử bạn có file &#x27;data.csv&#x27;
+# Name,Age,City
+# Alice,25,New York
+# Bob,30,London
+# Charlie,28,Paris
+df = pd.read_csv(&#x27;data.csv&#x27;)
+print(df)</code></pre>
+<h4 id="23-đọc-dữ-liệu-từ-các-định-dạng-khác-nhau">2.3. Đọc dữ liệu từ các định dạng khác nhau</h4>
+<p>Pandas hỗ trợ đọc dữ liệu từ nhiều định dạng khác nhau:</p>
+<ul>
+<li><code>pd.read_csv()</code>: Đọc từ file CSV.</li>
+<li><code>pd.read_excel()</code>: Đọc từ file Excel.</li>
+<li><code>pd.read_json()</code>: Đọc từ file JSON.</li>
+<li><code>pd.read_sql()</code>: Đọc từ cơ sở dữ liệu SQL.</li>
+</ul>
+<h4 id="24-các-tham-số-quan-trọng-của-read_csv">2.4. Các tham số quan trọng của <code>read_csv()</code></h4>
+<ul>
+<li><code>sep</code>:  Dấu phân cách giữa các cột (mặc định là <code>,</code>).</li>
+<li><code>header</code>:  Số dòng được sử dụng làm header (mặc định là <code>0</code>, dòng đầu tiên).  Sử dụng <code>None</code> nếu không có header.</li>
+<li><code>index_col</code>: Cột được sử dụng làm index (mặc định là <code>None</code>).</li>
+<li><code>usecols</code>:  List các cột cần đọc.</li>
+<li><code>dtype</code>:  Dictionary chỉ định kiểu dữ liệu cho từng cột.</li>
+<li><code>parse_dates</code>:  List các cột cần parse thành kiểu datetime.</li>
+<li><code>na_values</code>:  List các giá trị được coi là <code>NaN</code>.</li>
+<li><code>encoding</code>:  Encoding của file (ví dụ: <code>&#x27;utf-8&#x27;</code>, <code>&#x27;latin-1&#x27;</code>).</li>
+</ul>
+<p>Ví dụ:</p>
+<pre><code class="language-python">df = pd.read_csv(&#x27;data.csv&#x27;, sep=&#x27;;&#x27;, header=0, index_col=&#x27;ID&#x27;,
+                   usecols=[&#x27;ID&#x27;, &#x27;Name&#x27;, &#x27;Value&#x27;],
+                   dtype={&#x27;Value&#x27;: float},
+                   na_values=[&#x27;N/A&#x27;, &#x27;Unknown&#x27;],
+                   encoding=&#x27;utf-8&#x27;)</code></pre>
+<h4 id="25-inspection">2.5. Inspection</h4>
+<p>Các phương thức sau giúp bạn kiểm tra và hiểu dữ liệu trong <code>DataFrame</code>:</p>
+<ul>
+<li><code>head(n)</code>:  Trả về <code>n</code> dòng đầu tiên (mặc định là 5).</li>
+<li><code>tail(n)</code>:  Trả về <code>n</code> dòng cuối cùng (mặc định là 5).</li>
+<li><code>info()</code>:  Hiển thị thông tin về <code>DataFrame</code> (kiểu dữ liệu, số lượng non-null values, memory usage).</li>
+<li><code>describe()</code>:  Tính toán các thống kê mô tả cho các cột số (mean, std, min, max, quartiles).</li>
+<li><code>shape</code>:  Trả về một tuple chứa số dòng và số cột.</li>
+<li><code>dtypes</code>:  Trả về kiểu dữ liệu của mỗi cột.</li>
+<li><code>columns</code>:  Trả về danh sách tên cột.</li>
+<li><code>index</code>:  Trả về index của <code>DataFrame</code>.</li>
+</ul>
+<p>Ví dụ:</p>
+<pre><code class="language-python">print(df.head())
+print(df.tail(3))
+df.info()
+print(df.describe())
+print(df.shape)
+print(df.dtypes)
+print(df.columns)
+print(df.index)</code></pre>
+<h4 id="26-selection">2.6. Selection</h4>
+<p>Có nhiều cách để chọn dữ liệu từ <code>DataFrame</code>:</p>
+<ul>
+<li><code>[]</code>:  Chọn cột hoặc dòng (slicing).</li>
+<li><code>.loc[]</code>:  Chọn theo label (index và column name).</li>
+<li><code>.iloc[]</code>:  Chọn theo vị trí số (integer position).</li>
+<li><code>.at[]</code>:  Truy cập một giá trị duy nhất theo label.</li>
+<li><code>.iat[]</code>:  Truy cập một giá trị duy nhất theo vị trí số.</li>
+</ul>
+<p>Ví dụ:</p>
+<pre><code class="language-python"># Chọn cột &#x27;Name&#x27;
+print(df[&#x27;Name&#x27;])
+
+# Chọn dòng có index là 0
+print(df.loc[0])
+
+# Chọn dòng đầu tiên
+print(df.iloc[0])
+
+# Chọn giá trị tại dòng có index &#x27;a&#x27; và cột &#x27;Name&#x27;
+# Giả sử df có index &#x27;a&#x27;, &#x27;b&#x27;, &#x27;c&#x27;
+# df.index = [&#x27;a&#x27;, &#x27;b&#x27;, &#x27;c&#x27;]  # Nếu chưa có index
+# print(df.at[&#x27;a&#x27;, &#x27;Name&#x27;])
+
+# Chọn giá trị tại dòng đầu tiên và cột đầu tiên
+print(df.iat[0, 0])</code></pre>
+<h4 id="27-boolean-filtering">2.7. Boolean Filtering</h4>
+<p>Bạn có thể sử dụng boolean filtering để chọn các dòng thỏa mãn một điều kiện nhất định.</p>
+<pre><code class="language-python"># Chọn các dòng có Age &gt; 25
+print(df[df[&#x27;Age&#x27;] &gt; 25])
+
+# Chọn các dòng có City là &#x27;New York&#x27; hoặc &#x27;London&#x27;
+print(df[df[&#x27;City&#x27;].isin([&#x27;New York&#x27;, &#x27;London&#x27;])])</code></pre>
+<h4 id="28-query-method">2.8. <code>query()</code> Method</h4>
+<p>Phương thức <code>query()</code> cung cấp một cách khác để lọc dữ liệu bằng cách sử dụng một chuỗi biểu thức.</p>
+<pre><code class="language-python"># Chọn các dòng có Age &gt; 25
+print(df.query(&#x27;Age &gt; 25&#x27;))
+
+# Chọn các dòng có City là &#x27;New York&#x27; hoặc &#x27;London&#x27;
+print(df.query(&quot;City in [&#x27;New York&#x27;, &#x27;London&#x27;]&quot;))</code></pre>
+<h4 id="29-sorting">2.9. Sorting</h4>
+<ul>
+<li><code>sort_values(by, ascending)</code>:  Sắp xếp theo một hoặc nhiều cột.</li>
+<li><code>sort_index(ascending)</code>: Sắp xếp theo index.</li>
+<li><code>nlargest(n, columns)</code>:  Trả về <code>n</code> dòng có giá trị lớn nhất trong cột được chỉ định.</li>
+<li><code>nsmallest(n, columns)</code>:  Trả về <code>n</code> dòng có giá trị nhỏ nhất trong cột được chỉ định.</li>
+</ul>
+<p>Ví dụ:</p>
+<pre><code class="language-python"># Sắp xếp theo cột &#x27;Age&#x27; tăng dần
+print(df.sort_values(by=&#x27;Age&#x27;))
+
+# Sắp xếp theo cột &#x27;Age&#x27; giảm dần
+print(df.sort_values(by=&#x27;Age&#x27;, ascending=False))
+
+# Lấy 2 người lớn tuổi nhất
+print(df.nlargest(2, &#x27;Age&#x27;))</code></pre>
+<h4 id="210-addingdropping-columns">2.10. Adding/Dropping Columns</h4>
+<ul>
+<li><strong>Thêm cột:</strong></li>
+</ul>
+<pre><code class="language-python">df[&#x27;Salary&#x27;] = [50000, 60000, 55000]  # Thêm cột &#x27;Salary&#x27;
+df[&#x27;Bonus&#x27;] = df[&#x27;Salary&#x27;] * 0.1       # Thêm cột &#x27;Bonus&#x27; dựa trên &#x27;Salary&#x27;
+print(df)</code></pre>
+<ul>
+<li><strong>Xóa cột:</strong></li>
+</ul>
+<pre><code class="language-python">df = df.drop(&#x27;Bonus&#x27;, axis=1)  # Xóa cột &#x27;Bonus&#x27;
+print(df)</code></pre>
+<h4 id="211-rename-columns">2.11. Rename Columns</h4>
+<pre><code class="language-python">df = df.rename(columns={&#x27;Name&#x27;: &#x27;FullName&#x27;, &#x27;Age&#x27;: &#x27;Years&#x27;})
+print(df)</code></pre>
+<h4 id="212-setreset-index">2.12. Set/Reset Index</h4>
+<ul>
+<li><code>set_index(column)</code>:  Đặt một cột làm index.</li>
+<li><code>reset_index()</code>:  Đặt lại index về mặc định (0, 1, 2, ...).</li>
+</ul>
+<pre><code class="language-python">df = df.set_index(&#x27;FullName&#x27;)
+print(df)
+
+df = df.reset_index()
+print(df)</code></pre>
+<h4 id="213-aggregation">2.13. Aggregation</h4>
+<ul>
+<li><code>value_counts()</code>:  Đếm số lần xuất hiện của mỗi giá trị trong một cột.</li>
+<li><code>unique()</code>:  Trả về một mảng các giá trị duy nhất trong một cột.</li>
+<li><code>nunique()</code>:  Trả về số lượng giá trị duy nhất trong một cột.</li>
+<li><code>mean()</code>:  Tính trung bình cộng của một cột.</li>
+<li><code>sum()</code>:  Tính tổng của một cột.</li>
+<li><code>count()</code>:  Đếm số lượng giá trị không null trong một cột.</li>
+</ul>
+<p>Ví dụ:</p>
+<pre><code class="language-python">print(df[&#x27;City&#x27;].value_counts())
+print(df[&#x27;City&#x27;].unique())
+print(df[&#x27;City&#x27;].nunique())
+print(df[&#x27;Years&#x27;].mean())
+print(df[&#x27;Years&#x27;].sum())
+print(df[&#x27;Years&#x27;].count())</code></pre>
+<h4 id="214-data-types">2.14. Data Types</h4>
+<ul>
+<li><code>astype(dtype)</code>:  Chuyển đổi kiểu dữ liệu của một cột.</li>
+<li><code>pd.to_numeric(series, errors=&#x27;coerce&#x27;)</code>:  Chuyển đổi một Series thành kiểu số.  <code>errors=&#x27;coerce&#x27;</code> sẽ thay thế các giá trị không hợp lệ bằng <code>NaN</code>.</li>
+<li><code>pd.to_datetime(series)</code>:  Chuyển đổi một Series thành kiểu datetime.</li>
+<li><code>category</code>:  Kiểu dữ liệu category giúp tiết kiệm bộ nhớ và tăng hiệu suất khi làm việc với các cột có ít giá trị duy nhất.</li>
+</ul>
+<p>Ví dụ:</p>
+<pre><code class="language-python">df[&#x27;Years&#x27;] = df[&#x27;Years&#x27;].astype(float)
+df[&#x27;Salary&#x27;] = pd.to_numeric(df[&#x27;Salary&#x27;, errors=&#x27;coerce&#x27;) # Giả sử Salary ban đầu là string
+df[&#x27;JoinDate&#x27;] = pd.to_datetime([&#x27;2023-01-01&#x27;, &#x27;2023-02-01&#x27;, &#x27;2023-03-01&#x27;]) # Thêm cột JoinDate
+df[&#x27;City&#x27;] = df[&#x27;City&#x27;].astype(&#x27;category&#x27;)
+df.info() # Xem lại thông tin</code></pre>
+<h4 id="215-memory-optimization">2.15. Memory Optimization</h4>
+<ul>
+<li><strong>Downcasting:</strong> Chọn kiểu dữ liệu nhỏ nhất có thể để biểu diễn dữ liệu số. Ví dụ, chuyển từ <code>int64</code> sang <code>int32</code> hoặc <code>float64</code> sang <code>float32</code>.</li>
+<li><strong>Category dtype:</strong> Sử dụng kiểu dữ liệu category cho các cột có ít giá trị duy nhất.</li>
+</ul>
+<pre><code class="language-python"># Downcasting
+numeric_cols = df.select_dtypes(include=[&#x27;number&#x27;]).columns
+for col in numeric_cols:
+    df[col] = pd.to_numeric(df[col], downcast=&#x27;integer&#x27;)
+
+# Category dtype
+df[&#x27;City&#x27;] = df[&#x27;City&#x27;].astype(&#x27;category&#x27;)
+
+df.info() # Kiểm tra lại</code></pre>
+<h4 id="216-apply-map-applymap">2.16. <code>apply</code>, <code>map</code>, <code>applymap</code></h4>
+<ul>
+<li><code>apply(func, axis)</code>:  Áp dụng một hàm cho mỗi dòng hoặc cột của <code>DataFrame</code>.</li>
+<li><code>map(func)</code>:  Áp dụng một hàm cho mỗi phần tử của một <code>Series</code>.</li>
+<li><code>applymap(func)</code>:  Áp dụng một hàm cho mỗi phần tử của một <code>DataFrame</code>.</li>
+</ul>
+<p>Ví dụ:</p>
+<pre><code class="language-python"># Apply cho Series
+def double(x):
+    return x * 2
+
+df[&#x27;Years_Doubled&#x27;] = df[&#x27;Years&#x27;].map(double) # Tạo cột Years_Doubled bằng cách nhân Years với 2
+print(df)
+
+# Apply cho DataFrame (theo cột)
+def summarize_column(series):
+    return f&quot;Mean: {series.mean()}, Min: {series.min()}, Max: {series.max()}&quot;
+
+summary = df[[&#x27;Years&#x27;, &#x27;Salary&#x27;]].apply(summarize_column) # Áp dụng cho 2 cột Years và Salary
+print(summary)
+
+# Applymap cho DataFrame
+def format_number(x):
+    if isinstance(x, (int, float)):
+        return f&quot;{x:.2f}&quot;
+    return x
+
+formatted_df = df[[&#x27;Years&#x27;, &#x27;Salary&#x27;]].applymap(format_number) # Format 2 cột Years và Salary
+print(formatted_df)</code></pre>
+<h4 id="217-bài-tập-dataframe">2.17. Bài Tập DataFrame</h4>
+<ol>
+<li>Tạo DataFrame từ một dictionary chứa thông tin về các sản phẩm (tên, giá, số lượng).</li>
+<li>Đọc dữ liệu từ một file CSV vào DataFrame.</li>
+<li>In ra 5 dòng đầu tiên và 5 dòng cuối cùng của DataFrame.</li>
+<li>Hiển thị thông tin về DataFrame (kiểu dữ liệu, số lượng non-null values).</li>
+<li>Tính toán các thống kê mô tả cho các cột số.</li>
+<li>Chọn cột 'Giá' và tính trung bình cộng của cột này.</li>
+<li>Chọn các sản phẩm có giá lớn hơn 100.</li>
+<li>Sắp xếp DataFrame theo cột 'Số lượng' giảm dần.</li>
+<li>Thêm một cột mới 'Tổng giá' bằng cách nhân cột 'Giá' với cột 'Số lượng'.</li>
+<li>Xóa cột 'Số lượng'.</li>
+<li>Đổi tên cột 'Tên' thành 'Tên sản phẩm'.</li>
+<li>Đặt cột 'Tên sản phẩm' làm index.</li>
+<li>Đếm số lượng sản phẩm có cùng giá.</li>
+<li>Chuyển đổi kiểu dữ liệu của cột 'Giá' thành kiểu float.</li>
+<li>Áp dụng một hàm để tính chiết khấu cho các sản phẩm có giá lớn hơn 200.</li>
+</ol>
+<h3 id="3-code-mẫu-trên-titanic-dataset">3. Code Mẫu trên Titanic Dataset</h3>
+<p>Chúng ta sẽ sử dụng Titanic dataset (có sẵn trên Kaggle) để minh họa các khái niệm đã học.</p>
+<pre><code class="language-python">import pandas as pd
+
+# Đọc dữ liệu từ file CSV
+df = pd.read_csv(&#x27;titanic.csv&#x27;)
+
+# 1. Xem thông tin cơ bản
+print(df.head())
+df.info()
+print(df.describe())
+
+# 2. Chọn các cột cần thiết
+df = df[[&#x27;Survived&#x27;, &#x27;Pclass&#x27;, &#x27;Sex&#x27;, &#x27;Age&#x27;, &#x27;Fare&#x27;, &#x27;Embarked&#x27;]]
+
+# 3. Xử lý missing values
+df[&#x27;Age&#x27;] = df[&#x27;Age&#x27;].fillna(df[&#x27;Age&#x27;].mean())  # Điền missing values bằng giá trị trung bình
+df[&#x27;Embarked&#x27;] = df[&#x27;Embarked&#x27;].fillna(df[&#x27;Embarked&#x27;].mode()[0]) # Điền bằng mode
+
+# 4. Chuyển đổi kiểu dữ liệu
+df[&#x27;Sex&#x27;] = df[&#x27;Sex&#x27;].astype(&#x27;category&#x27;)
+df[&#x27;Embarked&#x27;] = df[&#x27;Embarked&#x27;].astype(&#x27;category&#x27;)
+
+# 5. Chuyển đổi category về số để dễ phân tích
+df[&#x27;Sex&#x27;] = df[&#x27;Sex&#x27;].cat.codes
+df[&#x27;Embarked&#x27;] = df[&#x27;Embarked&#x27;].cat.codes
+
+# 6. Lọc dữ liệu
+survived = df[df[&#x27;Survived&#x27;] == 1]
+died = df[df[&#x27;Survived&#x27;] == 0]
+
+# 7. Tính toán thống kê
+print(f&quot;Tỷ lệ sống sót: {survived.shape[0] / df.shape[0]:.2f}&quot;)
+print(f&quot;Tuổi trung bình của người sống sót: {survived[&#x27;Age&#x27;].mean():.2f}&quot;)
+print(f&quot;Tuổi trung bình của người đã mất: {died[&#x27;Age&#x27;].mean():.2f}&quot;)
+
+# 8. Group by và aggregation
+survival_by_class = df.groupby(&#x27;Pclass&#x27;)[&#x27;Survived&#x27;].mean()
+print(&quot;Tỷ lệ sống sót theo hạng vé:\n&quot;, survival_by_class)
+
+# 9. Apply function
+def fare_category(fare):
+    if fare &lt; 20:
+        return &#x27;Low&#x27;
+    elif fare &lt; 100:
+        return &#x27;Medium&#x27;
+    else:
+        return &#x27;High&#x27;
+
+df[&#x27;FareCategory&#x27;] = df[&#x27;Fare&#x27;].apply(fare_category)
+print(df.head())</code></pre>
+<h3 id="4-bài-tập-15-bài">4. Bài Tập (15 bài)</h3>
+<p>Dựa trên Titanic dataset, hãy thực hiện các bài tập sau:</p>
+<ol>
+<li>Tính tỷ lệ sống sót theo giới tính.</li>
+<li>Tính tỷ lệ sống sót theo hạng vé.</li>
+<li>Tìm độ tuổi lớn nhất và nhỏ nhất của hành khách.</li>
+<li>Tìm giá vé cao nhất và thấp nhất.</li>
+<li>Tính trung bình cộng của tuổi và giá vé.</li>
+<li>Tìm số lượng hành khách đến từ mỗi cảng (Embarked).</li>
+<li>Lọc ra các hành khách có tuổi lớn hơn 50.</li>
+<li>Lọc ra các hành khách có giá vé lớn hơn 100.</li>
+<li>Lọc ra các hành khách đến từ cảng 'S' và có tuổi nhỏ hơn 30.</li>
+<li>Sắp xếp DataFrame theo cột 'Age' giảm dần.</li>
+<li>Thêm một cột mới 'FamilySize' bằng cách tính tổng số người thân (SibSp + Parch). (Cột SibSp và Parch không có trong ví dụ trên, bạn có thể thêm dữ liệu giả để thực hành)</li>
+<li>Xóa cột 'PassengerId'. (Cột PassengerId không có trong ví dụ trên, bạn có thể thêm dữ liệu giả để thực hành)</li>
+<li>Đổi tên cột 'Survived' thành 'Survival'.</li>
+<li>Đặt cột 'Name' làm index. (Cột Name không có trong ví dụ trên, bạn có thể thêm dữ liệu giả để thực hành)</li>
+<li>Chuyển đổi kiểu dữ liệu của cột 'Pclass' thành kiểu category.</li>
+</ol>
+<h3 id="5-mini-project-titanic-data-explorer">5. Mini Project: "Titanic Data Explorer"</h3>
+<p>Xây dựng một ứng dụng nhỏ cho phép người dùng khám phá dữ liệu Titanic:</p>
+<ul>
+<li>Cho phép người dùng chọn các cột để hiển thị.</li>
+<li>Cho phép người dùng lọc dữ liệu theo các điều kiện khác nhau.</li>
+<li>Hiển thị các thống kê cơ bản (mean, median, min, max) cho các cột số.</li>
+<li>Hiển thị biểu đồ phân phối của các cột.</li>
+</ul>
+<h3 id="6-industry-pandas-best-practices">6. Industry: Pandas Best Practices</h3>
+<h4 id="61-chained-operations">6.1. Chained Operations</h4>
+<p>Tránh chained indexing để tránh các vấn đề về copy vs view. Thay vào đó, sử dụng <code>.loc</code> hoặc <code>.iloc</code>.</p>
+<pre><code class="language-python"># KHÔNG NÊN:
+# df[&#x27;A&#x27;][df[&#x27;B&#x27;] &gt; 0] = 1
+
+# NÊN:
+df.loc[df[&#x27;B&#x27;] &gt; 0, &#x27;A&#x27;] = 1</code></pre>
+<h4 id="62-copy-vs-view">6.2. Copy vs View</h4>
+<p>Hiểu rõ sự khác biệt giữa copy và view để tránh các lỗi không mong muốn.  Sử dụng <code>.copy()</code> để tạo một bản sao độc lập của <code>DataFrame</code>.</p>
+<pre><code class="language-python">df_copy = df.copy()  # Tạo một bản sao của df
+df_copy[&#x27;A&#x27;] = 100   # Thay đổi df_copy sẽ không ảnh hưởng đến df</code></pre>
+<h3 id="7-mô-phỏng-môi-trường-làm-việc-thực-tế">7. Mô Phỏng Môi Trường Làm Việc Thực Tế</h3>
+<h4 id="71-quy-trình-data-analytics-tại-công-ty">7.1. Quy trình Data Analytics tại công ty</h4>
+<ul>
+<li><strong>Grab/Shopee/Tiki/VNG:</strong> Thu thập dữ liệu người dùng, phân tích hành vi mua sắm, dự đoán nhu cầu, tối ưu hóa trải nghiệm người dùng, v.v.</li>
+</ul>
+<h4 id="72-jupyter-notebook-dashboard-workflow">7.2. Jupyter Notebook → Dashboard Workflow</h4>
+<ol>
+<li><strong>Jupyter Notebook:</strong> Thăm dò dữ liệu, xây dựng mô hình.</li>
+<li><strong>Dashboard (Streamlit/Dash):</strong> Trực quan hóa kết quả, tạo giao diện tương tác cho người dùng cuối.</li>
+</ol>
+<h4 id="73-sql-python-integration">7.3. SQL + Python Integration</h4>
+<p>Sử dụng <code>pandas.read_sql()</code> để đọc dữ liệu từ cơ sở dữ liệu SQL và sử dụng Pandas để phân tích dữ liệu.</p>
+<pre><code class="language-python">import sqlite3
+
+# Kết nối đến cơ sở dữ liệu
+conn = sqlite3.connect(&#x27;database.db&#x27;)
+
+# Đọc dữ liệu từ bảng &#x27;users&#x27;
+df = pd.read_sql_query(&quot;SELECT * FROM users&quot;, conn)
+
+# Đóng kết nối
+conn.close()</code></pre>
+<h4 id="74-business-intelligence">7.4. Business Intelligence</h4>
+<ul>
+<li><strong>Data → Insight → Action → Report:</strong> Biến dữ liệu thô thành thông tin hữu ích, đưa ra quyết định dựa trên dữ liệu, và báo cáo kết quả cho các bên liên quan.</li>
+</ul>
+<h4 id="75-stakeholder-communication">7.5. Stakeholder Communication</h4>
+<ul>
+<li><strong>Viết data report cho non-technical audience:</strong> Sử dụng ngôn ngữ đơn giản, trực quan hóa dữ liệu bằng biểu đồ, tập trung vào các kết luận chính và đề xuất hành động.</li>
+</ul>
+<h4 id="76-ab-testing-workflow">7.6. A/B Testing Workflow</h4>
+<ul>
+<li><strong>A/B Testing:</strong> So sánh hai phiên bản khác nhau của một sản phẩm hoặc tính năng để xem phiên bản nào hoạt động tốt hơn. Pandas được sử dụng để phân tích kết quả A/B testing.</li>
+</ul>
+<h4 id="77-etl-pipeline-concepts">7.7. ETL Pipeline Concepts</h4>
+<ul>
+<li><strong>ETL (Extract, Transform, Load):</strong> Quy trình trích xuất dữ liệu từ nhiều nguồn, chuyển đổi dữ liệu thành định dạng phù hợp, và tải dữ liệu vào kho dữ liệu. Pandas được sử dụng để thực hiện các bước chuyển đổi dữ liệu.</li>
+</ul>
+<h4 id="78-data-governance-và-privacy-gdpr-pdpa">7.8. Data Governance và Privacy (GDPR, PDPA)</h4>
+<ul>
+<li><strong>GDPR (General Data Protection Regulation):</strong> Luật bảo vệ dữ liệu cá nhân của Liên minh Châu Âu.</li>
+<li><strong>PDPA (Personal Data Protection Act):</strong> Luật bảo vệ dữ liệu cá nhân của một số quốc gia.</li>
+<li><strong>Tuân thủ:</strong> Đảm bảo rằng bạn thu thập, sử dụng và lưu trữ dữ liệu cá nhân một cách hợp pháp và an toàn.</li>
+</ul>
+<h3 id="8-tài-liệu-hướng-dẫn-thực-hành">8. Tài Liệu Hướng Dẫn Thực Hành</h3>
+<ul>
+<li><strong>Real-world dataset analysis (Kaggle datasets):</strong> Thực hành phân tích dữ liệu trên các dataset thực tế từ Kaggle.</li>
+<li><strong>Dashboard creation workflow:</strong> Học cách tạo dashboard bằng Streamlit hoặc Dash.</li>
+<li><strong>Report template cho data insights:</strong> Sử dụng template để viết báo cáo phân tích dữ liệu.</li>
+<li><strong>Code organization: functions, modules, notebooks structure:</strong> Tổ chức code một cách rõ ràng và dễ bảo trì.</li>
+<li><strong>Version control cho notebooks:</strong> Sử dụng Git để quản lý phiên bản của notebooks.</li>
+</ul>
+<h3 id="9-dự-án-mini">9. Dự Án Mini</h3>
+<ul>
+<li><strong>Mỗi tuần: 1 end-to-end analysis project:</strong> Hoàn thành một dự án phân tích dữ liệu từ đầu đến cuối mỗi tuần.</li>
+<li><strong>Business case studies (e-commerce analytics, marketing, finance):</strong> Phân tích các case study thực tế trong các lĩnh vực khác nhau.</li>
+<li><strong>Portfolio-ready projects:</strong> Xây dựng các dự án có thể đưa vào portfolio của bạn.</li>
+</ul>
+<h3 id="10-từ-cơ-bản-đến-nâng-cao">10. Từ Cơ Bản Đến Nâng Cao</h3>
+<h4 id="101-level-1-beginner">10.1. Level 1: Beginner</h4>
+<ul>
+<li>Đọc data, tạo biểu đồ cơ bản (histogram, bar chart, scatter plot).</li>
+</ul>
+<h4 id="102-level-2-intermediate">10.2. Level 2: Intermediate</h4>
+<ul>
+<li>EDA (Exploratory Data Analysis) hoàn chỉnh, feature engineering.</li>
+</ul>
+<h4 id="103-level-3-advanced">10.3. Level 3: Advanced</h4>
+<ul>
+<li>Advanced analytics, predictive models, automated pipelines.</li>
+</ul>
+<p>Chúc mừng bạn đã hoàn thành bài học về Pandas cơ bản! Hãy tiếp tục thực hành và khám phá thêm nhiều tính năng mạnh mẽ của Pandas.</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week02_NumPy_-_Tính_toán_khoa_học.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 2: NumPy - Tính toán khoa học</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week04_Pandas_nâng_cao.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 4: Pandas nâng cao</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

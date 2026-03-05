@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 2: Intelligent Agents - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week02_Intelligent_Agents.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item active" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="02_AI_BASICS_ROADMAP.html">🤖 AI Basics</a> / 
+                    Week 2: Intelligent Agents
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ai-basics-and-applications-tuần-2"><strong>📚 AI Basics and Applications - Tuần 2</strong></a></li>
+  <li><a href="#intelligent-agents">Intelligent Agents</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</a></li>
+<li><a href="#-intelligent-agents-từ-cơ-bản-đến-nâng-cao"><strong>🤖 Intelligent Agents: Từ Cơ Bản Đến Nâng Cao</strong></a></li>
+  <li><a href="#1-lý-thuyết-nền-tảng">1. Lý Thuyết Nền Tảng</a></li>
+    <li><a href="#11-agent-environment-model">1.1. Agent & Environment Model</a></li>
+    <li><a href="#12-peas-framework">1.2. PEAS Framework</a></li>
+    <li><a href="#13-agent-types">1.3. Agent Types</a></li>
+    <li><a href="#14-environment-properties">1.4. Environment Properties</a></li>
+    <li><a href="#15-agent-programs-vs-agent-functions">1.5. Agent Programs vs Agent Functions</a></li>
+    <li><a href="#16-rationality-vs-omniscience">1.6. Rationality vs Omniscience</a></li>
+  <li><a href="#2-code-python">2. Code Python</a></li>
+    <li><a href="#21-simple-reflex-agent-vacuum-world">2.1. Simple Reflex Agent (Vacuum World)</a></li>
+<li><a href="#simulation"><strong>Simulation</strong></a></li>
+    <li><a href="#22-model-based-agent-with-state-tracking">2.2. Model-Based Agent (with state tracking)</a></li>
+<li><a href="#simulation"><strong>Simulation</strong></a></li>
+    <li><a href="#23-environment-simulation-framework">2.3. Environment Simulation Framework</a></li>
+<li><a href="#usage"><strong>Usage</strong></a></li>
+  <li><a href="#3-bài-tập-mini-project">3. Bài Tập & Mini Project</a></li>
+    <li><a href="#31-bài-tập-15-câu">3.1. Bài Tập (15 câu)</a></li>
+    <li><a href="#32-mini-project-design-implement-an-agent-for-a-custom-environment">3.2. Mini Project: Design & Implement an Agent for a Custom Environment</a></li>
+  <li><a href="#4-industry-ai-agent-design-in-real-products">4. Industry: AI Agent Design in Real Products</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 Mô Phỏng Môi Trường Làm Việc Thực Tế</a></li>
+    <li><a href="#41-quy-trình-ml-pipeline-trong-công-ty-ai">4.1. Quy Trình ML Pipeline trong Công Ty AI</a></li>
+    <li><a href="#42-experiment-tracking-mlflow-weights-biases">4.2. Experiment Tracking: MLflow, Weights & Biases</a></li>
+    <li><a href="#43-data-versioning-dvc">4.3. Data Versioning: DVC</a></li>
+    <li><a href="#44-model-deployment-workflow">4.4. Model Deployment Workflow</a></li>
+    <li><a href="#45-collaboration-how-data-scientists-work-in-teams">4.5. Collaboration: How Data Scientists Work in Teams</a></li>
+    <li><a href="#46-ai-ethics-review-process">4.6. AI Ethics Review Process</a></li>
+    <li><a href="#47-technical-report-writing">4.7. Technical Report Writing</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 Tài Liệu Hướng Dẫn Thực Hành</a></li>
+    <li><a href="#51-google-colab-setup-và-tips">5.1. Google Colab Setup và Tips</a></li>
+    <li><a href="#52-dataset-loading-và-preprocessing-pipeline">5.2. Dataset Loading và Preprocessing Pipeline</a></li>
+    <li><a href="#53-model-evaluation-checklist">5.3. Model Evaluation Checklist</a></li>
+    <li><a href="#54-hyperparameter-tuning-workflow">5.4. Hyperparameter Tuning Workflow</a></li>
+    <li><a href="#55-error-analysis-framework">5.5. Error Analysis Framework</a></li>
+    <li><a href="#56-ablation-study-methodology">5.6. Ablation Study Methodology</a></li>
+  <li><a href="#-dự-án-mini">🎯 Dự Án Mini</a></li>
+    <li><a href="#61-mỗi-tuần-có-1-hands-on-project-với-dataset-thực-tế">6.1. Mỗi tuần có 1 hands-on project với dataset thực tế</a></li>
+    <li><a href="#62-kaggle-competition-simulation">6.2. Kaggle Competition Simulation</a></li>
+    <li><a href="#63-paper-reading-exercise">6.3. Paper Reading Exercise</a></li>
+  <li><a href="#-từ-cơ-bản-đến-nâng-cao">⬆️ Từ Cơ Bản Đến Nâng Cao</a></li>
+    <li><a href="#71-level-1-hiểu-concept-chạy-code-mẫu">7.1. Level 1: Hiểu concept, chạy code mẫu</a></li>
+    <li><a href="#72-level-2-modify-code-thử-trên-dataset-khác">7.2. Level 2: Modify code, thử trên dataset khác</a></li>
+    <li><a href="#73-level-3-research-level-implement-from-scratch-so-sánh-approaches">7.3. Level 3: Research-level, implement from scratch, so sánh approaches</a></li>
+</ul>
+</div>
+
+            <h1 id="-ai-basics-and-applications-tuần-2">📚 AI Basics and Applications - Tuần 2</h1>
+<h2 id="intelligent-agents">Intelligent Agents</h2>
+<blockquote><strong>Môn:</strong> AI Basics and Applications<br><strong>Giáo trình:</strong> Lecture materials provided<br><strong>Tuần:</strong> 2<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>지능형 에이전트</td><td>Intelligent Agent</td><td>Tác nhân thông minh</td><td>Ji-neung-hyeong ei-jeon-teu</td></tr>
+<tr><td>에이전트</td><td>Agent</td><td>Tác nhân</td><td>Ei-jeon-teu</td></tr>
+<tr><td>환경</td><td>Environment</td><td>Môi trường</td><td>Hwan-gyeong</td></tr>
+<tr><td>행위자</td><td>Actor</td><td>Tác nhân (người/vật thực hiện hành động)</td><td>Haeng-wi-ja</td></tr>
+<tr><td>센서</td><td>Sensor</td><td>Cảm biến</td><td>Sen-seo</td></tr>
+<tr><td>작동기</td><td>Actuator</td><td>Bộ truyền động</td><td>Jak-dong-gi</td></tr>
+<tr><td>인식</td><td>Perception</td><td>Nhận thức</td><td>In-sik</td></tr>
+<tr><td>인식 순서</td><td>Percept Sequence</td><td>Chuỗi nhận thức</td><td>In-sik sun-seo</td></tr>
+<tr><td>에이전트 함수</td><td>Agent Function</td><td>Hàm tác nhân</td><td>Ei-jeon-teu ham-su</td></tr>
+<tr><td>에이전트 프로그램</td><td>Agent Program</td><td>Chương trình tác nhân</td><td>Ei-jeon-teu peu-ro-geu-raem</td></tr>
+<tr><td>합리적 에이전트</td><td>Rational Agent</td><td>Tác nhân hợp lý</td><td>Hap-ri-jeok ei-jeon-teu</td></tr>
+<tr><td>성능 척도</td><td>Performance Measure</td><td>Thước đo hiệu suất</td><td>Seong-neung cheok-do</td></tr>
+<tr><td>자율성</td><td>Autonomy</td><td>Tính tự chủ</td><td>Ja-yul-seong</td></tr>
+<tr><td>반응형 에이전트</td><td>Reflex Agent</td><td>Tác nhân phản xạ</td><td>Ba-neung-hyeong ei-jeon-teu</td></tr>
+<tr><td>모델 기반 에이전트</td><td>Model-based Agent</td><td>Tác nhân dựa trên mô hình</td><td>Mo-del gi-ban ei-jeon-teu</td></tr>
+<tr><td>상태</td><td>State</td><td>Trạng thái</td><td>Sang-tae</td></tr>
+<tr><td>목표 기반 에이전트</td><td>Goal-based Agent</td><td>Tác nhân dựa trên mục tiêu</td><td>Mok-pyo gi-ban ei-jeon-teu</td></tr>
+<tr><td>목표</td><td>Goal</td><td>Mục tiêu</td><td>Mok-pyo</td></tr>
+<tr><td>학습 에이전트</td><td>Learning Agent</td><td>Tác nhân học</td><td>Hak-seup ei-jeon-teu</td></tr>
+<tr><td>학습 요소</td><td>Learning Element</td><td>Yếu tố học</td><td>Hak-seup yo-so</td></tr>
+<tr><td>비판자</td><td>Critic</td><td>Người phê bình</td><td>Bi-pan-ja</td></tr>
+<tr><td>문제 생성기</td><td>Problem Generator</td><td>Bộ tạo vấn đề</td><td>Mun-je saeng-seong-gi</td></tr>
+<tr><td>탐색</td><td>Exploration</td><td>Thăm dò</td><td>Tam-saek</td></tr>
+<tr><td>활용</td><td>Exploitation</td><td>Khai thác</td><td>Hwal-yong</td></tr>
+<tr><td>최적</td><td>Optimal</td><td>Tối ưu</td><td>Choe-jeok</td></tr>
+<tr><td>결정</td><td>Decision</td><td>Quyết định</td><td>Gyeol-jeong</td></tr>
+<tr><td>구현</td><td>Implementation</td><td>Triển khai</td><td>Gu-hyeon</td></tr>
+<tr><td>평가</td><td>Evaluation</td><td>Đánh giá</td><td>Pyeong-ga</td></tr>
+<tr><td>분석</td><td>Analysis</td><td>Phân tích</td><td>Bun-seok</td></tr>
+<tr><td>설계</td><td>Design</td><td>Thiết kế</td><td>Seol-gye</td></tr>
+<tr><td>복잡도</td><td>Complexity</td><td>Độ phức tạp</td><td>Bok-jap-do</td></tr>
+<tr><td>효율성</td><td>Efficiency</td><td>Tính hiệu quả</td><td>Hyo-yul-seong</td></tr>
+<tr><td>정확도</td><td>Accuracy</td><td>Độ chính xác</td><td>Jeong-hwak-do</td></tr>
+<tr><td>일반화</td><td>Generalization</td><td>Tổng quát hóa</td><td>Il-ban-hwa</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</h3>
+<ul>
+<li>"자, 그럼 다음 슬라이드를 보겠습니다." → (Nào, bây giờ chúng ta hãy xem slide tiếp theo.)</li>
+<li>"이것은 매우 중요한 개념입니다." → (Đây là một khái niệm rất quan trọng.)</li>
+<li>"질문 있으신 분?" → (Có ai có câu hỏi không?)</li>
+<li>"이 에이전트는 어떻게 작동하나요?" → (Tác nhân này hoạt động như thế nào?)</li>
+<li>"이 모델의 장점은 무엇입니까?" → (Ưu điểm của mô hình này là gì?)</li>
+<li>"이 알고리즘의 복잡도는 O(n)입니다." → (Độ phức tạp của thuật toán này là O(n).)</li>
+<li>"이론적으로는 가능하지만, 실제로는 어렵습니다." → (Về mặt lý thuyết thì có thể, nhưng thực tế thì khó.)</li>
+<li>"이 부분은 시험에 나올 수 있습니다." → (Phần này có thể xuất hiện trong bài thi.)</li>
+<li>"다음 주에 과제가 있습니다." → (Tuần sau có bài tập.)</li>
+<li>"궁금한 점이 있으면 언제든지 질문하세요." → (Nếu có bất kỳ câu hỏi nào, hãy hỏi bất cứ lúc nào.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</h3>
+<ul>
+<li>"지능형 에이전트의 정의를 설명하시오." → (Hãy giải thích định nghĩa của tác nhân thông minh.)</li>
+<li>"반응형 에이전트와 모델 기반 에이전트의 차이점을 설명하시오." → (Hãy giải thích sự khác biệt giữa tác nhân phản xạ và tác nhân dựa trên mô hình.)</li>
+<li>"합리적 에이전트의 성능 척도를 정의하고 예를 들어 설명하시오." → (Hãy định nghĩa thước đo hiệu suất của tác nhân hợp lý và giải thích bằng ví dụ.)</li>
+<li>"다음 중 합리적인 에이전트의 조건으로 옳지 않은 것은?" (Trắc nghiệm) → (Điều nào sau đây không phải là điều kiện của một tác nhân hợp lý?)</li>
+<li>"학습 에이전트의 구성 요소를 설명하시오." → (Hãy giải thích các thành phần của tác nhân học.)</li>
+<li>"주어진 환경에서 에이전트가 최적의 행동을 선택하는 방법을 설명하시오." → (Hãy giải thích cách một tác nhân chọn hành động tối ưu trong một môi trường đã cho.)</li>
+<li>"다음 코드를 분석하고 출력 결과를 예측하시오." → (Hãy phân tích đoạn code sau và dự đoán kết quả output.)</li>
+<li>"에이전트 설계 시 고려해야 할 사항들을 논하시오." → (Hãy thảo luận về những điều cần xem xét khi thiết kế một tác nhân.)</li>
+<li>"다음 빈칸을 채우시오: 에이전트는 ____를 통해 환경을 인식하고, ____를 통해 행동한다." → (Hãy điền vào chỗ trống: Tác nhân nhận thức môi trường thông qua ____ và hành động thông qua ____.)</li>
+<li>"에이전트의 자율성이 중요한 이유를 설명하시오." → (Hãy giải thích lý do tại sao tính tự chủ của tác nhân lại quan trọng.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</h3>
+<ul>
+<li>"지능형 에이전트는 환경을 인식하고 합리적인 행동을 수행하는 주체입니다. 목표를 달성하기 위해 센서를 통해 정보를 수집하고 작동기를 통해 행동합니다."</li>
+</ul>
+<p>    → (Tác nhân thông minh là một thực thể nhận thức môi trường và thực hiện các hành động hợp lý. Để đạt được mục tiêu, nó thu thập thông tin thông qua cảm biến và hành động thông qua bộ truyền động.)</p>
+<ul>
+<li>"에이전트의 성능은 주어진 환경과 목표에 따라 달라집니다. 따라서 에이전트 설계를 위해서는 환경 분석이 필수적입니다."</li>
+</ul>
+<p>    → (Hiệu suất của tác nhân thay đổi tùy thuộc vào môi trường và mục tiêu đã cho. Do đó, phân tích môi trường là điều cần thiết để thiết kế tác nhân.)</p>
+<ul>
+<li>"반응형 에이전트는 현재 인식에만 기반하여 행동합니다. 과거의 경험이나 미래의 예측은 고려하지 않습니다."</li>
+</ul>
+<p>    → (Tác nhân phản xạ hành động chỉ dựa trên nhận thức hiện tại. Nó không xem xét kinh nghiệm trong quá khứ hoặc dự đoán tương lai.)</p>
+<ul>
+<li>"모델 기반 에이전트는 환경의 내부 모델을 유지하고 이를 사용하여 미래의 결과를 예측합니다. 이를 통해 더 나은 결정을 내릴 수 있습니다."</li>
+</ul>
+<p>    → (Tác nhân dựa trên mô hình duy trì một mô hình bên trong của môi trường và sử dụng nó để dự đoán kết quả trong tương lai. Điều này cho phép đưa ra quyết định tốt hơn.)</p>
+<ul>
+<li>"학습 에이전트는 경험을 통해 성능을 향상시킬 수 있습니다. 비판자의 피드백을 통해 자신의 행동을 조정하고 더 나은 전략을 학습합니다."</li>
+</ul>
+<p>    → (Tác nhân học có thể cải thiện hiệu suất thông qua kinh nghiệm. Nó điều chỉnh hành động của mình thông qua phản hồi từ người phê bình và học các chiến lược tốt hơn.)</p>
+<hr>
+<p>Tuyệt vời! Chúng ta hãy bắt đầu bài học về Intelligent Agents.</p>
+<h1 id="-intelligent-agents-từ-cơ-bản-đến-nâng-cao">🤖 Intelligent Agents: Từ Cơ Bản Đến Nâng Cao</h1>
+<p>Tuần này, chúng ta sẽ đi sâu vào thế giới của <strong>Intelligent Agents</strong> (tác nhân thông minh). Đây là nền tảng quan trọng để hiểu cách các hệ thống AI tương tác với môi trường và đưa ra quyết định. Chúng ta sẽ khám phá lý thuyết, thực hành code Python, giải quyết bài tập và dự án mini, đồng thời tìm hiểu về ứng dụng thực tế của các tác nhân thông minh trong ngành công nghiệp.</p>
+<h2 id="1-lý-thuyết-nền-tảng">1. Lý Thuyết Nền Tảng</h2>
+<h3 id="11-agent-environment-model">1.1. Agent & Environment Model</h3>
+<p>Một <strong>agent</strong> (tác nhân) là một thực thể nhận thức môi trường thông qua <strong>sensors</strong> (cảm biến) và hành động lên môi trường thông qua <strong>actuators</strong> (bộ truyền động). Môi trường (environment) là mọi thứ xung quanh agent.</p>
+<ul>
+<li><strong>Sensors:</strong> Thiết bị cho phép agent nhận biết trạng thái của môi trường (ví dụ: camera, micro, cảm biến nhiệt độ).</li>
+<li><strong>Actuators:</strong> Thiết bị cho phép agent tác động lên môi trường (ví dụ: động cơ, loa, màn hình).</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><strong>Robot hút bụi:</strong></li>
+<li>Sensors: Cảm biến bụi, cảm biến va chạm, cảm biến khoảng cách.</li>
+<li>Actuators: Động cơ, ống hút bụi.</li>
+<li><strong>Phần mềm chatbot:</strong></li>
+<li>Sensors: Dữ liệu nhập từ người dùng (văn bản, giọng nói).</li>
+<li>Actuators: Văn bản phản hồi, giọng nói phản hồi.</li>
+</ul>
+<h3 id="12-peas-framework">1.2. PEAS Framework</h3>
+<p><strong>PEAS</strong> là viết tắt của <strong>Performance, Environment, Actuators, Sensors</strong>. Đây là một khuôn khổ để mô tả một agent một cách đầy đủ.</p>
+<ul>
+<li><strong>Performance (Hiệu suất):</strong> Tiêu chí đánh giá sự thành công của agent.</li>
+<li><strong>Environment (Môi trường):</strong> Bối cảnh mà agent hoạt động.</li>
+<li><strong>Actuators (Bộ truyền động):</strong> Các hành động mà agent có thể thực hiện.</li>
+<li><strong>Sensors (Cảm biến):</strong> Thông tin mà agent có thể thu thập từ môi trường.</li>
+</ul>
+<p><strong>Ví dụ: 10 Ứng dụng Thực Tế</strong></p>
+<table>
+<thead>
+<tr><th>Ứng Dụng</th><th>Performance</th><th>Environment</th><th>Actuators</th><th>Sensors</th></tr>
+</thead>
+<tbody>
+<tr><td>Robot hút bụi</td><td>Sạch sẽ, thời gian, tiết kiệm năng lượng</td><td>Sàn nhà, đồ đạc</td><td>Động cơ, ống hút</td><td>Cảm biến bụi, va chạm, khoảng cách</td></tr>
+<tr><td>Self-driving car</td><td>An toàn, tốc độ, tuân thủ luật giao thông</td><td>Đường phố, xe cộ, người đi bộ</td><td>Vô lăng, phanh, ga</td><td>Camera, radar, lidar, GPS</td></tr>
+<tr><td>Chatbot hỗ trợ khách hàng</td><td>Giải quyết vấn đề, thời gian phản hồi</td><td>Website, ứng dụng, tin nhắn</td><td>Văn bản phản hồi, giọng nói phản hồi</td><td>Dữ liệu nhập từ người dùng</td></tr>
+<tr><td>Hệ thống gợi ý sản phẩm</td><td>Tăng doanh số, sự hài lòng của khách hàng</td><td>Website, ứng dụng mua sắm</td><td>Hiển thị sản phẩm gợi ý</td><td>Lịch sử mua hàng, thông tin cá nhân</td></tr>
+<tr><td>Hệ thống chẩn đoán y tế</td><td>Độ chính xác, thời gian chẩn đoán</td><td>Bệnh viện, phòng khám</td><td>Đưa ra kết quả chẩn đoán, gợi ý điều trị</td><td>Kết quả xét nghiệm, triệu chứng bệnh</td></tr>
+<tr><td>Game AI</td><td>Thắng trò chơi, trải nghiệm người chơi</td><td>Môi trường game</td><td>Điều khiển nhân vật trong game</td><td>Thông tin về game, vị trí đối thủ</td></tr>
+<tr><td>Nhà thông minh</td><td>Tiết kiệm năng lượng, tiện nghi</td><td>Ngôi nhà</td><td>Điều khiển đèn, nhiệt độ, thiết bị điện tử</td><td>Cảm biến ánh sáng, nhiệt độ, chuyển động</td></tr>
+<tr><td>Hệ thống quản lý kho hàng</td><td>Tối ưu hóa lưu trữ, giảm chi phí</td><td>Kho hàng</td><td>Điều khiển robot, hệ thống băng chuyền</td><td>Cảm biến vị trí, số lượng hàng hóa</td></tr>
+<tr><td>Hệ thống giao dịch chứng khoán</td><td>Lợi nhuận, giảm rủi ro</td><td>Thị trường chứng khoán</td><td>Mua, bán cổ phiếu</td><td>Dữ liệu thị trường, tin tức kinh tế</td></tr>
+<tr><td>Hệ thống điều khiển máy bay</td><td>An toàn, ổn định</td><td>Không gian</td><td>Điều khiển cánh, động cơ</td><td>Cảm biến độ cao, tốc độ, vị trí</td></tr>
+</tbody>
+</table>
+<p><strong>Bài Tập:</strong></p>
+<ol>
+<li>Hãy mô tả hệ thống điều hòa không khí sử dụng PEAS framework.</li>
+<li>Chọn một ứng dụng khác (ví dụ: hệ thống tưới tiêu tự động) và mô tả nó bằng PEAS framework.</li>
+</ol>
+<h3 id="13-agent-types">1.3. Agent Types</h3>
+<p>Có nhiều loại agent khác nhau, được phân loại dựa trên cách chúng đưa ra quyết định.</p>
+<ul>
+<li><strong>Simple Reflex Agent (Tác nhân phản xạ đơn giản):</strong> Dựa trên quy tắc "nếu-thì" trực tiếp.  Chỉ phản ứng với trạng thái hiện tại của môi trường.</li>
+<li><strong>Model-Based Agent (Tác nhân dựa trên mô hình):</strong> Duy trì một mô hình về thế giới để dự đoán các trạng thái tương lai.</li>
+<li><strong>Goal-Based Agent (Tác nhân dựa trên mục tiêu):</strong> Cố gắng đạt được một mục tiêu cụ thể.</li>
+<li><strong>Utility-Based Agent (Tác nhân dựa trên tiện ích):</strong> Cố gắng tối đa hóa một hàm tiện ích, thể hiện mức độ hài lòng với các trạng thái khác nhau.</li>
+<li><strong>Learning Agent (Tác nhân học tập):</strong> Có thể cải thiện hiệu suất theo thời gian bằng cách học hỏi từ kinh nghiệm.</li>
+</ul>
+<p><strong>Sơ đồ:</strong></p>
+<pre><code>                                    +-----------------+
+                                    |     Sensors     |
+                                    +--------+--------+
+                                           |
+                                           V
+                                 +---------------------+
+                                 |  What the world     |
+                                 |  looks like now     |
+                                 +--------+--------+
+                                           |
+                                           V
+                            +---------------------------+
+                            |          Agent            |
+                            |                           |
+                            |  +---------------------+  |
+                            |  |     Simple Reflex     |  |
+                            |  |     Rule-Based        |  |
+                            |  +---------------------+  |
+                            |              |              |
+                            |  +-----------V-----------+  |
+                            |  |     Model-Based         |  |
+                            |  |  (Internal State)     |  |
+                            |  +-----------+-----------+  |
+                            |              |              |
+                            |  +-----------V-----------+  |
+                            |  |     Goal-Based          |  |
+                            |  |  (Goal Information)   |  |
+                            |  +-----------+-----------+  |
+                            |              |              |
+                            |  +-----------V-----------+  |
+                            |  |   Utility-Based        |  |
+                            |  | (Utility Function)    |  |
+                            |  +-----------+-----------+  |
+                            |              |              |
+                            |  +-----------V-----------+  |
+                            |  |   Learning Agent       |  |
+                            |  | (Learning Component)  |  |
+                            |  +---------------------+  |
+                            +---------------------------+
+                                           |
+                                           V
+                                 +--------+--------+
+                                 |     Actuators     |
+                                 +-----------------+
+                                           |
+                                           V
+                                       Environment</code></pre>
+<p><strong>Bảng so sánh:</strong></p>
+<table>
+<thead>
+<tr><th>Loại Agent</th><th>Ưu điểm</th><th>Nhược điểm</th><th>Ví dụ</th></tr>
+</thead>
+<tbody>
+<tr><td>Simple Reflex</td><td>Đơn giản, dễ triển khai</td><td>Hạn chế trong môi trường phức tạp</td><td>Bộ điều nhiệt</td></tr>
+<tr><td>Model-Based</td><td>Xử lý được môi trường phức tạp hơn</td><td>Cần duy trì và cập nhật mô hình</td><td>Robot di chuyển trong môi trường không xác định</td></tr>
+<tr><td>Goal-Based</td><td>Hướng đến mục tiêu cụ thể</td><td>Cần xác định rõ mục tiêu</td><td>Robot tìm đường đi ngắn nhất</td></tr>
+<tr><td>Utility-Based</td><td>Đưa ra quyết định tối ưu hơn</td><td>Cần xác định hàm tiện ích</td><td>Game AI</td></tr>
+<tr><td>Learning Agent</td><td>Cải thiện theo thời gian</td><td>Cần dữ liệu huấn luyện, phức tạp</td><td>Xe tự lái</td></tr>
+</tbody>
+</table>
+<p><strong>Bài Tập:</strong></p>
+<ol>
+<li>Phân loại agent điều khiển thang máy.</li>
+<li>Loại agent nào phù hợp cho việc chơi cờ vua? Giải thích.</li>
+</ol>
+<h3 id="14-environment-properties">1.4. Environment Properties</h3>
+<p>Môi trường có thể được mô tả bằng nhiều thuộc tính khác nhau.</p>
+<ul>
+<li><strong>Observable (Quan sát được):</strong></li>
+<li><strong>Fully Observable (Quan sát đầy đủ):</strong> Agent có thể nhận biết toàn bộ trạng thái của môi trường.</li>
+<li><strong>Partially Observable (Quan sát một phần):</strong> Agent chỉ có thể nhận biết một phần trạng thái của môi trường.</li>
+<li><strong>Deterministic (Xác định):</strong></li>
+<li><strong>Deterministic (Xác định):</strong> Hành động của agent luôn dẫn đến một kết quả duy nhất.</li>
+<li><strong>Stochastic (Ngẫu nhiên):</strong> Hành động của agent có thể dẫn đến nhiều kết quả khác nhau.</li>
+<li><strong>Episodic (Tập):</strong></li>
+<li><strong>Episodic (Tập):</strong> Kinh nghiệm của agent được chia thành các tập riêng biệt, hành động trong một tập không ảnh hưởng đến các tập khác.</li>
+<li><strong>Sequential (Tuần tự):</strong> Hành động trong một tập ảnh hưởng đến các tập tiếp theo.</li>
+<li><strong>Static (Tĩnh):</strong></li>
+<li><strong>Static (Tĩnh):</strong> Môi trường không thay đổi khi agent đang suy nghĩ.</li>
+<li><strong>Dynamic (Động):</strong> Môi trường có thể thay đổi khi agent đang suy nghĩ.</li>
+<li><strong>Discrete (Rời rạc):</strong></li>
+<li><strong>Discrete (Rời rạc):</strong> Số lượng trạng thái và hành động có hạn.</li>
+<li><strong>Continuous (Liên tục):</strong> Số lượng trạng thái và hành động là vô hạn.</li>
+<li><strong>Single/Multi-agent (Một/Nhiều tác nhân):</strong></li>
+<li><strong>Single-agent (Một tác nhân):</strong> Chỉ có một agent hoạt động trong môi trường.</li>
+<li><strong>Multi-agent (Nhiều tác nhân):</strong> Có nhiều agent hoạt động trong môi trường, có thể hợp tác hoặc cạnh tranh.</li>
+</ul>
+<p><strong>Full Taxonomy:</strong></p>
+<pre><code>Môi trường
+├── Observable
+│   ├── Fully Observable
+│   └── Partially Observable
+├── Deterministic
+│   ├── Deterministic
+│   └── Stochastic
+├── Episodic
+│   ├── Episodic
+│   └── Sequential
+├── Static
+│   ├── Static
+│   └── Dynamic
+├── Discrete
+│   ├── Discrete
+│   └── Continuous
+└── Agent
+    ├── Single-agent
+    └── Multi-agent</code></pre>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><strong>Cờ vua:</strong> Fully Observable, Deterministic, Sequential, Static, Discrete, Multi-agent.</li>
+<li><strong>Lái xe:</strong> Partially Observable, Stochastic, Sequential, Dynamic, Continuous, Multi-agent.</li>
+</ul>
+<p><strong>Bài Tập:</strong></p>
+<ol>
+<li>Mô tả môi trường của trò chơi Pac-Man sử dụng các thuộc tính trên.</li>
+<li>Mô tả môi trường của một nhà máy sản xuất tự động sử dụng các thuộc tính trên.</li>
+</ol>
+<h3 id="15-agent-programs-vs-agent-functions">1.5. Agent Programs vs Agent Functions</h3>
+<ul>
+<li><strong>Agent Function:</strong> Một hàm toán học mô tả cách agent ánh xạ từ percept sequence (chuỗi nhận thức) sang action (hành động).  <code>f: P* -&gt; A</code> (P* là tất cả các percept sequences có thể, A là tập các hành động có thể).</li>
+<li><strong>Agent Program:</strong> Việc triển khai cụ thể của agent function.  Là code thực tế chạy trên máy tính.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><strong>Agent Function:</strong> "Trả về hành động tốt nhất dựa trên lịch sử nhận thức và mục tiêu của agent."</li>
+<li><strong>Agent Program:</strong> Một chương trình Python sử dụng thuật toán tìm kiếm để tìm hành động tốt nhất.</li>
+</ul>
+<p><strong>Điểm khác biệt:</strong> Agent function là khái niệm trừu tượng, còn agent program là hiện thực cụ thể.</p>
+<h3 id="16-rationality-vs-omniscience">1.6. Rationality vs Omniscience</h3>
+<ul>
+<li><strong>Rationality (Tính hợp lý):</strong> Một agent hợp lý là agent chọn hành động mà nó mong đợi sẽ tối đa hóa hiệu suất của nó, dựa trên những gì nó đã nhận thức được và kiến thức của nó.  KHÔNG phải là sự hoàn hảo.</li>
+<li><strong>Omniscience (Tính toàn tri):</strong> Một agent toàn tri biết mọi thứ về môi trường.  Điều này là KHÔNG THỂ trong thực tế.</li>
+</ul>
+<p><strong>Sự khác biệt quan trọng:</strong> Agent hợp lý cố gắng đưa ra quyết định tốt nhất dựa trên thông tin có sẵn, trong khi agent toàn tri biết tất cả thông tin (điều không thể).</p>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li>Một bác sĩ chẩn đoán bệnh dựa trên các triệu chứng và kết quả xét nghiệm.  Bác sĩ đó là hợp lý nếu đưa ra chẩn đoán tốt nhất dựa trên thông tin có sẵn, ngay cả khi chẩn đoán đó không hoàn toàn chính xác.</li>
+<li>Một agent toàn tri sẽ biết chính xác bệnh của bệnh nhân ngay lập tức.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tại sao một agent hợp lý không nhất thiết phải là một agent toàn tri?</li>
+<li>Cho ví dụ về một tình huống mà một agent hợp lý có thể đưa ra một quyết định sai lầm.</li>
+</ol>
+<h2 id="2-code-python">2. Code Python</h2>
+<h3 id="21-simple-reflex-agent-vacuum-world">2.1. Simple Reflex Agent (Vacuum World)</h3>
+<p>Chúng ta sẽ tạo một Simple Reflex Agent cho môi trường Vacuum World (thế giới hút bụi).  Môi trường này có hai vị trí (A và B), và mỗi vị trí có thể sạch hoặc bẩn. Agent có thể di chuyển sang trái, sang phải hoặc hút bụi.</p>
+<pre><code class="language-python">import random
+
+class VacuumEnvironment:
+    def __init__(self, width=2):
+        self.width = width
+        self.state = [random.choice([0, 1]) for _ in range(width)] # 0: sạch, 1: bẩn
+        self.agent_location = random.randint(0, width - 1)
+        self.performance = 0
+
+    def execute_action(self, action):
+        if action == &quot;LEFT&quot;:
+            self.agent_location = max(0, self.agent_location - 1)
+            self.performance -= 1
+        elif action == &quot;RIGHT&quot;:
+            self.agent_location = min(self.width - 1, self.agent_location + 1)
+            self.performance -= 1
+        elif action == &quot;SUCK&quot;:
+            if self.state[self.agent_location] == 1:
+                self.state[self.agent_location] = 0
+                self.performance += 10
+            else:
+                self.performance -= 1
+
+    def is_dirty(self):
+        return any(self.state)
+
+    def display(self):
+        print(f&quot;State: {self.state}, Agent Location: {self.agent_location}, Performance: {self.performance}&quot;)
+
+class SimpleReflexVacuumAgent:
+    def perceive(self, environment):
+        return environment.state[environment.agent_location], environment.agent_location
+
+    def act(self, percept):
+        location_status, location = percept
+        if location_status == 1:
+            return &quot;SUCK&quot;
+        elif location == 0:
+            return &quot;RIGHT&quot;
+        else:
+            return &quot;LEFT&quot;
+
+# Simulation
+environment = VacuumEnvironment()
+agent = SimpleReflexVacuumAgent()
+
+for _ in range(10):
+    environment.display()
+    percept = agent.perceive(environment)
+    action = agent.act(percept)
+    environment.execute_action(action)
+
+print(&quot;Final State:&quot;)
+environment.display()</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li>**<code>VacuumEnvironment</code>:** Lớp mô tả môi trường Vacuum World.</li>
+</ol>
+<ul>
+<li><code>state</code>: Danh sách các trạng thái của các vị trí (0: sạch, 1: bẩn).</li>
+<li><code>agent_location</code>: Vị trí hiện tại của agent.</li>
+<li><code>performance</code>: Điểm số của agent.</li>
+<li><code>execute_action</code>: Thực hiện hành động của agent.</li>
+<li><code>is_dirty</code>: Kiểm tra xem có vị trí nào bẩn không.</li>
+<li><code>display</code>: Hiển thị trạng thái của môi trường.</li>
+</ul>
+<ol>
+<li>**<code>SimpleReflexVacuumAgent</code>:** Lớp mô tả Simple Reflex Agent.</li>
+</ol>
+<ul>
+<li><code>perceive</code>: Nhận biết trạng thái của môi trường tại vị trí hiện tại.</li>
+<li><code>act</code>: Chọn hành động dựa trên trạng thái nhận biết.</li>
+</ul>
+<ol>
+<li><strong>Simulation:</strong> Chạy mô phỏng trong 10 bước.</li>
+</ol>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Có thể mở rộng môi trường với nhiều vị trí hơn.</li>
+<li>Có thể thêm các hành động khác (ví dụ: "NOOP" - không làm gì).</li>
+</ul>
+<p><strong>Common Mistakes:</strong></p>
+<ul>
+<li>Quên cập nhật điểm số khi thực hiện hành động.</li>
+<li>Không xử lý trường hợp agent ở vị trí cuối cùng.</li>
+</ul>
+<h3 id="22-model-based-agent-with-state-tracking">2.2. Model-Based Agent (with state tracking)</h3>
+<pre><code class="language-python">import random
+
+class ModelBasedVacuumAgent:
+    def __init__(self, environment_width):
+        self.width = environment_width
+        self.model = [None] * self.width  # None: chưa biết, 0: sạch, 1: bẩn
+        self.location = 0
+
+    def perceive(self, environment):
+        status = environment.state[environment.agent_location]
+        location = environment.agent_location
+        return status, location
+
+    def update_model(self, location, status):
+        self.model[location] = status
+
+    def act(self, percept):
+        status, location = percept
+        self.update_model(location, status)
+
+        if status == 1:
+            return &quot;SUCK&quot;
+        else:
+            # Di chuyển đến vị trí chưa biết, ưu tiên bên trái
+            for i in range(self.width):
+                next_location = (self.location + i) % self.width
+                if self.model[next_location] is None:
+                    if next_location &gt; self.location:
+                        return &quot;RIGHT&quot;
+                    else:
+                        return &quot;LEFT&quot;
+            # Nếu biết hết rồi thì di chuyển ngẫu nhiên
+            return random.choice([&quot;LEFT&quot;, &quot;RIGHT&quot;])
+
+# Simulation
+environment = VacuumEnvironment()
+agent = ModelBasedVacuumAgent(environment.width)
+
+for _ in range(15):
+    environment.display()
+    percept = agent.perceive(environment)
+    action = agent.act(percept)
+    environment.execute_action(action)
+    environment.agent_location = (environment.agent_location + (1 if action == &quot;RIGHT&quot; else -1)) % environment.width
+    if action == &quot;SUCK&quot;:
+      environment.state[environment.agent_location] = 0
+
+print(&quot;Final State:&quot;)
+environment.display()</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li>**<code>ModelBasedVacuumAgent</code>:**</li>
+</ol>
+<ul>
+<li><code>model</code>: Danh sách lưu trữ trạng thái đã biết của mỗi vị trí.</li>
+<li><code>update_model</code>: Cập nhật mô hình dựa trên thông tin nhận được.</li>
+<li><code>act</code>:  Chọn hành động. Ưu tiên hút bụi nếu bẩn. Sau đó, di chuyển đến vị trí chưa biết. Nếu biết hết rồi thì di chuyển ngẫu nhiên.</li>
+</ul>
+<p><strong>Điểm khác biệt so với Simple Reflex:</strong> Model-Based Agent duy trì một mô hình về thế giới, cho phép nó đưa ra quyết định tốt hơn trong môi trường phức tạp hơn.</p>
+<p><strong>Best Practices:</strong></p>
+<ul>
+<li>Sử dụng một cấu trúc dữ liệu phù hợp để lưu trữ mô hình (ví dụ: dictionary).</li>
+<li>Cập nhật mô hình một cách nhất quán.</li>
+</ul>
+<h3 id="23-environment-simulation-framework">2.3. Environment Simulation Framework</h3>
+<pre><code class="language-python">class EnvironmentSimulator:
+    def __init__(self, environment, agent):
+        self.environment = environment
+        self.agent = agent
+        self.steps = 0
+
+    def run_simulation(self, num_steps):
+        for _ in range(num_steps):
+            self.steps += 1
+            print(f&quot;Step: {self.steps}&quot;)
+            self.environment.display()
+            percept = self.agent.perceive(self.environment)
+            action = self.agent.act(percept)
+            self.environment.execute_action(action)
+
+# Usage
+environment = VacuumEnvironment()
+agent = ModelBasedVacuumAgent(environment.width)
+simulator = EnvironmentSimulator(environment, agent)
+simulator.run_simulation(10)</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li>**<code>EnvironmentSimulator</code>:** Lớp này giúp đơn giản hóa việc chạy mô phỏng. Nó nhận vào một môi trường và một agent, và sau đó chạy mô phỏng trong một số bước nhất định.</li>
+</ul>
+<h2 id="3-bài-tập-mini-project">3. Bài Tập & Mini Project</h2>
+<h3 id="31-bài-tập-15-câu">3.1. Bài Tập (15 câu)</h3>
+<ol>
+<li>Phân biệt giữa agent và environment.</li>
+<li>Giải thích PEAS framework và cho ví dụ.</li>
+<li>Mô tả các loại agent khác nhau (Simple Reflex, Model-Based, Goal-Based, Utility-Based, Learning Agent).</li>
+<li>So sánh ưu và nhược điểm của các loại agent khác nhau.</li>
+<li>Liệt kê các thuộc tính của môi trường (Observable, Deterministic, Episodic, Static, Discrete, Single/Multi-agent).</li>
+<li>Cho ví dụ về một môi trường có thuộc tính Partially Observable, Stochastic, Sequential, Dynamic, Continuous, Multi-agent.</li>
+<li>Phân biệt giữa agent function và agent program.</li>
+<li>Giải thích sự khác biệt giữa Rationality và Omniscience.</li>
+<li>Viết code Python cho Simple Reflex Agent trong môi trường Tic-Tac-Toe.</li>
+<li>Viết code Python cho Model-Based Agent trong môi trường Pac-Man (đơn giản hóa).</li>
+<li>Thiết kế một Goal-Based Agent cho việc điều khiển một robot giao hàng.</li>
+<li>Thiết kế một Utility-Based Agent cho việc chơi game Poker.</li>
+<li>Tìm hiểu về Reinforcement Learning và cách nó có thể được sử dụng để xây dựng Learning Agent.</li>
+<li>Phân tích tác động của các thuộc tính môi trường đến việc thiết kế agent.</li>
+<li>Tìm hiểu về AI Ethics và các vấn đề liên quan đến việc phát triển Intelligent Agents.</li>
+</ol>
+<h3 id="32-mini-project-design-implement-an-agent-for-a-custom-environment">3.2. Mini Project: Design & Implement an Agent for a Custom Environment</h3>
+<p><strong>Đề bài:</strong> Thiết kế và triển khai một agent cho môi trường "Water Jug Problem".</p>
+<p><strong>Mô tả:</strong></p>
+<ul>
+<li>Có hai bình nước, bình A có dung tích <code>a</code> lít và bình B có dung tích <code>b</code> lít.</li>
+<li>Bạn có thể thực hiện các hành động sau:</li>
+<li>Đổ đầy bình A.</li>
+<li>Đổ đầy bình B.</li>
+<li>Đổ hết nước từ bình A.</li>
+<li>Đổ hết nước từ bình B.</li>
+<li>Đổ nước từ bình A sang bình B cho đến khi bình B đầy hoặc bình A hết nước.</li>
+<li>Đổ nước từ bình B sang bình A cho đến khi bình A đầy hoặc bình B hết nước.</li>
+<li>Mục tiêu: Đạt được một lượng nước nhất định <code>target</code> trong một trong hai bình.</li>
+</ul>
+<p><strong>Yêu cầu:</strong></p>
+<ol>
+<li>Định nghĩa môi trường <code>WaterJugEnvironment</code>.</li>
+<li>Thiết kế một agent phù hợp (ví dụ: Goal-Based Agent sử dụng thuật toán tìm kiếm).</li>
+<li>Triển khai agent và môi trường bằng Python.</li>
+<li>Chạy mô phỏng và hiển thị các bước thực hiện.</li>
+</ol>
+<h2 id="4-industry-ai-agent-design-in-real-products">4. Industry: AI Agent Design in Real Products</h2>
+<p>Các AI Agent được sử dụng rộng rãi trong nhiều sản phẩm thực tế.</p>
+<ul>
+<li><strong>Siri, Alexa, Google Assistant:</strong> Các virtual assistant này sử dụng các agent để hiểu yêu cầu của người dùng, tìm kiếm thông tin và thực hiện các hành động.  Sử dụng Natural Language Processing (NLP) để hiểu ngôn ngữ tự nhiên.</li>
+<li><strong>Self-driving cars:</strong> Xe tự lái sử dụng các agent phức tạp để nhận biết môi trường xung quanh, lập kế hoạch đường đi và điều khiển xe.  Sử dụng Computer Vision, Sensor Fusion.</li>
+<li><strong>Recommendation systems:</strong> Các hệ thống gợi ý sản phẩm sử dụng các agent để phân tích dữ liệu người dùng và đưa ra các gợi ý phù hợp.  Sử dụng Machine Learning, Collaborative Filtering.</li>
+</ul>
+<p><strong>Ví dụ cụ thể:</strong></p>
+<ul>
+<li><strong>Tesla Autopilot:</strong> Sử dụng nhiều agent khác nhau để xử lý các tác vụ như lane keeping, adaptive cruise control, và automatic emergency braking. Các agent này phải hoạt động đồng bộ và đảm bảo an toàn.</li>
+<li><strong>Netflix Recommendation Algorithm:</strong> Sử dụng một agent học tập liên tục để cải thiện khả năng gợi ý phim cho người dùng. Agent này sử dụng thông tin về lịch sử xem phim, đánh giá phim, và thông tin cá nhân của người dùng.</li>
+</ul>
+<h2 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 Mô Phỏng Môi Trường Làm Việc Thực Tế</h2>
+<h3 id="41-quy-trình-ml-pipeline-trong-công-ty-ai">4.1. Quy Trình ML Pipeline trong Công Ty AI</h3>
+<p>Quy trình ML (Machine Learning) trong một công ty AI thường bao gồm các bước sau:</p>
+<ol>
+<li><strong>Data Collection (Thu thập dữ liệu):</strong> Thu thập dữ liệu từ nhiều nguồn khác nhau.</li>
+<li><strong>Data Preprocessing (Tiền xử lý dữ liệu):</strong> Làm sạch, chuyển đổi và chuẩn hóa dữ liệu.</li>
+<li><strong>Feature Engineering (Thiết kế đặc trưng):</strong> Chọn và tạo các đặc trưng phù hợp cho mô hình.</li>
+<li><strong>Model Selection (Chọn mô hình):</strong> Chọn mô hình phù hợp với bài toán.</li>
+<li><strong>Model Training (Huấn luyện mô hình):</strong> Huấn luyện mô hình trên dữ liệu huấn luyện.</li>
+<li><strong>Model Evaluation (Đánh giá mô hình):</strong> Đánh giá hiệu suất của mô hình trên dữ liệu kiểm tra.</li>
+<li><strong>Hyperparameter Tuning (Điều chỉnh siêu tham số):</strong> Tìm các siêu tham số tối ưu cho mô hình.</li>
+<li><strong>Model Deployment (Triển khai mô hình):</strong> Triển khai mô hình vào môi trường sản xuất.</li>
+<li><strong>Monitoring (Giám sát):</strong> Giám sát hiệu suất của mô hình và cập nhật khi cần thiết.</li>
+</ol>
+<p><strong>Ví dụ: Google AI</strong></p>
+<ul>
+<li>Google AI tập trung vào nghiên cứu và phát triển các công nghệ AI tiên tiến, bao gồm Machine Learning, Deep Learning, Natural Language Processing, và Computer Vision.</li>
+<li>Quy trình ML của Google AI có thể bao gồm việc sử dụng TensorFlow, một thư viện Machine Learning mã nguồn mở, để xây dựng và huấn luyện các mô hình phức tạp.</li>
+<li>Google AI cũng chú trọng đến việc đảm bảo tính công bằng và đạo đức trong việc phát triển và triển khai các hệ thống AI.</li>
+</ul>
+<p><strong>Jupyter Notebook Best Practices:</strong></p>
+<ul>
+<li>Sử dụng Markdown cells để giải thích code.</li>
+<li>Chia code thành các cell nhỏ, dễ đọc và dễ debug.</li>
+<li>Sử dụng comments để giải thích các đoạn code phức tạp.</li>
+<li>Sử dụng các thư viện hỗ trợ (ví dụ: <code>tqdm</code> cho progress bar).</li>
+</ul>
+<h3 id="42-experiment-tracking-mlflow-weights-biases">4.2. Experiment Tracking: MLflow, Weights & Biases</h3>
+<p><strong>Experiment Tracking</strong> là quá trình ghi lại và quản lý các thông tin liên quan đến các thí nghiệm Machine Learning.</p>
+<ul>
+<li><strong>MLflow:</strong> Một nền tảng mã nguồn mở để quản lý toàn bộ vòng đời của Machine Learning, bao gồm experiment tracking, model packaging, và model deployment.</li>
+<li><strong>Weights & Biases:</strong> Một nền tảng trả phí cung cấp các công cụ để theo dõi và trực quan hóa các thí nghiệm Machine Learning.</li>
+</ul>
+<p><strong>Concepts:</strong></p>
+<ul>
+<li><strong>Runs:</strong> Mỗi lần chạy huấn luyện mô hình được gọi là một "run".</li>
+<li><strong>Parameters:</strong> Các siêu tham số của mô hình.</li>
+<li><strong>Metrics:</strong> Các chỉ số đánh giá hiệu suất của mô hình.</li>
+<li><strong>Artifacts:</strong> Các file được tạo ra trong quá trình huấn luyện (ví dụ: mô hình đã được huấn luyện, đồ thị).</li>
+</ul>
+<h3 id="43-data-versioning-dvc">4.3. Data Versioning: DVC</h3>
+<p><strong>Data Versioning Control (DVC)</strong> là một hệ thống quản lý phiên bản dữ liệu, tương tự như Git cho code.</p>
+<ul>
+<li>DVC cho phép bạn theo dõi các thay đổi đối với dữ liệu, tái tạo lại các thí nghiệm cũ và chia sẻ dữ liệu với người khác.</li>
+</ul>
+<p><strong>Concepts:</strong></p>
+<ul>
+<li><strong>DVC Repository:</strong> Một kho lưu trữ DVC chứa thông tin về dữ liệu và các phiên bản của nó.</li>
+<li><strong>DVC Files:</strong> Các file mô tả dữ liệu và cách tạo ra nó.</li>
+<li><strong>Storage:</strong> Nơi lưu trữ dữ liệu thực tế (ví dụ: cloud storage, local storage).</li>
+</ul>
+<h3 id="44-model-deployment-workflow">4.4. Model Deployment Workflow</h3>
+<p>Quy trình triển khai mô hình thường bao gồm các bước sau:</p>
+<ol>
+<li><strong>Training:</strong> Huấn luyện mô hình trên dữ liệu huấn luyện.</li>
+<li><strong>Evaluation:</strong> Đánh giá hiệu suất của mô hình trên dữ liệu kiểm tra.</li>
+<li><strong>Serving:</strong> Triển khai mô hình vào một môi trường có thể truy cập (ví dụ: REST API).</li>
+</ol>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li>Sử dụng Flask hoặc FastAPI để tạo một REST API cho mô hình.</li>
+<li>Sử dụng Docker để đóng gói mô hình và các dependencies.</li>
+<li>Sử dụng Kubernetes để quản lý và triển khai mô hình trên cloud.</li>
+</ul>
+<h3 id="45-collaboration-how-data-scientists-work-in-teams">4.5. Collaboration: How Data Scientists Work in Teams</h3>
+<p>Data Scientists thường làm việc trong các nhóm để giải quyết các bài toán phức tạp.</p>
+<ul>
+<li>Sử dụng Git và GitHub để quản lý code và cộng tác.</li>
+<li>Sử dụng các công cụ như Slack hoặc Microsoft Teams để giao tiếp và phối hợp.</li>
+<li>Sử dụng các công cụ quản lý dự án như Jira hoặc Trello để theo dõi tiến độ và quản lý công việc.</li>
+</ul>
+<h3 id="46-ai-ethics-review-process">4.6. AI Ethics Review Process</h3>
+<p>AI Ethics là một lĩnh vực nghiên cứu về các vấn đề đạo đức liên quan đến việc phát triển và triển khai các hệ thống AI.</p>
+<ul>
+<li>Các công ty AI thường có một quy trình đánh giá đạo đức để đảm bảo rằng các hệ thống AI của họ được phát triển và sử dụng một cách có trách nhiệm.</li>
+<li>Quy trình này có thể bao gồm việc đánh giá các rủi ro tiềm ẩn, đảm bảo tính công bằng và minh bạch, và bảo vệ quyền riêng tư của người dùng.</li>
+</ul>
+<h3 id="47-technical-report-writing">4.7. Technical Report Writing</h3>
+<p>Viết báo cáo kỹ thuật là một kỹ năng quan trọng đối với Data Scientists.</p>
+<ul>
+<li>Báo cáo kỹ thuật cần phải rõ ràng, chính xác và đầy đủ thông tin.</li>
+<li>Cấu trúc của một báo cáo kỹ thuật thường bao gồm:</li>
+<li><strong>Abstract:</strong> Tóm tắt nội dung của báo cáo.</li>
+<li><strong>Introduction:</strong> Giới thiệu về bài toán và mục tiêu của nghiên cứu.</li>
+<li><strong>Related Work:</strong> Tổng quan về các nghiên cứu liên quan.</li>
+<li><strong>Methodology:</strong> Mô tả phương pháp nghiên cứu.</li>
+<li><strong>Results:</strong> Trình bày kết quả nghiên cứu.</li>
+<li><strong>Discussion:</strong> Thảo luận về kết quả và so sánh với các nghiên cứu khác.</li>
+<li><strong>Conclusion:</strong> Tóm tắt các kết luận chính.</li>
+<li><strong>References:</strong> Liệt kê các tài liệu tham khảo.</li>
+</ul>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành">📋 Tài Liệu Hướng Dẫn Thực Hành</h2>
+<h3 id="51-google-colab-setup-và-tips">5.1. Google Colab Setup và Tips</h3>
+<ul>
+<li>Google Colab là một môi trường phát triển Python miễn phí trên cloud.</li>
+<li>Bạn có thể sử dụng Google Colab để chạy code Python, huấn luyện mô hình Machine Learning, và chia sẻ code với người khác.</li>
+<li><strong>Tips:</strong></li>
+<li>Sử dụng GPU hoặc TPU để tăng tốc quá trình huấn luyện mô hình.</li>
+<li>Sử dụng Google Drive để lưu trữ dữ liệu và mô hình.</li>
+<li>Sử dụng các phím tắt để tăng tốc quá trình coding.</li>
+</ul>
+<h3 id="52-dataset-loading-và-preprocessing-pipeline">5.2. Dataset Loading và Preprocessing Pipeline</h3>
+<ul>
+<li>Sử dụng các thư viện như Pandas và NumPy để tải và tiền xử lý dữ liệu.</li>
+<li>Sử dụng các kỹ thuật như scaling, normalization, và encoding để chuẩn hóa dữ liệu.</li>
+<li>Sử dụng các kỹ thuật như imputation và outlier removal để xử lý dữ liệu bị thiếu và dữ liệu ngoại lệ.</li>
+</ul>
+<h3 id="53-model-evaluation-checklist">5.3. Model Evaluation Checklist</h3>
+<ul>
+<li>Sử dụng các chỉ số đánh giá phù hợp với bài toán (ví dụ: accuracy, precision, recall, F1-score, AUC).</li>
+<li>Sử dụng cross-validation để đánh giá hiệu suất của mô hình một cách khách quan.</li>
+<li>Phân tích confusion matrix để hiểu rõ hơn về các lỗi của mô hình.</li>
+</ul>
+<h3 id="54-hyperparameter-tuning-workflow">5.4. Hyperparameter Tuning Workflow</h3>
+<ul>
+<li>Sử dụng các kỹ thuật như grid search, random search, và Bayesian optimization để tìm các siêu tham số tối ưu cho mô hình.</li>
+<li>Sử dụng các thư viện như Scikit-learn và Optuna để tự động hóa quá trình điều chỉnh siêu tham số.</li>
+</ul>
+<h3 id="55-error-analysis-framework">5.5. Error Analysis Framework</h3>
+<ul>
+<li>Phân tích các lỗi của mô hình để hiểu rõ hơn về các điểm yếu của nó.</li>
+<li>Sử dụng các kỹ thuật như visualization và statistical analysis để tìm ra các nguyên nhân gây ra lỗi.</li>
+</ul>
+<h3 id="56-ablation-study-methodology">5.6. Ablation Study Methodology</h3>
+<ul>
+<li>Ablation study là một kỹ thuật để đánh giá tầm quan trọng của các thành phần khác nhau của một mô hình.</li>
+<li>Bạn có thể thực hiện ablation study bằng cách loại bỏ từng thành phần của mô hình và đánh giá hiệu suất của mô hình sau khi loại bỏ thành phần đó.</li>
+</ul>
+<h2 id="-dự-án-mini">🎯 Dự Án Mini</h2>
+<h3 id="61-mỗi-tuần-có-1-hands-on-project-với-dataset-thực-tế">6.1. Mỗi tuần có 1 hands-on project với dataset thực tế</h3>
+<p><strong>Ví dụ:</strong> Dự đoán giá nhà sử dụng dataset Boston Housing.</p>
+<h3 id="62-kaggle-competition-simulation">6.2. Kaggle Competition Simulation</h3>
+<ul>
+<li>Tham gia một cuộc thi Kaggle và cố gắng cải thiện thứ hạng của bạn.</li>
+<li>Học hỏi từ các notebook và discussion của những người tham gia khác.</li>
+</ul>
+<h3 id="63-paper-reading-exercise">6.3. Paper Reading Exercise</h3>
+<ul>
+<li>Chọn một paper liên quan đến Intelligent Agents và tóm tắt nội dung chính của paper.</li>
+<li>Thảo luận về các đóng góp của paper và các hướng nghiên cứu tiềm năng.</li>
+</ul>
+<h2 id="-từ-cơ-bản-đến-nâng-cao">⬆️ Từ Cơ Bản Đến Nâng Cao</h2>
+<h3 id="71-level-1-hiểu-concept-chạy-code-mẫu">7.1. Level 1: Hiểu concept, chạy code mẫu</h3>
+<ul>
+<li>Đọc kỹ lý thuyết và hiểu các khái niệm cơ bản.</li>
+<li>Chạy các code mẫu và thử nghiệm với các tham số khác nhau.</li>
+</ul>
+<h3 id="72-level-2-modify-code-thử-trên-dataset-khác">7.2. Level 2: Modify code, thử trên dataset khác</h3>
+<ul>
+<li>Sửa đổi code mẫu để phù hợp với các bài toán khác nhau.</li>
+<li>Thử nghiệm với các dataset khác nhau và so sánh kết quả.</li>
+</ul>
+<h3 id="73-level-3-research-level-implement-from-scratch-so-sánh-approaches">7.3. Level 3: Research-level, implement from scratch, so sánh approaches</h3>
+<ul>
+<li>Đọc các paper nghiên cứu và hiểu các thuật toán tiên tiến.</li>
+<li>Triển khai các thuật toán từ đầu và so sánh hiệu suất với các thuật toán khác.</li>
+</ul>
+<p>Chúc các bạn học tốt!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 1: Giới thiệu AI - Lịch sử và Kh...</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week03_Search_Algorithms_-_Uninformed_Search.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 3: Search Algorithms - Uninforme...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

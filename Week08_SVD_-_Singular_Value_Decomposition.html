@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 8: SVD - Singular Value Decomposition - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week08_SVD_-_Singular_Value_Decomposition.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item active" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="03_AI_MATH_2_ROADMAP.html">📐 AI Math 2</a> / 
+                    Week 8: SVD - Singular Value Decomposition
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ai-mathematics-2-linear-algebra-tuần-8"><strong>📚 AI Mathematics 2 - Linear Algebra - Tuần 8</strong></a></li>
+  <li><a href="#svd-singular-value-decomposition">SVD - Singular Value Decomposition</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#-ai-mathematics-2-linear-algebra-svd-singular-value-decomposition"><strong>📚 AI Mathematics 2 - Linear Algebra: SVD (Singular Value Decomposition)</strong></a></li>
+  <li><a href="#1-lý-thuyết-về-svd">1. 💡 Lý thuyết về SVD</a></li>
+    <li><a href="#11-định-lý-svd">1.1. Định lý SVD</a></li>
+    <li><a href="#12-tính-toán-svd-từng-bước">1.2. Tính toán SVD từng bước</a></li>
+<li><a href="#tính-at-a"><strong>Tính A^T * A</strong></a></li>
+<li><a href="#tính-eigenvalues-và-eigenvectors-của-at-a"><strong>Tính eigenvalues và eigenvectors của A^T * A</strong></a></li>
+<li><a href="#eigenvectors-là-v"><strong>eigenvectors là V</strong></a></li>
+<li><a href="#tính-a-at"><strong>Tính A * A^T</strong></a></li>
+<li><a href="#tính-eigenvalues-và-eigenvectors-của-a-at"><strong>Tính eigenvalues và eigenvectors của A * A^T</strong></a></li>
+<li><a href="#eigenvectors-là-u"><strong>eigenvectors là U</strong></a></li>
+<li><a href="#tính-các-giá-trị-kỳ-dị"><strong>Tính các giá trị kỳ dị</strong></a></li>
+<li><a href="#sắp-xếp-singular-values-và-eigenvectors-theo-thứ-tự-giảm-dần"><strong>Sắp xếp singular values và eigenvectors theo thứ tự giảm dần</strong></a></li>
+<li><a href="#tạo-ma-trận-sigma"><strong>Tạo ma trận sigma</strong></a></li>
+<li><a href="#kiểm-tra-kết-quả"><strong>Kiểm tra kết quả</strong></a></li>
+    <li><a href="#13-mối-quan-hệ-giữa-giá-trị-kỳ-dị-và-eigenvalue">1.3. Mối quan hệ giữa giá trị kỳ dị và eigenvalue</a></li>
+    <li><a href="#14-các-dạng-svd-thin-compact-truncated">1.4. Các dạng SVD: Thin, Compact, Truncated</a></li>
+    <li><a href="#15-low-rank-approximation-định-lý-eckart-young">1.5. Low-Rank Approximation: Định lý Eckart-Young</a></li>
+    <li><a href="#16-pseudoinverse">1.6. Pseudoinverse</a></li>
+    <li><a href="#17-mối-liên-hệ-với-4-không-gian-con-cơ-bản">1.7. Mối liên hệ với 4 không gian con cơ bản</a></li>
+    <li><a href="#18-ứng-dụng-của-svd">1.8. Ứng dụng của SVD</a></li>
+  <li><a href="#2-ví-dụ-và-code">2. 💻 Ví dụ và Code</a></li>
+    <li><a href="#21-ví-dụ-1-tính-svd-từng-bước-đã-trình-bày-ở-trên">2.1. Ví dụ 1: Tính SVD từng bước (đã trình bày ở trên)</a></li>
+    <li><a href="#22-ví-dụ-2-nén-ảnh-bằng-svd">2.2. Ví dụ 2: Nén ảnh bằng SVD</a></li>
+<li><a href="#đọc-ảnh"><strong>Đọc ảnh</strong></a></li>
+<li><a href="#thực-hiện-svd"><strong>Thực hiện SVD</strong></a></li>
+<li><a href="#chọn-số-lượng-singular-values-để-giữ-lại"><strong>Chọn số lượng singular values để giữ lại</strong></a></li>
+<li><a href="#tạo-ma-trận-sigma"><strong>Tạo ma trận Sigma</strong></a></li>
+<li><a href="#truncate-svd"><strong>Truncate SVD</strong></a></li>
+<li><a href="#tái-tạo-ảnh"><strong>Tái tạo ảnh</strong></a></li>
+<li><a href="#hiển-thị-ảnh-gốc-và-ảnh-đã-nén"><strong>Hiển thị ảnh gốc và ảnh đã nén</strong></a></li>
+<li><a href="#tính-tỉ-lệ-nén"><strong>Tính tỉ lệ nén</strong></a></li>
+    <li><a href="#23-ví-dụ-3-pca-từ-svd">2.3. Ví dụ 3: PCA từ SVD</a></li>
+<li><a href="#tạo-dữ-liệu-mẫu"><strong>Tạo dữ liệu mẫu</strong></a></li>
+<li><a href="#chuẩn-hóa-dữ-liệu-centering"><strong>Chuẩn hóa dữ liệu (centering)</strong></a></li>
+<li><a href="#thực-hiện-svd"><strong>Thực hiện SVD</strong></a></li>
+<li><a href="#chọn-số-lượng-thành-phần-chính-principal-components"><strong>Chọn số lượng thành phần chính (principal components)</strong></a></li>
+<li><a href="#ma-trận-chuyển-đổi-transformation-matrix"><strong>Ma trận chuyển đổi (transformation matrix)</strong></a></li>
+<li><a href="#biến-đổi-dữ-liệu"><strong>Biến đổi dữ liệu</strong></a></li>
+<li><a href="#hiển-thị-dữ-liệu-gốc-và-dữ-liệu-đã-giảm-chiều"><strong>Hiển thị dữ liệu gốc và dữ liệu đã giảm chiều</strong></a></li>
+  <li><a href="#3-bài-tập">3. 📝 Bài tập</a></li>
+  <li><a href="#4-capstone-project-image-compressor-using-svd">4. 🏆 Capstone Project: "Image Compressor using SVD"</a></li>
+  <li><a href="#5-ai-connection">5. 🤖 AI Connection</a></li>
+    <li><a href="#51-matrix-factorization-trong-ml">5.1. Matrix Factorization trong ML</a></li>
+    <li><a href="#52-embeddings">5.2. Embeddings</a></li>
+    <li><a href="#53-compressed-sensing">5.3. Compressed Sensing</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 Mô phỏng môi trường làm việc thực tế</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 Tài liệu hướng dẫn thực hành</a></li>
+  <li><a href="#-dự-án-mini">🎯 Dự án mini</a></li>
+  <li><a href="#-từ-cơ-bản-đến-nâng-cao">⬆️ Từ cơ bản đến nâng cao</a></li>
+</ul>
+</div>
+
+            <h1 id="-ai-mathematics-2-linear-algebra-tuần-8">📚 AI Mathematics 2 - Linear Algebra - Tuần 8</h1>
+<h2 id="svd-singular-value-decomposition">SVD - Singular Value Decomposition</h2>
+<blockquote><strong>Môn:</strong> AI Mathematics 2 - Linear Algebra<br><strong>Giáo trình:</strong> 기초 선형대수학 - Hanbit Academy, 2021<br><strong>Tuần:</strong> 8<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>특이값 분해</td><td>Singular Value Decomposition (SVD)</td><td>Phân tích giá trị сингуляр</td><td>Teuk-i-gap Bun-hae</td></tr>
+<tr><td>특이값</td><td>Singular Value</td><td>Giá trị сингуляр</td><td>Teuk-i-gap</td></tr>
+<tr><td>의사 역행렬</td><td>Pseudo-inverse Matrix</td><td>Ma trận giả nghịch đảo</td><td>Ui-sa Yeok-haeng-nyeol</td></tr>
+<tr><td>저랭크 근사</td><td>Low-rank Approximation</td><td>Xấp xỉ hạng thấp</td><td>Jeo-raeng-keu Geun-sa</td></tr>
+<tr><td>주성분 분석</td><td>Principal Component Analysis (PCA)</td><td>Phân tích thành phần chính</td><td>Ju-seong-bun Bun-seok</td></tr>
+<tr><td>행렬</td><td>Matrix</td><td>Ma trận</td><td>Haeng-nyeol</td></tr>
+<tr><td>벡터</td><td>Vector</td><td>Vectơ</td><td>Bek-teo</td></tr>
+<tr><td>고유값</td><td>Eigenvalue</td><td>Giá trị riêng</td><td>Go-yu-gap</td></tr>
+<tr><td>고유 벡터</td><td>Eigenvector</td><td>Vectơ riêng</td><td>Go-yu Bek-teo</td></tr>
+<tr><td>직교</td><td>Orthogonal</td><td>Trực giao</td><td>Jik-gyo</td></tr>
+<tr><td>정규 직교</td><td>Orthonormal</td><td>Trực chuẩn</td><td>Jeong-gyu Jik-gyo</td></tr>
+<tr><td>기저</td><td>Basis</td><td>Cơ sở</td><td>Gi-jeo</td></tr>
+<tr><td>차원</td><td>Dimension</td><td>Chiều</td><td>Cha-won</td></tr>
+<tr><td>랭크</td><td>Rank</td><td>Hạng</td><td>Raeng-keu</td></tr>
+<tr><td>영공간</td><td>Null Space</td><td>Không gian hạt nhân</td><td>Yeong-gong-gan</td></tr>
+<tr><td>열공간</td><td>Column Space</td><td>Không gian cột</td><td>Yeol-gong-gan</td></tr>
+<tr><td>행공간</td><td>Row Space</td><td>Không gian hàng</td><td>Haeng-gong-gan</td></tr>
+<tr><td>선형 변환</td><td>Linear Transformation</td><td>Biến đổi tuyến tính</td><td>Seon-hyeong Byeon-hwan</td></tr>
+<tr><td>데이터</td><td>Data</td><td>Dữ liệu</td><td>De-i-teo</td></tr>
+<tr><td>차원 축소</td><td>Dimensionality Reduction</td><td>Giảm chiều</td><td>Cha-won Chuk-so</td></tr>
+<tr><td>분산</td><td>Variance</td><td>Phương sai</td><td>Bun-san</td></tr>
+<tr><td>공분산</td><td>Covariance</td><td>Hiệp phương sai</td><td>Gong-bun-san</td></tr>
+<tr><td>평균</td><td>Average/Mean</td><td>Trung bình</td><td>Pyeong-gyun</td></tr>
+<tr><td>표준 편차</td><td>Standard Deviation</td><td>Độ lệch chuẩn</td><td>Pyo-jun Pyeon-cha</td></tr>
+<tr><td>알고리즘</td><td>Algorithm</td><td>Thuật toán</td><td>Al-go-ri-jeum</td></tr>
+<tr><td>계산 복잡도</td><td>Computational Complexity</td><td>Độ phức tạp tính toán</td><td>Gye-san Bok-jap-do</td></tr>
+<tr><td>수렴</td><td>Convergence</td><td>Sự hội tụ</td><td>Su-ryeom</td></tr>
+<tr><td>발산</td><td>Divergence</td><td>Sự phân kỳ</td><td>Bal-san</td></tr>
+<tr><td>가정</td><td>Assumption</td><td>Giả định</td><td>Ga-jeong</td></tr>
+<tr><td>증명</td><td>Proof</td><td>Chứng minh</td><td>Jeung-myeong</td></tr>
+<tr><td>정리</td><td>Theorem</td><td>Định lý</td><td>Jeong-ri</td></tr>
+<tr><td>정의</td><td>Definition</td><td>Định nghĩa</td><td>Jeong-ui</td></tr>
+<tr><td>예시</td><td>Example</td><td>Ví dụ</td><td>Ye-si</td></tr>
+<tr><td>활용</td><td>Application</td><td>Ứng dụng</td><td>Hwal-yong</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>이 행렬의 특이값 분해는 다음과 같습니다. → (Phân tích giá trị сингуляр của ma trận này như sau.)</li>
+<li>특이값은 데이터의 중요도를 나타냅니다. → (Giá trị сингуляр thể hiện mức độ quan trọng của dữ liệu.)</li>
+<li>의사 역행렬은 정방 행렬이 아닐 때 유용합니다. → (Ma trận giả nghịch đảo hữu ích khi không phải là ma trận vuông.)</li>
+<li>저랭크 근사를 통해 데이터의 차원을 줄일 수 있습니다. → (Chúng ta có thể giảm chiều của dữ liệu thông qua xấp xỉ hạng thấp.)</li>
+<li>주성분 분석은 데이터의 분산을 최대화하는 방향을 찾습니다. → (Phân tích thành phần chính tìm hướng tối đa hóa phương sai của dữ liệu.)</li>
+<li>이 알고리즘은 수렴하는 것을 보장합니다. → (Thuật toán này đảm bảo sự hội tụ.)</li>
+<li>다음은 특이값 분해의 예시입니다. → (Sau đây là một ví dụ về phân tích giá trị сингуляр.)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>이 부분은 시험에 나올 수 있습니다. → (Phần này có thể xuất hiện trong bài thi.)</li>
+<li>다음 슬라이드를 봅시다. → (Chúng ta hãy xem slide tiếp theo.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 행렬의 특이값을 구하시오. → (Hãy tìm giá trị сингуляр của ma trận sau.)</li>
+<li>특이값 분해의 정의를 설명하시오. → (Hãy giải thích định nghĩa của phân tích giá trị сингуляр.)</li>
+<li>의사 역행렬을 사용하는 이유를 설명하시오. → (Hãy giải thích lý do sử dụng ma trận giả nghịch đảo.)</li>
+<li>저랭크 근사가 데이터 분석에 어떻게 활용될 수 있는지 설명하시오. → (Hãy giải thích xấp xỉ hạng thấp có thể được sử dụng như thế nào trong phân tích dữ liệu.)</li>
+<li>주성분 분석의 원리를 설명하고, 장점을 나열하시오. → (Hãy giải thích nguyên lý của phân tích thành phần chính và liệt kê các ưu điểm.)</li>
+<li>다음 중 주성분 분석에 대한 설명으로 옳지 않은 것은? (Trắc nghiệm) → (Điều nào sau đây không đúng về phân tích thành phần chính?)</li>
+<li>특이값 분해를 이용하여 이미지 압축을 하는 방법을 설명하시오. → (Hãy giải thích phương pháp nén ảnh bằng cách sử dụng phân tích giá trị сингуляр.)</li>
+<li>다음 데이터셋에 주성분 분석을 적용하는 코드를 작성하시오. → (Hãy viết code áp dụng phân tích thành phần chính cho bộ dữ liệu sau.)</li>
+<li>특이값 분해가 선형대수학에서 왜 중요한가? → (Tại sao phân tích giá trị сингуляр lại quan trọng trong đại số tuyến tính?)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li>특이값 분해는 임의의 행렬을 세 개의 행렬의 곱으로 분해하는 방법입니다. U, Σ, V^T로 표현되며, Σ는 특이값을 대각 원소로 갖는 대각 행렬입니다.</li>
+</ol>
+<p>    → (Phân tích giá trị сингуляр là phương pháp phân tích một ma trận bất kỳ thành tích của ba ma trận. Nó được biểu diễn bằng U, Σ, V^T, trong đó Σ là ma trận đường chéo có các giá trị сингуляр là các phần tử đường chéo.)</p>
+<ol>
+<li>주성분 분석은 고차원 데이터의 차원을 축소하는 데 사용되는 강력한 도구입니다. 데이터의 분산을 최대한 보존하는 주성분을 찾아 데이터를 표현합니다.</li>
+</ol>
+<p>    → (Phân tích thành phần chính là một công cụ mạnh mẽ được sử dụng để giảm chiều của dữ liệu nhiều chiều. Nó tìm các thành phần chính bảo toàn tối đa phương sai của dữ liệu để biểu diễn dữ liệu.)</p>
+<ol>
+<li>의사 역행렬은 정방 행렬이 아니거나 역행렬이 존재하지 않는 행렬에 대해 정의됩니다. 최소 제곱 해를 구하는 데 유용하게 사용됩니다.</li>
+</ol>
+<p>    → (Ma trận giả nghịch đảo được định nghĩa cho các ma trận không phải là ma trận vuông hoặc không tồn tại ma trận nghịch đảo. Nó được sử dụng hữu ích để tìm nghiệm bình phương tối thiểu.)</p>
+<ol>
+<li>저랭크 근사는 원래 행렬의 정보를 최대한 유지하면서 행렬의 랭크를 낮추는 방법입니다. 데이터 압축 및 노이즈 제거에 활용됩니다.</li>
+</ol>
+<p>    → (Xấp xỉ hạng thấp là một phương pháp giảm hạng của ma trận trong khi vẫn giữ lại tối đa thông tin của ma trận ban đầu. Nó được sử dụng trong nén dữ liệu và loại bỏ nhiễu.)</p>
+<ol>
+<li>특이값은 행렬의 특성을 나타내는 중요한 지표입니다. 큰 특이값은 데이터에서 중요한 정보를 나타내고, 작은 특이값은 노이즈를 나타낼 수 있습니다.</li>
+</ol>
+<p>    → (Giá trị сингуляр là một chỉ số quan trọng thể hiện các đặc tính của ma trận. Giá trị сингуляр lớn biểu thị thông tin quan trọng trong dữ liệu và giá trị сингуляр nhỏ có thể biểu thị nhiễu.)</p>
+<hr>
+<h1 id="-ai-mathematics-2-linear-algebra-svd-singular-value-decomposition">📚 AI Mathematics 2 - Linear Algebra: SVD (Singular Value Decomposition)</h1>
+<p>Chào mừng đến với tuần 8 của môn AI Mathematics 2! Tuần này, chúng ta sẽ khám phá một trong những công cụ mạnh mẽ nhất của Đại số tuyến tính: <strong>Phân tích giá trị suy biến (SVD - Singular Value Decomposition)</strong>. SVD không chỉ là một lý thuyết toán học trừu tượng; nó là nền tảng của nhiều ứng dụng trong AI, Machine Learning, xử lý ảnh, và nhiều lĩnh vực khác. Chúng ta sẽ đi từ lý thuyết cơ bản đến ứng dụng thực tế, với nhiều ví dụ, code và bài tập để bạn nắm vững kiến thức.</p>
+<h2 id="1-lý-thuyết-về-svd">1. 💡 Lý thuyết về SVD</h2>
+<h3 id="11-định-lý-svd">1.1. Định lý SVD</h3>
+<p><strong>Định lý SVD:</strong> Mọi ma trận A (kể cả ma trận không vuông) đều có thể phân tích thành:</p>
+<pre><code>A = U Σ Vᵀ</code></pre>
+<p>Trong đó:</p>
+<ul>
+<li><strong>A:</strong> Ma trận m x n bất kỳ.</li>
+<li><strong>U:</strong> Ma trận trực giao m x m. Các cột của U là các vector kỳ dị trái (left singular vectors) của A.  UᵀU = UUᵀ = I.</li>
+<li><strong>Σ:</strong> Ma trận đường chéo m x n với các giá trị trên đường chéo là các giá trị kỳ dị (singular values) của A, được sắp xếp theo thứ tự giảm dần. Các giá trị này luôn không âm.</li>
+<li><strong>V:</strong> Ma trận trực giao n x n. Các cột của V là các vector kỳ dị phải (right singular vectors) của A.  VᵀV = VVᵀ = I.</li>
+</ul>
+<p><strong>Điểm mấu chốt:</strong> SVD cho phép chúng ta phân tích mọi ma trận, bất kể hình dạng của nó. Đây là một lợi thế rất lớn so với việc phân tích eigenvalue, vốn chỉ áp dụng cho ma trận vuông.</p>
+<h3 id="12-tính-toán-svd-từng-bước">1.2. Tính toán SVD từng bước</h3>
+<p>Để tính toán SVD của ma trận A, chúng ta thực hiện các bước sau:</p>
+<ol>
+<li><strong>Tính AᵀA và AAᵀ:</strong> Đây là hai ma trận vuông đối xứng.</li>
+<li><strong>Tìm eigenvalues và eigenvectors của AᵀA:</strong> Eigenvalues của AᵀA là bình phương của các giá trị kỳ dị của A. Các eigenvectors của AᵀA là các cột của ma trận V (right singular vectors).</li>
+<li><strong>Tìm eigenvalues và eigenvectors của AAᵀ:</strong> Eigenvalues của AAᵀ cũng là bình phương của các giá trị kỳ dị của A. Các eigenvectors của AAᵀ là các cột của ma trận U (left singular vectors).</li>
+<li><strong>Tính các giá trị kỳ dị (singular values):</strong> Lấy căn bậc hai của các eigenvalues của AᵀA (hoặc AAᵀ).</li>
+<li><strong>Xây dựng ma trận Σ:</strong> Sắp xếp các giá trị kỳ dị theo thứ tự giảm dần và đặt chúng trên đường chéo của ma trận Σ.</li>
+<li><strong>Xây dựng ma trận U và V:</strong> Sắp xếp các eigenvectors tương ứng với các eigenvalues đã sắp xếp để tạo thành ma trận U và V.</li>
+</ol>
+<p><strong>Ví dụ:</strong></p>
+<p>Cho ma trận A = [[1, 2], [3, 4]]. Tính SVD của A.</p>
+<ol>
+<li><strong>AᵀA = [[10, 14], [14, 20]]</strong></li>
+<li><strong>Tìm eigenvalues của AᵀA:</strong> Giải phương trình det(AᵀA - λI) = 0. Ta được λ₁ ≈ 29.866 và λ₂ ≈ 0.134.</li>
+<li><strong>Tìm eigenvectors của AᵀA:</strong></li>
+</ol>
+<ul>
+<li>Với λ₁ ≈ 29.866, giải (AᵀA - λ₁I)v₁ = 0. Ta được v₁ ≈ [0.58, 0.81].</li>
+<li>Với λ₂ ≈ 0.134, giải (AᵀA - λ₂I)v₂ = 0. Ta được v₂ ≈ [-0.81, 0.58].</li>
+<li>Vậy V ≈ [[0.58, -0.81], [0.81, 0.58]].</li>
+</ul>
+<ol>
+<li><strong>AAᵀ = [[5, 11], [11, 25]]</strong></li>
+<li><strong>Tìm eigenvalues của AAᵀ:</strong> Giải phương trình det(AAᵀ - λI) = 0. Ta được λ₁ ≈ 29.866 và λ₂ ≈ 0.134. (Giống như AᵀA)</li>
+<li><strong>Tìm eigenvectors của AAᵀ:</strong></li>
+</ol>
+<ul>
+<li>Với λ₁ ≈ 29.866, giải (AAᵀ - λ₁I)u₁ = 0. Ta được u₁ ≈ [0.40, 0.91].</li>
+<li>Với λ₂ ≈ 0.134, giải (AAᵀ - λ₂I)u₂ = 0. Ta được u₂ ≈ [-0.91, 0.40].</li>
+<li>Vậy U ≈ [[0.40, -0.91], [0.91, 0.40]].</li>
+</ul>
+<ol>
+<li><strong>Tính các giá trị kỳ dị:</strong> σ₁ = √29.866 ≈ 5.465 và σ₂ = √0.134 ≈ 0.366.</li>
+<li><strong>Xây dựng ma trận Σ:</strong> Σ ≈ [[5.465, 0], [0, 0.366]].</li>
+</ol>
+<p><strong>Code (NumPy):</strong></p>
+<pre><code class="language-python">import numpy as np
+
+A = np.array([[1, 2], [3, 4]])
+
+# Tính A^T * A
+ATA = A.T @ A
+
+# Tính eigenvalues và eigenvectors của A^T * A
+eigenvalues, eigenvectors = np.linalg.eig(ATA)
+
+# eigenvectors là V
+V = eigenvectors
+
+# Tính A * A^T
+AAT = A @ A.T
+
+# Tính eigenvalues và eigenvectors của A * A^T
+eigenvalues, eigenvectors = np.linalg.eig(AAT)
+
+# eigenvectors là U
+U = eigenvectors
+
+# Tính các giá trị kỳ dị
+singular_values = np.sqrt(np.linalg.eigvals(ATA))
+
+# Sắp xếp singular values và eigenvectors theo thứ tự giảm dần
+idx = singular_values.argsort()[::-1]
+singular_values = singular_values[idx]
+U = U[:, idx]
+V = V[:, idx]
+
+# Tạo ma trận sigma
+Sigma = np.zeros(A.shape)
+Sigma[:A.shape[1], :A.shape[1]] = np.diag(singular_values)
+
+print(&quot;U:\n&quot;, U)
+print(&quot;Sigma:\n&quot;, Sigma)
+print(&quot;V:\n&quot;, V)
+
+# Kiểm tra kết quả
+A_reconstructed = U @ Sigma @ V.T
+print(&quot;A reconstructed:\n&quot;, A_reconstructed)</code></pre>
+<p><strong>Lưu ý:</strong> Trong thực tế, bạn nên sử dụng các hàm SVD có sẵn trong các thư viện như NumPy ( <code>np.linalg.svd</code>) hoặc SciPy ( <code>scipy.linalg.svd</code>) vì chúng được tối ưu hóa cho hiệu suất.  Code trên chỉ mang tính chất minh họa.</p>
+<h3 id="13-mối-quan-hệ-giữa-giá-trị-kỳ-dị-và-eigenvalue">1.3. Mối quan hệ giữa giá trị kỳ dị và eigenvalue</h3>
+<ul>
+<li>Các giá trị kỳ dị của A là căn bậc hai của các eigenvalues của AᵀA (hoặc AAᵀ).</li>
+<li>Nếu A là ma trận vuông đối xứng, các giá trị kỳ dị của A là giá trị tuyệt đối của các eigenvalues của A.</li>
+</ul>
+<h3 id="14-các-dạng-svd-thin-compact-truncated">1.4. Các dạng SVD: Thin, Compact, Truncated</h3>
+<ul>
+<li><strong>Full SVD:</strong> Như đã trình bày ở trên, U là m x m, Σ là m x n, V là n x n.</li>
+<li><strong>Thin SVD (Reduced SVD):</strong> Chỉ giữ lại các cột của U và các hàng của Σ tương ứng với các giá trị kỳ dị khác 0.  Nếu A là m x n, và rank(A) = r, thì U là m x r, Σ là r x r, V là n x r.  Tiết kiệm bộ nhớ và tính toán khi r << min(m, n).</li>
+<li><strong>Compact SVD:</strong> Tương tự Thin SVD, nhưng loại bỏ các hàng và cột zero của Σ.</li>
+<li><strong>Truncated SVD:</strong> Chỉ giữ lại k giá trị kỳ dị lớn nhất và các cột tương ứng của U và V. Được sử dụng trong low-rank approximation.</li>
+</ul>
+<h3 id="15-low-rank-approximation-định-lý-eckart-young">1.5. Low-Rank Approximation: Định lý Eckart-Young</h3>
+<p><strong>Định lý Eckart-Young:</strong> Cho A là ma trận m x n và k < rank(A). Ma trận Aₖ có rank k là xấp xỉ tốt nhất của A (theo chuẩn Frobenius) khi:</p>
+<pre><code>Aₖ = Uₖ Σₖ Vₖᵀ</code></pre>
+<p>Trong đó Uₖ, Σₖ, Vₖ là các thành phần của Truncated SVD, chỉ giữ lại k giá trị kỳ dị lớn nhất và các cột tương ứng của U và V.  "Tốt nhất" ở đây có nghĩa là ||A - Aₖ||ꜰ nhỏ nhất.</p>
+<p><strong>Ứng dụng:</strong> Giảm kích thước dữ liệu, loại bỏ nhiễu, tìm các đặc trưng quan trọng nhất.</p>
+<p><strong>Ví dụ:</strong></p>
+<p>Giả sử bạn có một ma trận ảnh A kích thước 100x100. Bạn muốn giảm kích thước ảnh mà vẫn giữ được chất lượng tương đối tốt. Bạn có thể sử dụng Truncated SVD để chỉ giữ lại 20 giá trị kỳ dị lớn nhất. Ảnh được tái tạo từ A₂₀ sẽ nhỏ hơn nhiều so với ảnh gốc, nhưng vẫn giữ được các đặc trưng quan trọng.</p>
+<h3 id="16-pseudoinverse">1.6. Pseudoinverse</h3>
+<p><strong>Pseudoinverse (Ma trận giả nghịch đảo):</strong> Tổng quát hóa khái niệm nghịch đảo cho ma trận không vuông hoặc ma trận suy biến.</p>
+<pre><code>A⁺ = V Σ⁺ Uᵀ</code></pre>
+<p>Trong đó Σ⁺ là ma trận giả nghịch đảo của Σ. Các phần tử trên đường chéo của Σ⁺ là nghịch đảo của các giá trị kỳ dị khác 0 của A. Nếu giá trị kỳ dị bằng 0, thì phần tử tương ứng trên đường chéo của Σ⁺ cũng bằng 0.</p>
+<p><strong>Ứng dụng:</strong> Giải các bài toán hồi quy tuyến tính khi ma trận không khả nghịch, tìm nghiệm tối thiểu của hệ phương trình tuyến tính.</p>
+<h3 id="17-mối-liên-hệ-với-4-không-gian-con-cơ-bản">1.7. Mối liên hệ với 4 không gian con cơ bản</h3>
+<p>SVD cung cấp một cách hiểu sâu sắc về 4 không gian con cơ bản của ma trận A:</p>
+<ul>
+<li><strong>Range(A):</strong> Không gian cột của A. Được spanned bởi các cột của U tương ứng với các giá trị kỳ dị khác 0.</li>
+<li><strong>Null(A):</strong> Kernel của A. Được spanned bởi các cột của V tương ứng với các giá trị kỳ dị bằng 0.</li>
+<li><strong>Range(Aᵀ):</strong> Không gian hàng của A. Được spanned bởi các cột của V tương ứng với các giá trị kỳ dị khác 0.</li>
+<li><strong>Null(Aᵀ):</strong> Left nullspace của A. Được spanned bởi các cột của U tương ứng với các giá trị kỳ dị bằng 0.</li>
+</ul>
+<h3 id="18-ứng-dụng-của-svd">1.8. Ứng dụng của SVD</h3>
+<ul>
+<li><strong>Nén ảnh (Image Compression):</strong> Sử dụng low-rank approximation để giảm kích thước ảnh.</li>
+<li><strong>PCA (Principal Component Analysis):</strong> SVD cung cấp một cách tính PCA ổn định hơn về mặt số học.</li>
+<li><strong>Hệ thống gợi ý (Recommender Systems):</strong> Matrix factorization để dự đoán sở thích của người dùng.</li>
+<li><strong>Phân tích ngữ nghĩa tiềm ẩn (Latent Semantic Analysis - LSA):</strong> Tìm các chủ đề ẩn trong văn bản.</li>
+<li><strong>Giảm nhiễu (Noise Reduction):</strong> Loại bỏ các thành phần nhiễu bằng cách giữ lại các giá trị kỳ dị lớn nhất.</li>
+<li><strong>Nén dữ liệu (Data Compression):</strong> Giảm kích thước dữ liệu bằng cách giữ lại các thành phần quan trọng nhất.</li>
+</ul>
+<h2 id="2-ví-dụ-và-code">2. 💻 Ví dụ và Code</h2>
+<h3 id="21-ví-dụ-1-tính-svd-từng-bước-đã-trình-bày-ở-trên">2.1. Ví dụ 1: Tính SVD từng bước (đã trình bày ở trên)</h3>
+<h3 id="22-ví-dụ-2-nén-ảnh-bằng-svd">2.2. Ví dụ 2: Nén ảnh bằng SVD</h3>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+from PIL import Image
+
+# Đọc ảnh
+img = Image.open(&quot;example.jpg&quot;).convert(&#x27;L&#x27;)  # Chuyển về ảnh grayscale
+img_array = np.array(img)
+
+# Thực hiện SVD
+U, S, V = np.linalg.svd(img_array)
+
+# Chọn số lượng singular values để giữ lại
+k = 50  # Thử với các giá trị khác nhau
+
+# Tạo ma trận Sigma
+Sigma = np.zeros((img_array.shape[0], img_array.shape[1]))
+Sigma[:img_array.shape[0], :img_array.shape[0]] = np.diag(S)
+
+# Truncate SVD
+Sigma = Sigma[:, :k]
+V = V[:k, :]
+
+# Tái tạo ảnh
+reconstructed_img = U @ Sigma @ V
+
+# Hiển thị ảnh gốc và ảnh đã nén
+plt.figure(figsize=(10, 5))
+
+plt.subplot(1, 2, 1)
+plt.imshow(img_array, cmap=&#x27;gray&#x27;)
+plt.title(&#x27;Ảnh gốc&#x27;)
+
+plt.subplot(1, 2, 2)
+plt.imshow(reconstructed_img, cmap=&#x27;gray&#x27;)
+plt.title(f&#x27;Ảnh nén (k={k})&#x27;)
+
+plt.show()
+
+# Tính tỉ lệ nén
+original_size = img_array.shape[0] * img_array.shape[1]
+compressed_size = U.shape[0] * U.shape[1] + Sigma.shape[0] * Sigma.shape[1] + V.shape[0] * V.shape[1]
+compression_ratio = original_size / compressed_size
+print(f&quot;Tỉ lệ nén: {compression_ratio:.2f}&quot;)</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li><strong>Đọc ảnh:</strong> Đọc ảnh và chuyển đổi thành mảng NumPy.</li>
+<li><strong>Thực hiện SVD:</strong> Sử dụng <code>np.linalg.svd</code> để tính SVD của ma trận ảnh.</li>
+<li><strong>Chọn k:</strong> Chọn số lượng giá trị kỳ dị lớn nhất để giữ lại.</li>
+<li><strong>Truncate SVD:</strong> Tạo ma trận Σ và truncate U và V để chỉ giữ lại k giá trị kỳ dị lớn nhất.</li>
+<li><strong>Tái tạo ảnh:</strong> Tái tạo ảnh từ các thành phần SVD đã truncate.</li>
+<li><strong>Hiển thị ảnh:</strong> Hiển thị ảnh gốc và ảnh đã nén.</li>
+<li><strong>Tính tỉ lệ nén:</strong> Tính tỉ lệ giữa kích thước ảnh gốc và kích thước ảnh đã nén.</li>
+</ol>
+<p><strong>Kết quả:</strong> Bạn sẽ thấy ảnh được nén với các mức độ khác nhau tùy thuộc vào giá trị của k.  Giá trị k càng nhỏ, ảnh càng bị nén nhiều, nhưng chất lượng cũng giảm đi.</p>
+<p><strong>Lưu ý:</strong> Cần có file ảnh <code>example.jpg</code> trong cùng thư mục với script.</p>
+<h3 id="23-ví-dụ-3-pca-từ-svd">2.3. Ví dụ 3: PCA từ SVD</h3>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_blobs
+
+# Tạo dữ liệu mẫu
+X, y = make_blobs(n_samples=100, centers=2, random_state=42)
+
+# Chuẩn hóa dữ liệu (centering)
+X_centered = X - np.mean(X, axis=0)
+
+# Thực hiện SVD
+U, S, V = np.linalg.svd(X_centered)
+
+# Chọn số lượng thành phần chính (principal components)
+n_components = 1
+
+# Ma trận chuyển đổi (transformation matrix)
+W = V[:n_components, :].T
+
+# Biến đổi dữ liệu
+X_pca = X_centered @ W
+
+# Hiển thị dữ liệu gốc và dữ liệu đã giảm chiều
+plt.figure(figsize=(10, 5))
+
+plt.subplot(1, 2, 1)
+plt.scatter(X[:, 0], X[:, 1], c=y)
+plt.title(&#x27;Dữ liệu gốc&#x27;)
+
+plt.subplot(1, 2, 2)
+plt.scatter(X_pca[:, 0], np.zeros_like(X_pca[:, 0]), c=y)
+plt.title(f&#x27;Dữ liệu sau PCA (n_components={n_components})&#x27;)
+
+plt.show()</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li><strong>Tạo dữ liệu mẫu:</strong> Tạo dữ liệu mẫu bằng <code>make_blobs</code> từ <code>sklearn.datasets</code>.</li>
+<li><strong>Chuẩn hóa dữ liệu:</strong> Chuẩn hóa dữ liệu bằng cách trừ đi giá trị trung bình của mỗi cột.</li>
+<li><strong>Thực hiện SVD:</strong> Sử dụng <code>np.linalg.svd</code> để tính SVD của ma trận dữ liệu đã chuẩn hóa.</li>
+<li><strong>Chọn số lượng thành phần chính:</strong> Chọn số lượng thành phần chính muốn giữ lại.</li>
+<li><strong>Ma trận chuyển đổi:</strong> Lấy các vector kỳ dị phải tương ứng với các giá trị kỳ dị lớn nhất để tạo thành ma trận chuyển đổi.</li>
+<li><strong>Biến đổi dữ liệu:</strong> Nhân ma trận dữ liệu đã chuẩn hóa với ma trận chuyển đổi để giảm chiều dữ liệu.</li>
+<li><strong>Hiển thị dữ liệu:</strong> Hiển thị dữ liệu gốc và dữ liệu đã giảm chiều.</li>
+</ol>
+<p><strong>Kết quả:</strong> Bạn sẽ thấy dữ liệu được giảm chiều từ 2 chiều xuống 1 chiều.  Các thành phần chính (principal components) là các hướng mà dữ liệu có phương sai lớn nhất.</p>
+<h2 id="3-bài-tập">3. 📝 Bài tập</h2>
+<ol>
+<li>Tính SVD của ma trận A = [[1, 0], [0, 1]].</li>
+<li>Tính SVD của ma trận A = [[1, 1], [1, 1]].</li>
+<li>Tính SVD của ma trận A = [[1, 2, 3], [4, 5, 6]].</li>
+<li>Cho ma trận A = [[2, 2], [-1, 1]]. Tìm A⁺ (pseudoinverse) bằng SVD.</li>
+<li>Cho ảnh kích thước 256x256.  Sử dụng SVD để nén ảnh với k = 10, 20, 50.  So sánh chất lượng ảnh và tỉ lệ nén.</li>
+<li>Giải thích ý nghĩa của các giá trị kỳ dị trong bài toán nén ảnh.</li>
+<li>Sử dụng SVD để thực hiện PCA trên tập dữ liệu Iris (sử dụng <code>sklearn.datasets.load_iris</code>).</li>
+<li>So sánh kết quả PCA từ SVD với kết quả PCA từ <code>sklearn.decomposition.PCA</code>.</li>
+<li>Giải thích tại sao SVD lại ổn định hơn về mặt số học so với việc tính toán eigenvalues trực tiếp trong PCA.</li>
+<li>Tìm hiểu về ứng dụng của SVD trong hệ thống gợi ý (recommender systems).</li>
+<li>Tìm hiểu về ứng dụng của SVD trong phân tích ngữ nghĩa tiềm ẩn (Latent Semantic Analysis - LSA).</li>
+<li>Chứng minh định lý Eckart-Young.</li>
+<li>Cho ma trận A có SVD là UΣVᵀ. Chứng minh rằng các cột của U là các eigenvectors của AAᵀ và các cột của V là các eigenvectors của AᵀA.</li>
+<li>Cho ma trận A kích thước m x n. Chứng minh rằng rank(A) bằng số lượng giá trị kỳ dị khác 0 của A.</li>
+<li>Tìm hiểu về thuật toán power iteration để tính giá trị kỳ dị lớn nhất của ma trận.</li>
+</ol>
+<h2 id="4-capstone-project-image-compressor-using-svd">4. 🏆 Capstone Project: "Image Compressor using SVD"</h2>
+<p><strong>Mục tiêu:</strong> Xây dựng một chương trình nén ảnh sử dụng SVD.</p>
+<p><strong>Yêu cầu:</strong></p>
+<ol>
+<li>Chương trình phải cho phép người dùng chọn ảnh đầu vào.</li>
+<li>Chương trình phải cho phép người dùng chọn số lượng giá trị kỳ dị (k) để giữ lại.</li>
+<li>Chương trình phải hiển thị ảnh gốc và ảnh đã nén.</li>
+<li>Chương trình phải tính toán và hiển thị tỉ lệ nén.</li>
+<li>Chương trình phải cho phép người dùng lưu ảnh đã nén.</li>
+<li><strong>Nâng cao:</strong> Thêm giao diện đồ họa (GUI) để người dùng dễ dàng sử dụng.</li>
+<li><strong>Nâng cao:</strong> So sánh hiệu suất nén của SVD với các thuật toán nén ảnh khác (ví dụ: JPEG).</li>
+</ol>
+<p><strong>Gợi ý:</strong></p>
+<ul>
+<li>Sử dụng thư viện PIL để đọc và ghi ảnh.</li>
+<li>Sử dụng thư viện NumPy để thực hiện SVD.</li>
+<li>Sử dụng thư viện matplotlib để hiển thị ảnh.</li>
+<li>Sử dụng thư viện tkinter hoặc PyQt để tạo GUI (nếu muốn).</li>
+</ul>
+<h2 id="5-ai-connection">5. 🤖 AI Connection</h2>
+<h3 id="51-matrix-factorization-trong-ml">5.1. Matrix Factorization trong ML</h3>
+<p>SVD là một trường hợp đặc biệt của Matrix Factorization (phân tích ma trận). Trong Machine Learning, Matrix Factorization được sử dụng rộng rãi trong các bài toán như:</p>
+<ul>
+<li><strong>Recommender Systems:</strong> Dự đoán sở thích của người dùng dựa trên lịch sử tương tác của họ với các sản phẩm/dịch vụ.  Ví dụ, Netflix sử dụng Matrix Factorization để gợi ý phim cho người dùng.</li>
+<li><strong>Dimensionality Reduction:</strong> Giảm số lượng chiều của dữ liệu, giúp giảm chi phí tính toán và cải thiện hiệu suất của các mô hình ML.</li>
+<li><strong>Topic Modeling:</strong> Tìm các chủ đề ẩn trong văn bản (Latent Dirichlet Allocation - LDA).</li>
+</ul>
+<h3 id="52-embeddings">5.2. Embeddings</h3>
+<p>Embeddings là một kỹ thuật biểu diễn dữ liệu dưới dạng vector số thực. SVD có thể được sử dụng để tạo embeddings cho các đối tượng khác nhau. Ví dụ, trong bài toán Word Embedding, SVD có thể được sử dụng để giảm chiều của ma trận co-occurrence giữa các từ, tạo ra các vector biểu diễn cho các từ, thể hiện mối quan hệ ngữ nghĩa giữa chúng.</p>
+<h3 id="53-compressed-sensing">5.3. Compressed Sensing</h3>
+<p>Compressed Sensing là một kỹ thuật cho phép khôi phục tín hiệu từ một số lượng mẫu ít hơn nhiều so với định lý Nyquist-Shannon. SVD có thể được sử dụng để tìm một biểu diễn sparse (thưa thớt) của tín hiệu, cho phép khôi phục tín hiệu từ một số lượng mẫu nhỏ.</p>
+<h2 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 Mô phỏng môi trường làm việc thực tế</h2>
+<ul>
+<li><strong>NumPy/SciPy workflow:</strong> Trong công việc của một Data Scientist, NumPy và SciPy là những công cụ không thể thiếu để thực hiện các phép toán đại số tuyến tính.</li>
+<li><strong>Visualization:</strong> Matplotlib và Plotly giúp trực quan hóa dữ liệu và kết quả, giúp bạn hiểu rõ hơn về các khái niệm toán học.</li>
+<li><strong>LaTeX writing:</strong> LaTeX là công cụ chuẩn để viết báo cáo khoa học và tài liệu kỹ thuật.</li>
+<li><strong>Computational thinking:</strong> Chuyển đổi từ công thức toán học sang thuật toán và code là một kỹ năng quan trọng.</li>
+<li><strong>Numerical stability:</strong> Hiểu rõ về các vấn đề liên quan đến độ ổn định số học và floating point issues là rất quan trọng để đảm bảo tính chính xác của kết quả.</li>
+</ul>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành">📋 Tài liệu hướng dẫn thực hành</h2>
+<ul>
+<li><strong>Bài toán thực tế:</strong> Formulate bài toán, giải bằng tay, và kiểm tra bằng code.</li>
+<li><strong>Geometric intuition:</strong> Hiểu rõ ý nghĩa hình học của các khái niệm.</li>
+<li><strong>Connection to Machine Learning:</strong> Liên hệ với các ứng dụng trong PCA, Regression, Neural Networks.</li>
+<li><strong>MATLAB vs NumPy comparison:</strong> So sánh cú pháp và hiệu suất giữa MATLAB và NumPy.</li>
+<li><strong>Interview questions:</strong> Chuẩn bị cho các câu hỏi phỏng vấn về Đại số tuyến tính.</li>
+</ul>
+<h2 id="-dự-án-mini">🎯 Dự án mini</h2>
+<ul>
+<li><strong>Image processing với ma trận:</strong> Thực hiện các phép biến đổi ảnh bằng cách sử dụng các phép toán trên ma trận.</li>
+<li><strong>Data compression với SVD:</strong> Nén dữ liệu (ảnh, âm thanh, v.v.) bằng SVD.</li>
+<li><strong>Recommender system cơ bản:</strong> Xây dựng một hệ thống gợi ý đơn giản bằng Matrix Factorization.</li>
+</ul>
+<h2 id="-từ-cơ-bản-đến-nâng-cao">⬆️ Từ cơ bản đến nâng cao</h2>
+<ul>
+<li><strong>Level 1 (Beginner):</strong> Hiểu khái niệm, giải bài tập cơ bản bằng tay.</li>
+<li><strong>Level 2 (Intermediate):</strong> Chứng minh tính chất, giải bài phức tạp, code NumPy.</li>
+<li><strong>Level 3 (Advanced):</strong> Ứng dụng vào ML, optimize computation, research problems.</li>
+</ul>
+<p>Chúc các bạn học tốt! Hãy nhớ rằng, Đại số tuyến tính là nền tảng vững chắc cho nhiều lĩnh vực trong AI và Machine Learning. Nắm vững kiến thức này sẽ giúp bạn tiến xa hơn trong sự nghiệp của mình.</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week07_Eigenvalues_và_Eigenvectors.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 7: Eigenvalues và Eigenvectors</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>German 1 Roadmap - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="05_GERMAN_1_ROADMAP.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item active" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="05_GERMAN_1_ROADMAP.html">🇩🇪 German 1</a> / 
+                    German 1 Roadmap
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-lộ-trình-chi-tiết-독일어1-german-1-tiếng-đức-cho-người-mới-bắt-đầu"><strong>🇩🇪 LỘ TRÌNH CHI TIẾT: 독일어1 (German 1 - Tiếng Đức cho người mới bắt đầu)</strong></a></li>
+  <li><a href="#-mục-tiêu-môn-học">🎯 MỤC TIÊU MÔN HỌC</a></li>
+  <li><a href="#-công-cụ-học-tập">🔧 CÔNG CỤ HỌC TẬP</a></li>
+  <li><a href="#-phần-1-bắt-đầu-tuần-1-4">📚 PHẦN 1: BẮT ĐẦU (Tuần 1-4)</a></li>
+    <li><a href="#-tuần-1-bảng-chữ-cái-và-phát-âm">📖 Tuần 1: Bảng chữ cái và Phát âm</a></li>
+    <li><a href="#-tuần-2-chào-hỏi-và-giới-thiệu-bản-thân">📖 Tuần 2: Chào hỏi và Giới thiệu bản thân</a></li>
+    <li><a href="#-tuần-3-số-đếm-ngày-tháng-và-mạo-từ">📖 Tuần 3: Số đếm, Ngày tháng và Mạo từ</a></li>
+    <li><a href="#-tuần-4-đồ-vật-hàng-ngày-và-động-từ-cơ-bản">📖 Tuần 4: Đồ vật hàng ngày và Động từ cơ bản</a></li>
+  <li><a href="#-phần-2-giao-tiếp-cơ-bản-tuần-5-8">📚 PHẦN 2: GIAO TIẾP CƠ BẢN (Tuần 5-8)</a></li>
+    <li><a href="#-tuần-5-gia-đình-và-mô-tả-người">📖 Tuần 5: Gia đình và Mô tả người</a></li>
+    <li><a href="#-tuần-6-thời-gian-và-hoạt-động-hàng-ngày">📖 Tuần 6: Thời gian và Hoạt động hàng ngày</a></li>
+    <li><a href="#-tuần-7-mua-sắm-và-đồ-ăn">📖 Tuần 7: Mua sắm và Đồ ăn</a></li>
+    <li><a href="#-tuần-8-giữa-kỳ-ôn-tập-và-kiểm-tra">📖 Tuần 8: Giữa kỳ - Ôn tập và Kiểm tra</a></li>
+  <li><a href="#-phần-3-mở-rộng-tuần-9-12">📚 PHẦN 3: MỞ RỘNG (Tuần 9-12)</a></li>
+    <li><a href="#-tuần-9-nhà-ở-và-giao-thông">📖 Tuần 9: Nhà ở và Giao thông</a></li>
+    <li><a href="#-tuần-10-sức-khỏe-và-cơ-thể">📖 Tuần 10: Sức khỏe và Cơ thể</a></li>
+    <li><a href="#-tuần-11-sở-thích-và-thời-tiết">📖 Tuần 11: Sở thích và Thời tiết</a></li>
+    <li><a href="#-tuần-12-đọc-và-viết-cơ-bản">📖 Tuần 12: Đọc và Viết cơ bản</a></li>
+  <li><a href="#-phần-4-ôn-thi-tuần-13-16">📚 PHẦN 4: ÔN THI (Tuần 13-16)</a></li>
+    <li><a href="#-tuần-13-14-luyện-thi">📖 Tuần 13-14: Luyện thi</a></li>
+    <li><a href="#-tuần-15-16-ôn-tập-tổng-hợp">📖 Tuần 15-16: Ôn tập tổng hợp</a></li>
+  <li><a href="#-kế-hoạch-học-hàng-ngày-15-20-phútngày">📅 KẾ HOẠCH HỌC HÀNG NGÀY (15-20 phút/ngày)</a></li>
+  <li><a href="#-tài-liệu-bổ-sung">📎 TÀI LIỆU BỔ SUNG</a></li>
+</ul>
+</div>
+
+            <h1 id="-lộ-trình-chi-tiết-독일어1-german-1-tiếng-đức-cho-người-mới-bắt-đầu">🇩🇪 LỘ TRÌNH CHI TIẾT: 독일어1 (German 1 - Tiếng Đức cho người mới bắt đầu)</h1>
+<blockquote><strong>Giảng viên:</strong> 김정철 (Kim Jeong-cheol)<br><strong>Tín chỉ:</strong> 3-3-0<br><strong>Loại:</strong> Đại cương (교양)<br><strong>Thời gian:</strong> Tue 1A,1B,2A / Thu 2B,3A,3B<br><strong>Phòng:</strong> 인문대학 101 (Humanities Bldg 101)<br><strong>Giáo trình:</strong> Tài liệu từ Deutsche Welle (Nico's Weg) - Trình độ A1</blockquote>
+<hr>
+<h2 id="-mục-tiêu-môn-học">🎯 MỤC TIÊU MÔN HỌC</h2>
+<ul>
+<li>Đạt trình độ A1 theo chuẩn CEFR</li>
+<li>Phát âm chuẩn tiếng Đức</li>
+<li>Giao tiếp cơ bản: chào hỏi, giới thiệu, mua sắm, hỏi đường</li>
+<li>Nắm ngữ pháp nền tảng: chia động từ, danh từ (giống), câu đơn giản</li>
+</ul>
+<hr>
+<h2 id="-công-cụ-học-tập">🔧 CÔNG CỤ HỌC TẬP</h2>
+<ul>
+<li>📱 <strong>Deutsche Welle - Nico's Weg</strong> (App + Web) - Giáo trình chính</li>
+<li>📱 <strong>Duolingo</strong> - Luyện hàng ngày (10-15 phút)</li>
+<li>📱 <strong>Anki</strong> - Flashcards từ vựng</li>
+<li>🎧 <strong>Deutsche Welle Langsam gesprochene Nachrichten</strong> - Listening</li>
+<li>📘 <strong>dict.cc</strong> - Từ điển Đức-Anh</li>
+</ul>
+<hr>
+<h2 id="-phần-1-bắt-đầu-tuần-1-4">📚 PHẦN 1: BẮT ĐẦU (Tuần 1-4)</h2>
+<h3 id="-tuần-1-bảng-chữ-cái-và-phát-âm">📖 Tuần 1: Bảng chữ cái và Phát âm</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li>Bảng chữ cái tiếng Đức (Das Alphabet)</li>
+<li>26 chữ cái + 4 chữ đặc biệt: <strong>ä, ö, ü, ß</strong></li>
+<li>Quy tắc phát âm quan trọng:</li>
+</ul>
+<table>
+<thead>
+<tr><th></th><th>Chữ</th><th>Phát âm</th><th>Ví dụ</th></tr>
+</thead>
+<tbody>
+<tr><td></td><td>ei</td><td>/ai/</td><td>nein (không), Eis (kem)</td></tr>
+<tr><td></td><td>ie</td><td>/i:/</td><td>die (cái), Bier (bia)</td></tr>
+<tr><td></td><td>eu/äu</td><td>/oi/</td><td>neun (9), Häuser (nhà)</td></tr>
+<tr><td></td><td>ch</td><td>/x/ hoặc /ç/</td><td>Buch (sách), ich (tôi)</td></tr>
+<tr><td></td><td>sch</td><td>/ʃ/</td><td>Schule (trường), Schön (đẹp)</td></tr>
+<tr><td></td><td>sp/st đầu từ</td><td>/ʃp/, /ʃt/</td><td>Sport, Straße (đường)</td></tr>
+<tr><td></td><td>z</td><td>/ts/</td><td>zehn (10), Zeit (thời gian)</td></tr>
+<tr><td></td><td>w</td><td>/v/</td><td>Wasser (nước), wann (khi nào)</td></tr>
+<tr><td></td><td>v</td><td>/f/</td><td>Vater (bố), vier (4)</td></tr>
+<tr><td></td><td>j</td><td>/j/</td><td>ja (vâng), Juni (tháng 6)</td></tr>
+<tr><td></td><td>ä</td><td>/ɛ/</td><td>Mädchen (cô gái)</td></tr>
+<tr><td></td><td>ö</td><td>/ø/</td><td>schön (đẹp)</td></tr>
+<tr><td></td><td>ü</td><td>/y/</td><td>über (trên), Tür (cửa)</td></tr>
+<tr><td></td><td>ß</td><td>/s/</td><td>Straße (đường), groß (lớn)</td></tr>
+</tbody>
+</table>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Nghe và lặp lại bảng chữ cái (YouTube: "German Alphabet")</li>
+<li>[ ] Luyện phát âm ä, ö, ü (nguyên âm biến đổi - Umlaute)</li>
+<li>[ ] Đánh vần tên mình bằng tiếng Đức</li>
+<li>[ ] Học đếm 0-20</li>
+</ul>
+<p><strong>Từ vựng (20 từ đầu tiên):</strong></p>
+<pre><code>Hallo - Xin chào           Tschüss - Tạm biệt
+Ja - Vâng                  Nein - Không
+Danke - Cảm ơn             Bitte - Làm ơn / Không có gì
+Guten Morgen - Chào buổi sáng
+Guten Tag - Chào buổi chiều
+Guten Abend - Chào buổi tối
+Gute Nacht - Chúc ngủ ngon
+Wie geht&#x27;s? - Bạn khỏe không?
+Gut, danke! - Tốt, cảm ơn!
+Entschuldigung - Xin lỗi
+Ich verstehe nicht - Tôi không hiểu
+Sprechen Sie Englisch? - Bạn nói tiếng Anh không?</code></pre>
+<hr>
+<h3 id="-tuần-2-chào-hỏi-và-giới-thiệu-bản-thân">📖 Tuần 2: Chào hỏi và Giới thiệu bản thân</h3>
+<p><strong>Lý thuyết - Ngữ pháp:</strong></p>
+<ul>
+<li><strong>Đại từ nhân xưng (Personalpronomen):</strong></li>
+</ul>
+<table>
+<thead>
+<tr><th></th><th>Deutsch</th><th>Tiếng Việt</th></tr>
+</thead>
+<tbody>
+<tr><td></td><td>ich</td><td>tôi</td></tr>
+<tr><td></td><td>du</td><td>bạn (thân)</td></tr>
+<tr><td></td><td>er/sie/es</td><td>anh ấy/cô ấy/nó</td></tr>
+<tr><td></td><td>wir</td><td>chúng tôi</td></tr>
+<tr><td></td><td>ihr</td><td>các bạn (thân)</td></tr>
+<tr><td></td><td>sie/Sie</td><td>họ / Bạn (lịch sự)</td></tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Chia động từ hiện tại (Präsens) - Nhóm 1:</strong></li>
+</ul>
+<table>
+<thead>
+<tr><th></th><th></th><th>sein (là)</th><th>heißen (tên là)</th><th>kommen (đến)</th><th>wohnen (sống)</th></tr>
+</thead>
+<tbody>
+<tr><td></td><td>ich</td><td>bin</td><td>heiße</td><td>komme</td><td>wohne</td></tr>
+<tr><td></td><td>du</td><td>bist</td><td>heißt</td><td>kommst</td><td>wohnst</td></tr>
+<tr><td></td><td>er/sie/es</td><td>ist</td><td>heißt</td><td>kommt</td><td>wohnt</td></tr>
+<tr><td></td><td>wir</td><td>sind</td><td>heißen</td><td>kommen</td><td>wohnen</td></tr>
+<tr><td></td><td>ihr</td><td>seid</td><td>heißt</td><td>kommt</td><td>wohnt</td></tr>
+<tr><td></td><td>sie/Sie</td><td>sind</td><td>heißen</td><td>kommen</td><td>wohnen</td></tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Cấu trúc câu cơ bản:</strong> Subjekt + Verb + ...</li>
+<li>Verb luôn ở vị trí thứ 2 trong câu khẳng định</li>
+</ul>
+<p><strong>Hội thoại mẫu:</strong></p>
+<pre><code>- Hallo! Wie heißen Sie?        (Xin chào! Bạn tên gì?)
+- Ich heiße Minh. Und Sie?      (Tên tôi là Minh. Còn bạn?)
+- Ich bin Anna. Woher kommen Sie? (Tôi là Anna. Bạn đến từ đâu?)
+- Ich komme aus Vietnam.         (Tôi đến từ Việt Nam.)
+- Wo wohnen Sie?                 (Bạn sống ở đâu?)
+- Ich wohne in Busan.            (Tôi sống ở Busan.)
+- Was machen Sie (beruflich)?    (Bạn làm nghề gì?)
+- Ich bin Student.               (Tôi là sinh viên.)</code></pre>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Nico's Weg: Episode 1-3</li>
+<li>[ ] Tự giới thiệu bản thân (viết + nói)</li>
+<li>[ ] Luyện chia động từ sein, heißen, kommen, wohnen</li>
+<li>[ ] Duolingo: Basics 1</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<pre><code>1. Điền đại từ: ___ bin Student. ___ kommt aus Korea.
+2. Chia động từ: Ich (kommen) ___ aus Vietnam.
+3. Viết đoạn tự giới thiệu (5-7 câu)
+4. Dịch: &quot;Anh ấy tên là Peter. Anh ấy đến từ Đức.&quot;
+5. Nghe và điền từ (Nico&#x27;s Weg listening exercises)</code></pre>
+<hr>
+<h3 id="-tuần-3-số-đếm-ngày-tháng-và-mạo-từ">📖 Tuần 3: Số đếm, Ngày tháng và Mạo từ</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li><strong>Số đếm (Zahlen):</strong> 0-100</li>
+</ul>
+<pre><code>  0 null    10 zehn      20 zwanzig
+  1 eins    11 elf       30 dreißig
+  2 zwei    12 zwölf     40 vierzig
+  3 drei    13 dreizehn  50 fünfzig
+  4 vier    14 vierzehn  60 sechzig
+  5 fünf    15 fünfzehn  70 siebzig
+  6 sechs   16 sechzehn  80 achtzig
+  7 sieben  17 siebzehn  90 neunzig
+  8 acht    18 achtzehn  100 hundert
+  9 neun    19 neunzehn
+  
+  Quy tắc: 21-99 = đơn vị + und + chục
+  25 = fünfundzwanzig (5 và 20)</code></pre>
+<ul>
+<li><strong>Ngày trong tuần:</strong> Montag, Dienstag, Mittwoch, Donnerstag, Freitag, Samstag, Sonntag</li>
+<li><strong>Tháng:</strong> Januar, Februar, März, April, Mai, Juni, Juli, August, September, Oktober, November, Dezember</li>
+<li><strong>Mạo từ xác định (Bestimmter Artikel):</strong></li>
+</ul>
+<table>
+<thead>
+<tr><th></th><th>Giống</th><th>Mạo từ</th><th>Ví dụ</th></tr>
+</thead>
+<tbody>
+<tr><td></td><td>Maskulin (đực)</td><td><strong>der</strong></td><td>der Mann (người đàn ông)</td></tr>
+<tr><td></td><td>Feminin (cái)</td><td><strong>die</strong></td><td>die Frau (người phụ nữ)</td></tr>
+<tr><td></td><td>Neutrum (trung)</td><td><strong>das</strong></td><td>das Kind (đứa trẻ)</td></tr>
+<tr><td></td><td>Plural (số nhiều)</td><td><strong>die</strong></td><td>die Kinder (các đứa trẻ)</td></tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Mạo từ không xác định:</strong> ein (m/n), eine (f)</li>
+<li><strong>Giống của danh từ</strong> - PHẢI HỌC THUỘC cùng mạo từ!</li>
+<li>Quy tắc gợi nhớ: -ung, -heit, -keit, -ie, -tion → feminim (die)</li>
+<li>-chen, -lein → neutrum (das)</li>
+</ul>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Đếm 1-100 nhanh</li>
+<li>[ ] Nói số điện thoại bằng tiếng Đức</li>
+<li>[ ] Học 30 danh từ + mạo từ</li>
+<li>[ ] Nico's Weg: Episode 4-6</li>
+</ul>
+<p><strong>Từ vựng (30 danh từ cơ bản):</strong></p>
+<pre><code>der Mann (đàn ông)       die Frau (phụ nữ)        das Kind (trẻ em)
+der Freund (bạn nam)     die Freundin (bạn nữ)    das Haus (ngôi nhà)
+der Tisch (bàn)          die Lampe (đèn)           das Buch (sách)
+der Stuhl (ghế)          die Tür (cửa)             das Fenster (cửa sổ)
+der Computer             die Tasche (túi)           das Telefon (điện thoại)
+der Kaffee (cà phê)      die Milch (sữa)           das Wasser (nước)
+der Apfel (táo)          die Banane (chuối)         das Brot (bánh mì)</code></pre>
+<hr>
+<h3 id="-tuần-4-đồ-vật-hàng-ngày-và-động-từ-cơ-bản">📖 Tuần 4: Đồ vật hàng ngày và Động từ cơ bản</h3>
+<p><strong>Lý thuyết:</strong></p>
+<ul>
+<li><strong>Động từ quan trọng nhất (chia hiện tại):</strong></li>
+<li><strong>haben</strong> (có): ich habe, du hast, er hat, wir haben...</li>
+<li><strong>machen</strong> (làm): ich mache, du machst, er macht...</li>
+<li><strong>sprechen</strong> (nói): ich spreche, du sprichst, er spricht... ⚠️ bất quy tắc</li>
+<li><strong>essen</strong> (ăn): ich esse, du isst, er isst... ⚠️ bất quy tắc</li>
+<li><strong>trinken</strong> (uống): ich trinke, du trinkst...</li>
+<li><strong>lernen</strong> (học): ich lerne, du lernst...</li>
+<li><strong>arbeiten</strong> (làm việc): ich arbeite, du arbeitest... ⚠️ thêm e</li>
+<li><strong>Câu hỏi (Fragesätze):</strong></li>
+<li>W-Fragen: Was? Wer? Wo? Woher? Wohin? Wann? Wie? Warum?</li>
+<li>Ja/Nein-Fragen: Verb đứng đầu câu</li>
+<li>"Sprechen Sie Deutsch?" → "Ja/Nein"</li>
+<li>"Wohnst du in Seoul?" → "Ja, ich wohne in Seoul."</li>
+<li><strong>Phủ định:</strong> nicht (cho động từ/tính từ), kein/keine (cho danh từ)</li>
+<li>Ich spreche <strong>nicht</strong> Deutsch. (Tôi không nói tiếng Đức)</li>
+<li>Ich habe <strong>kein</strong> Auto. (Tôi không có xe hơi)</li>
+</ul>
+<p><strong>Hội thoại mẫu:</strong></p>
+<pre><code>- Was trinkst du?               (Bạn uống gì?)
+- Ich trinke Kaffee. Und du?    (Tôi uống cà phê. Còn bạn?)
+- Ich trinke Wasser.            (Tôi uống nước.)
+- Hast du ein Auto?             (Bạn có xe hơi không?)
+- Nein, ich habe kein Auto.     (Không, tôi không có xe.)</code></pre>
+<p><strong>Thực hành:</strong></p>
+<ul>
+<li>[ ] Chia 10 động từ thường gặp</li>
+<li>[ ] Đặt câu hỏi W-Fragen</li>
+<li>[ ] Tập nói phủ định</li>
+<li>[ ] Nico's Weg: Episode 7-10</li>
+</ul>
+<hr>
+<h2 id="-phần-2-giao-tiếp-cơ-bản-tuần-5-8">📚 PHẦN 2: GIAO TIẾP CƠ BẢN (Tuần 5-8)</h2>
+<h3 id="-tuần-5-gia-đình-và-mô-tả-người">📖 Tuần 5: Gia đình và Mô tả người</h3>
+<p><strong>Nội dung:</strong></p>
+<ul>
+<li>Từ vựng gia đình: Vater, Mutter, Bruder, Schwester, Großeltern...</li>
+<li>Tính từ mô tả: groß (cao/lớn), klein (nhỏ), alt (già), jung (trẻ), schön (đẹp)</li>
+<li>Possessivpronomen (đại từ sở hữu): mein, dein, sein, ihr, unser...</li>
+<li>Số sở hữu: "Mein Vater ist Lehrer." (Bố tôi là giáo viên)</li>
+</ul>
+<h3 id="-tuần-6-thời-gian-và-hoạt-động-hàng-ngày">📖 Tuần 6: Thời gian và Hoạt động hàng ngày</h3>
+<p><strong>Nội dung:</strong></p>
+<ul>
+<li>Hỏi giờ: "Wie spät ist es?" / "Wie viel Uhr ist es?"</li>
+<li>Trả lời: "Es ist drei Uhr." / "Es ist halb vier."</li>
+<li>Trennbare Verben (Động từ tách): aufstehen, einkaufen, fernsehen</li>
+<li>"Ich stehe um 7 Uhr auf." (Tôi thức dậy lúc 7 giờ)</li>
+<li>Mô tả ngày thường: "Am Morgen frühstücke ich."</li>
+</ul>
+<h3 id="-tuần-7-mua-sắm-và-đồ-ăn">📖 Tuần 7: Mua sắm và Đồ ăn</h3>
+<p><strong>Nội dung:</strong></p>
+<ul>
+<li>Từ vựng thực phẩm và đồ uống</li>
+<li>Đi mua sắm: "Was kostet das?" / "Ich möchte..."</li>
+<li>Akkusativ (Tân cách): "Ich kaufe <strong>den</strong> Apfel" (thay vì der)</li>
+</ul>
+<table>
+<thead>
+<tr><th></th><th></th><th>Maskulin</th><th>Feminin</th><th>Neutrum</th><th>Plural</th></tr>
+</thead>
+<tbody>
+<tr><td></td><td>Nominativ</td><td>der/ein</td><td>die/eine</td><td>das/ein</td><td>die</td></tr>
+<tr><td></td><td>Akkusativ</td><td><strong>den/einen</strong></td><td>die/eine</td><td>das/ein</td><td>die</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Modalverben: möchten (muốn), können (có thể)</li>
+</ul>
+<h3 id="-tuần-8-giữa-kỳ-ôn-tập-và-kiểm-tra">📖 Tuần 8: Giữa kỳ - Ôn tập và Kiểm tra</h3>
+<p><strong>Ôn tập:</strong></p>
+<ul>
+<li>[ ] Tất cả từ vựng tuần 1-7</li>
+<li>[ ] Chia động từ (sein, haben, + 15 động từ thường)</li>
+<li>[ ] Articles (der/die/das)</li>
+<li>[ ] Nominativ vs Akkusativ</li>
+<li>[ ] Câu hỏi và phủ định</li>
+<li>[ ] Hội thoại thực hành</li>
+</ul>
+<hr>
+<h2 id="-phần-3-mở-rộng-tuần-9-12">📚 PHẦN 3: MỞ RỘNG (Tuần 9-12)</h2>
+<h3 id="-tuần-9-nhà-ở-và-giao-thông">📖 Tuần 9: Nhà ở và Giao thông</h3>
+<p><strong>Nội dung:</strong></p>
+<ul>
+<li>Từ vựng nhà ở: Wohnung, Zimmer, Küche, Bad, Schlafzimmer...</li>
+<li>Dativ (Tặng cách) với giới từ: in, an, auf, neben, unter, über, vor, hinter, zwischen</li>
+</ul>
+<table>
+<thead>
+<tr><th></th><th></th><th>Maskulin</th><th>Feminin</th><th>Neutrum</th><th>Plural</th></tr>
+</thead>
+<tbody>
+<tr><td></td><td>Dativ</td><td>dem/einem</td><td>der/einer</td><td>dem/einem</td><td>den + -n</td></tr>
+</tbody>
+</table>
+<ul>
+<li>"Wo ist...?" + Dativ: "Das Buch ist auf <strong>dem</strong> Tisch."</li>
+<li>Giao thông: Bus, U-Bahn, Zug, Fahrrad, Auto</li>
+</ul>
+<h3 id="-tuần-10-sức-khỏe-và-cơ-thể">📖 Tuần 10: Sức khỏe và Cơ thể</h3>
+<p><strong>Nội dung:</strong></p>
+<ul>
+<li>Bộ phận cơ thể: Kopf, Arm, Bein, Auge, Ohr, Nase, Mund...</li>
+<li>Tại bác sĩ: "Mir tut der Kopf weh." (Tôi đau đầu)</li>
+<li>Modalverben: müssen (phải), sollen (nên), dürfen (được phép)</li>
+<li>Imperativ (Câu mệnh lệnh): "Trinken Sie viel Wasser!"</li>
+</ul>
+<h3 id="-tuần-11-sở-thích-và-thời-tiết">📖 Tuần 11: Sở thích và Thời tiết</h3>
+<p><strong>Nội dung:</strong></p>
+<ul>
+<li>Sở thích: "Ich spiele gern Fußball." / "Ich höre gern Musik."</li>
+<li>gern vs nicht gern</li>
+<li>Perfekt (Thì quá khứ) - giới thiệu:</li>
+<li>haben/sein + Partizip II</li>
+<li>"Ich <strong>habe</strong> Deutsch <strong>gelernt</strong>." (Tôi đã học tiếng Đức)</li>
+<li>"Ich <strong>bin</strong> nach Korea <strong>geflogen</strong>." (Tôi đã bay đến Hàn Quốc)</li>
+<li>Thời tiết: "Wie ist das Wetter?" - sonnig, bewölkt, regnerisch, kalt, warm</li>
+</ul>
+<h3 id="-tuần-12-đọc-và-viết-cơ-bản">📖 Tuần 12: Đọc và Viết cơ bản</h3>
+<p><strong>Nội dung:</strong></p>
+<ul>
+<li>Đọc hiểu text ngắn (100-150 từ)</li>
+<li>Viết email/thư ngắn</li>
+<li>Kết nối câu: und, aber, oder, denn, weil</li>
+<li>Nebensatz (Mệnh đề phụ): verb xuống cuối</li>
+<li>"Ich lerne Deutsch, <strong>weil</strong> ich in Deutschland studieren <strong>will</strong>."</li>
+</ul>
+<hr>
+<h2 id="-phần-4-ôn-thi-tuần-13-16">📚 PHẦN 4: ÔN THI (Tuần 13-16)</h2>
+<h3 id="-tuần-13-14-luyện-thi">📖 Tuần 13-14: Luyện thi</h3>
+<p><strong>Dạng bài thi A1:</strong></p>
+<ul>
+<li>Nghe hiểu: nghe hội thoại ngắn, chọn đáp án</li>
+<li>Đọc hiểu: đọc text ngắn, trả lời câu hỏi</li>
+<li>Viết: điền form, viết email ngắn</li>
+<li>Nói: tự giới thiệu, hỏi-đáp với partner</li>
+</ul>
+<h3 id="-tuần-15-16-ôn-tập-tổng-hợp">📖 Tuần 15-16: Ôn tập tổng hợp</h3>
+<p><strong>Checklist:</strong></p>
+<ul>
+<li>[ ] Từ vựng: 500-600 từ cơ bản</li>
+<li>[ ] Chia động từ: sein, haben, 20+ động từ thường, modalverben</li>
+<li>[ ] Mạo từ: Nominativ, Akkusativ, Dativ</li>
+<li>[ ] Câu hỏi (W-Fragen, Ja/Nein)</li>
+<li>[ ] Phủ định (nicht, kein)</li>
+<li>[ ] Perfekt (những động từ cơ bản)</li>
+<li>[ ] Giới từ + Dativ</li>
+<li>[ ] Nebensatz cơ bản</li>
+<li>[ ] Hội thoại: 10 tình huống giao tiếp</li>
+</ul>
+<hr>
+<h2 id="-kế-hoạch-học-hàng-ngày-15-20-phútngày">📅 KẾ HOẠCH HỌC HÀNG NGÀY (15-20 phút/ngày)</h2>
+<pre><code>Thứ 2: Duolingo 10 phút + ôn từ vựng Anki 10 phút
+Thứ 3: Học trên lớp + review bài học
+Thứ 4: Nico&#x27;s Weg 1 episode + ghi chép
+Thứ 5: Học trên lớp + review bài học
+Thứ 6: Luyện viết (3-5 câu) + Anki
+Thứ 7: Nghe DW Langsam + shadowing 15 phút
+CN: Ôn tập tuần + flashcards</code></pre>
+<hr>
+<h2 id="-tài-liệu-bổ-sung">📎 TÀI LIỆU BỔ SUNG</h2>
+<ul>
+<li>📱 <a href="https://learngerman.dw.com/en/nicos-weg/c-36519789">Nico's Weg (Deutsche Welle)</a> ⭐ Giáo trình chính</li>
+<li>📱 <a href="https://www.duolingo.com/">Duolingo German</a> - Luyện hàng ngày</li>
+<li>🎥 <a href="https://www.youtube.com/c/EasyGerman">Easy German (YouTube)</a> - Hội thoại thực tế</li>
+<li>🎥 <a href="https://www.youtube.com/c/DeutschFuerEuch">Deutsch für Euch (YouTube)</a> - Ngữ pháp</li>
+<li>📘 <a href="https://www.dict.cc/">dict.cc</a> - Từ điển online</li>
+<li>📘 <a href="https://conjugator.reverso.net/conjugation-german.html">Conjugator</a> - Chia động từ</li>
+<li>📱 <a href="https://ankiweb.net/shared/info/1386119660">Anki Shared Deck: German A1</a> - Flashcards</li>
+</ul>
+
+            <div class="nav-footer">
+    <a class="nav-btn next" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 1: Bảng chữ cái và Phát âm tiếng...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

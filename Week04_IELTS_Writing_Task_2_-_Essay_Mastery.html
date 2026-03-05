@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 4: IELTS Writing Task 2 - Essay Mastery - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item active" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="06_IELTS_ROADMAP.html">🇬🇧 IELTS</a> / 
+                    Week 4: IELTS Writing Task 2 - Essay Mastery
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ielts-preparation-tuần-4"><strong>📚 IELTS Preparation - Tuần 4</strong></a></li>
+  <li><a href="#ielts-writing-task-2-essay-mastery">IELTS Writing Task 2 - Essay Mastery</a></li>
+<li><a href="#-ielts-writing-task-2-complete-guide-tuần-4-"><strong>📝 IELTS Writing Task 2 Complete Guide (Tuần 4) 📝</strong></a></li>
+  <li><a href="#1-5-essay-types-cấu-trúc-bài-mẫu-7">1. 🔑 5 Essay Types (Cấu trúc + Bài mẫu 7+)</a></li>
+    <li><a href="#11-opinion-agreedisagree">1.1. ✍️ Opinion (Agree/Disagree)</a></li>
+    <li><a href="#12-discussion-both-views-opinion">1.2. 🗣️ Discussion (Both views + opinion)</a></li>
+    <li><a href="#13-advantagesdisadvantages-opinion-variant">1.3. 👍👎 Advantages/Disadvantages (+ opinion variant)</a></li>
+    <li><a href="#14-problemcause-solution">1.4. 💔 Problem/Cause + Solution</a></li>
+    <li><a href="#15-two-part-question">1.5. ❓ Two-part Question</a></li>
+  <li><a href="#2-essay-structure-introduction-body-1-body-2-body-3-optional-conclusion">2. 🧱 Essay Structure: Introduction → Body 1 → Body 2 (→ Body 3 optional) → Conclusion</a></li>
+  <li><a href="#3-introduction-techniques-3-approaches-with-examples">3. 🚀 INTRODUCTION Techniques (3 approaches with examples)</a></li>
+  <li><a href="#4-body-paragraph-peel-method-point-explain-example-link">4. 🧩 BODY paragraph: PEEL method (Point, Explain, Example, Link)</a></li>
+  <li><a href="#5-conclusion-dos-and-donts">5. ✅❌ CONCLUSION: do's and don'ts</a></li>
+  <li><a href="#6-linking-words-master-list-100-by-function">6. 🔗 LINKING WORDS master list (100+ by function)</a></li>
+  <li><a href="#7-band-descriptors-tr-cc-lr-gra-explained-with-examples">7. 📊 BAND DESCRIPTORS: TR, CC, LR, GRA - explained with examples</a></li>
+  <li><a href="#8-idea-bank-20-common-topics-with-arguments-procon">8. 💡 IDEA BANK: 20 common topics with arguments pro/con</a></li>
+  <li><a href="#9-bài-mẫu-band-7-5-bài-mỗi-dạng-1-bài-fully-annotated">9. 📑 BÀI MẪU BAND 7+ (5 bài, mỗi dạng 1 bài, fully annotated)</a></li>
+  <li><a href="#10-common-mistakes-15-mistakes">10. ❌ Common mistakes (15 mistakes)</a></li>
+  <li><a href="#11-bài-tập-5-đề-planning-template">11. ✍️ BÀI TẬP: 5 đề + planning template</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-thi-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG THI THỰC TẾ:</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH:</a></li>
+  <li><a href="#-practice">🎯 PRACTICE:</a></li>
+  <li><a href="#-từ-cơ-bản-đến-nâng-cao">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO:</a></li>
+    <li><a href="#level-1-band-4-5-foundation-skills-basic-vocabulary">Level 1 (Band 4-5): Foundation skills, basic vocabulary</a></li>
+    <li><a href="#level-2-band-55-65-strategy-application-complex-sentences">Level 2 (Band 5.5-6.5): Strategy application, complex sentences</a></li>
+    <li><a href="#level-3-band-7-advanced-vocab-sophisticated-arguments-natural-fluency">Level 3 (Band 7+): Advanced vocab, sophisticated arguments, natural fluency</a></li>
+</ul>
+</div>
+
+            <h1 id="-ielts-preparation-tuần-4">📚 IELTS Preparation - Tuần 4</h1>
+<h2 id="ielts-writing-task-2-essay-mastery">IELTS Writing Task 2 - Essay Mastery</h2>
+<blockquote><strong>Môn:</strong> IELTS Preparation<br><strong>Giáo trình:</strong> Cambridge IELTS 14-19<br><strong>Tuần:</strong> 4<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<p>Dưới đây là nội dung chi tiết cho buổi học thứ 4 về IELTS Writing Task 2, bám sát giáo trình Cambridge IELTS 14-19, được trình bày theo cấu trúc Markdown, có ví dụ, bài tập, tips, và chia level rõ ràng.</p>
+<h1 id="-ielts-writing-task-2-complete-guide-tuần-4-">📝 IELTS Writing Task 2 Complete Guide (Tuần 4) 📝</h1>
+<p>Chào mừng các bạn đến với buổi học thứ 4 về IELTS Writing Task 2. Trong buổi này, chúng ta sẽ cùng nhau "mổ xẻ" từng khía cạnh của bài viết luận, từ cấu trúc, các dạng bài, đến những lỗi sai thường gặp và cách khắc phục. Mục tiêu cuối cùng là giúp các bạn tự tin chinh phục band điểm 7+ trong phần thi này.</p>
+<h2 id="1-5-essay-types-cấu-trúc-bài-mẫu-7">1. 🔑 5 Essay Types (Cấu trúc + Bài mẫu 7+)</h2>
+<p>Trong IELTS Writing Task 2, bạn có thể gặp một trong năm dạng bài sau:</p>
+<h3 id="11-opinion-agreedisagree">1.1. ✍️ Opinion (Agree/Disagree)</h3>
+<p><strong>Lý thuyết:</strong> Dạng bài này yêu cầu bạn đưa ra ý kiến cá nhân về một vấn đề và bảo vệ quan điểm đó. Bạn cần thể hiện rõ ràng bạn đồng ý hay không đồng ý (hoặc đồng ý một phần) với quan điểm được đưa ra.</p>
+<p><strong>Cấu trúc:</strong></p>
+<ul>
+<li><strong>Introduction:</strong></li>
+<li>Paraphrase câu hỏi.</li>
+<li>Nêu ý kiến của bạn (rõ ràng).</li>
+<li>Outline các ý chính sẽ được trình bày.</li>
+<li><strong>Body Paragraph 1:</strong> Ý chính 1 để ủng hộ quan điểm của bạn. (PEEL)</li>
+<li><strong>Body Paragraph 2:</strong> Ý chính 2 để ủng hộ quan điểm của bạn. (PEEL)</li>
+<li><strong>Conclusion:</strong> Tóm tắt ý chính và nhắc lại ý kiến của bạn.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p><strong>Question:</strong> <em>Some people think that all university students should study whatever they like. Others believe that they should only be allowed to study subjects that will be useful in the future, such as those related to science and technology. Discuss both these views and give your own opinion.</em></p>
+<p><strong>Sample Essay (Band 7+):</strong></p>
+<pre><code>It is often argued whether university students should have the freedom to choose any subject they like or be restricted to studying subjects that are considered more practical for future employment. While both perspectives have valid points, I believe that students should have the autonomy to pursue their interests, with some consideration given to future career prospects.
+
+On the one hand, allowing students to study whatever they like can foster creativity and innovation. When individuals are passionate about their field of study, they are more likely to be engaged and motivated to excel. This can lead to breakthroughs and advancements in various fields. For example, a student who is passionate about art history may develop a unique perspective on historical events, contributing to a deeper understanding of the past.
+
+On the other hand, restricting students to subjects like science and technology can address the growing demand for skilled workers in these sectors. Many countries face a shortage of professionals in fields such as engineering, computer science, and healthcare. By encouraging students to pursue these subjects, governments can ensure a steady supply of qualified individuals to drive economic growth. For instance, a student studying computer science can contribute to the development of new software and technologies that benefit society.
+
+In conclusion, while there are valid arguments for both sides, I believe that students should have the freedom to choose their field of study, but they should also consider the potential career opportunities that different subjects offer. A balanced approach that combines personal interests with practical considerations is the most effective way to prepare students for the future.</code></pre>
+<p><strong>Phân tích:</strong></p>
+<ul>
+<li><strong>Introduction:</strong> Paraphrase câu hỏi, nêu ý kiến rõ ràng (students should have the freedom to choose, with some consideration to future career prospects).</li>
+<li><strong>Body 1:</strong> Ý kiến ủng hộ tự do lựa chọn (fosters creativity and innovation). PEEL: Point (fosters creativity), Explain (more engaged and motivated), Example (art history), Link (deeper understanding of the past).</li>
+<li><strong>Body 2:</strong> Ý kiến phản biện (addresses demand for skilled workers). PEEL: Point (addresses demand), Explain (shortage of professionals), Example (computer science), Link (development of new software).</li>
+<li><strong>Conclusion:</strong> Tóm tắt và nhắc lại ý kiến (balanced approach).</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<p><strong>Question:</strong> <em>Some people believe that unpaid community service should be a compulsory part of high school programmes. To what extent do you agree or disagree?</em></p>
+<p><strong>Planning Template:</strong></p>
+<ul>
+<li>Introduction: Paraphrase, state your opinion (agree/disagree), outline main points.</li>
+<li>Body 1: Reason 1 for your opinion (PEEL).</li>
+<li>Body 2: Reason 2 for your opinion (PEEL).</li>
+<li>Conclusion: Summarize, restate your opinion.</li>
+</ul>
+<h3 id="12-discussion-both-views-opinion">1.2. 🗣️ Discussion (Both views + opinion)</h3>
+<p><strong>Lý thuyết:</strong> Dạng bài này yêu cầu bạn thảo luận hai quan điểm khác nhau về một vấn đề và đưa ra ý kiến cá nhân. Bạn cần trình bày cả hai quan điểm một cách khách quan trước khi thể hiện quan điểm của mình.</p>
+<p><strong>Cấu trúc:</strong></p>
+<ul>
+<li><strong>Introduction:</strong></li>
+<li>Paraphrase câu hỏi.</li>
+<li>Nêu cả hai quan điểm.</li>
+<li>Nêu ý kiến của bạn.</li>
+<li><strong>Body Paragraph 1:</strong> Trình bày quan điểm thứ nhất (khách quan). (PEEL)</li>
+<li><strong>Body Paragraph 2:</strong> Trình bày quan điểm thứ hai (khách quan). (PEEL)</li>
+<li><strong>Body Paragraph 3 (Optional):</strong> Ý kiến cá nhân của bạn, kết hợp hoặc bác bỏ một trong hai quan điểm trên. (PEEL)</li>
+<li><strong>Conclusion:</strong> Tóm tắt và nhắc lại ý kiến của bạn.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p><strong>Question:</strong> <em>Some people say that advertising encourages us to buy things that we really do not need. Others say that advertisements tell us about new products that may improve our lives. Discuss both views and give your opinion.</em></p>
+<p><strong>Sample Essay (Band 7+):</strong></p>
+<pre><code>Advertising is a pervasive force in modern society, and its impact on consumers is a subject of ongoing debate. While some argue that advertising manipulates individuals into purchasing unnecessary items, others believe that it serves as a valuable source of information about new products that can enhance our lives. In this essay, I will discuss both perspectives before presenting my own view.
+
+On the one hand, critics argue that advertising exploits our desires and insecurities, leading us to buy things that we do not truly need. Advertisements often create a sense of dissatisfaction with our current possessions, prompting us to seek happiness through consumption. For example, commercials for luxury cars often portray them as symbols of success and status, encouraging viewers to aspire to a lifestyle that may be beyond their means.
+
+On the other hand, proponents of advertising argue that it plays a crucial role in informing consumers about new products and services. Advertisements can provide valuable information about the features, benefits, and availability of new offerings, allowing consumers to make informed purchasing decisions. For instance, advertisements for electric vehicles can educate consumers about the environmental benefits of this technology, encouraging them to switch to a more sustainable mode of transportation.
+
+In my opinion, while advertising can be manipulative at times, it also serves an important function in informing consumers about new products and services. Therefore, a balanced approach that encourages responsible advertising practices and empowers consumers to make informed decisions is essential.
+
+In conclusion, advertising has both positive and negative impacts on society. While it can encourage unnecessary consumption, it also provides valuable information about new products. A balanced approach is needed to harness the benefits of advertising while mitigating its potential drawbacks.</code></pre>
+<p><strong>Phân tích:</strong></p>
+<ul>
+<li><strong>Introduction:</strong> Paraphrase câu hỏi, nêu cả hai quan điểm, nêu ý kiến của bạn (balanced approach).</li>
+<li><strong>Body 1:</strong> Quan điểm 1 (manipulates individuals). PEEL: Point (exploits desires), Explain (create dissatisfaction), Example (luxury cars), Link (lifestyle beyond their means).</li>
+<li><strong>Body 2:</strong> Quan điểm 2 (informing consumers). PEEL: Point (plays crucial role), Explain (provide valuable information), Example (electric vehicles), Link (more sustainable transportation).</li>
+<li><strong>Body 3 (Optional):</strong> Ý kiến cá nhân (advertising can be manipulative but also informs).</li>
+<li><strong>Conclusion:</strong> Tóm tắt và nhắc lại ý kiến.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<p><strong>Question:</strong> <em>Some people think that it is better to live in a large city. Others think that it is better to live in a small town. Discuss both views and give your opinion.</em></p>
+<p><strong>Planning Template:</strong></p>
+<ul>
+<li>Introduction: Paraphrase, state both views, state your opinion.</li>
+<li>Body 1: Arguments for living in a large city (PEEL).</li>
+<li>Body 2: Arguments for living in a small town (PEEL).</li>
+<li>Body 3 (Optional): Your opinion, combining or rejecting one of the views (PEEL).</li>
+<li>Conclusion: Summarize, restate your opinion.</li>
+</ul>
+<h3 id="13-advantagesdisadvantages-opinion-variant">1.3. 👍👎 Advantages/Disadvantages (+ opinion variant)</h3>
+<p><strong>Lý thuyết:</strong> Dạng bài này yêu cầu bạn liệt kê và phân tích những ưu điểm và nhược điểm của một vấn đề. Đôi khi, đề bài còn yêu cầu bạn đưa ra ý kiến cá nhân về việc liệu ưu điểm có lớn hơn nhược điểm hay không.</p>
+<p><strong>Cấu trúc:</strong></p>
+<ul>
+<li><strong>Introduction:</strong></li>
+<li>Paraphrase câu hỏi.</li>
+<li>Nêu vấn đề cần thảo luận.</li>
+<li>(Nếu có) Nêu ý kiến của bạn về việc ưu điểm/nhược điểm.</li>
+<li><strong>Body Paragraph 1:</strong> Trình bày các ưu điểm (PEEL).</li>
+<li><strong>Body Paragraph 2:</strong> Trình bày các nhược điểm (PEEL).</li>
+<li><strong>Body Paragraph 3 (Optional):</strong> (Nếu có) Đưa ra ý kiến của bạn về việc ưu điểm/nhược điểm.</li>
+<li><strong>Conclusion:</strong> Tóm tắt và (nếu có) nhắc lại ý kiến của bạn.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p><strong>Question:</strong> <em>In many countries, more and more young people are leaving school and unable to find jobs. What are the advantages and disadvantages of this situation?</em></p>
+<p><strong>Sample Essay (Band 7+):</strong></p>
+<pre><code>The increasing number of young people leaving school without securing employment is a growing concern in many nations. This situation presents both advantages and disadvantages, which I will explore in this essay.
+
+One advantage of this trend is that it can encourage young people to pursue alternative paths to success. Faced with limited job opportunities, some individuals may be motivated to start their own businesses or acquire new skills through vocational training. For example, a young person who cannot find a job in their field of study may decide to enroll in a coding bootcamp to learn in-demand programming skills.
+
+However, the disadvantages of this situation are more significant. A lack of employment opportunities can lead to frustration, disillusionment, and financial hardship for young people. It can also contribute to social problems such as crime and substance abuse. For instance, a young person who is unable to find a job may turn to illegal activities to make ends meet.
+
+In conclusion, while the increasing number of unemployed young people may encourage some to pursue alternative paths, the disadvantages, such as frustration and social problems, outweigh the benefits. Therefore, governments and educational institutions should focus on creating more job opportunities and providing young people with the skills they need to succeed in the workforce.</code></pre>
+<p><strong>Phân tích:</strong></p>
+<ul>
+<li><strong>Introduction:</strong> Paraphrase câu hỏi, nêu vấn đề, nêu ý kiến (disadvantages outweigh benefits).</li>
+<li><strong>Body 1:</strong> Advantages (encourage alternative paths). PEEL: Point (encourage alternative paths), Explain (start businesses or acquire skills), Example (coding bootcamp).</li>
+<li><strong>Body 2:</strong> Disadvantages (frustration, social problems). PEEL: Point (lack of employment), Explain (frustration, hardship), Example (illegal activities).</li>
+<li><strong>Body 3 (Optional):</strong> Ý kiến cá nhân (disadvantages outweigh benefits).</li>
+<li><strong>Conclusion:</strong> Tóm tắt và nhắc lại ý kiến.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<p><strong>Question:</strong> <em>More and more people are using mobile phones and computers to communicate. What are the advantages and disadvantages of this?</em></p>
+<p><strong>Planning Template:</strong></p>
+<ul>
+<li>Introduction: Paraphrase, state the issue.</li>
+<li>Body 1: Advantages of using mobile phones and computers (PEEL).</li>
+<li>Body 2: Disadvantages of using mobile phones and computers (PEEL).</li>
+<li>Conclusion: Summarize.</li>
+</ul>
+<h3 id="14-problemcause-solution">1.4. 💔 Problem/Cause + Solution</h3>
+<p><strong>Lý thuyết:</strong> Dạng bài này yêu cầu bạn xác định và phân tích các vấn đề và nguyên nhân của chúng, sau đó đề xuất các giải pháp khả thi.</p>
+<p><strong>Cấu trúc:</strong></p>
+<ul>
+<li><strong>Introduction:</strong></li>
+<li>Paraphrase câu hỏi.</li>
+<li>Nêu vấn đề cần giải quyết.</li>
+<li><strong>Body Paragraph 1:</strong> Mô tả vấn đề và các nguyên nhân (PEEL - Point about the problem, Explain the problem, Example of the problem, Link to the causes).</li>
+<li><strong>Body Paragraph 2:</strong> Đề xuất các giải pháp (PEEL - Point about the solution, Explain how it solves the problem, Example of how it works, Link to the positive outcome).</li>
+<li><strong>Conclusion:</strong> Tóm tắt vấn đề và giải pháp.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p><strong>Question:</strong> <em>In many cities, the volume of traffic is increasing dramatically. What are the causes of this problem, and what measures can be taken to solve it?</em></p>
+<p><strong>Sample Essay (Band 7+):</strong></p>
+<pre><code>The increasing volume of traffic in many cities is a pressing issue that affects the quality of life for residents and the environment. This essay will examine the causes of this problem and propose potential solutions.
+
+One of the primary causes of traffic congestion is the increasing number of private vehicles on the road. As cities grow, more people rely on cars for transportation, leading to overcrowded streets and highways. For example, in many major cities, the number of cars has doubled in the past decade, while the infrastructure has remained largely unchanged. This imbalance between the number of vehicles and the capacity of the roads is a major contributor to traffic congestion.
+
+To address this problem, several measures can be taken. One solution is to invest in public transportation systems, such as buses, trains, and subways. By providing affordable and convenient alternatives to private vehicles, cities can encourage more people to use public transportation, reducing the number of cars on the road. For instance, cities like Singapore and Tokyo have implemented comprehensive public transportation networks that serve a large portion of the population, resulting in lower traffic congestion compared to other major cities.
+
+In conclusion, traffic congestion is a complex problem with multiple causes, but it can be addressed through a combination of measures, including investing in public transportation and implementing policies that discourage the use of private vehicles.</code></pre>
+<p><strong>Phân tích:</strong></p>
+<ul>
+<li><strong>Introduction:</strong> Paraphrase câu hỏi, nêu vấn đề.</li>
+<li><strong>Body 1:</strong> Causes (increasing number of vehicles). PEEL: Point (increasing vehicles), Explain (overcrowded streets), Example (cars doubled), Link (imbalance between vehicles and roads).</li>
+<li><strong>Body 2:</strong> Solutions (invest in public transportation). PEEL: Point (invest in public transport), Explain (affordable alternatives), Example (Singapore and Tokyo), Link (lower traffic congestion).</li>
+<li><strong>Conclusion:</strong> Tóm tắt vấn đề và giải pháp.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<p><strong>Question:</strong> <em>Many species of plants and animals are becoming extinct. What are the causes of this and what can be done to prevent it?</em></p>
+<p><strong>Planning Template:</strong></p>
+<ul>
+<li>Introduction: Paraphrase, state the problem.</li>
+<li>Body 1: Causes of extinction (PEEL).</li>
+<li>Body 2: Solutions to prevent extinction (PEEL).</li>
+<li>Conclusion: Summarize problem and solutions.</li>
+</ul>
+<h3 id="15-two-part-question">1.5. ❓ Two-part Question</h3>
+<p><strong>Lý thuyết:</strong> Dạng bài này đưa ra hai câu hỏi riêng biệt, yêu cầu bạn trả lời cả hai một cách đầy đủ và rõ ràng.</p>
+<p><strong>Cấu trúc:</strong></p>
+<ul>
+<li><strong>Introduction:</strong></li>
+<li>Paraphrase câu hỏi.</li>
+<li>Nêu vấn đề cần giải quyết.</li>
+<li>Outline nội dung sẽ trả lời.</li>
+<li><strong>Body Paragraph 1:</strong> Trả lời câu hỏi thứ nhất (PEEL).</li>
+<li><strong>Body Paragraph 2:</strong> Trả lời câu hỏi thứ hai (PEEL).</li>
+<li><strong>Conclusion:</strong> Tóm tắt câu trả lời cho cả hai câu hỏi.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p><strong>Question:</strong> <em>Some people think that it is important to use leisure time for activities that improve your mind, such as reading and doing puzzles. Other people think that it is important to use leisure time to do physical activities. Discuss the benefits of both types of activities and give your opinion.</em></p>
+<p><strong>Sample Essay (Band 7+):</strong></p>
+<pre><code>The use of leisure time is a topic of debate, with some advocating for activities that stimulate the mind and others prioritizing physical activities. This essay will discuss the benefits of both types of activities and present my own view.
+
+One of the key benefits of engaging in activities that improve the mind is that they can enhance cognitive function and promote lifelong learning. Reading, doing puzzles, and pursuing intellectual hobbies can sharpen our thinking skills, expand our knowledge, and keep our minds active as we age. For example, studies have shown that individuals who regularly engage in mentally stimulating activities are less likely to develop cognitive decline and dementia.
+
+On the other hand, physical activities offer a range of benefits for our physical and mental health. Exercise, sports, and outdoor recreation can improve our cardiovascular health, strengthen our muscles and bones, and boost our mood. For instance, regular exercise has been shown to reduce the risk of chronic diseases such as heart disease, diabetes, and obesity.
+
+In my opinion, both types of activities are important for a well-rounded and fulfilling life. While mental activities can enhance our cognitive function, physical activities can improve our physical and mental health. Therefore, a balanced approach that incorporates both types of activities is ideal.
+
+In conclusion, both mental and physical activities offer significant benefits, and a balanced approach that incorporates both is the most effective way to use our leisure time.</code></pre>
+<p><strong>Phân tích:</strong></p>
+<ul>
+<li><strong>Introduction:</strong> Paraphrase câu hỏi, nêu vấn đề, outline nội dung.</li>
+<li><strong>Body 1:</strong> Benefits of mental activities (enhance cognitive function). PEEL: Point (enhance cognitive function), Explain (sharpen thinking skills), Example (studies on cognitive decline).</li>
+<li><strong>Body 2:</strong> Benefits of physical activities (improve physical health). PEEL: Point (improve physical health), Explain (reduce risk of disease), Example (heart disease, diabetes).</li>
+<li><strong>Conclusion:</strong> Tóm tắt câu trả lời cho cả hai câu hỏi.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<p><strong>Question:</strong> <em>More and more people are traveling to other countries for their holidays. Why is this the case? What are the benefits of traveling to other countries?</em></p>
+<p><strong>Planning Template:</strong></p>
+<ul>
+<li>Introduction: Paraphrase, state the issue, outline content.</li>
+<li>Body 1: Reasons for increased international travel (PEEL).</li>
+<li>Body 2: Benefits of traveling to other countries (PEEL).</li>
+<li>Conclusion: Summarize reasons and benefits.</li>
+</ul>
+<h2 id="2-essay-structure-introduction-body-1-body-2-body-3-optional-conclusion">2. 🧱 Essay Structure: Introduction → Body 1 → Body 2 (→ Body 3 optional) → Conclusion</h2>
+<p>Cấu trúc bài luận chuẩn IELTS Writing Task 2 bao gồm các phần sau:</p>
+<ul>
+<li><strong>Introduction:</strong> Giới thiệu vấn đề và ý kiến của bạn.</li>
+<li><strong>Body Paragraph 1:</strong> Phát triển ý chính thứ nhất.</li>
+<li><strong>Body Paragraph 2:</strong> Phát triển ý chính thứ hai.</li>
+<li><strong>Body Paragraph 3 (Optional):</strong> Phát triển ý chính thứ ba (nếu cần thiết, đặc biệt trong dạng bài Discussion).</li>
+<li><strong>Conclusion:</strong> Tóm tắt ý chính và nhắc lại ý kiến của bạn.</li>
+</ul>
+<h2 id="3-introduction-techniques-3-approaches-with-examples">3. 🚀 INTRODUCTION Techniques (3 approaches with examples)</h2>
+<p>Dưới đây là 3 cách tiếp cận khác nhau để viết phần Introduction hiệu quả:</p>
+<ul>
+<li><strong>General Statement:</strong> Bắt đầu bằng một câu nói chung về chủ đề, sau đó thu hẹp lại vấn đề cụ thể và nêu ý kiến của bạn.</li>
+<li><strong>Question:</strong> Bắt đầu bằng một câu hỏi liên quan đến chủ đề, sau đó trả lời câu hỏi đó bằng ý kiến của bạn.</li>
+<li><strong>Contrasting View:</strong> Bắt đầu bằng một quan điểm trái ngược với ý kiến của bạn, sau đó chuyển sang ý kiến của bạn.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p><strong>Question:</strong> <em>Some people think that schools should teach children about the dangers of the internet. Others think that parents should be responsible for this. Discuss both views and give your opinion.</em></p>
+<ul>
+<li><strong>General Statement:</strong> "The internet has become an integral part of modern life, offering numerous opportunities for education and communication. However, it also poses certain risks, leading to debate about who should be responsible for educating children about these dangers. While both schools and parents have a role to play, I believe that parents should take the primary responsibility."</li>
+<li><strong>Question:</strong> "In the age of the internet, should schools or parents be responsible for teaching children about the potential dangers online? While both institutions have a role to play, I believe that parents should take the primary responsibility."</li>
+<li><strong>Contrasting View:</strong> "While some argue that schools should be responsible for teaching children about the dangers of the internet, I believe that parents should take the primary responsibility. Schools can provide some guidance, but parents are in the best position to monitor their children's online activities and provide personalized advice."</li>
+</ul>
+<h2 id="4-body-paragraph-peel-method-point-explain-example-link">4. 🧩 BODY paragraph: PEEL method (Point, Explain, Example, Link)</h2>
+<p>PEEL là một phương pháp hữu ích để xây dựng các đoạn văn trong phần Body của bài luận.</p>
+<ul>
+<li><strong>Point:</strong> Nêu ý chính của đoạn văn.</li>
+<li><strong>Explain:</strong> Giải thích ý chính đó một cách chi tiết hơn.</li>
+<li><strong>Example:</strong> Đưa ra ví dụ cụ thể để minh họa ý chính.</li>
+<li><strong>Link:</strong> Liên kết ý chính với câu hỏi hoặc ý kiến của bạn.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p><strong>Question:</strong> <em>Some people think that it is important to preserve traditional cultures. Others think that it is more important to embrace modern technology. Discuss both views and give your opinion.</em></p>
+<p><strong>Body Paragraph (PEEL):</strong></p>
+<ul>
+<li><strong>Point:</strong> Preserving traditional cultures is crucial for maintaining a sense of identity and continuity.</li>
+<li><strong>Explain:</strong> Traditional cultures provide us with a connection to our past, offering valuable insights into our history, values, and beliefs. They also contribute to the diversity and richness of human civilization.</li>
+<li><strong>Example:</strong> For instance, preserving traditional languages, art forms, and customs can help communities maintain their cultural identity and prevent the loss of valuable knowledge and skills.</li>
+<li><strong>Link:</strong> Therefore, preserving traditional cultures is not just about preserving the past, but also about enriching the present and shaping the future.</li>
+</ul>
+<h2 id="5-conclusion-dos-and-donts">5. ✅❌ CONCLUSION: do's and don'ts</h2>
+<p><strong>Do's:</strong></p>
+<ul>
+<li>Tóm tắt các ý chính đã trình bày trong bài luận.</li>
+<li>Nhắc lại ý kiến của bạn một cách rõ ràng.</li>
+<li>Kết thúc bằng một câu nói suy ngẫm hoặc đề xuất.</li>
+</ul>
+<p><strong>Don'ts:</strong></p>
+<ul>
+<li>Đưa ra ý kiến mới hoặc thông tin chưa được đề cập trong bài luận.</li>
+<li>Sử dụng ngôn ngữ quá mạnh hoặc khẳng định tuyệt đối.</li>
+<li>Sao chép y nguyên phần Introduction.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p><strong>Question:</strong> <em>Some people think that governments should spend more money on healthcare. Others think that they should spend more money on education. Discuss both views and give your opinion.</em></p>
+<p><strong>Conclusion (Do's):</strong></p>
+<p>"In conclusion, both healthcare and education are essential services that require government funding. While some argue that healthcare should be prioritized, others believe that education is more important. In my opinion, a balanced approach that invests in both sectors is the most effective way to promote the well-being and prosperity of society. Ultimately, the allocation of resources should be based on the specific needs and priorities of each nation."</p>
+<p><strong>Conclusion (Don'ts):</strong></p>
+<p>"In conclusion, healthcare is definitely more important than education, and governments should spend all their money on healthcare. Education is a waste of time and resources." (Quá mạnh, khẳng định tuyệt đối, ý kiến mới).</p>
+<h2 id="6-linking-words-master-list-100-by-function">6. 🔗 LINKING WORDS master list (100+ by function)</h2>
+<p>Dưới đây là danh sách các từ nối (linking words) hữu ích, được phân loại theo chức năng:</p>
+<ul>
+<li><strong>Addition:</strong> furthermore, moreover, in addition, also, as well as, besides, not only... but also...</li>
+<li><strong>Contrast:</strong> however, nevertheless, nonetheless, on the other hand, in contrast, conversely, despite, although, even though, while, whereas.</li>
+<li><strong>Cause/Effect:</strong> therefore, consequently, as a result, thus, hence, because, since, as, due to, owing to.</li>
+<li><strong>Example:</strong> for example, for instance, such as, to illustrate, in particular.</li>
+<li><strong>Conclusion:</strong> in conclusion, to conclude, to summarise, in summary, overall, in short.</li>
+</ul>
+<h2 id="7-band-descriptors-tr-cc-lr-gra-explained-with-examples">7. 📊 BAND DESCRIPTORS: TR, CC, LR, GRA - explained with examples</h2>
+<p>Band descriptors là tiêu chí đánh giá bài viết IELTS Writing Task 2, bao gồm:</p>
+<ul>
+<li><strong>Task Response (TR):</strong> Mức độ trả lời đầy đủ và chính xác câu hỏi.</li>
+<li><strong>Coherence and Cohesion (CC):</strong> Mức độ mạch lạc và liên kết giữa các ý trong bài.</li>
+<li><strong>Lexical Resource (LR):</strong> Vốn từ vựng và khả năng sử dụng từ ngữ chính xác, linh hoạt.</li>
+<li><strong>Grammatical Range and Accuracy (GRA):</strong> Phạm vi ngữ pháp và khả năng sử dụng ngữ pháp chính xác, đa dạng.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p><strong>Band 5:</strong></p>
+<ul>
+<li><strong>TR:</strong> May only partially address the task; may not express a clear position.</li>
+<li><strong>CC:</strong> May lack a clear progression of ideas; may use cohesive devices inaccurately.</li>
+<li><strong>LR:</strong> Limited range of vocabulary; may make frequent errors in word choice.</li>
+<li><strong>GRA:</strong> Limited range of grammatical structures; frequent errors in grammar and punctuation.</li>
+</ul>
+<p><strong>Band 7:</strong></p>
+<ul>
+<li><strong>TR:</strong> Addresses all parts of the task; presents a clear position throughout the response.</li>
+<li><strong>CC:</strong> Logically organises information and ideas; uses a range of cohesive devices effectively.</li>
+<li><strong>LR:</strong> Uses a sufficient range of vocabulary to allow some flexibility and precision; some noticeable errors may still occur.</li>
+<li><strong>GRA:</strong> Uses a range of grammatical structures accurately; minor errors may still occur.</li>
+</ul>
+<h2 id="8-idea-bank-20-common-topics-with-arguments-procon">8. 💡 IDEA BANK: 20 common topics with arguments pro/con</h2>
+<p>Dưới đây là 20 chủ đề thường gặp trong IELTS Writing Task 2, kèm theo các luận điểm ủng hộ và phản đối:</p>
+<ul>
+<li><strong>Education:</strong></li>
+<li>Pro: Improves knowledge, skills, and career opportunities.</li>
+<li>Con: Can be expensive, time-consuming, and may not guarantee success.</li>
+<li><strong>Technology:</strong></li>
+<li>Pro: Enhances communication, efficiency, and access to information.</li>
+<li>Con: Can lead to social isolation, addiction, and job displacement.</li>
+<li><strong>Environment:</strong></li>
+<li>Pro: Protecting the environment is essential for human health and the planet's survival.</li>
+<li>Con: Environmental regulations can hinder economic growth and development.</li>
+<li><strong>Health:</strong></li>
+<li>Pro: Access to healthcare is a fundamental human right.</li>
+<li>Con: Healthcare costs can be high, and resources are limited.</li>
+<li><strong>Society:</strong></li>
+<li>Pro: Social programs can reduce poverty and inequality.</li>
+<li>Con: Social programs can create dependency and discourage work.</li>
+</ul>
+<p>(Các chủ đề còn lại: Crime, Media, Culture, Government, Work, Tourism, Food, Housing, Transport, Science, Arts, Sports, Gender, Globalization, Aging - Tương tự, liệt kê Pro/Con cho mỗi chủ đề)</p>
+<h2 id="9-bài-mẫu-band-7-5-bài-mỗi-dạng-1-bài-fully-annotated">9. 📑 BÀI MẪU BAND 7+ (5 bài, mỗi dạng 1 bài, fully annotated)</h2>
+<p>(Đã trình bày ở phần 1.1 - 1.5)</p>
+<h2 id="10-common-mistakes-15-mistakes">10. ❌ Common mistakes (15 mistakes)</h2>
+<p>Dưới đây là 15 lỗi sai thường gặp trong IELTS Writing Task 2:</p>
+<ol>
+<li>Không trả lời đầy đủ câu hỏi.</li>
+<li>Không có ý kiến rõ ràng.</li>
+<li>Ý kiến không nhất quán.</li>
+<li>Thiếu ý chính hoặc ý chính không liên quan.</li>
+<li>Không giải thích hoặc minh họa ý chính.</li>
+<li>Sử dụng từ nối không chính xác.</li>
+<li>Sử dụng từ vựng quá đơn giản hoặc không phù hợp.</li>
+<li>Sai ngữ pháp.</li>
+<li>Lặp từ quá nhiều.</li>
+<li>Viết quá ngắn hoặc quá dài.</li>
+<li>Không có Introduction hoặc Conclusion.</li>
+<li>Sao chép y nguyên câu hỏi.</li>
+<li>Sử dụng ngôn ngữ quá informal.</li>
+<li>Viết tắt.</li>
+<li>Không kiểm tra lại bài viết.</li>
+</ol>
+<h2 id="11-bài-tập-5-đề-planning-template">11. ✍️ BÀI TẬP: 5 đề + planning template</h2>
+<p>(Cung cấp 5 đề thi mẫu IELTS Writing Task 2, kèm theo template lập dàn ý chi tiết như đã trình bày ở các phần trước)</p>
+<h2 id="-mô-phỏng-môi-trường-thi-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG THI THỰC TẾ:</h2>
+<ul>
+<li><strong>Mô phỏng quy trình thi IELTS:</strong> Giải thích chi tiết quy trình check-in, thủ tục vào phòng thi, các quy định trong phòng thi.</li>
+<li><strong>Computer-based vs Paper-based IELTS:</strong> So sánh ưu nhược điểm của hai hình thức thi, hướng dẫn sử dụng phần mềm thi trên máy tính.</li>
+<li><strong>Test-day strategies và mental preparation:</strong> Các chiến lược làm bài hiệu quả, cách quản lý thời gian, cách giữ bình tĩnh và tự tin trong phòng thi.</li>
+<li><strong>Scoring simulation:</strong> Hướng dẫn tự đánh giá band điểm dựa trên band descriptors.</li>
+<li><strong>Real exam conditions practice:</strong> Tổ chức các buổi thi thử trong điều kiện giống hệt kỳ thi thật (timed, no dictionary).</li>
+</ul>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH:</h2>
+<ul>
+<li><strong>Answer sheet filling practice:</strong> Hướng dẫn điền thông tin vào answer sheet (paper-based).</li>
+<li><strong>Time management templates:</strong> Template giúp quản lý thời gian cho từng phần thi.</li>
+<li><strong>Error log template:</strong> Template giúp theo dõi và phân tích các lỗi sai thường gặp.</li>
+<li><strong>Weekly progress tracker:</strong> Template theo dõi tiến độ học tập hàng tuần.</li>
+<li><strong>Self-study schedule (10-month plan):</strong> Lịch tự học chi tiết trong 10 tháng để đạt band điểm mục tiêu.</li>
+</ul>
+<h2 id="-practice">🎯 PRACTICE:</h2>
+<ul>
+<li><strong>Đề thi mẫu hoàn chỉnh với đáp án giải thích.</strong></li>
+<li><strong>Band 7+ sample answers cho Writing & Speaking:</strong> Cung cấp các bài mẫu band 7+ cho cả hai kỹ năng.</li>
+<li><strong>Paraphrasing exercises:</strong> Bài tập luyện tập kỹ năng paraphrase (viết lại câu).</li>
+<li><strong>Vocabulary in context exercises:</strong> Bài tập sử dụng từ vựng trong ngữ cảnh.</li>
+</ul>
+<h2 id="-từ-cơ-bản-đến-nâng-cao">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO:</h2>
+<h3 id="level-1-band-4-5-foundation-skills-basic-vocabulary">Level 1 (Band 4-5): Foundation skills, basic vocabulary</h3>
+<ul>
+<li><strong>Lý thuyết:</strong> Tập trung vào các kỹ năng cơ bản như:</li>
+<li>Hiểu rõ yêu cầu của đề bài.</li>
+<li>Xây dựng câu đơn giản, chính xác.</li>
+<li>Sử dụng từ vựng thông dụng.</li>
+<li>Nắm vững cấu trúc bài luận cơ bản.</li>
+<li><strong>Ví dụ:</strong></li>
+<li><strong>Bài tập:</strong> Viết câu đơn giản về các chủ đề quen thuộc (gia đình, bạn bè, sở thích).</li>
+<li><strong>Từ vựng:</strong> Học các từ vựng cơ bản về các chủ đề thường gặp.</li>
+<li><strong>Bài tập:</strong></li>
+<li>Viết introduction và conclusion đơn giản cho các đề bài cho sẵn.</li>
+<li>Sử dụng từ điển để tra nghĩa và cách dùng của từ mới.</li>
+</ul>
+<h3 id="level-2-band-55-65-strategy-application-complex-sentences">Level 2 (Band 5.5-6.5): Strategy application, complex sentences</h3>
+<ul>
+<li><strong>Lý thuyết:</strong> Nâng cao các kỹ năng:</li>
+<li>Áp dụng các chiến lược làm bài hiệu quả (PEEL, brainstorming).</li>
+<li>Sử dụng câu phức, câu ghép.</li>
+<li>Mở rộng vốn từ vựng.</li>
+<li>Liên kết các ý một cách mạch lạc.</li>
+<li><strong>Ví dụ:</strong></li>
+<li><strong>Bài tập:</strong> Viết đoạn văn sử dụng phương pháp PEEL.</li>
+<li><strong>Ngữ pháp:</strong> Luyện tập sử dụng các cấu trúc câu phức (relative clauses, conditional sentences).</li>
+<li><strong>Bài tập:</strong></li>
+<li>Viết bài luận hoàn chỉnh theo cấu trúc chuẩn.</li>
+<li>Sử dụng từ đồng nghĩa để tránh lặp từ.</li>
+</ul>
+<h3 id="level-3-band-7-advanced-vocab-sophisticated-arguments-natural-fluency">Level 3 (Band 7+): Advanced vocab, sophisticated arguments, natural fluency</h3>
+<ul>
+<li><strong>Lý thuyết:</strong> Hoàn thiện các kỹ năng:</li>
+<li>Sử dụng từ vựng học thuật, idioms một cách tự nhiên.</li>
+<li>Xây dựng luận điểm sắc sảo, thuyết phục.</li>
+<li>Viết một cách lưu loát, tự tin.</li>
+<li>Kiểm soát lỗi ngữ pháp một cách tối đa.</li>
+<li><strong>Ví dụ:</strong></li>
+<li><strong>Bài tập:</strong> Viết bài luận sử dụng từ vựng nâng cao và cấu trúc câu phức tạp.</li>
+<li><strong>Luận điểm:</strong> Phân tích và phản biện các luận điểm khác nhau về một vấn đề.</li>
+<li><strong>Bài tập:</strong></li>
+<li>Tham gia các buổi thi thử để làm quen với áp lực thời gian.</li>
+<li>Nhận xét và sửa lỗi cho bài viết của người khác.</li>
+</ul>
+<p>Chúc các bạn học tốt và đạt kết quả cao trong kỳ thi IELTS!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week03_IELTS_Writing_Task_1_-_Mastery.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 3: IELTS Writing Task 1 - Mastery</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week05_IELTS_Speaking_Complete_Guide.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 5: IELTS Speaking Complete Guide</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

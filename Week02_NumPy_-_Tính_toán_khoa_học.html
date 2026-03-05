@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 2: NumPy - Tính toán khoa học - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week02_NumPy_-_Tính_toán_khoa_học.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item active" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="04_DATA_ANALYSIS_ROADMAP.html">📊 Data Analysis</a> / 
+                    Week 2: NumPy - Tính toán khoa học
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-fundamentals-of-data-analysis-tuần-2"><strong>📚 Fundamentals of Data Analysis - Tuần 2</strong></a></li>
+  <li><a href="#numpy-tính-toán-khoa-học">NumPy - Tính toán khoa học</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#-tuần-2-numpy-chuyên-sâu-"><strong>🚀 Tuần 2: NumPy Chuyên Sâu 🚀</strong></a></li>
+  <li><a href="#1-lý-thuyết-numpy">1. Lý Thuyết NumPy</a></li>
+    <li><a href="#11-ndarray-và-các-hàm-tạo-mảng">1.1. ndarray và Các Hàm Tạo Mảng</a></li>
+<li><a href="#tạo-mảng-từ-list"><strong>Tạo mảng từ list</strong></a></li>
+<li><a href="#tạo-mảng-toàn-số-0"><strong>Tạo mảng toàn số 0</strong></a></li>
+<li><a href="#tạo-mảng-toàn-số-1"><strong>Tạo mảng toàn số 1</strong></a></li>
+<li><a href="#tạo-mảng-số-tăng-dần"><strong>Tạo mảng số tăng dần</strong></a></li>
+<li><a href="#tạo-mảng-với-khoảng-cách-đều-nhau"><strong>Tạo mảng với khoảng cách đều nhau</strong></a></li>
+<li><a href="#tạo-ma-trận-đơn-vị"><strong>Tạo ma trận đơn vị</strong></a></li>
+    <li><a href="#12-kiểu-dữ-liệu-dtypes">1.2. Kiểu Dữ Liệu (dtypes)</a></li>
+<li><a href="#xác-định-kiểu-dữ-liệu-khi-tạo-mảng"><strong>Xác định kiểu dữ liệu khi tạo mảng</strong></a></li>
+    <li><a href="#13-indexing-và-slicing">1.3. Indexing và Slicing</a></li>
+<li><a href="#indexing-1d"><strong>Indexing 1D</strong></a></li>
+<li><a href="#slicing-1d"><strong>Slicing 1D</strong></a></li>
+<li><a href="#indexing-2d"><strong>Indexing 2D</strong></a></li>
+<li><a href="#slicing-2d"><strong>Slicing 2D</strong></a></li>
+<li><a href="#fancy-indexing"><strong>Fancy Indexing</strong></a></li>
+<li><a href="#boolean-indexing"><strong>Boolean Indexing</strong></a></li>
+    <li><a href="#14-reshaping">1.4. Reshaping</a></li>
+<li><a href="#reshape"><strong>Reshape</strong></a></li>
+<li><a href="#ravel"><strong>Ravel</strong></a></li>
+<li><a href="#flatten"><strong>Flatten</strong></a></li>
+<li><a href="#chuyển-vị"><strong>Chuyển vị</strong></a></li>
+<li><a href="#swapaxes"><strong>Swapaxes</strong></a></li>
+    <li><a href="#15-broadcasting">1.5. Broadcasting</a></li>
+<li><a href="#broadcasting"><strong>Broadcasting</strong></a></li>
+    <li><a href="#16-universal-functions-ufuncs">1.6. Universal Functions (ufuncs)</a></li>
+<li><a href="#universal-functions"><strong>Universal functions</strong></a></li>
+    <li><a href="#17-aggregation">1.7. Aggregation</a></li>
+<li><a href="#aggregation"><strong>Aggregation</strong></a></li>
+    <li><a href="#18-tham-số-axis">1.8. Tham Số `axis`</a></li>
+<li><a href="#axis-parameter"><strong>Axis parameter</strong></a></li>
+    <li><a href="#19-npwhere-npselect-npclip">1.9. `np.where`, `np.select`, `np.clip`</a></li>
+<li><a href="#npwhere"><strong>np.where</strong></a></li>
+<li><a href="#npselect"><strong>np.select</strong></a></li>
+<li><a href="#npclip"><strong>np.clip</strong></a></li>
+    <li><a href="#110-sorting">1.10. Sorting</a></li>
+<li><a href="#npsort"><strong>np.sort</strong></a></li>
+<li><a href="#npargsort"><strong>np.argsort</strong></a></li>
+<li><a href="#nppartition"><strong>np.partition</strong></a></li>
+    <li><a href="#111-stacking">1.11. Stacking</a></li>
+<li><a href="#stacking"><strong>Stacking</strong></a></li>
+<li><a href="#split"><strong>Split</strong></a></li>
+    <li><a href="#112-linear-algebra">1.12. Linear Algebra</a></li>
+<li><a href="#linear-algebra"><strong>Linear Algebra</strong></a></li>
+<li><a href="#giải-hệ-phương-trình-tuyến-tính"><strong>Giải hệ phương trình tuyến tính</strong></a></li>
+<li><a href="#ma-trận-nghịch-đảo"><strong>Ma trận nghịch đảo</strong></a></li>
+<li><a href="#định-thức"><strong>Định thức</strong></a></li>
+<li><a href="#giá-trị-riêng-và-vector-riêng"><strong>Giá trị riêng và vector riêng</strong></a></li>
+<li><a href="#svd"><strong>SVD</strong></a></li>
+    <li><a href="#113-random">1.13. Random</a></li>
+    <li><a href="#114-performance-vectorization-vs-loops">1.14. Performance: Vectorization vs Loops</a></li>
+<li><a href="#vectorization"><strong>Vectorization</strong></a></li>
+<li><a href="#loops"><strong>Loops</strong></a></li>
+    <li><a href="#115-memory-layout-c-order-vs-fortran-order-views-vs-copies">1.15. Memory Layout: C-order vs Fortran-order, Views vs Copies</a></li>
+<li><a href="#c-order-và-fortran-order"><strong>C-order và Fortran-order</strong></a></li>
+<li><a href="#views"><strong>Views</strong></a></li>
+<li><a href="#copies"><strong>Copies</strong></a></li>
+  <li><a href="#2-code-mẫu-và-bài-tập">2. Code Mẫu và Bài Tập</a></li>
+  <li><a href="#3-mini-project">3. Mini Project</a></li>
+    <li><a href="#31-monte-carlo-pi-estimation">3.1. Monte Carlo Pi Estimation</a></li>
+    <li><a href="#32-image-as-numpy-array">3.2. Image as NumPy Array</a></li>
+<li><a href="#đọc-ảnh"><strong>Đọc ảnh</strong></a></li>
+<li><a href="#thay-đổi-độ-sáng"><strong>Thay đổi độ sáng</strong></a></li>
+<li><a href="#hiển-thị-ảnh"><strong>Hiển thị ảnh</strong></a></li>
+  <li><a href="#4-industry">4. Industry</a></li>
+    <li><a href="#41-numpy-in-production">4.1. NumPy in Production</a></li>
+    <li><a href="#42-memory-efficiency">4.2. Memory Efficiency</a></li>
+    <li><a href="#43-vectorized-thinking">4.3. Vectorized Thinking</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 Mô Phỏng Môi Trường Làm Việc Thực Tế</a></li>
+    <li><a href="#44-quy-trình-data-analytics-tại-công-ty-grab-shopee-tiki-vng">4.4. Quy Trình Data Analytics tại Công Ty (Grab, Shopee, Tiki, VNG...)</a></li>
+    <li><a href="#45-jupyter-notebook-dashboard-workflow">4.5. Jupyter Notebook → Dashboard Workflow</a></li>
+    <li><a href="#46-sql-python-integration">4.6. SQL + Python Integration</a></li>
+    <li><a href="#47-business-intelligence-từ-data-insight-action-report">4.7. Business Intelligence: Từ Data → Insight → Action → Report</a></li>
+    <li><a href="#48-stakeholder-communication-viết-data-report-cho-non-technical-audience">4.8. Stakeholder Communication: Viết Data Report cho Non-Technical Audience</a></li>
+    <li><a href="#49-ab-testing-workflow">4.9. A/B Testing Workflow</a></li>
+    <li><a href="#410-etl-pipeline-concepts">4.10. ETL Pipeline Concepts</a></li>
+    <li><a href="#411-data-governance-và-privacy-gdpr-pdpa">4.11. Data Governance và Privacy (GDPR, PDPA)</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 Tài Liệu Hướng Dẫn Thực Hành</a></li>
+  <li><a href="#-dự-án-mini">🎯 Dự Án Mini</a></li>
+  <li><a href="#-từ-cơ-bản-đến-nâng-cao">⬆️ Từ Cơ Bản Đến Nâng Cao</a></li>
+    <li><a href="#level-1-beginner">Level 1: Beginner</a></li>
+    <li><a href="#level-2-intermediate">Level 2: Intermediate</a></li>
+    <li><a href="#level-3-advanced">Level 3: Advanced</a></li>
+</ul>
+</div>
+
+            <h1 id="-fundamentals-of-data-analysis-tuần-2">📚 Fundamentals of Data Analysis - Tuần 2</h1>
+<h2 id="numpy-tính-toán-khoa-học">NumPy - Tính toán khoa học</h2>
+<blockquote><strong>Môn:</strong> Fundamentals of Data Analysis<br><strong>Giáo trình:</strong> Lecture slides via LMS<br><strong>Tuần:</strong> 2<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>데이터 분석 기초</td><td>Introduction to Data Analysis</td><td>Nhập môn Phân tích Dữ liệu</td><td>데-이-터 분석 기-초</td></tr>
+<tr><td>NumPy</td><td>NumPy</td><td>NumPy</td><td>넘파이</td></tr>
+<tr><td>배열</td><td>Array</td><td>Mảng</td><td>배-열</td></tr>
+<tr><td>행렬</td><td>Matrix</td><td>Ma trận</td><td>행-렬</td></tr>
+<tr><td>연산</td><td>Operation</td><td>Phép toán</td><td>연-산</td></tr>
+<tr><td>행렬 연산</td><td>Matrix Operation</td><td>Phép toán ma trận</td><td>행-렬 연-산</td></tr>
+<tr><td>브로드캐스팅</td><td>Broadcasting</td><td>Broadcasting</td><td>브-로-드-캐-스-팅</td></tr>
+<tr><td>인덱싱</td><td>Indexing</td><td>Indexing</td><td>인-덱-싱</td></tr>
+<tr><td>슬라이싱</td><td>Slicing</td><td>Slicing</td><td>슬-라-이-싱</td></tr>
+<tr><td>유니버설 함수</td><td>Universal Function</td><td>Universal Function</td><td>유-니-버-설 함-수</td></tr>
+<tr><td>차원</td><td>Dimension</td><td>Chiều</td><td>차-원</td></tr>
+<tr><td>축</td><td>Axis</td><td>Trục</td><td>축</td></tr>
+<tr><td>모양</td><td>Shape</td><td>Hình dạng</td><td>모-양</td></tr>
+<tr><td>크기</td><td>Size</td><td>Kích thước</td><td>크-기</td></tr>
+<tr><td>자료형</td><td>Data type</td><td>Kiểu dữ liệu</td><td>자-료-형</td></tr>
+<tr><td>정수</td><td>Integer</td><td>Số nguyên</td><td>정-수</td></tr>
+<tr><td>부동소수점</td><td>Floating-point number</td><td>Số thực dấu phẩy động</td><td>부-동-소-수-점</td></tr>
+<tr><td>불리언</td><td>Boolean</td><td>Boolean</td><td>불-리-언</td></tr>
+<tr><td>벡터화</td><td>Vectorization</td><td>Vector hóa</td><td>벡-터-화</td></tr>
+<tr><td>성능</td><td>Performance</td><td>Hiệu năng</td><td>성-능</td></tr>
+<tr><td>효율성</td><td>Efficiency</td><td>Tính hiệu quả</td><td>효-율-성</td></tr>
+<tr><td>비교</td><td>Comparison</td><td>So sánh</td><td>비-교</td></tr>
+<tr><td>조건</td><td>Condition</td><td>Điều kiện</td><td>조-건</td></tr>
+<tr><td>마스크</td><td>Mask</td><td>Mask</td><td>마-스-크</td></tr>
+<tr><td>논리 연산</td><td>Logical Operation</td><td>Phép toán logic</td><td>논-리 연-산</td></tr>
+<tr><td>합</td><td>Sum</td><td>Tổng</td><td>합</td></tr>
+<tr><td>평균</td><td>Mean/Average</td><td>Trung bình</td><td>평-균</td></tr>
+<tr><td>최댓값</td><td>Maximum value</td><td>Giá trị lớn nhất</td><td>최-댓-값</td></tr>
+<tr><td>최솟값</td><td>Minimum value</td><td>Giá trị nhỏ nhất</td><td>최-솟-값</td></tr>
+<tr><td>표준 편차</td><td>Standard Deviation</td><td>Độ lệch chuẩn</td><td>표-준 편-차</td></tr>
+<tr><td>분산</td><td>Variance</td><td>Phương sai</td><td>분-산</td></tr>
+<tr><td>함수</td><td>Function</td><td>Hàm</td><td>함-수</td></tr>
+<tr><td>인수</td><td>Argument</td><td>Đối số</td><td>인-수</td></tr>
+<tr><td>반환 값</td><td>Return Value</td><td>Giá trị trả về</td><td>반-환 값</td></tr>
+<tr><td>라이브러리</td><td>Library</td><td>Thư viện</td><td>라-이-브-러-리</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>NumPy는 파이썬의 핵심 라이브러리 중 하나입니다. → (NumPy là một trong những thư viện cốt lõi của Python.)</li>
+<li>배열의 모양은 (행, 열) 순서로 표현됩니다. → (Hình dạng của mảng được biểu diễn theo thứ tự (hàng, cột).)</li>
+<li>브로드캐스팅은 배열 간의 연산을 더 쉽게 만들어줍니다. → (Broadcasting giúp cho việc tính toán giữa các mảng trở nên dễ dàng hơn.)</li>
+<li>인덱싱을 사용하여 배열의 특정 요소에 접근할 수 있습니다. → (Bạn có thể truy cập các phần tử cụ thể của mảng bằng cách sử dụng indexing.)</li>
+<li>슬라이싱은 배열의 일부분을 추출하는 데 사용됩니다. → (Slicing được sử dụng để trích xuất một phần của mảng.)</li>
+<li>유니버설 함수는 배열의 모든 요소에 적용됩니다. → (Universal function được áp dụng cho tất cả các phần tử của mảng.)</li>
+<li>이 코드를 실행해 보세요. → (Hãy chạy đoạn code này.)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음 슬라이드를 보겠습니다. → (Chúng ta hãy xem slide tiếp theo.)</li>
+<li>이 개념은 중요합니다. → (Khái niệm này rất quan trọng.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 NumPy 배열을 생성하는 코드를 작성하시오. → (Hãy viết code để tạo mảng NumPy sau.)</li>
+<li>다음 코드의 출력 결과를 예측하시오. → (Hãy dự đoán kết quả output của đoạn code sau.)</li>
+<li>배열 브로드캐스팅의 개념을 설명하시오. → (Hãy giải thích khái niệm broadcasting của mảng.)</li>
+<li>NumPy 배열의 인덱싱과 슬라이싱의 차이점을 설명하시오. → (Hãy giải thích sự khác biệt giữa indexing và slicing của mảng NumPy.)</li>
+<li>다음 중 NumPy의 유니버설 함수가 아닌 것은? (a) np.sum (b) np.mean (c) np.sort (d) np.random.rand → (Cái nào sau đây không phải là universal function của NumPy? (a) np.sum (b) np.mean (c) np.sort (d) np.random.rand)</li>
+<li>NumPy를 사용하는 이유를 설명하시오. → (Hãy giải thích lý do sử dụng NumPy.)</li>
+<li>다음 코드를 최적화하여 실행 시간을 단축하는 방법을 설명하시오. → (Hãy giải thích cách tối ưu hóa đoạn code sau để giảm thời gian chạy.)</li>
+<li>다음 배열의 평균과 표준 편차를 계산하는 코드를 작성하시오. → (Hãy viết code để tính trung bình và độ lệch chuẩn của mảng sau.)</li>
+<li>다음 코드는 어떤 오류를 발생시킬까요? 오류를 수정하시오. → (Đoạn code sau sẽ gây ra lỗi gì? Hãy sửa lỗi.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ul>
+<li>NumPy는 파이썬에서 과학적 계산을 위한 핵심 라이브러리입니다. 배열 객체와 배열 연산을 효율적으로 지원합니다. 성능이 뛰어나고 사용하기 쉽습니다.</li>
+</ul>
+<p>    → (NumPy là thư viện cốt lõi cho tính toán khoa học trong Python. Nó hỗ trợ hiệu quả các đối tượng mảng và các phép toán trên mảng. Hiệu năng cao và dễ sử dụng.)</p>
+<ul>
+<li>브로드캐스팅은 모양이 다른 배열 간의 연산을 가능하게 합니다. 작은 배열이 큰 배열의 모양에 맞춰 자동으로 확장됩니다. 이를 통해 코드를 간결하게 유지할 수 있습니다.</li>
+</ul>
+<p>    → (Broadcasting cho phép các phép toán giữa các mảng có hình dạng khác nhau. Mảng nhỏ hơn tự động mở rộng để phù hợp với hình dạng của mảng lớn hơn. Điều này giúp giữ cho code ngắn gọn.)</p>
+<ul>
+<li>인덱싱을 통해 배열의 특정 위치에 있는 요소에 접근할 수 있습니다. 슬라이싱은 배열의 일부분을 추출하여 새로운 배열을 생성합니다. 이 두 가지 방법을 사용하여 배열을 효과적으로 조작할 수 있습니다.</li>
+</ul>
+<p>    → (Indexing cho phép truy cập các phần tử ở các vị trí cụ thể trong mảng. Slicing trích xuất một phần của mảng và tạo ra một mảng mới. Bạn có thể thao tác mảng một cách hiệu quả bằng cách sử dụng hai phương pháp này.)</p>
+<ul>
+<li>유니버설 함수는 배열의 각 요소에 대해 동일한 연산을 수행합니다. 예를 들어, np.sin() 함수는 배열의 모든 요소에 대해 사인 값을 계산합니다. 벡터화된 연산으로 성능이 향상됩니다.</li>
+</ul>
+<p>    → (Universal function thực hiện cùng một phép toán trên mỗi phần tử của mảng. Ví dụ: hàm np.sin() tính giá trị sin cho tất cả các phần tử của mảng. Hiệu năng được cải thiện nhờ các phép toán được vector hóa.)</p>
+<ul>
+<li>배열의 모양을 변경하려면 reshape() 함수를 사용합니다. 예를 들어, 1차원 배열을 2차원 배열로 변환할 수 있습니다. 데이터 분석에서 배열의 모양을 적절하게 조정하는 것은 중요합니다.</li>
+</ul>
+<p>    → (Để thay đổi hình dạng của mảng, hãy sử dụng hàm reshape(). Ví dụ: bạn có thể chuyển đổi một mảng 1 chiều thành một mảng 2 chiều. Việc điều chỉnh hình dạng của mảng một cách thích hợp là rất quan trọng trong phân tích dữ liệu.)</p>
+<hr>
+<p>Dưới đây là nội dung bài giảng chi tiết cho tuần 2, môn Fundamentals of Data Analysis, chủ đề "NumPy chuyên sâu", được thiết kế để đáp ứng các yêu cầu khắt khe của bạn.</p>
+<h1 id="-tuần-2-numpy-chuyên-sâu-">🚀 Tuần 2: NumPy Chuyên Sâu 🚀</h1>
+<p>Chào mừng các bạn đến với tuần thứ hai của môn học Fundamentals of Data Analysis! Tuần này, chúng ta sẽ đào sâu vào thư viện NumPy, một công cụ không thể thiếu cho bất kỳ ai làm việc với dữ liệu trong Python. Chúng ta sẽ đi từ những khái niệm cơ bản đến những kỹ thuật nâng cao, và cuối cùng là áp dụng chúng vào các bài toán thực tế.</p>
+<h2 id="1-lý-thuyết-numpy">1. Lý Thuyết NumPy</h2>
+<h3 id="11-ndarray-và-các-hàm-tạo-mảng">1.1. ndarray và Các Hàm Tạo Mảng</h3>
+<p>NumPy cốt lõi là <code>ndarray</code>, một mảng n chiều hiệu quả. Chúng ta sẽ tìm hiểu cách tạo mảng bằng nhiều cách khác nhau.</p>
+<ul>
+<li>**<code>ndarray</code>**: Lớp mảng đa chiều trong NumPy.</li>
+<li>**<code>np.array()</code>**: Tạo mảng từ list hoặc tuple.</li>
+<li>**<code>np.zeros()</code>**: Tạo mảng toàn số 0.</li>
+<li>**<code>np.ones()</code>**: Tạo mảng toàn số 1.</li>
+<li>**<code>np.arange()</code>**: Tạo mảng với các giá trị tăng dần đều.</li>
+<li>**<code>np.linspace()</code>**: Tạo mảng với các giá trị cách đều nhau trong một khoảng cho trước.</li>
+<li>**<code>np.eye()</code>**: Tạo ma trận đơn vị.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">import numpy as np
+
+# Tạo mảng từ list
+arr1 = np.array([1, 2, 3, 4, 5])
+print(f&quot;Mảng từ list: {arr1}&quot;)
+
+# Tạo mảng toàn số 0
+arr_zeros = np.zeros((2, 3)) # 2 hàng, 3 cột
+print(f&quot;Mảng zeros:\n{arr_zeros}&quot;)
+
+# Tạo mảng toàn số 1
+arr_ones = np.ones((3, 2)) # 3 hàng, 2 cột
+print(f&quot;Mảng ones:\n{arr_ones}&quot;)
+
+# Tạo mảng số tăng dần
+arr_arange = np.arange(0, 10, 2) # Bắt đầu từ 0, kết thúc trước 10, bước nhảy 2
+print(f&quot;Mảng arange: {arr_arange}&quot;)
+
+# Tạo mảng với khoảng cách đều nhau
+arr_linspace = np.linspace(0, 1, 5) # Từ 0 đến 1, chia đều thành 5 phần
+print(f&quot;Mảng linspace: {arr_linspace}&quot;)
+
+# Tạo ma trận đơn vị
+arr_eye = np.eye(3) # Ma trận đơn vị 3x3
+print(f&quot;Ma trận đơn vị:\n{arr_eye}&quot;)</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tạo một mảng 2x2 toàn số 5.</li>
+<li>Tạo một mảng từ 10 đến 20 với bước nhảy là 0.5.</li>
+<li>Tạo một ma trận vuông 4x4 với đường chéo là 1 và các phần tử còn lại là 0.</li>
+</ol>
+<h3 id="12-kiểu-dữ-liệu-dtypes">1.2. Kiểu Dữ Liệu (dtypes)</h3>
+<p>NumPy hỗ trợ nhiều kiểu dữ liệu khác nhau.</p>
+<ul>
+<li>**<code>int32</code>**: Số nguyên 32-bit.</li>
+<li>**<code>float64</code>**: Số thực 64-bit.</li>
+<li>**<code>bool</code>**: Giá trị boolean (True/False).</li>
+<li>**<code>object</code>**: Kiểu dữ liệu chung cho các đối tượng Python.</li>
+<li>**<code>string_</code>**: Chuỗi ký tự.</li>
+<li>**<code>unicode_</code>**: Chuỗi Unicode.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python"># Xác định kiểu dữ liệu khi tạo mảng
+arr_int = np.array([1, 2, 3], dtype=np.int32)
+print(f&quot;Kiểu dữ liệu int: {arr_int.dtype}&quot;)
+
+arr_float = np.array([1.0, 2.0, 3.0], dtype=np.float64)
+print(f&quot;Kiểu dữ liệu float: {arr_float.dtype}&quot;)
+
+arr_bool = np.array([True, False, True], dtype=np.bool_)
+print(f&quot;Kiểu dữ liệu bool: {arr_bool.dtype}&quot;)</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tạo một mảng số nguyên 64-bit.</li>
+<li>Tạo một mảng boolean từ một list số (ví dụ: các số lớn hơn 5 là True, ngược lại là False).</li>
+</ol>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Chọn kiểu dữ liệu phù hợp có thể tiết kiệm bộ nhớ đáng kể.</li>
+<li>Ép kiểu dữ liệu bằng <code>arr.astype(np.float64)</code>.</li>
+</ul>
+<h3 id="13-indexing-và-slicing">1.3. Indexing và Slicing</h3>
+<p>Truy cập và trích xuất các phần tử của mảng là rất quan trọng.</p>
+<ul>
+<li><strong>Indexing 1D</strong>: Truy cập phần tử theo chỉ số (bắt đầu từ 0).</li>
+<li><strong>Slicing 1D</strong>: Trích xuất một phần của mảng.</li>
+<li><strong>Indexing 2D</strong>: Truy cập phần tử theo hàng và cột.</li>
+<li><strong>Slicing 2D</strong>: Trích xuất một phần của mảng 2D.</li>
+<li><strong>Fancy Indexing</strong>: Truy cập các phần tử bằng một mảng chỉ số.</li>
+<li><strong>Boolean Indexing</strong>: Truy cập các phần tử dựa trên một điều kiện.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python"># Indexing 1D
+arr = np.arange(10)
+print(f&quot;Mảng gốc: {arr}&quot;)
+print(f&quot;Phần tử thứ 3: {arr[2]}&quot;)
+
+# Slicing 1D
+print(f&quot;Từ phần tử 2 đến 5: {arr[2:6]}&quot;)
+
+# Indexing 2D
+arr2d = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+print(f&quot;Mảng 2D:\n{arr2d}&quot;)
+print(f&quot;Phần tử ở hàng 1, cột 2: {arr2d[0, 1]}&quot;) # Hàng 0, cột 1
+
+# Slicing 2D
+print(f&quot;Hàng đầu tiên:\n{arr2d[0, :]}&quot;) # Lấy hàng đầu tiên
+print(f&quot;Cột thứ hai:\n{arr2d[:, 1]}&quot;) # Lấy cột thứ hai
+
+# Fancy Indexing
+indices = [0, 2, 1]
+print(f&quot;Fancy indexing: {arr[indices]}&quot;)
+
+# Boolean Indexing
+bool_arr = arr &gt; 5
+print(f&quot;Mảng boolean: {bool_arr}&quot;)
+print(f&quot;Các phần tử lớn hơn 5: {arr[bool_arr]}&quot;)</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Trích xuất các phần tử chẵn từ một mảng 1D.</li>
+<li>Từ một mảng 2D, trích xuất hàng cuối cùng và cột đầu tiên.</li>
+<li>Sử dụng fancy indexing để lấy các phần tử ở vị trí 1, 3, và 5 từ một mảng 1D.</li>
+</ol>
+<p><strong>Common Mistakes:</strong></p>
+<ul>
+<li>Quên rằng indexing bắt đầu từ 0.</li>
+<li>Nhầm lẫn giữa hàng và cột trong mảng 2D.</li>
+</ul>
+<h3 id="14-reshaping">1.4. Reshaping</h3>
+<p>Thay đổi hình dạng của mảng.</p>
+<ul>
+<li>**<code>reshape()</code>**: Thay đổi hình dạng mảng.</li>
+<li>**<code>ravel()</code>**: Làm phẳng mảng (trả về view).</li>
+<li>**<code>flatten()</code>**: Làm phẳng mảng (trả về copy).</li>
+<li>**<code>T</code>**: Chuyển vị ma trận.</li>
+<li>**<code>swapaxes()</code>**: Hoán đổi hai trục.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">arr = np.arange(12)
+print(f&quot;Mảng gốc: {arr}&quot;)
+
+# Reshape
+arr_reshaped = arr.reshape((3, 4)) # Tạo mảng 3x4
+print(f&quot;Mảng reshape:\n{arr_reshaped}&quot;)
+
+# Ravel
+arr_raveled = arr_reshaped.ravel()
+print(f&quot;Mảng ravel: {arr_raveled}&quot;)
+
+# Flatten
+arr_flattened = arr_reshaped.flatten()
+print(f&quot;Mảng flatten: {arr_flattened}&quot;)
+
+# Chuyển vị
+print(f&quot;Chuyển vị:\n{arr_reshaped.T}&quot;)
+
+# Swapaxes
+arr3d = np.arange(24).reshape((2, 3, 4))
+print(f&quot;Mảng 3D:\n{arr3d}&quot;)
+arr_swapped = arr3d.swapaxes(1, 2) # Hoán đổi trục 1 và 2
+print(f&quot;Mảng swapaxes:\n{arr_swapped}&quot;)</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tạo một mảng 1D từ 0 đến 15, sau đó reshape thành mảng 4x4.</li>
+<li>Làm phẳng mảng 3x3 thành mảng 1D.</li>
+<li>Chuyển vị một ma trận vuông.</li>
+</ol>
+<h3 id="15-broadcasting">1.5. Broadcasting</h3>
+<p>Broadcasting cho phép thực hiện các phép toán trên các mảng có hình dạng khác nhau.</p>
+<p><strong>Quy tắc Broadcasting:</strong></p>
+<ol>
+<li>Nếu số chiều của hai mảng khác nhau, mảng có ít chiều hơn sẽ được "mở rộng" bằng cách thêm các chiều có kích thước 1 ở phía trước.</li>
+<li>Nếu kích thước của hai mảng không khớp ở một chiều nào đó, mảng có kích thước 1 ở chiều đó sẽ được "kéo dài" để khớp với kích thước của mảng kia.</li>
+<li>Nếu kích thước của hai mảng không khớp ở một chiều nào đó và không có mảng nào có kích thước 1 ở chiều đó, thì phép toán sẽ không thực hiện được.</li>
+</ol>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">arr1 = np.array([1, 2, 3])
+arr2 = np.array([[4], [5], [6]])
+
+# Broadcasting
+result = arr1 + arr2
+print(f&quot;Broadcasting:\n{result}&quot;)</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><code>arr1</code> có hình dạng (3,), <code>arr2</code> có hình dạng (3, 1).</li>
+<li><code>arr1</code> được "mở rộng" thành (1, 3), sau đó được "kéo dài" thành (3, 3).</li>
+<li><code>arr2</code> được "kéo dài" thành (3, 3).</li>
+<li>Phép cộng được thực hiện trên hai mảng (3, 3).</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Cộng một mảng 1D với một ma trận 2D sử dụng broadcasting.</li>
+<li>Nhân một ma trận 2D với một số vô hướng sử dụng broadcasting.</li>
+</ol>
+<h3 id="16-universal-functions-ufuncs">1.6. Universal Functions (ufuncs)</h3>
+<p>Các hàm toán học hoạt động trên từng phần tử của mảng.</p>
+<ul>
+<li>**<code>np.add()</code>**: Cộng hai mảng.</li>
+<li>**<code>np.exp()</code>**: Tính lũy thừa cơ số e.</li>
+<li>**<code>np.log()</code>**: Tính logarit tự nhiên.</li>
+<li>**<code>np.sqrt()</code>**: Tính căn bậc hai.</li>
+<li>**<code>np.sin()</code>/<code>np.cos()</code>/<code>np.tan()</code>**: Các hàm lượng giác.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">arr = np.arange(1, 6)
+print(f&quot;Mảng gốc: {arr}&quot;)
+
+# Universal functions
+print(f&quot;Cộng 5 vào mỗi phần tử: {np.add(arr, 5)}&quot;)
+print(f&quot;Lũy thừa cơ số e: {np.exp(arr)}&quot;)
+print(f&quot;Logarit tự nhiên: {np.log(arr)}&quot;)
+print(f&quot;Căn bậc hai: {np.sqrt(arr)}&quot;)</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tính sin của một mảng các góc (đơn vị radian).</li>
+<li>Tính logarit cơ số 10 của một mảng các số dương.</li>
+</ol>
+<h3 id="17-aggregation">1.7. Aggregation</h3>
+<p>Tính toán các giá trị tổng hợp trên mảng.</p>
+<ul>
+<li>**<code>sum()</code>**: Tính tổng các phần tử.</li>
+<li>**<code>mean()</code>**: Tính trung bình cộng.</li>
+<li>**<code>std()</code>**: Tính độ lệch chuẩn.</li>
+<li>**<code>var()</code>**: Tính phương sai.</li>
+<li>**<code>min()</code>**: Tìm giá trị nhỏ nhất.</li>
+<li>**<code>max()</code>**: Tìm giá trị lớn nhất.</li>
+<li>**<code>argmin()</code>**: Tìm chỉ số của giá trị nhỏ nhất.</li>
+<li>**<code>argmax()</code>**: Tìm chỉ số của giá trị lớn nhất.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">arr = np.array([[1, 2, 3], [4, 5, 6]])
+print(f&quot;Mảng gốc:\n{arr}&quot;)
+
+# Aggregation
+print(f&quot;Tổng các phần tử: {np.sum(arr)}&quot;)
+print(f&quot;Trung bình cộng: {np.mean(arr)}&quot;)
+print(f&quot;Độ lệch chuẩn: {np.std(arr)}&quot;)
+print(f&quot;Giá trị nhỏ nhất: {np.min(arr)}&quot;)
+print(f&quot;Chỉ số của giá trị lớn nhất: {np.argmax(arr)}&quot;)</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tính tổng của từng hàng và từng cột trong một mảng 2D.</li>
+<li>Tìm giá trị lớn nhất trong mỗi hàng của một mảng 2D.</li>
+</ol>
+<h3 id="18-tham-số-axis">1.8. Tham Số <code>axis</code></h3>
+<p>Tham số <code>axis</code> xác định trục mà phép toán sẽ được thực hiện.</p>
+<ul>
+<li><code>axis=0</code>: Thực hiện phép toán theo cột (dọc).</li>
+<li><code>axis=1</code>: Thực hiện phép toán theo hàng (ngang).</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">arr = np.array([[1, 2, 3], [4, 5, 6]])
+print(f&quot;Mảng gốc:\n{arr}&quot;)
+
+# Axis parameter
+print(f&quot;Tổng theo cột: {np.sum(arr, axis=0)}&quot;)
+print(f&quot;Tổng theo hàng: {np.sum(arr, axis=1)}&quot;)</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tính trung bình cộng của từng cột trong một mảng 2D.</li>
+<li>Tìm giá trị nhỏ nhất trong mỗi hàng của một mảng 2D.</li>
+</ol>
+<h3 id="19-npwhere-npselect-npclip">1.9. <code>np.where</code>, <code>np.select</code>, <code>np.clip</code></h3>
+<ul>
+<li>**<code>np.where()</code>**: Trả về các phần tử dựa trên một điều kiện.</li>
+<li>**<code>np.select()</code>**: Trả về các phần tử từ các mảng khác nhau dựa trên nhiều điều kiện.</li>
+<li>**<code>np.clip()</code>**: Giới hạn các giá trị trong một khoảng cho trước.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">arr = np.arange(-5, 5)
+print(f&quot;Mảng gốc: {arr}&quot;)
+
+# np.where
+print(f&quot;Các phần tử lớn hơn 0: {np.where(arr &gt; 0)}&quot;)
+print(f&quot;Thay thế các phần tử &lt; 0 bằng 0: {np.where(arr &lt; 0, 0, arr)}&quot;)
+
+# np.select
+conditions = [arr &lt; 0, arr &gt; 0]
+choices = [-1, 1]
+print(f&quot;Sử dụng np.select: {np.select(conditions, choices, default=0)}&quot;)
+
+# np.clip
+print(f&quot;Giới hạn trong khoảng -2 đến 2: {np.clip(arr, -2, 2)}&quot;)</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Sử dụng <code>np.where</code> để thay thế các phần tử chẵn trong một mảng bằng 0 và các phần tử lẻ bằng 1.</li>
+<li>Sử dụng <code>np.select</code> để phân loại các số trong một mảng thành "âm", "dương", hoặc "không".</li>
+<li>Sử dụng <code>np.clip</code> để giới hạn các giá trị trong một mảng vào một khoảng cụ thể.</li>
+</ol>
+<h3 id="110-sorting">1.10. Sorting</h3>
+<p>Sắp xếp các phần tử trong mảng.</p>
+<ul>
+<li>**<code>np.sort()</code>**: Sắp xếp mảng (trả về copy).</li>
+<li>**<code>np.argsort()</code>**: Trả về chỉ số của các phần tử đã sắp xếp.</li>
+<li>**<code>np.partition()</code>**: Sắp xếp một phần mảng.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">arr = np.array([3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5])
+print(f&quot;Mảng gốc: {arr}&quot;)
+
+# np.sort
+print(f&quot;Mảng đã sắp xếp: {np.sort(arr)}&quot;)
+
+# np.argsort
+print(f&quot;Chỉ số của mảng đã sắp xếp: {np.argsort(arr)}&quot;)
+
+# np.partition
+print(f&quot;Phân vùng mảng (k=3): {np.partition(arr, 3)}&quot;) # 3 phần tử nhỏ nhất ở đầu mảng</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Sắp xếp một mảng 2D theo hàng và theo cột.</li>
+<li>Tìm 5 phần tử nhỏ nhất trong một mảng sử dụng <code>np.partition</code>.</li>
+</ol>
+<h3 id="111-stacking">1.11. Stacking</h3>
+<p>Kết hợp các mảng.</p>
+<ul>
+<li>**<code>vstack()</code>**: Xếp chồng theo chiều dọc.</li>
+<li>**<code>hstack()</code>**: Xếp chồng theo chiều ngang.</li>
+<li>**<code>concatenate()</code>**: Xếp chồng theo một trục chỉ định.</li>
+<li>**<code>split()</code>**: Chia mảng thành nhiều mảng con.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">arr1 = np.array([[1, 2], [3, 4]])
+arr2 = np.array([[5, 6], [7, 8]])
+print(f&quot;Mảng 1:\n{arr1}&quot;)
+print(f&quot;Mảng 2:\n{arr2}&quot;)
+
+# Stacking
+print(f&quot;Xếp chồng dọc:\n{np.vstack((arr1, arr2))}&quot;)
+print(f&quot;Xếp chồng ngang:\n{np.hstack((arr1, arr2))}&quot;)
+print(f&quot;Xếp chồng theo trục 1:\n{np.concatenate((arr1, arr2), axis=1)}&quot;)
+
+# Split
+arr = np.arange(16).reshape((4, 4))
+print(f&quot;Mảng gốc:\n{arr}&quot;)
+arr_split = np.split(arr, 2) # Chia thành 2 mảng con theo chiều dọc
+print(f&quot;Mảng đã chia:\n{arr_split}&quot;)</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Xếp chồng ba mảng 1D thành một mảng 2D.</li>
+<li>Chia một mảng 2D thành 4 mảng con bằng nhau.</li>
+</ol>
+<h3 id="112-linear-algebra">1.12. Linear Algebra</h3>
+<p>Các phép toán đại số tuyến tính.</p>
+<ul>
+<li>**<code>np.dot()</code>**: Nhân ma trận.</li>
+<li>**<code>np.matmul()</code>**: Nhân ma trận (tương tự như <code>@</code>).</li>
+<li>**<code>@</code>**: Toán tử nhân ma trận.</li>
+<li>**<code>np.linalg.solve()</code>**: Giải hệ phương trình tuyến tính.</li>
+<li>**<code>np.linalg.inv()</code>**: Tính ma trận nghịch đảo.</li>
+<li>**<code>np.linalg.det()</code>**: Tính định thức ma trận.</li>
+<li>**<code>np.linalg.eig()</code>**: Tính giá trị riêng và vector riêng.</li>
+<li>**<code>np.linalg.svd()</code>**: Phân tích giá trị suy biến (Singular Value Decomposition).</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">arr1 = np.array([[1, 2], [3, 4]])
+arr2 = np.array([[5, 6], [7, 8]])
+
+# Linear Algebra
+print(f&quot;Nhân ma trận (np.dot):\n{np.dot(arr1, arr2)}&quot;)
+print(f&quot;Nhân ma trận (@):\n{arr1 @ arr2}&quot;)
+
+# Giải hệ phương trình tuyến tính
+a = np.array([[1, 2], [3, 4]])
+b = np.array([5, 6])
+x = np.linalg.solve(a, b)
+print(f&quot;Nghiệm của hệ phương trình: {x}&quot;)
+
+# Ma trận nghịch đảo
+a_inv = np.linalg.inv(a)
+print(f&quot;Ma trận nghịch đảo:\n{a_inv}&quot;)
+
+# Định thức
+det_a = np.linalg.det(a)
+print(f&quot;Định thức: {det_a}&quot;)
+
+# Giá trị riêng và vector riêng
+eigenvalues, eigenvectors = np.linalg.eig(a)
+print(f&quot;Giá trị riêng: {eigenvalues}&quot;)
+print(f&quot;Vector riêng:\n{eigenvectors}&quot;)
+
+# SVD
+u, s, v = np.linalg.svd(a)
+print(f&quot;U:\n{u}&quot;)
+print(f&quot;S: {s}&quot;)
+print(f&quot;V:\n{v}&quot;)</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Giải một hệ phương trình tuyến tính 3x3.</li>
+<li>Tính ma trận nghịch đảo của một ma trận vuông.</li>
+<li>Thực hiện phân tích SVD trên một ma trận.</li>
+</ol>
+<h3 id="113-random">1.13. Random</h3>
+<p>Tạo số ngẫu nhiên.</p>
+<ul>
+<li>**<code>np.random.default_rng()</code>**: Tạo một đối tượng generator ngẫu nhiên (API hiện đại).</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">rng = np.random.default_rng(seed=42) # Seed để tái tạo kết quả
+print(f&quot;Số ngẫu nhiên từ 0 đến 1: {rng.random()}&quot;)
+print(f&quot;Mảng số ngẫu nhiên (2x3):\n{rng.random((2, 3))}&quot;)
+print(f&quot;Số nguyên ngẫu nhiên từ 1 đến 10: {rng.integers(1, 11)}&quot;)
+print(f&quot;Mảng số nguyên ngẫu nhiên (2x3) từ 1 đến 10:\n{rng.integers(1, 11, size=(2, 3))}&quot;)
+print(f&quot;Chọn ngẫu nhiên từ mảng: {rng.choice([1, 2, 3, 4, 5], size=3)}&quot;)</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tạo một mảng 100 số ngẫu nhiên tuân theo phân phối chuẩn.</li>
+<li>Chọn ngẫu nhiên 10 phần tử từ một mảng cho trước.</li>
+</ol>
+<h3 id="114-performance-vectorization-vs-loops">1.14. Performance: Vectorization vs Loops</h3>
+<p>Vectorization nhanh hơn nhiều so với sử dụng vòng lặp Python.</p>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">import time
+
+size = 1000000
+arr1 = np.random.rand(size)
+arr2 = np.random.rand(size)
+
+# Vectorization
+start_time = time.time()
+result_vectorized = arr1 + arr2
+end_time = time.time()
+print(f&quot;Thời gian vectorization: {end_time - start_time:.4f} giây&quot;)
+
+# Loops
+start_time = time.time()
+result_loop = [arr1[i] + arr2[i] for i in range(size)]
+end_time = time.time()
+print(f&quot;Thời gian dùng vòng lặp: {end_time - start_time:.4f} giây&quot;)</code></pre>
+<p><strong>Kết quả:</strong></p>
+<p>Thời gian vectorization thường nhanh hơn đáng kể so với sử dụng vòng lặp.</p>
+<p><strong>Lời khuyên:</strong></p>
+<ul>
+<li>Luôn ưu tiên sử dụng các hàm NumPy vectorized thay vì viết vòng lặp.</li>
+</ul>
+<h3 id="115-memory-layout-c-order-vs-fortran-order-views-vs-copies">1.15. Memory Layout: C-order vs Fortran-order, Views vs Copies</h3>
+<ul>
+<li><strong>C-order</strong>: Các phần tử được lưu trữ theo hàng (row-major).</li>
+<li><strong>Fortran-order</strong>: Các phần tử được lưu trữ theo cột (column-major).</li>
+<li><strong>Views</strong>: Chia sẻ bộ nhớ với mảng gốc. Thay đổi view sẽ ảnh hưởng đến mảng gốc.</li>
+<li><strong>Copies</strong>: Tạo một bản sao độc lập của mảng. Thay đổi copy sẽ không ảnh hưởng đến mảng gốc.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">arr = np.arange(12).reshape((3, 4))
+print(f&quot;Mảng gốc:\n{arr}&quot;)
+
+# C-order và Fortran-order
+print(f&quot;C-order: {arr.flags[&#x27;C_CONTIGUOUS&#x27;]}&quot;)
+print(f&quot;Fortran-order: {arr.flags[&#x27;F_CONTIGUOUS&#x27;]}&quot;)
+
+# Views
+arr_view = arr[0:2, :] # Slicing tạo ra view
+arr_view[0, 0] = 99
+print(f&quot;Mảng view:\n{arr_view}&quot;)
+print(f&quot;Mảng gốc (đã thay đổi):\n{arr}&quot;)
+
+# Copies
+arr_copy = arr.copy()
+arr_copy[0, 0] = 100
+print(f&quot;Mảng copy:\n{arr_copy}&quot;)
+print(f&quot;Mảng gốc (không thay đổi):\n{arr}&quot;)</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Kiểm tra xem một mảng có phải là C-contiguous hay Fortran-contiguous.</li>
+<li>Tạo một view của một mảng và thay đổi một phần tử trong view, sau đó kiểm tra xem mảng gốc có bị ảnh hưởng không.</li>
+</ol>
+<h2 id="2-code-mẫu-và-bài-tập">2. Code Mẫu và Bài Tập</h2>
+<p>(Xem file Jupyter Notebook đính kèm với 25 ví dụ code mẫu và 15 bài tập chi tiết)</p>
+<h2 id="3-mini-project">3. Mini Project</h2>
+<h3 id="31-monte-carlo-pi-estimation">3.1. Monte Carlo Pi Estimation</h3>
+<p>Ước tính số Pi bằng phương pháp Monte Carlo.</p>
+<p><strong>Ý tưởng:</strong></p>
+<ul>
+<li>Vẽ ngẫu nhiên các điểm trong một hình vuông.</li>
+<li>Tính tỷ lệ các điểm nằm trong một hình tròn nội tiếp hình vuông.</li>
+<li>Sử dụng tỷ lệ này để ước tính số Pi.</li>
+</ul>
+<pre><code class="language-python">import numpy as np
+
+def estimate_pi(n_points):
+    rng = np.random.default_rng()
+    x = rng.random(n_points)
+    y = rng.random(n_points)
+    distances = np.sqrt(x**2 + y**2)
+    inside_circle = distances &lt;= 1
+    pi_estimate = 4 * np.sum(inside_circle) / n_points
+    return pi_estimate
+
+n_points = 100000
+pi_approx = estimate_pi(n_points)
+print(f&quot;Ước tính số Pi: {pi_approx}&quot;)</code></pre>
+<h3 id="32-image-as-numpy-array">3.2. Image as NumPy Array</h3>
+<p>Đọc và xử lý ảnh bằng NumPy.</p>
+<p><strong>Ý tưởng:</strong></p>
+<ul>
+<li>Đọc ảnh bằng thư viện <code>PIL</code> (Pillow).</li>
+<li>Chuyển ảnh thành mảng NumPy.</li>
+<li>Thực hiện các thao tác trên mảng (ví dụ: thay đổi độ sáng, tương phản).</li>
+<li>Hiển thị ảnh đã xử lý.</li>
+</ul>
+<pre><code class="language-python">from PIL import Image
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Đọc ảnh
+image = Image.open(&quot;your_image.jpg&quot;) # Thay &quot;your_image.jpg&quot; bằng tên file ảnh của bạn
+image_array = np.array(image)
+
+# Thay đổi độ sáng
+brightness_factor = 1.5
+brightened_image = np.clip(image_array * brightness_factor, 0, 255).astype(np.uint8)
+
+# Hiển thị ảnh
+plt.imshow(brightened_image)
+plt.axis(&#x27;off&#x27;)
+plt.show()</code></pre>
+<h2 id="4-industry">4. Industry</h2>
+<h3 id="41-numpy-in-production">4.1. NumPy in Production</h3>
+<ul>
+<li>NumPy là nền tảng của nhiều thư viện khoa học dữ liệu khác như SciPy, pandas, scikit-learn.</li>
+<li>Được sử dụng rộng rãi trong các ứng dụng phân tích dữ liệu, mô hình hóa, và học máy.</li>
+<li>Ví dụ: Xử lý ảnh và video, phân tích tín hiệu, mô phỏng tài chính.</li>
+</ul>
+<h3 id="42-memory-efficiency">4.2. Memory Efficiency</h3>
+<ul>
+<li>Sử dụng kiểu dữ liệu phù hợp để giảm thiểu sử dụng bộ nhớ.</li>
+<li>Tránh tạo các bản sao không cần thiết của mảng.</li>
+<li>Sử dụng views khi có thể.</li>
+</ul>
+<h3 id="43-vectorized-thinking">4.3. Vectorized Thinking</h3>
+<ul>
+<li>Tư duy theo hướng vectorization để tận dụng tối đa hiệu suất của NumPy.</li>
+<li>Thay vì viết vòng lặp, hãy tìm cách sử dụng các hàm NumPy vectorized.</li>
+</ul>
+<h2 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 Mô Phỏng Môi Trường Làm Việc Thực Tế</h2>
+<h3 id="44-quy-trình-data-analytics-tại-công-ty-grab-shopee-tiki-vng">4.4. Quy Trình Data Analytics tại Công Ty (Grab, Shopee, Tiki, VNG...)</h3>
+<ol>
+<li><strong>Thu thập dữ liệu:</strong> Từ cơ sở dữ liệu, API, hoặc các nguồn khác.</li>
+<li><strong>Xử lý và làm sạch dữ liệu:</strong> Sử dụng pandas và NumPy để xử lý dữ liệu bị thiếu, dữ liệu không hợp lệ, và chuyển đổi dữ liệu.</li>
+<li><strong>Phân tích dữ liệu:</strong> Sử dụng NumPy và pandas để thực hiện các phép toán thống kê, tìm kiếm xu hướng, và tạo biểu đồ.</li>
+<li><strong>Trực quan hóa dữ liệu:</strong> Sử dụng matplotlib và seaborn để tạo các biểu đồ và dashboard trực quan.</li>
+<li><strong>Báo cáo và trình bày:</strong> Viết báo cáo và trình bày kết quả cho các bên liên quan.</li>
+</ol>
+<h3 id="45-jupyter-notebook-dashboard-workflow">4.5. Jupyter Notebook → Dashboard Workflow</h3>
+<ol>
+<li>Sử dụng Jupyter Notebook để khám phá và phân tích dữ liệu.</li>
+<li>Chuyển các phân tích quan trọng thành dashboard bằng các công cụ như Streamlit hoặc Dash.</li>
+</ol>
+<h3 id="46-sql-python-integration">4.6. SQL + Python Integration</h3>
+<ol>
+<li>Sử dụng thư viện <code>sqlite3</code> hoặc <code>psycopg2</code> để kết nối đến cơ sở dữ liệu SQL.</li>
+<li>Sử dụng SQL để truy vấn dữ liệu và đưa vào pandas DataFrame.</li>
+<li>Sử dụng NumPy và pandas để phân tích dữ liệu.</li>
+</ol>
+<h3 id="47-business-intelligence-từ-data-insight-action-report">4.7. Business Intelligence: Từ Data → Insight → Action → Report</h3>
+<ol>
+<li><strong>Data:</strong> Thu thập dữ liệu từ nhiều nguồn khác nhau.</li>
+<li><strong>Insight:</strong> Phân tích dữ liệu để tìm ra các xu hướng và mô hình quan trọng.</li>
+<li><strong>Action:</strong> Đề xuất các hành động dựa trên các insight thu được.</li>
+<li><strong>Report:</strong> Viết báo cáo và trình bày kết quả cho các bên liên quan.</li>
+</ol>
+<h3 id="48-stakeholder-communication-viết-data-report-cho-non-technical-audience">4.8. Stakeholder Communication: Viết Data Report cho Non-Technical Audience</h3>
+<ul>
+<li>Sử dụng ngôn ngữ đơn giản và dễ hiểu.</li>
+<li>Tập trung vào các kết quả quan trọng và ý nghĩa của chúng.</li>
+<li>Sử dụng biểu đồ và hình ảnh để minh họa các kết quả.</li>
+<li>Giải thích các thuật ngữ kỹ thuật một cách rõ ràng.</li>
+</ul>
+<h3 id="49-ab-testing-workflow">4.9. A/B Testing Workflow</h3>
+<ol>
+<li>Xác định mục tiêu và các chỉ số cần đo.</li>
+<li>Tạo hai phiên bản của một sản phẩm hoặc tính năng (A và B).</li>
+<li>Phân chia người dùng ngẫu nhiên vào hai nhóm.</li>
+<li>Thu thập dữ liệu về hiệu suất của hai phiên bản.</li>
+<li>Phân tích dữ liệu để xác định phiên bản nào hoạt động tốt hơn.</li>
+</ol>
+<h3 id="410-etl-pipeline-concepts">4.10. ETL Pipeline Concepts</h3>
+<ul>
+<li><strong>Extract:</strong> Trích xuất dữ liệu từ các nguồn khác nhau.</li>
+<li><strong>Transform:</strong> Chuyển đổi và làm sạch dữ liệu.</li>
+<li><strong>Load:</strong> Tải dữ liệu vào kho dữ liệu.</li>
+</ul>
+<h3 id="411-data-governance-và-privacy-gdpr-pdpa">4.11. Data Governance và Privacy (GDPR, PDPA)</h3>
+<ul>
+<li>Tuân thủ các quy định về bảo vệ dữ liệu như GDPR (Châu Âu) và PDPA (các quốc gia khác).</li>
+<li>Đảm bảo rằng dữ liệu được thu thập và sử dụng một cách hợp pháp và minh bạch.</li>
+<li>Bảo vệ dữ liệu cá nhân khỏi truy cập trái phép và lạm dụng.</li>
+</ul>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành">📋 Tài Liệu Hướng Dẫn Thực Hành</h2>
+<p>(Xem các file đính kèm: dataset, dashboard template, report template, code structure)</p>
+<h2 id="-dự-án-mini">🎯 Dự Án Mini</h2>
+<p>(Xem các file Jupyter Notebook chứa các dự án mini)</p>
+<h2 id="-từ-cơ-bản-đến-nâng-cao">⬆️ Từ Cơ Bản Đến Nâng Cao</h2>
+<h3 id="level-1-beginner">Level 1: Beginner</h3>
+<ul>
+<li>Đọc dữ liệu từ file CSV bằng pandas.</li>
+<li>Tạo biểu đồ cơ bản bằng matplotlib.</li>
+<li>Thực hiện các phép toán thống kê đơn giản bằng NumPy.</li>
+</ul>
+<h3 id="level-2-intermediate">Level 2: Intermediate</h3>
+<ul>
+<li>Thực hiện EDA (Exploratory Data Analysis) toàn diện.</li>
+<li>Thực hiện feature engineering để tạo ra các đặc trưng mới.</li>
+<li>Sử dụng scikit-learn để xây dựng các mô hình học máy đơn giản.</li>
+</ul>
+<h3 id="level-3-advanced">Level 3: Advanced</h3>
+<ul>
+<li>Xây dựng các mô hình dự đoán phức tạp.</li>
+<li>Tự động hóa quy trình phân tích dữ liệu.</li>
+<li>Triển khai các mô hình học máy vào sản xuất.</li>
+</ul>
+<p>Chúc các bạn học tốt và áp dụng thành công những kiến thức đã học vào thực tế!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week01_Python_Foundation_cho_Data_Science.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 1: Python Foundation cho Data Sc...</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 3: Pandas cơ bản - Series và Dat...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

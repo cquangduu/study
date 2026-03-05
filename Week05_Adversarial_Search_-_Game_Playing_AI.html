@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 5: Adversarial Search - Game Playing AI - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week05_Adversarial_Search_-_Game_Playing_AI.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item active" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="02_AI_BASICS_ROADMAP.html">🤖 AI Basics</a> / 
+                    Week 5: Adversarial Search - Game Playing AI
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ai-basics-and-applications-tuần-5"><strong>📚 AI Basics and Applications - Tuần 5</strong></a></li>
+  <li><a href="#adversarial-search-game-playing-ai">Adversarial Search - Game Playing AI</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+  <li><a href="#-tuần-5-adversarial-search-game-playing-ai-">🤖 Tuần 5: Adversarial Search - Game Playing AI 👾</a></li>
+    <li><a href="#1-lý-thuyết-">1. LÝ THUYẾT 📚</a></li>
+    <li><a href="#2-code-python-">2. CODE PYTHON 💻</a></li>
+<li><a href="#chạy-trò-chơi"><strong>Chạy trò chơi</strong></a></li>
+<li><a href="#phần-còn-lại-của-code-để-chơi-trò-chơi-connect-4"><strong>(Phần còn lại của code để chơi trò chơi Connect-4)</strong></a></li>
+<li><a href="#hàm-để-định-nghĩa-trò-chơi-đơn-giản-ví-dụ-chọn-một-số-từ-1-đến-10"><strong>(Hàm để định nghĩa trò chơi đơn giản, ví dụ: chọn một số từ 1 đến 10)</strong></a></li>
+<li><a href="#ví-dụ-sử-dụng"><strong>Ví dụ sử dụng</strong></a></li>
+    <li><a href="#3-bài-tập-12-bài">3. BÀI TẬP 📝 (12 bài)</a></li>
+    <li><a href="#4-mini-project-ai-game-bot-">4. MINI PROJECT: "AI Game Bot" 🎮</a></li>
+    <li><a href="#5-industry-game-ai-in-industry-decision-making-systems-">5. INDUSTRY: Game AI in industry, decision-making systems 🏢</a></li>
+    <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế-">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ 🏢</a></li>
+    <li><a href="#-tài-liệu-hướng-dẫn-thực-hành-">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH 📋</a></li>
+    <li><a href="#-dự-án-mini-">🎯 DỰ ÁN MINI 🎯</a></li>
+    <li><a href="#-từ-cơ-bản-đến-nâng-cao-">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO ⬆️</a></li>
+</ul>
+</div>
+
+            <h1 id="-ai-basics-and-applications-tuần-5">📚 AI Basics and Applications - Tuần 5</h1>
+<h2 id="adversarial-search-game-playing-ai">Adversarial Search - Game Playing AI</h2>
+<blockquote><strong>Môn:</strong> AI Basics and Applications<br><strong>Giáo trình:</strong> Lecture materials provided<br><strong>Tuần:</strong> 5<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>적대적 탐색</td><td>Adversarial Search</td><td>Tìm kiếm đối kháng</td><td>적대적 탐색 (jeokdaejeok tamsaek)</td></tr>
+<tr><td>게임 이론</td><td>Game Theory</td><td>Lý thuyết trò chơi</td><td>게임 이론 (geim 이론)</td></tr>
+<tr><td>게임 트리</td><td>Game Tree</td><td>Cây trò chơi</td><td>게임 트리 (geim teuri)</td></tr>
+<tr><td>노드</td><td>Node</td><td>Nút</td><td>노드 (nodeu)</td></tr>
+<tr><td>루트 노드</td><td>Root Node</td><td>Nút gốc</td><td>루트 노드 (ruteu nodeu)</td></tr>
+<tr><td>자식 노드</td><td>Child Node</td><td>Nút con</td><td>자식 노드 (jasik nodeu)</td></tr>
+<tr><td>리프 노드</td><td>Leaf Node</td><td>Nút lá</td><td>리프 노드 (ripeu nodeu)</td></tr>
+<tr><td>미니맥스 알고리즘</td><td>Minimax Algorithm</td><td>Thuật toán Minimax</td><td>미니맥스 알고리즘 (minimaekseu algorijeum)</td></tr>
+<tr><td>최대화 플레이어</td><td>Maximizing Player</td><td>Người chơi tối đa hóa</td><td>최대화 플레이어 (choedaehwa peulleieo)</td></tr>
+<tr><td>최소화 플레이어</td><td>Minimizing Player</td><td>Người chơi tối thiểu hóa</td><td>최소화 플레이어 (choesohwa peulleieo)</td></tr>
+<tr><td>평가 함수</td><td>Evaluation Function</td><td>Hàm đánh giá</td><td>평가 함수 (pyeongga hamsu)</td></tr>
+<tr><td>휴리스틱</td><td>Heuristic</td><td>Heuristic</td><td>휴리스틱 (hyuriseutik)</td></tr>
+<tr><td>알파-베타 가지치기</td><td>Alpha-Beta Pruning</td><td>Cắt tỉa Alpha-Beta</td><td>알파-베타 가지치기 (alpa-beta gajichigi)</td></tr>
+<tr><td>알파 값</td><td>Alpha Value</td><td>Giá trị Alpha</td><td>알파 값 (alpa gap)</td></tr>
+<tr><td>베타 값</td><td>Beta Value</td><td>Giá trị Beta</td><td>베타 값 (beta gap)</td></tr>
+<tr><td>가지치기</td><td>Pruning</td><td>Cắt tỉa</td><td>가지치기 (gajichigi)</td></tr>
+<tr><td>최적의 수</td><td>Optimal Move</td><td>Nước đi tối ưu</td><td>최적의 수 (choejeogui su)</td></tr>
+<tr><td>깊이 제한</td><td>Depth Limit</td><td>Giới hạn độ sâu</td><td>깊이 제한 (gipi jehan)</td></tr>
+<tr><td>탐색 공간</td><td>Search Space</td><td>Không gian tìm kiếm</td><td>탐색 공간 (tamsaek gonggan)</td></tr>
+<tr><td>상태 공간</td><td>State Space</td><td>Không gian trạng thái</td><td>상태 공간 (sangtae gonggan)</td></tr>
+<tr><td>전략</td><td>Strategy</td><td>Chiến lược</td><td>전략 (jeollyak)</td></tr>
+<tr><td>전술</td><td>Tactics</td><td>Chiến thuật</td><td>전술 (jeonsul)</td></tr>
+<tr><td>승리</td><td>Win</td><td>Thắng</td><td>승리 (seungni)</td></tr>
+<tr><td>패배</td><td>Loss</td><td>Thua</td><td>패배 (paebae)</td></tr>
+<tr><td>무승부</td><td>Draw</td><td>Hòa</td><td>무승부 (museungbu)</td></tr>
+<tr><td>반복</td><td>Iteration</td><td>Vòng lặp</td><td>반복 (banbok)</td></tr>
+<tr><td>효율성</td><td>Efficiency</td><td>Hiệu quả</td><td>효율성 (hyoyulseong)</td></tr>
+<tr><td>복잡도</td><td>Complexity</td><td>Độ phức tạp</td><td>복잡도 (bokjapdo)</td></tr>
+<tr><td>최적화</td><td>Optimization</td><td>Tối ưu hóa</td><td>최적화 (choejeokhwa)</td></tr>
+<tr><td>분석</td><td>Analysis</td><td>Phân tích</td><td>분석 (bunseok)</td></tr>
+<tr><td>설명</td><td>Explanation</td><td>Giải thích</td><td>설명 (seolmyeong)</td></tr>
+<tr><td>적용</td><td>Application</td><td>Ứng dụng</td><td>적용 (jeogyong)</td></tr>
+<tr><td>예시</td><td>Example</td><td>Ví dụ</td><td>예시 (yesi)</td></tr>
+<tr><td>결과</td><td>Result</td><td>Kết quả</td><td>결과 (gyeolgwa)</td></tr>
+<tr><td>가정</td><td>Assumption</td><td>Giả định</td><td>가정 (gajeong)</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>미니맥스 알고리즘은 게임 트리에서 최적의 수를 찾는 방법입니다. → (Thuật toán Minimax là một phương pháp tìm nước đi tối ưu trong cây trò chơi.)</li>
+<li>알파-베타 가지치기는 탐색 공간을 줄이는 데 도움이 됩니다. → (Cắt tỉa Alpha-Beta giúp giảm không gian tìm kiếm.)</li>
+<li>이 평가 함수는 게임 상태를 평가하는 데 사용됩니다. → (Hàm đánh giá này được sử dụng để đánh giá trạng thái trò chơi.)</li>
+<li>깊이 제한을 설정하는 것은 계산 복잡도를 줄이는 방법 중 하나입니다. → (Đặt giới hạn độ sâu là một trong những cách để giảm độ phức tạp tính toán.)</li>
+<li>다음 예시를 통해 미니맥스 알고리즘을 더 잘 이해할 수 있습니다. → (Chúng ta có thể hiểu rõ hơn về thuật toán Minimax thông qua ví dụ sau.)</li>
+<li>이 전략은 항상 최적의 결과를 보장하지는 않습니다. → (Chiến lược này không phải lúc nào cũng đảm bảo kết quả tối ưu.)</li>
+<li>알파 값은 최대화 플레이어의 최선의 선택을 나타냅니다. → (Giá trị Alpha biểu thị lựa chọn tốt nhất của người chơi tối đa hóa.)</li>
+<li>베타 값은 최소화 플레이어의 최선의 선택을 나타냅니다. → (Giá trị Beta biểu thị lựa chọn tốt nhất của người chơi tối thiểu hóa.)</li>
+<li>질문 있으신 분은 언제든지 질문해주세요. → (Nếu bạn có bất kỳ câu hỏi nào, xin vui lòng hỏi bất cứ lúc nào.)</li>
+<li>이제 다음 주제로 넘어가겠습니다. → (Bây giờ chúng ta sẽ chuyển sang chủ đề tiếp theo.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>미니맥스 알고리즘의 작동 방식을 설명하시오. → (Hãy giải thích cách thức hoạt động của thuật toán Minimax.)</li>
+<li>알파-베타 가지치기의 장점과 단점을 설명하시오. → (Hãy giải thích ưu điểm và nhược điểm của cắt tỉa Alpha-Beta.)</li>
+<li>평가 함수의 역할과 중요성에 대해 설명하시오. → (Hãy giải thích vai trò và tầm quan trọng của hàm đánh giá.)</li>
+<li>다음 게임 트리에 미니맥스 알고리즘을 적용하여 최적의 수를 찾으시오. → (Hãy áp dụng thuật toán Minimax vào cây trò chơi sau và tìm nước đi tối ưu.)</li>
+<li>알파-베타 가지치기를 적용하여 다음 게임 트리를 탐색하는 과정을 보이시오. → (Hãy thể hiện quá trình tìm kiếm cây trò chơi sau bằng cách áp dụng cắt tỉa Alpha-Beta.)</li>
+<li>다음 중 미니맥스 알고리즘의 시간 복잡도는 무엇입니까? (a) O(n) (b) O(n^2) (c) O(b^d) (d) O(log n) → (Độ phức tạp thời gian của thuật toán Minimax là gì trong số những điều sau? (a) O(n) (b) O(n^2) (c) O(b^d) (d) O(log n))</li>
+<li>평가 함수 설계 시 고려해야 할 사항은 무엇입니까? → (Những điều cần xem xét khi thiết kế hàm đánh giá là gì?)</li>
+<li>게임 트리에서 리프 노드는 무엇을 의미합니까? → (Nút lá trong cây trò chơi có nghĩa là gì?)</li>
+<li>최대화 플레이어와 최소화 플레이어의 목표는 무엇입니까? → (Mục tiêu của người chơi tối đa hóa và người chơi tối thiểu hóa là gì?)</li>
+<li>다음 코드를 보고, 알파-베타 가지치기가 어떻게 작동하는지 설명하시오. → (Xem đoạn code sau và giải thích cách cắt tỉa Alpha-Beta hoạt động.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ul>
+<li><strong>Slide:</strong> 적대적 탐색은 두 명 이상의 플레이어가 서로 경쟁하는 환경에서 최적의 전략을 찾는 방법입니다. 게임 이론은 이러한 적대적 상황을 분석하는 데 사용됩니다.</li>
+<li><strong>Dịch:</strong> Tìm kiếm đối kháng là một phương pháp tìm kiếm chiến lược tối ưu trong môi trường mà hai hoặc nhiều người chơi cạnh tranh với nhau. Lý thuyết trò chơi được sử dụng để phân tích các tình huống đối kháng này.</li>
+<li><strong>Slide:</strong> 미니맥스 알고리즘은 최대화 플레이어와 최소화 플레이어가 번갈아 가며 수를 두는 게임에서 사용됩니다. 각 플레이어는 자신의 이익을 최대화하거나 상대방의 이익을 최소화하려고 합니다.</li>
+<li><strong>Dịch:</strong> Thuật toán Minimax được sử dụng trong các trò chơi mà người chơi tối đa hóa và người chơi tối thiểu hóa luân phiên nhau thực hiện các nước đi. Mỗi người chơi cố gắng tối đa hóa lợi ích của mình hoặc giảm thiểu lợi ích của đối phương.</li>
+<li><strong>Slide:</strong> 평가 함수는 게임의 특정 상태가 얼마나 좋은지 평가하는 데 사용됩니다. 좋은 평가 함수는 게임의 결과를 정확하게 예측할 수 있어야 합니다.</li>
+<li><strong>Dịch:</strong> Hàm đánh giá được sử dụng để đánh giá mức độ tốt của một trạng thái cụ thể của trò chơi. Một hàm đánh giá tốt phải có khả năng dự đoán chính xác kết quả của trò chơi.</li>
+<li><strong>Slide:</strong> 알파-베타 가지치기는 미니맥스 알고리즘의 효율성을 향상시키는 기술입니다. 불필요한 탐색을 줄여 계산 시간을 단축합니다.</li>
+<li><strong>Dịch:</strong> Cắt tỉa Alpha-Beta là một kỹ thuật giúp cải thiện hiệu quả của thuật toán Minimax. Nó giảm thời gian tính toán bằng cách giảm các tìm kiếm không cần thiết.</li>
+<li><strong>Slide:</strong> 깊이 제한은 탐색 트리의 깊이를 제한하여 계산 복잡도를 관리하는 데 사용됩니다. 깊이 제한을 사용하면 완벽한 해를 찾지 못할 수도 있지만, 합리적인 시간 내에 결과를 얻을 수 있습니다.</li>
+<li><strong>Dịch:</strong> Giới hạn độ sâu được sử dụng để quản lý độ phức tạp tính toán bằng cách giới hạn độ sâu của cây tìm kiếm. Sử dụng giới hạn độ sâu có thể không tìm thấy giải pháp hoàn hảo, nhưng có thể thu được kết quả trong một khoảng thời gian hợp lý.</li>
+</ul>
+<hr>
+<h2 id="-tuần-5-adversarial-search-game-playing-ai-">🤖 Tuần 5: Adversarial Search - Game Playing AI 👾</h2>
+<p>Chào mừng các bạn đến với tuần thứ 5 của môn AI Basics and Applications! Tuần này, chúng ta sẽ khám phá một lĩnh vực thú vị của AI: <strong>Adversarial Search</strong>, hay còn gọi là <strong>Game Playing AI</strong>. Chúng ta sẽ học cách xây dựng các AI có thể chơi game một cách thông minh, từ những trò đơn giản như Tic-Tac-Toe đến những trò phức tạp hơn như Connect-4.</p>
+<h3 id="1-lý-thuyết-">1. LÝ THUYẾT 📚</h3>
+<h4 id="11-game-tree-và-game-formulation-">1.1. Game Tree và Game Formulation 🌳</h4>
+<ul>
+<li><strong>Game Tree (Cây trò chơi):</strong>  Là một cấu trúc cây biểu diễn tất cả các trạng thái có thể xảy ra trong một trò chơi. Mỗi nút trong cây đại diện cho một trạng thái của trò chơi, và các nhánh đại diện cho các nước đi hợp lệ từ trạng thái đó.</li>
+<li><strong>Ví dụ:</strong> Trong Tic-Tac-Toe, nút gốc là trạng thái ban đầu của bàn cờ trống. Các nút con của nút gốc là các trạng thái sau khi người chơi đầu tiên (X) đi một nước. Cứ tiếp tục như vậy cho đến khi trò chơi kết thúc (có người thắng hoặc hòa).</li>
+<li><strong>Game Formulation (Xây dựng trò chơi):</strong> Định nghĩa các thành phần cơ bản của một trò chơi để có thể áp dụng các thuật toán AI. Các thành phần bao gồm:</li>
+<li><strong>Initial State (Trạng thái ban đầu):</strong> Trạng thái của trò chơi khi bắt đầu.</li>
+<li><strong>Actions (Các hành động):</strong> Tập hợp các nước đi hợp lệ có thể thực hiện từ một trạng thái.</li>
+<li><strong>Transition Model (Mô hình chuyển đổi):</strong> Hàm xác định trạng thái tiếp theo sau khi thực hiện một hành động từ một trạng thái hiện tại.</li>
+<li><strong>Terminal Test (Kiểm tra trạng thái kết thúc):</strong> Hàm xác định khi nào trò chơi kết thúc.</li>
+<li><strong>Utility Function (Hàm tiện ích):</strong> Hàm gán một giá trị số cho một trạng thái kết thúc, thể hiện kết quả của trò chơi (thắng, thua, hòa).</li>
+<li><strong>Ví dụ:</strong> Trong Tic-Tac-Toe:</li>
+<li><strong>Initial State:</strong> Bàn cờ trống.</li>
+<li><strong>Actions:</strong> Đặt X hoặc O vào một ô trống.</li>
+<li><strong>Transition Model:</strong> Cập nhật bàn cờ sau khi đặt X hoặc O.</li>
+<li><strong>Terminal Test:</strong> Kiểm tra xem có hàng/cột/đường chéo nào có 3 X hoặc 3 O, hoặc bàn cờ đã đầy.</li>
+<li><strong>Utility Function:</strong> +1 nếu X thắng, -1 nếu O thắng, 0 nếu hòa.</li>
+</ul>
+<h4 id="12-minimax-algorithm-">1.2. Minimax Algorithm 🏆</h4>
+<ul>
+<li><strong>Mục tiêu:</strong> Tìm nước đi tốt nhất cho người chơi "MAX" (người chơi muốn tối đa hóa điểm số), giả định rằng người chơi "MIN" (đối thủ) sẽ chơi một cách tối ưu để giảm thiểu điểm số của MAX.</li>
+<li><strong>Nguyên tắc:</strong> Duyệt cây trò chơi, tính toán giá trị của mỗi nút dựa trên giả định rằng MAX sẽ chọn nút con có giá trị lớn nhất, và MIN sẽ chọn nút con có giá trị nhỏ nhất.</li>
+<li><strong>Pseudocode:</strong></li>
+</ul>
+<pre><code class="language-python">    def minimax(node, depth, maximizingPlayer):
+        if depth == 0 or is_terminal_node(node):
+            return evaluate(node)
+
+        if maximizingPlayer:
+            value = -infinity
+            for child in get_children(node):
+                value = max(value, minimax(child, depth - 1, False))
+            return value
+        else: # minimizingPlayer
+            value = +infinity
+            for child in get_children(node):
+                value = min(value, minimax(child, depth - 1, True))
+            return value
+
+    def find_best_move(board):
+        best_value = -infinity
+        best_move = None
+        for move in get_legal_moves(board):
+            new_board = make_move(board, move)
+            move_value = minimax(new_board, depth, False) # Giả định đối thủ là MIN
+            if move_value &gt; best_value:
+                best_value = move_value
+                best_move = move
+        return best_move</code></pre>
+<ul>
+<li><strong>Properties (Đặc tính):</strong></li>
+<li><strong>Hoàn chỉnh:</strong> Tìm được nước đi tối ưu nếu cây trò chơi đủ nhỏ.</li>
+<li><strong>Tối ưu:</strong>  Tìm được nước đi tốt nhất giả định đối thủ chơi tối ưu.</li>
+<li><strong>Complexity (Độ phức tạp):</strong> O(b^m), trong đó b là hệ số phân nhánh (branching factor) và m là độ sâu của cây. Điều này có nghĩa là độ phức tạp tăng theo cấp số nhân với độ sâu, khiến Minimax không khả thi cho các trò chơi phức tạp với độ sâu lớn.</li>
+</ul>
+<h4 id="13-alpha-beta-pruning-">1.3. Alpha-Beta Pruning ✂️</h4>
+<ul>
+<li><strong>Mục tiêu:</strong> Giảm số lượng nút cần duyệt trong cây trò chơi bằng cách loại bỏ các nhánh không ảnh hưởng đến kết quả cuối cùng.</li>
+<li><strong>Nguyên tắc:</strong> Duy trì hai giá trị:</li>
+<li><strong>Alpha (α):</strong> Giá trị tốt nhất (cao nhất) mà MAX đã tìm thấy dọc theo đường đi hiện tại.</li>
+<li><strong>Beta (β):</strong> Giá trị tốt nhất (thấp nhất) mà MIN đã tìm thấy dọc theo đường đi hiện tại.</li>
+</ul>
+<p>    Nếu một nút có giá trị nhỏ hơn alpha hoặc lớn hơn beta, thì nhánh đó có thể bị loại bỏ.</p>
+<ul>
+<li><strong>How it works (Cách hoạt động):</strong></li>
+</ul>
+<p>    [Hình ảnh minh họa Alpha-Beta Pruning]</p>
+<p>    (Xin lỗi, tôi không thể hiển thị hình ảnh ở đây. Hãy tìm kiếm "Alpha-Beta Pruning diagram" trên Google để xem ví dụ minh họa.)</p>
+<ul>
+<li><strong>Move Ordering (Sắp xếp nước đi):</strong> Thứ tự duyệt các nút con ảnh hưởng lớn đến hiệu quả của Alpha-Beta Pruning. Nếu các nước đi tốt được duyệt trước, thì việc cắt tỉa sẽ hiệu quả hơn.</li>
+<li><strong>Savings (Tiết kiệm):</strong> Trong trường hợp tốt nhất, Alpha-Beta Pruning có thể giảm độ phức tạp xuống O(b^(m/2)).</li>
+</ul>
+<h4 id="14-evaluation-functions-">1.4. Evaluation Functions 📊</h4>
+<ul>
+<li><strong>Mục tiêu:</strong> Ước lượng giá trị của một trạng thái trò chơi khi không thể duyệt đến trạng thái kết thúc (ví dụ, do giới hạn độ sâu).</li>
+<li><strong>Design Principles (Nguyên tắc thiết kế):</strong></li>
+<li><strong>Nhanh chóng:</strong> Phải tính toán nhanh chóng để không làm chậm quá trình tìm kiếm.</li>
+<li><strong>Chính xác:</strong> Phải phản ánh chính xác khả năng thắng của một trạng thái.</li>
+<li><strong>Phù hợp với trò chơi:</strong> Phải được thiết kế dựa trên các đặc điểm cụ thể của trò chơi.</li>
+<li><strong>Features (Đặc điểm):</strong> Các yếu tố được sử dụng để đánh giá một trạng thái.</li>
+<li><strong>Ví dụ:</strong> Trong Tic-Tac-Toe, các features có thể là:</li>
+<li>Số lượng hàng/cột/đường chéo mà X có 2 ô và O không có ô nào.</li>
+<li>Số lượng hàng/cột/đường chéo mà O có 2 ô và X không có ô nào.</li>
+</ul>
+<h4 id="15-quiescence-search-tìm-kiếm-tĩnh-và-iterative-deepening-làm-sâu-dần-">1.5. Quiescence Search (Tìm kiếm tĩnh) 🧘‍♀️ và Iterative Deepening (Làm sâu dần) 🪜</h4>
+<ul>
+<li><strong>Quiescence Search:</strong> Mở rộng tìm kiếm ở các trạng thái "không tĩnh" (ví dụ, trạng thái mà một quân cờ vừa bị ăn) cho đến khi đạt được trạng thái tĩnh, để tránh đánh giá sai các trạng thái nguy hiểm.</li>
+<li><strong>Iterative Deepening:</strong> Bắt đầu tìm kiếm với độ sâu nhỏ, sau đó tăng dần độ sâu cho đến khi hết thời gian. Điều này cho phép trả về một nước đi tốt ngay cả khi không thể tìm kiếm đến độ sâu tối đa.</li>
+</ul>
+<h4 id="16-expectimax-stochastic-games-">1.6. Expectimax (Stochastic Games) 🎲</h4>
+<ul>
+<li><strong>Stochastic Games (Trò chơi ngẫu nhiên):</strong> Trò chơi có yếu tố ngẫu nhiên (ví dụ, tung xúc xắc, rút bài).</li>
+<li><strong>Expectimax:</strong> Mở rộng thuật toán Minimax để xử lý các trò chơi ngẫu nhiên. Thay vì chỉ có các nút MAX và MIN, chúng ta thêm các nút "Chance" (cơ hội) đại diện cho các sự kiện ngẫu nhiên. Giá trị của một nút Chance là trung bình có trọng số của các nút con của nó, với trọng số là xác suất xảy ra của mỗi sự kiện.</li>
+</ul>
+<h4 id="17-monte-carlo-tree-search-mcts-">1.7. Monte Carlo Tree Search (MCTS) 🌳🎲</h4>
+<ul>
+<li><strong>Mục tiêu:</strong> Tìm nước đi tốt nhất trong các trò chơi phức tạp, đặc biệt là các trò chơi có không gian trạng thái lớn.</li>
+<li><strong>Nguyên tắc:</strong> Sử dụng mô phỏng ngẫu nhiên để đánh giá các nước đi.</li>
+<li><strong>Các bước:</strong></li>
+</ul>
+<ol>
+<li><strong>Selection (Chọn):</strong> Bắt đầu từ nút gốc, chọn một nút con theo một chính sách (ví dụ, UCB1) cho đến khi đến một nút chưa được mở rộng.</li>
+<li><strong>Expansion (Mở rộng):</strong> Tạo một hoặc nhiều nút con từ nút chưa được mở rộng.</li>
+<li><strong>Simulation (Mô phỏng):</strong> Chơi một ván chơi ngẫu nhiên từ một trong các nút con mới được tạo.</li>
+<li><strong>Backpropagation (Lan truyền ngược):</strong> Cập nhật giá trị của các nút trên đường đi từ nút mới được tạo đến nút gốc, dựa trên kết quả của ván chơi mô phỏng.</li>
+</ol>
+<ul>
+<li><strong>UCB1 (Upper Confidence Bound 1):</strong> Một công thức được sử dụng để chọn nút con trong giai đoạn Selection. UCB1 cân bằng giữa việc khai thác (chọn các nút có giá trị cao) và khám phá (chọn các nút chưa được thăm nhiều). Công thức UCB1 là:</li>
+</ul>
+<pre><code>    UCB1 = value + C * sqrt(log(N) / n)</code></pre>
+<p>    Trong đó:</p>
+<ul>
+<li><code>value</code> là giá trị trung bình của nút con.</li>
+<li><code>C</code> là một hằng số (thường là sqrt(2)).</li>
+<li><code>N</code> là số lần nút cha đã được thăm.</li>
+<li><code>n</code> là số lần nút con đã được thăm.</li>
+</ul>
+<h4 id="18-history-deep-blue-watson-alphago-alphazero-stockfish-nnue-">1.8. History: Deep Blue, Watson, AlphaGo, AlphaZero, Stockfish NNUE 🤖</h4>
+<ul>
+<li><strong>Deep Blue:</strong> Máy tính của IBM đánh bại Garry Kasparov trong cờ vua năm 1997.</li>
+<li><strong>Watson:</strong> Máy tính của IBM chiến thắng trong trò chơi Jeopardy! năm 2011.</li>
+<li><strong>AlphaGo:</strong> Chương trình của Google DeepMind đánh bại Lee Sedol trong cờ vây năm 2016.</li>
+<li><strong>AlphaZero:</strong> Chương trình của Google DeepMind tự học chơi cờ vua, cờ vây và shogi từ đầu, và đánh bại các chương trình tốt nhất thế giới trong mỗi trò chơi.</li>
+<li><strong>Stockfish NNUE:</strong> Một phiên bản của Stockfish (một engine cờ vua mã nguồn mở mạnh mẽ) sử dụng Neural Network Update Engine (NNUE) để đánh giá vị trí cờ.</li>
+</ul>
+<h3 id="2-code-python-">2. CODE PYTHON 💻</h3>
+<h4 id="21-tic-tac-toe-với-minimax-và-alpha-beta-pruning-">2.1. Tic-Tac-Toe với Minimax và Alpha-Beta Pruning 🕹️</h4>
+<pre><code class="language-python">import math
+
+def print_board(board):
+    for row in board:
+        print(&quot; | &quot;.join(row))
+        print(&quot;-&quot; * 9)
+
+def is_winner(board, player):
+    for row in board:
+        if all(cell == player for cell in row):
+            return True
+    for col in range(3):
+        if all(board[row][col] == player for row in range(3)):
+            return True
+    if all(board[i][i] == player for i in range(3)) or all(board[i][2 - i] == player for i in range(3)):
+        return True
+    return False
+
+def is_board_full(board):
+    return all(cell != &quot; &quot; for row in board for cell in row)
+
+def get_legal_moves(board):
+    moves = []
+    for row in range(3):
+        for col in range(3):
+            if board[row][col] == &quot; &quot;:
+                moves.append((row, col))
+    return moves
+
+def minimax(board, depth, maximizing_player, alpha, beta):
+    if is_winner(board, &quot;X&quot;):
+        return 1
+    if is_winner(board, &quot;O&quot;):
+        return -1
+    if is_board_full(board):
+        return 0
+
+    if maximizing_player:
+        max_eval = -math.inf
+        for move in get_legal_moves(board):
+            row, col = move
+            board[row][col] = &quot;X&quot;
+            eval = minimax(board, depth + 1, False, alpha, beta)
+            board[row][col] = &quot; &quot;  # Undo move
+            max_eval = max(max_eval, eval)
+            alpha = max(alpha, eval)
+            if beta &lt;= alpha:
+                break  # Beta pruning
+        return max_eval
+    else:
+        min_eval = math.inf
+        for move in get_legal_moves(board):
+            row, col = move
+            board[row][col] = &quot;O&quot;
+            eval = minimax(board, depth + 1, True, alpha, beta)
+            board[row][col] = &quot; &quot;  # Undo move
+            min_eval = min(min_eval, eval)
+            beta = min(beta, eval)
+            if beta &lt;= alpha:
+                break  # Alpha pruning
+        return min_eval
+
+def find_best_move(board):
+    best_move = None
+    best_eval = -math.inf
+    alpha = -math.inf
+    beta = math.inf
+    for move in get_legal_moves(board):
+        row, col = move
+        board[row][col] = &quot;X&quot;
+        eval = minimax(board, 0, False, alpha, beta)
+        board[row][col] = &quot; &quot;  # Undo move
+        if eval &gt; best_eval:
+            best_eval = eval
+            best_move = move
+        alpha = max(alpha, eval)
+    return best_move
+
+def play_tic_tac_toe():
+    board = [[&quot; &quot; for _ in range(3)] for _ in range(3)]
+    player_turn = &quot;O&quot;  # Player starts as O
+
+    while True:
+        print_board(board)
+
+        if player_turn == &quot;O&quot;:
+            while True:
+                try:
+                    row = int(input(&quot;Nhập hàng (0-2): &quot;))
+                    col = int(input(&quot;Nhập cột (0-2): &quot;))
+                    if (row, col) in get_legal_moves(board):
+                        break
+                    else:
+                        print(&quot;Nước đi không hợp lệ. Thử lại.&quot;)
+                except ValueError:
+                    print(&quot;Nhập số nguyên hợp lệ.&quot;)
+            board[row][col] = &quot;O&quot;
+            player_turn = &quot;X&quot;
+        else:
+            print(&quot;Máy tính đang suy nghĩ...&quot;)
+            best_move = find_best_move(board)
+            if best_move:
+                row, col = best_move
+                board[row][col] = &quot;X&quot;
+                player_turn = &quot;O&quot;
+            else:
+                print(&quot;Không có nước đi hợp lệ.&quot;)
+                break
+
+        if is_winner(board, &quot;X&quot;):
+            print_board(board)
+            print(&quot;Máy tính (X) thắng!&quot;)
+            break
+        if is_winner(board, &quot;O&quot;):
+            print_board(board)
+            print(&quot;Bạn (O) thắng!&quot;)
+            break
+        if is_board_full(board):
+            print_board(board)
+            print(&quot;Hòa!&quot;)
+            break
+
+# Chạy trò chơi
+play_tic_tac_toe()</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li>**<code>print_board(board)</code>:** In ra bàn cờ hiện tại.</li>
+<li>**<code>is_winner(board, player)</code>:** Kiểm tra xem <code>player</code> có thắng không.</li>
+<li>**<code>is_board_full(board)</code>:** Kiểm tra xem bàn cờ đã đầy chưa.</li>
+<li>**<code>get_legal_moves(board)</code>:** Trả về danh sách các nước đi hợp lệ.</li>
+<li>**<code>minimax(board, depth, maximizing_player, alpha, beta)</code>:** Thuật toán Minimax với Alpha-Beta Pruning.</li>
+<li>**<code>find_best_move(board)</code>:** Tìm nước đi tốt nhất cho máy tính.</li>
+<li>**<code>play_tic_tac_toe()</code>:** Hàm chính để chơi trò chơi.</li>
+</ul>
+<p><strong>Cách chơi:</strong></p>
+<ol>
+<li>Copy và paste code vào một file Python (ví dụ, <code>tic_tac_toe.py</code>).</li>
+<li>Chạy file bằng lệnh <code>python tic_tac_toe.py</code>.</li>
+<li>Làm theo hướng dẫn trên màn hình để nhập các nước đi của bạn.</li>
+</ol>
+<h4 id="22-connect-4-ai-với-evaluation-function-">2.2. Connect-4 AI với Evaluation Function 🔗</h4>
+<p>(Code cho Connect-4 AI sẽ phức tạp hơn và vượt quá giới hạn độ dài của câu trả lời này. Tuy nhiên, tôi có thể cung cấp một khung sườn và giải thích các thành phần chính.)</p>
+<p><strong>Khung sườn:</strong></p>
+<pre><code class="language-python">def evaluate_connect4(board, player):
+    &quot;&quot;&quot;
+    Hàm đánh giá bàn cờ Connect-4 cho người chơi &#x27;player&#x27;.
+    &quot;&quot;&quot;
+    score = 0
+
+    # Kiểm tra các hàng, cột, đường chéo để tìm các chuỗi liên tiếp
+    # ... (code để kiểm tra) ...
+
+    return score
+
+def find_best_move_connect4(board, player, depth):
+    &quot;&quot;&quot;
+    Tìm nước đi tốt nhất cho người chơi &#x27;player&#x27; sử dụng Minimax
+    với Alpha-Beta Pruning và hàm đánh giá.
+    &quot;&quot;&quot;
+    # ... (code Minimax với Alpha-Beta và gọi evaluate_connect4) ...
+    pass
+
+# (Phần còn lại của code để chơi trò chơi Connect-4)</code></pre>
+<p><strong>Các thành phần chính:</strong></p>
+<ul>
+<li>**<code>evaluate_connect4(board, player)</code>:**  Hàm đánh giá là trái tim của AI Connect-4. Nó cần đánh giá bàn cờ dựa trên các yếu tố sau:</li>
+<li><strong>Chuỗi liên tiếp:</strong> Tìm các chuỗi 2, 3 hoặc 4 quân cờ liên tiếp của <code>player</code> hoặc đối thủ. Chuỗi càng dài, điểm càng cao (hoặc thấp nếu là của đối thủ).</li>
+<li><strong>Vị trí trung tâm:</strong> Ưu tiên các nước đi gần trung tâm bàn cờ, vì chúng có nhiều khả năng tạo ra các chuỗi liên tiếp.</li>
+<li><strong>Khả năng chặn:</strong>  Đánh giá khả năng chặn các chuỗi của đối thủ.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">        def evaluate_connect4(board, player):
+            score = 0
+            opponent = &quot;R&quot; if player == &quot;Y&quot; else &quot;Y&quot; # Giả sử &quot;Y&quot; và &quot;R&quot; là các quân cờ
+            # Kiểm tra hàng
+            for row in board:
+                for i in range(4):
+                    window = row[i:i+4]
+                    if window.count(player) == 4:
+                        score += 100
+                    elif window.count(player) == 3 and window.count(&quot; &quot;) == 1:
+                        score += 10
+                    elif window.count(opponent) == 4:
+                        score -= 100
+                    elif window.count(opponent) == 3 and window.count(&quot; &quot;) == 1:
+                        score -= 10
+            # (Tương tự cho cột và đường chéo)
+            return score</code></pre>
+<ul>
+<li>**<code>find_best_move_connect4(board, player, depth)</code>:** Hàm này sử dụng Minimax với Alpha-Beta Pruning để tìm nước đi tốt nhất, gọi <code>evaluate_connect4</code> để đánh giá các trạng thái lá.</li>
+</ul>
+<h4 id="23-mcts-cho-simple-game-basics-">2.3. MCTS cho Simple Game (Basics) 🎲🌳</h4>
+<p>(Code MCTS đầy đủ cho một trò chơi phức tạp sẽ khá dài. Dưới đây là một ví dụ đơn giản để minh họa các khái niệm cơ bản.)</p>
+<pre><code class="language-python">import math
+import random
+
+class Node:
+    def __init__(self, state, parent=None, move=None):
+        self.state = state
+        self.parent = parent
+        self.move = move
+        self.children = []
+        self.visits = 0
+        self.wins = 0
+
+    def ucb1(self, exploration_constant=math.sqrt(2)):
+        if self.visits == 0:
+            return float(&#x27;inf&#x27;)
+        return (self.wins / self.visits) + exploration_constant * math.sqrt(math.log(self.parent.visits) / self.visits)
+
+# (Hàm để định nghĩa trò chơi đơn giản, ví dụ: chọn một số từ 1 đến 10)
+
+def is_terminal(state):
+    return state[&quot;turns&quot;] &gt;= 3
+
+def get_reward(state):
+    if state[&quot;player_choice&quot;] == state[&quot;ai_choice&quot;]:
+        return 1 # AI thắng
+    else:
+        return 0 # AI thua
+
+def get_legal_actions(state):
+    return [i for i in range(1, 11)] # Các số từ 1 đến 10
+
+def apply_action(state, action):
+    new_state = state.copy()
+    new_state[&quot;player_choice&quot;] = action
+    new_state[&quot;turns&quot;] += 1
+    return new_state
+
+def monte_carlo_tree_search(root, simulations=1000):
+    for _ in range(simulations):
+        node = root
+        # Selection
+        while node.children and not is_terminal(node.state):
+            node = max(node.children, key=lambda c: c.ucb1())
+
+        # Expansion
+        if not is_terminal(node.state):
+            for action in get_legal_actions(node.state):
+                new_state = apply_action(node.state, action)
+                child = Node(new_state, parent=node, move=action)
+                node.children.append(child)
+
+            # Chọn một nút con ngẫu nhiên để mô phỏng
+            node = random.choice(node.children)
+
+        # Simulation
+        reward = get_reward(node.state)
+
+        # Backpropagation
+        while node is not None:
+            node.visits += 1
+            node.wins += reward
+            node = node.parent
+
+    # Chọn nước đi tốt nhất dựa trên số lần thắng/thăm
+    best_child = max(root.children, key=lambda c: c.wins / c.visits)
+    return best_child.move
+
+# Ví dụ sử dụng
+initial_state = {&quot;turns&quot;: 0, &quot;player_choice&quot;: None, &quot;ai_choice&quot;: random.randint(1, 10)}
+root = Node(initial_state)
+best_move = monte_carlo_tree_search(root)
+print(f&quot;AI chọn số: {best_move}&quot;)</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li>**<code>Node</code>:** Lớp đại diện cho một nút trong cây MCTS.</li>
+<li>**<code>ucb1()</code>:** Tính giá trị UCB1 cho một nút.</li>
+<li>**<code>is_terminal()</code>:** Kiểm tra xem trạng thái có phải là trạng thái kết thúc không.</li>
+<li>**<code>get_reward()</code>:** Trả về phần thưởng cho một trạng thái kết thúc.</li>
+<li>**<code>get_legal_actions()</code>:** Trả về danh sách các hành động hợp lệ từ một trạng thái.</li>
+<li>**<code>apply_action()</code>:** Áp dụng một hành động cho một trạng thái và trả về trạng thái mới.</li>
+<li>**<code>monte_carlo_tree_search()</code>:** Thực hiện thuật toán MCTS.</li>
+</ul>
+<p><strong>Lưu ý:</strong> Ví dụ này rất đơn giản.  Để áp dụng MCTS cho các trò chơi phức tạp hơn, bạn cần điều chỉnh các hàm <code>is_terminal()</code>, <code>get_reward()</code>, <code>get_legal_actions()</code>, và <code>apply_action()</code> cho phù hợp với quy tắc của trò chơi đó.</p>
+<h3 id="3-bài-tập-12-bài">3. BÀI TẬP 📝 (12 bài)</h3>
+<p><strong>Level 1: Beginner</strong></p>
+<ol>
+<li><strong>Minimax cơ bản:</strong> Viết hàm Minimax (không Alpha-Beta) cho Tic-Tac-Toe với độ sâu cố định.</li>
+<li><strong>In cây trò chơi:</strong> Viết hàm để in ra cây trò chơi (đến độ sâu nhất định) cho Tic-Tac-Toe.</li>
+<li><strong>Đánh giá đơn giản:</strong> Viết hàm đánh giá đơn giản cho Tic-Tac-Toe (ví dụ, chỉ đếm số hàng/cột/đường chéo có 2 ô của người chơi).</li>
+<li><strong>Hiểu UCB1:</strong> Tính toán giá trị UCB1 cho một nút MCTS với các giá trị khác nhau của <code>visits</code>, <code>wins</code>, và <code>N</code>.</li>
+</ol>
+<p><strong>Level 2: Intermediate</strong></p>
+<ol>
+<li><strong>Alpha-Beta:</strong> Thêm Alpha-Beta Pruning vào hàm Minimax cho Tic-Tac-Toe.</li>
+<li><strong>Move Ordering:</strong> Thử nghiệm với các chiến lược sắp xếp nước đi khác nhau trong Alpha-Beta Pruning và so sánh hiệu quả.</li>
+<li><strong>Evaluation Function Connect-4:</strong> Cải thiện hàm đánh giá cho Connect-4.</li>
+<li><strong>MCTS Selection:</strong> Thay đổi hằng số khám phá trong UCB1 và quan sát ảnh hưởng đến hiệu suất của MCTS.</li>
+<li><strong>Iterative Deepening Tic-Tac-Toe:</strong> Triển khai Iterative Deepening cho Tic-Tac-Toe.</li>
+</ol>
+<p><strong>Level 3: Advanced</strong></p>
+<ol>
+<li><strong>Quiescence Search Connect-4:</strong> Thêm Quiescence Search vào Connect-4 AI.</li>
+<li><strong>MCTS cho Game của bạn:</strong> Áp dụng MCTS cho một trò chơi đơn giản khác mà bạn chọn (ví dụ, Nim, Chẵn lẻ).</li>
+<li><strong>So sánh thuật toán:</strong> So sánh hiệu suất của Minimax, Alpha-Beta Pruning, và MCTS trong một trò chơi cụ thể.</li>
+</ol>
+<h3 id="4-mini-project-ai-game-bot-">4. MINI PROJECT: "AI Game Bot" 🎮</h3>
+<p>Chọn một trong hai trò chơi: Tic-Tac-Toe hoặc Connect-4.</p>
+<p><strong>Yêu cầu:</strong></p>
+<ul>
+<li>Triển khai một AI chơi trò chơi đã chọn.</li>
+<li>Sử dụng Minimax với Alpha-Beta Pruning hoặc MCTS.</li>
+<li>Có một hàm đánh giá tốt (nếu dùng Minimax).</li>
+<li>Có giao diện người dùng đơn giản (terminal hoặc GUI).</li>
+<li>Viết một báo cáo ngắn mô tả thuật toán, thiết kế, và kết quả thử nghiệm.</li>
+</ul>
+<h3 id="5-industry-game-ai-in-industry-decision-making-systems-">5. INDUSTRY: Game AI in industry, decision-making systems 🏢</h3>
+<ul>
+<li><strong>Game AI:</strong> AI được sử dụng rộng rãi trong ngành công nghiệp game để tạo ra các đối thủ AI thông minh, điều khiển các nhân vật không phải người chơi (NPC), và tạo ra các thế giới game động.</li>
+<li><strong>Decision-Making Systems:</strong> Các thuật toán Adversarial Search có thể được áp dụng trong các hệ thống ra quyết định trong các lĩnh vực khác, ví dụ:</li>
+<li><strong>Tài chính:</strong>  Lập kế hoạch đầu tư, quản lý rủi ro.</li>
+<li><strong>Logistics:</strong> Tối ưu hóa lộ trình vận chuyển, quản lý kho hàng.</li>
+<li><strong>An ninh mạng:</strong>  Phát hiện và ứng phó với các cuộc tấn công mạng.</li>
+</ul>
+<h3 id="-mô-phỏng-môi-trường-làm-việc-thực-tế-">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ 🏢</h3>
+<h4 id="51-mô-phỏng-quy-trình-ml-pipeline-trong-công-ty-ai-google-ai-openai-samsung-ai-center">5.1. Mô phỏng quy trình ML pipeline trong công ty AI (Google AI, OpenAI, Samsung AI Center...)</h4>
+<ol>
+<li><strong>Data Collection (Thu thập dữ liệu):</strong> Trong bối cảnh Game AI, dữ liệu có thể là các ván chơi đã được ghi lại, hoặc dữ liệu được tạo ra bằng cách tự chơi (self-play).</li>
+<li><strong>Data Preprocessing (Tiền xử lý dữ liệu):</strong> Làm sạch, chuyển đổi và chuẩn bị dữ liệu để phù hợp với mô hình.</li>
+<li><strong>Model Training (Huấn luyện mô hình):</strong> Huấn luyện mô hình AI (ví dụ, mạng nơ-ron) sử dụng dữ liệu đã được chuẩn bị.</li>
+<li><strong>Model Evaluation (Đánh giá mô hình):</strong> Đánh giá hiệu suất của mô hình trên một tập dữ liệu kiểm tra.</li>
+<li><strong>Model Deployment (Triển khai mô hình):</strong> Triển khai mô hình vào môi trường thực tế (ví dụ, game).</li>
+<li><strong>Monitoring and Maintenance (Giám sát và bảo trì):</strong> Theo dõi hiệu suất của mô hình và thực hiện các điều chỉnh cần thiết.</li>
+</ol>
+<h4 id="52-jupyter-notebook-best-practices-">5.2. Jupyter Notebook best practices 📝</h4>
+<ul>
+<li><strong>Chia nhỏ code thành các cell:</strong> Giúp dễ đọc và dễ debug.</li>
+<li><strong>Sử dụng Markdown cells:</strong> Để giải thích code và kết quả.</li>
+<li><strong>Đặt tên biến rõ ràng:</strong> Để code dễ hiểu.</li>
+<li><strong>Viết docstrings:</strong> Để giải thích chức năng của các hàm.</li>
+<li>**Sử dụng <code>%matplotlib inline</code>:** Để hiển thị đồ thị trực tiếp trong notebook.</li>
+<li>**Sử dụng <code>%timeit</code>:** Để đo thời gian thực thi của code.</li>
+</ul>
+<h4 id="53-experiment-tracking-mlflow-weights-biases-concepts-">5.3. Experiment tracking: MLflow, Weights & Biases concepts 📊</h4>
+<ul>
+<li><strong>MLflow:</strong> Một nền tảng mã nguồn mở để quản lý vòng đời ML, bao gồm theo dõi thí nghiệm, quản lý mô hình và triển khai mô hình.</li>
+<li><strong>Weights & Biases (W&B):</strong> Một nền tảng thương mại để theo dõi và trực quan hóa các thí nghiệm ML.</li>
+</ul>
+<p>Cả hai công cụ này cho phép bạn ghi lại các tham số, metrics và artifacts của các thí nghiệm, giúp bạn dễ dàng so sánh và tái tạo các kết quả.</p>
+<h4 id="54-data-versioning-dvc-concepts-">5.4. Data versioning: DVC concepts 💾</h4>
+<ul>
+<li><strong>DVC (Data Version Control):</strong> Một công cụ mã nguồn mở để quản lý phiên bản dữ liệu và mô hình ML. DVC cho phép bạn theo dõi các thay đổi trong dữ liệu và mô hình, và dễ dàng quay lại các phiên bản trước đó.</li>
+</ul>
+<h4 id="55-model-deployment-workflow-training-evaluation-serving-">5.5. Model deployment workflow: training → evaluation → serving 🚀</h4>
+<ul>
+<li><strong>Training:</strong> Huấn luyện mô hình trên dữ liệu huấn luyện.</li>
+<li><strong>Evaluation:</strong> Đánh giá mô hình trên dữ liệu kiểm tra để đảm bảo hiệu suất chấp nhận được.</li>
+<li><strong>Serving:</strong> Triển khai mô hình để có thể được sử dụng trong ứng dụng thực tế. Điều này có thể bao gồm việc tạo một API để truy cập mô hình.</li>
+</ul>
+<h4 id="56-collaboration-how-data-scientists-work-in-teams-">5.6. Collaboration: how data scientists work in teams 🤝</h4>
+<ul>
+<li><strong>Version control (Git):</strong> Sử dụng Git để quản lý code và cộng tác với các thành viên khác trong nhóm.</li>
+<li><strong>Code reviews:</strong> Thực hiện code reviews để đảm bảo chất lượng code.</li>
+<li><strong>Communication:</strong> Sử dụng các công cụ giao tiếp (ví dụ, Slack, email) để trao đổi thông tin và phối hợp công việc.</li>
+<li><strong>Pair programming:</strong> Làm việc cùng nhau trên cùng một đoạn code để chia sẻ kiến thức và kỹ năng.</li>
+</ul>
+<h4 id="57-ai-ethics-review-process-">5.7. AI Ethics review process ⚖️</h4>
+<ul>
+<li><strong>Bias detection:</strong> Xác định và giảm thiểu các thành kiến trong dữ liệu và mô hình.</li>
+<li><strong>Fairness metrics:</strong> Sử dụng các metrics để đánh giá tính công bằng của mô hình.</li>
+<li><strong>Explainability:</strong> Đảm bảo rằng mô hình có thể giải thích được và dễ hiểu.</li>
+<li><strong>Transparency:</strong> Cung cấp thông tin rõ ràng về cách mô hình hoạt động.</li>
+<li><strong>Accountability:</strong> Xác định ai chịu trách nhiệm về các quyết định được đưa ra bởi mô hình.</li>
+</ul>
+<h4 id="58-technical-report-writing-mô-phỏng-viết-báo-cáo-nghiên-cứu-">5.8. Technical report writing (mô phỏng viết báo cáo nghiên cứu) ✍️</h4>
+<ul>
+<li><strong>Abstract:</strong> Tóm tắt ngắn gọn về nghiên cứu.</li>
+<li><strong>Introduction:</strong> Giới thiệu vấn đề, mục tiêu và đóng góp của nghiên cứu.</li>
+<li><strong>Related work:</strong> Tổng quan về các nghiên cứu liên quan.</li>
+<li><strong>Methodology:</strong> Mô tả chi tiết phương pháp nghiên cứu.</li>
+<li><strong>Results:</strong> Trình bày kết quả nghiên cứu.</li>
+<li><strong>Discussion:</strong> Thảo luận về ý nghĩa của kết quả và so sánh với các nghiên cứu khác.</li>
+<li><strong>Conclusion:</strong> Tóm tắt các kết luận chính và đề xuất hướng nghiên cứu tiếp theo.</li>
+<li><strong>References:</strong> Liệt kê các tài liệu tham khảo.</li>
+</ul>
+<h3 id="-tài-liệu-hướng-dẫn-thực-hành-">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH 📋</h3>
+<p>(Các tài liệu hướng dẫn này sẽ cung cấp các bước chi tiết và ví dụ cụ thể để giúp bạn thực hiện các tác vụ sau.)</p>
+<ul>
+<li><strong>Google Colab setup và tips:</strong> Hướng dẫn cách thiết lập và sử dụng Google Colab.</li>
+<li><strong>Dataset loading và preprocessing pipeline:</strong> Hướng dẫn cách tải và tiền xử lý dữ liệu.</li>
+<li><strong>Model evaluation checklist:</strong> Danh sách các bước cần thực hiện để đánh giá mô hình.</li>
+<li><strong>Hyperparameter tuning workflow:</strong> Hướng dẫn cách điều chỉnh siêu tham số của mô hình.</li>
+<li><strong>Error analysis framework:</strong> Hướng dẫn cách phân tích lỗi của mô hình.</li>
+<li><strong>Ablation study methodology:</strong> Hướng dẫn cách thực hiện ablation study để xác định tầm quan trọng của các thành phần khác nhau trong mô hình.</li>
+</ul>
+<h3 id="-dự-án-mini-">🎯 DỰ ÁN MINI 🎯</h3>
+<ul>
+<li><strong>Mỗi tuần có 1 hands-on project với dataset thực tế:</strong> (Trong tuần này, dự án là "AI Game Bot").</li>
+<li><strong>Kaggle competition simulation:</strong> Tham gia một cuộc thi Kaggle liên quan đến Game AI (ví dụ, một cuộc thi về cờ vua hoặc cờ vây).</li>
+<li><strong>Paper reading exercise (tóm tắt 1 paper liên quan):</strong> Đọc và tóm tắt một bài báo khoa học về Game AI (ví dụ, một bài báo về AlphaGo hoặc AlphaZero).</li>
+</ul>
+<h3 id="-từ-cơ-bản-đến-nâng-cao-">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO ⬆️</h3>
+<ul>
+<li><strong>Level 1: Hiểu concept, chạy code mẫu:</strong> Chạy các ví dụ code đã được cung cấp và đảm bảo bạn hiểu các khái niệm cơ bản.</li>
+<li><strong>Level 2: Modify code, thử trên dataset khác:</strong> Thay đổi code mẫu để thử nghiệm với các tham số khác nhau, hoặc áp dụng nó cho một trò chơi khác.</li>
+<li><strong>Level 3: Research-level, implement from scratch, so sánh approaches:</strong> Triển khai các thuật toán từ đầu (không sử dụng thư viện có sẵn) và so sánh hiệu suất của các phương pháp khác nhau.</li>
+</ul>
+<p>Chúc các bạn học tốt và có một tuần làm việc hiệu quả!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week04_Informed_Search_-_A_và_Heuristics.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 4: Informed Search - A và Heuris...</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week06_Knowledge_Representation_và_Logic.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 6: Knowledge Representation và L...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 7: Constructor, Destructor và Object Lifecycle - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week07_Constructor,_Destructor_và_Object_Lifecycle.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item active" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="01_OOP_CPP_ROADMAP.html">💻 OOP C++</a> / 
+                    Week 7: Constructor, Destructor và Object Lifecycle
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-object-oriented-programming-c-tuần-7"><strong>📚 Object-Oriented Programming (C++) - Tuần 7</strong></a></li>
+  <li><a href="#constructor-destructor-và-object-lifecycle">Constructor, Destructor và Object Lifecycle</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#-tuần-7-constructor-destructor-và-vòng-đời-đối-tượng-object-lifecycle-trong-c"><strong>🚀 Tuần 7: Constructor, Destructor và Vòng Đời Đối Tượng (Object Lifecycle) trong C++</strong></a></li>
+  <li><a href="#-1-lý-thuyết">📚 1. LÝ THUYẾT</a></li>
+    <li><a href="#-11-constructor">💡 1.1. Constructor</a></li>
+    <li><a href="#-12-constructor-initialization-list">💡 1.2. Constructor Initialization List</a></li>
+    <li><a href="#-13-copy-constructor">💡 1.3. Copy Constructor</a></li>
+    <li><a href="#-14-move-constructor-c11">💡 1.4. Move Constructor (C++11)</a></li>
+    <li><a href="#-15-destructor">💡 1.5. Destructor</a></li>
+    <li><a href="#-16-rule-of-three-rule-of-five-rule-of-zero">💡 1.6. Rule of Three / Rule of Five / Rule of Zero</a></li>
+    <li><a href="#-17-static-members-static-methods">💡 1.7. Static Members & Static Methods</a></li>
+    <li><a href="#-18-const-member-functions-mutable-keyword">💡 1.8. Const Member Functions & Mutable Keyword</a></li>
+    <li><a href="#-19-friend-function-friend-class">💡 1.9. Friend Function & Friend Class</a></li>
+    <li><a href="#-110-object-lifecycle">💡 1.10. Object Lifecycle</a></li>
+    <li><a href="#-111-explicit-keyword">💡 1.11. Explicit Keyword</a></li>
+  <li><a href="#-2-code-mẫu">💻 2. CODE MẪU</a></li>
+    <li><a href="#21-all-constructor-types-demo">2.1. All Constructor Types Demo</a></li>
+    <li><a href="#22-deep-copy-vs-shallow-copy-mystring-class">2.2. Deep Copy vs Shallow Copy (MyString class)</a></li>
+    <li><a href="#23-memory-leak-without-proper-destructor">2.3. Memory Leak Without Proper Destructor</a></li>
+    <li><a href="#24-rule-of-five-complete-implementation">2.4. Rule of Five Complete Implementation</a></li>
+    <li><a href="#25-static-counter-pattern">2.5. Static Counter Pattern</a></li>
+    <li><a href="#26-object-lifecycle-tracing">2.6. Object Lifecycle Tracing</a></li>
+  <li><a href="#-3-bài-tập">📝 3. BÀI TẬP</a></li>
+    <li><a href="#-mini-project-smart-array-class">🎯 MINI PROJECT: "Smart Array class"</a></li>
+  <li><a href="#-4-industry-raii-pattern-smart-pointer-preview-resource-management">🏢 4. INDUSTRY: RAII Pattern, Smart Pointer Preview, Resource Management</a></li>
+    <li><a href="#-41-raii-resource-acquisition-is-initialization">💡 4.1. RAII (Resource Acquisition Is Initialization)</a></li>
+    <li><a href="#-42-smart-pointers-preview">💡 4.2. Smart Pointers Preview</a></li>
+    <li><a href="#-43-resource-management">💡 4.3. Resource Management</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</a></li>
+    <li><a href="#-git-workflow">⚙️ Git Workflow</a></li>
+    <li><a href="#-code-review-checklist">✅ Code Review Checklist</a></li>
+    <li><a href="#-debugging-techniques">🐞 Debugging Techniques</a></li>
+    <li><a href="#-build-systems">🏗️ Build Systems</a></li>
+    <li><a href="#-ide-tips">💡 IDE Tips</a></li>
+    <li><a href="#-coding-standards">📜 Coding Standards</a></li>
+    <li><a href="#-unit-testing">🧪 Unit Testing</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</a></li>
+  <li><a href="#-dự-án-mini-real-world-simulation">🎯 DỰ ÁN MINI (Real-world simulation)</a></li>
+  <li><a href="#-từ-cơ-bản-đến-nâng-cao">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO</a></li>
+</ul>
+</div>
+
+            <h1 id="-object-oriented-programming-c-tuần-7">📚 Object-Oriented Programming (C++) - Tuần 7</h1>
+<h2 id="constructor-destructor-và-object-lifecycle">Constructor, Destructor và Object Lifecycle</h2>
+<blockquote><strong>Môn:</strong> Object-Oriented Programming (C++)<br><strong>Giáo trình:</strong> 명품 C++ Programming - Saengneung, 2025<br><strong>Tuần:</strong> 7<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>발음 (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>객체지향 프로그래밍</td><td>Object-Oriented Programming (OOP)</td><td>Lập trình hướng đối tượng</td><td>gaekchejihyang peurogeuraeming</td></tr>
+<tr><td>생성자</td><td>Constructor</td><td>Hàm tạo</td><td>saengseongja</td></tr>
+<tr><td>소멸자</td><td>Destructor</td><td>Hàm hủy</td><td>somyeolja</td></tr>
+<tr><td>복사 생성자</td><td>Copy Constructor</td><td>Hàm tạo sao chép</td><td>boksa saengseongja</td></tr>
+<tr><td>이동 생성자</td><td>Move Constructor</td><td>Hàm tạo di chuyển</td><td>idong saengseongja</td></tr>
+<tr><td>객체</td><td>Object</td><td>Đối tượng</td><td>gaekche</td></tr>
+<tr><td>클래스</td><td>Class</td><td>Lớp</td><td>keullaeseu</td></tr>
+<tr><td>인스턴스</td><td>Instance</td><td>Thể hiện</td><td>inseuteonseu</td></tr>
+<tr><td>멤버 변수</td><td>Member Variable</td><td>Biến thành viên</td><td>membeo byeonsu</td></tr>
+<tr><td>멤버 함수</td><td>Member Function</td><td>Hàm thành viên</td><td>membeo hamsu</td></tr>
+<tr><td>접근 제어 지시자</td><td>Access Modifier</td><td>Chỉ thị kiểm soát truy cập</td><td>jeopgeun jeoeo jisija</td></tr>
+<tr><td>public</td><td>public</td><td>Công khai</td><td>peobeullik</td></tr>
+<tr><td>private</td><td>private</td><td>Riêng tư</td><td>peuraibeiteu</td></tr>
+<tr><td>protected</td><td>protected</td><td>Được bảo vệ</td><td>peurotekteudeu</td></tr>
+<tr><td>캡슐화</td><td>Encapsulation</td><td>Tính đóng gói</td><td>kaepsyulhwa</td></tr>
+<tr><td>상속</td><td>Inheritance</td><td>Tính kế thừa</td><td>sangsok</td></tr>
+<tr><td>다형성</td><td>Polymorphism</td><td>Tính đa hình</td><td>dahyeongseong</td></tr>
+<tr><td>객체 생명주기</td><td>Object Lifecycle</td><td>Vòng đời đối tượng</td><td>gaekche saengmyeongjuki</td></tr>
+<tr><td>메모리</td><td>Memory</td><td>Bộ nhớ</td><td>memori</td></tr>
+<tr><td>힙</td><td>Heap</td><td>Vùng nhớ Heap</td><td>hip</td></tr>
+<tr><td>스택</td><td>Stack</td><td>Vùng nhớ Stack</td><td>seutaek</td></tr>
+<tr><td>this 포인터</td><td>this Pointer</td><td>Con trỏ this</td><td>this pointeo</td></tr>
+<tr><td>초기화</td><td>Initialization</td><td>Khởi tạo</td><td>chogihwa</td></tr>
+<tr><td>할당</td><td>Allocation</td><td>Cấp phát</td><td>haldang</td></tr>
+<tr><td>해제</td><td>Deallocation</td><td>Giải phóng</td><td>haeje</td></tr>
+<tr><td>반환</td><td>Return</td><td>Trả về</td><td>banhwan</td></tr>
+<tr><td>참조</td><td>Reference</td><td>Tham chiếu</td><td>chamjo</td></tr>
+<tr><td>포인터</td><td>Pointer</td><td>Con trỏ</td><td>pointeo</td></tr>
+<tr><td>소멸</td><td>Destruction</td><td>Hủy</td><td>somyeol</td></tr>
+<tr><td>기본</td><td>Default</td><td>Mặc định</td><td>gibon</td></tr>
+<tr><td>명시적</td><td>Explicit</td><td>Tường minh</td><td>myeongsijeok</td></tr>
+<tr><td>암시적</td><td>Implicit</td><td>Ngầm định</td><td>amsijeok</td></tr>
+<tr><td>매개변수</td><td>Parameter</td><td>Tham số</td><td>maegaebyeonsu</td></tr>
+<tr><td>인자</td><td>Argument</td><td>Đối số</td><td>inja</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>생성자는 객체를 초기화하는 특별한 멤버 함수입니다. → (Hàm tạo là một hàm thành viên đặc biệt để khởi tạo đối tượng.)</li>
+<li>소멸자는 객체가 소멸될 때 자동으로 호출됩니다. → (Hàm hủy được gọi tự động khi đối tượng bị hủy.)</li>
+<li>복사 생성자는 기존 객체를 사용하여 새로운 객체를 생성합니다. → (Hàm tạo sao chép tạo một đối tượng mới bằng cách sử dụng một đối tượng hiện có.)</li>
+<li>이동 생성자는 리소스를 효율적으로 이동시킵니다. → (Hàm tạo di chuyển di chuyển tài nguyên một cách hiệu quả.)</li>
+<li>객체의 생명주기는 생성부터 소멸까지입니다. → (Vòng đời của đối tượng là từ khi tạo đến khi hủy.)</li>
+<li>this 포인터는 객체 자신을 가리킵니다. → (Con trỏ this trỏ đến chính đối tượng.)</li>
+<li>이제 예제 코드를 통해 더 자세히 살펴보겠습니다. → (Bây giờ chúng ta hãy xem xét chi tiết hơn thông qua mã ví dụ.)</li>
+<li>질문 있으신 분은 질문해주세요. → (Ai có câu hỏi xin vui lòng hỏi.)</li>
+<li>다음 주제로 넘어가겠습니다. → (Chúng ta sẽ chuyển sang chủ đề tiếp theo.)</li>
+<li>이 부분은 시험에 나올 수 있습니다. → (Phần này có thể xuất hiện trong bài kiểm tra.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 코드의 출력 결과를 쓰시오. → (Hãy viết kết quả output của đoạn code sau.)</li>
+<li>생성자와 소멸자의 차이점을 설명하시오. → (Hãy giải thích sự khác biệt giữa hàm tạo và hàm hủy.)</li>
+<li>복사 생성자가 필요한 이유를 설명하시오. → (Hãy giải thích lý do tại sao cần hàm tạo sao chép.)</li>
+<li>이동 생성자의 장점을 설명하시오. → (Hãy giải thích ưu điểm của hàm tạo di chuyển.)</li>
+<li>객체 생명주기에 대해 설명하시오. → (Hãy giải thích về vòng đời đối tượng.)</li>
+<li>this 포인터의 용도를 설명하시오. → (Hãy giải thích mục đích sử dụng của con trỏ this.)</li>
+<li>다음 중 복사 생성자를 호출하는 경우는? (a) 객체 생성 시 (b) 객체 대입 시 (c) 함수 인자로 객체 전달 시 (d) 모두 정답 → (Trường hợp nào sau đây gọi hàm tạo sao chép? (a) Khi tạo đối tượng (b) Khi gán đối tượng (c) Khi truyền đối tượng làm đối số hàm (d) Tất cả đều đúng)</li>
+<li>다음 코드에서 메모리 누수가 발생하는 부분을 찾고 수정하시오. → (Hãy tìm và sửa phần xảy ra rò rỉ bộ nhớ trong đoạn code sau.)</li>
+<li>다음 클래스에 복사 생성자를 구현하시오. → (Hãy triển khai hàm tạo sao chép cho lớp sau.)</li>
+<li>다음 코드의 실행 순서를 예측하시오. → (Hãy dự đoán thứ tự thực thi của đoạn code sau.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li>생성자는 객체의 초기 상태를 설정하는 데 사용됩니다. 멤버 변수를 초기화하고 필요한 리소스를 할당합니다. 생성자가 없으면 컴파일러가 기본 생성자를 제공합니다.</li>
+</ol>
+<p>    → (Hàm tạo được sử dụng để thiết lập trạng thái ban đầu của đối tượng. Nó khởi tạo các biến thành viên và cấp phát các tài nguyên cần thiết. Nếu không có hàm tạo, trình biên dịch sẽ cung cấp một hàm tạo mặc định.)</p>
+<ol>
+<li>소멸자는 객체가 메모리에서 해제될 때 호출됩니다. 할당된 리소스를 해제하고 필요한 정리 작업을 수행합니다. 소멸자는 클래스 이름 앞에 물결표(~)를 붙여서 정의합니다.</li>
+</ol>
+<p>    → (Hàm hủy được gọi khi đối tượng được giải phóng khỏi bộ nhớ. Nó giải phóng các tài nguyên đã được cấp phát và thực hiện các thao tác dọn dẹp cần thiết. Hàm hủy được định nghĩa bằng cách thêm dấu ngã (~) trước tên lớp.)</p>
+<ol>
+<li>복사 생성자는 깊은 복사를 수행하여 객체의 모든 데이터를 새로운 메모리 공간에 복사합니다. 얕은 복사는 포인터만 복사하므로, 원본 객체와 복사된 객체가 같은 메모리 공간을 가리키게 됩니다.</li>
+</ol>
+<p>    → (Hàm tạo sao chép thực hiện sao chép sâu, sao chép tất cả dữ liệu của đối tượng vào một không gian bộ nhớ mới. Sao chép nông chỉ sao chép con trỏ, do đó đối tượng gốc và đối tượng được sao chép sẽ trỏ đến cùng một không gian bộ nhớ.)</p>
+<ol>
+<li>이동 생성자는 객체의 리소스를 다른 객체로 이동시켜 불필요한 복사를 줄입니다. 이는 성능 향상에 도움이 됩니다. 이동 생성자는 rvalue 참조를 인자로 받습니다.</li>
+</ol>
+<p>    → (Hàm tạo di chuyển di chuyển tài nguyên của một đối tượng sang một đối tượng khác, giảm việc sao chép không cần thiết. Điều này giúp cải thiện hiệu suất. Hàm tạo di chuyển nhận một tham chiếu rvalue làm đối số.)</p>
+<ol>
+<li>this 포인터는 멤버 함수 내에서 객체 자신을 가리키는 포인터입니다. 이를 통해 멤버 변수에 접근하거나 다른 멤버 함수를 호출할 수 있습니다. this 포인터는 암시적으로 전달됩니다.</li>
+</ol>
+<p>    → (Con trỏ this là một con trỏ trỏ đến chính đối tượng bên trong một hàm thành viên. Thông qua đó, bạn có thể truy cập các biến thành viên hoặc gọi các hàm thành viên khác. Con trỏ this được truyền một cách ngầm định.)</p>
+<hr>
+<h1 id="-tuần-7-constructor-destructor-và-vòng-đời-đối-tượng-object-lifecycle-trong-c">🚀 Tuần 7: Constructor, Destructor và Vòng Đời Đối Tượng (Object Lifecycle) trong C++</h1>
+<p>Chào mừng các bạn đến với tuần học thứ 7 của môn Lập trình Hướng đối tượng (OOP) với C++. Tuần này chúng ta sẽ đi sâu vào các khái niệm then chốt về Constructor, Destructor và Vòng đời của một đối tượng. Đây là nền tảng quan trọng để xây dựng các lớp (class) mạnh mẽ và quản lý tài nguyên hiệu quả trong C++.</p>
+<h2 id="-1-lý-thuyết">📚 1. LÝ THUYẾT</h2>
+<h3 id="-11-constructor">💡 1.1. Constructor</h3>
+<p>Constructor là một hàm đặc biệt trong một lớp, được tự động gọi khi một đối tượng của lớp đó được tạo ra. Nó được sử dụng để khởi tạo các thành viên dữ liệu của đối tượng.</p>
+<ul>
+<li><strong>Default Constructor:</strong> Constructor không có tham số nào, hoặc tất cả các tham số đều có giá trị mặc định. Nếu bạn không định nghĩa bất kỳ constructor nào cho lớp, trình biên dịch sẽ tự động tạo một default constructor.</li>
+</ul>
+<pre><code class="language-cpp">    class MyClass {
+    public:
+        MyClass() { // Default constructor
+            // Khởi tạo các thành viên dữ liệu
+        }
+    };</code></pre>
+<ul>
+<li><strong>Parameterized Constructor:</strong> Constructor có một hoặc nhiều tham số. Cho phép bạn khởi tạo đối tượng với các giá trị cụ thể.</li>
+</ul>
+<pre><code class="language-cpp">    class MyClass {
+    private:
+        int value;
+    public:
+        MyClass(int val) : value(val) { // Parameterized constructor
+            // Khởi tạo value với val
+        }
+    };</code></pre>
+<ul>
+<li><strong>Delegating Constructors (C++11):</strong> Cho phép một constructor gọi một constructor khác trong cùng một lớp để tránh lặp lại code khởi tạo.</li>
+</ul>
+<pre><code class="language-cpp">    class MyClass {
+    private:
+        int x, y;
+    public:
+        MyClass() : MyClass(0, 0) {} // Delegating to the parameterized constructor
+        MyClass(int x_val, int y_val) : x(x_val), y(y_val) {}
+    };</code></pre>
+<h3 id="-12-constructor-initialization-list">💡 1.2. Constructor Initialization List</h3>
+<p>Constructor initialization list là một cách để khởi tạo các thành viên dữ liệu trực tiếp trong constructor.</p>
+<ul>
+<li><strong>Tại sao nên dùng initialization list thay vì gán (assignment)?</strong></li>
+<li><strong>Hiệu suất:</strong> Các thành viên dữ liệu được khởi tạo trực tiếp, thay vì được khởi tạo mặc định trước rồi sau đó gán giá trị mới. Đặc biệt quan trọng đối với các đối tượng là thành viên của lớp khác (composition) hoặc các biến <code>const</code>.</li>
+<li><strong>Bắt buộc:</strong> Đối với các thành viên dữ liệu là <code>const</code> hoặc reference, bạn BẮT BUỘC phải sử dụng initialization list.</li>
+</ul>
+<pre><code class="language-cpp">    class MyClass {
+    private:
+        int value;
+        const int constValue;
+        int&amp; refValue;
+    public:
+        MyClass(int val, int&amp; ref) : value(val), constValue(10), refValue(ref) {
+            // Initialization list
+        }
+    };</code></pre>
+<h3 id="-13-copy-constructor">💡 1.3. Copy Constructor</h3>
+<p>Copy constructor là constructor được sử dụng để tạo một bản sao của một đối tượng đã tồn tại.</p>
+<ul>
+<li><strong>Default Copy Constructor:</strong> Nếu bạn không định nghĩa copy constructor, trình biên dịch sẽ tạo một default copy constructor. Default copy constructor thực hiện <em>shallow copy</em>.</li>
+<li><strong>Custom Copy Constructor:</strong> Bạn có thể định nghĩa copy constructor của riêng mình để thực hiện <em>deep copy</em>.</li>
+<li><strong>Shallow Copy vs Deep Copy:</strong></li>
+<li><strong>Shallow Copy:</strong> Sao chép giá trị của các thành viên dữ liệu, bao gồm cả con trỏ. Hai đối tượng sẽ trỏ đến cùng một vùng nhớ. Nếu một đối tượng thay đổi dữ liệu được trỏ đến, đối tượng kia cũng sẽ bị ảnh hưởng.</li>
+</ul>
+<pre><code>        Object 1:  [value: 10, ptr: 0x1000]  --&gt;  Memory: [Data]
+        Object 2 (Shallow Copy): [value: 10, ptr: 0x1000] --&gt; Memory: [Data]</code></pre>
+<ul>
+<li><strong>Deep Copy:</strong> Sao chép giá trị của các thành viên dữ liệu và tạo một bản sao riêng của dữ liệu được trỏ đến bởi con trỏ. Hai đối tượng sẽ có các vùng nhớ riêng biệt.</li>
+</ul>
+<pre><code>        Object 1:  [value: 10, ptr: 0x1000]  --&gt;  Memory 1: [Data]
+        Object 2 (Deep Copy): [value: 10, ptr: 0x2000] --&gt; Memory 2: [Data]</code></pre>
+<pre><code class="language-cpp">    class MyString {
+    private:
+        char* data;
+        int length;
+    public:
+        MyString(const char* str) {
+            length = strlen(str);
+            data = new char[length + 1];
+            strcpy(data, str);
+        }
+
+        // Deep copy constructor
+        MyString(const MyString&amp; other) {
+            length = other.length;
+            data = new char[length + 1];
+            strcpy(data, other.data);
+        }
+
+        ~MyString() {
+            delete[] data;
+        }
+    };</code></pre>
+<h3 id="-14-move-constructor-c11">💡 1.4. Move Constructor (C++11)</h3>
+<p>Move constructor cho phép bạn "di chuyển" tài nguyên từ một đối tượng tạm thời (rvalue) sang một đối tượng khác, thay vì sao chép chúng. Điều này cải thiện hiệu suất đáng kể khi làm việc với các đối tượng lớn.</p>
+<ul>
+<li><strong>Rvalue References:</strong> Tham chiếu đến một giá trị tạm thời (rvalue). Ký hiệu <code>&amp;&amp;</code>.</li>
+<li>**<code>std::move</code>:** Chuyển đổi một lvalue thành một rvalue, cho phép bạn sử dụng move constructor.</li>
+</ul>
+<pre><code class="language-cpp">    class MyString {
+    private:
+        char* data;
+        int length;
+    public:
+        // Move constructor
+        MyString(MyString&amp;&amp; other) : data(other.data), length(other.length) {
+            other.data = nullptr;
+            other.length = 0;
+        }
+    };</code></pre>
+<h3 id="-15-destructor">💡 1.5. Destructor</h3>
+<p>Destructor là một hàm đặc biệt trong một lớp, được tự động gọi khi một đối tượng của lớp đó bị hủy (destroyed). Nó được sử dụng để giải phóng tài nguyên mà đối tượng đã sử dụng (ví dụ: bộ nhớ được cấp phát động).</p>
+<ul>
+<li><strong>Khi nào destructor được gọi?</strong></li>
+<li>Khi một đối tượng ra khỏi phạm vi (scope).</li>
+<li>Khi một đối tượng được cấp phát động bằng <code>new</code> bị giải phóng bằng <code>delete</code>.</li>
+<li>Khi một đối tượng tạm thời bị hủy.</li>
+</ul>
+<pre><code class="language-cpp">    class MyClass {
+    public:
+        ~MyClass() {
+            // Giải phóng tài nguyên
+        }
+    };</code></pre>
+<h3 id="-16-rule-of-three-rule-of-five-rule-of-zero">💡 1.6. Rule of Three / Rule of Five / Rule of Zero</h3>
+<p>Đây là các quy tắc quan trọng để quản lý tài nguyên trong C++:</p>
+<ul>
+<li><strong>Rule of Three (C++03):</strong> Nếu bạn cần định nghĩa một trong các hàm sau, bạn có lẽ cần định nghĩa cả ba:</li>
+<li>Destructor</li>
+<li>Copy Constructor</li>
+<li>Copy Assignment Operator</li>
+<li><strong>Rule of Five (C++11):</strong> Nếu bạn cần định nghĩa một trong các hàm sau, bạn có lẽ cần định nghĩa cả năm:</li>
+<li>Destructor</li>
+<li>Copy Constructor</li>
+<li>Copy Assignment Operator</li>
+<li>Move Constructor</li>
+<li>Move Assignment Operator</li>
+<li><strong>Rule of Zero:</strong> Nếu lớp của bạn không quản lý bất kỳ tài nguyên nào (ví dụ: bộ nhớ, file handles, sockets), bạn không cần phải định nghĩa bất kỳ destructor, copy constructor, copy assignment operator, move constructor, hoặc move assignment operator nào. Hãy để trình biên dịch tạo các phiên bản mặc định.</li>
+</ul>
+<h3 id="-17-static-members-static-methods">💡 1.7. Static Members & Static Methods</h3>
+<ul>
+<li><strong>Static Members:</strong> Biến static là biến thuộc về lớp, không phải thuộc về bất kỳ đối tượng cụ thể nào của lớp đó. Tất cả các đối tượng của lớp đó đều chia sẻ cùng một biến static.</li>
+<li><strong>Static Methods:</strong> Hàm static là hàm thuộc về lớp, không phải thuộc về bất kỳ đối tượng cụ thể nào của lớp đó. Bạn có thể gọi hàm static mà không cần tạo một đối tượng của lớp.</li>
+</ul>
+<pre><code class="language-cpp">    class MyClass {
+    private:
+        static int count; // Static member
+    public:
+        MyClass() {
+            count++;
+        }
+        static int getCount() { // Static method
+            return count;
+        }
+    };
+
+    int MyClass::count = 0; // Initialize static member</code></pre>
+<h3 id="-18-const-member-functions-mutable-keyword">💡 1.8. Const Member Functions & Mutable Keyword</h3>
+<ul>
+<li><strong>Const Member Functions:</strong> Hàm thành viên <code>const</code> không được phép thay đổi trạng thái của đối tượng mà nó được gọi. Khai báo bằng cách thêm <code>const</code> sau danh sách tham số của hàm.</li>
+<li><strong>Mutable Keyword:</strong> Cho phép một thành viên dữ liệu được thay đổi, ngay cả trong một hàm thành viên <code>const</code>.</li>
+</ul>
+<pre><code class="language-cpp">    class MyClass {
+    private:
+        int value;
+        mutable int mutableValue;
+    public:
+        int getValue() const {
+            // value = 10; // Error: Cannot modify value in a const function
+            mutableValue = 20; // OK: mutableValue can be modified
+            return value;
+        }
+    };</code></pre>
+<h3 id="-19-friend-function-friend-class">💡 1.9. Friend Function & Friend Class</h3>
+<ul>
+<li><strong>Friend Function:</strong> Một hàm không phải là thành viên của một lớp, nhưng có quyền truy cập vào các thành viên <code>private</code> và <code>protected</code> của lớp đó.</li>
+<li><strong>Friend Class:</strong> Một lớp có quyền truy cập vào các thành viên <code>private</code> và <code>protected</code> của một lớp khác.</li>
+</ul>
+<pre><code class="language-cpp">    class MyClass {
+    private:
+        int value;
+        friend void friendFunction(MyClass&amp; obj); // Friend function
+        friend class FriendClass; // Friend class
+    };
+
+    void friendFunction(MyClass&amp; obj) {
+        obj.value = 10; // OK: friendFunction can access private members
+    }
+
+    class FriendClass {
+    public:
+        void modify(MyClass&amp; obj) {
+            obj.value = 20; // OK: FriendClass can access private members
+        }
+    };</code></pre>
+<h3 id="-110-object-lifecycle">💡 1.10. Object Lifecycle</h3>
+<p>Vòng đời của một đối tượng bao gồm các giai đoạn sau:</p>
+<ol>
+<li><strong>Construction:</strong> Đối tượng được tạo ra và constructor được gọi.</li>
+<li><strong>Use:</strong> Đối tượng được sử dụng để thực hiện các thao tác.</li>
+<li><strong>Copy/Move:</strong> Đối tượng được sao chép hoặc di chuyển.</li>
+<li><strong>Destruction:</strong> Đối tượng bị hủy và destructor được gọi.</li>
+</ol>
+<h3 id="-111-explicit-keyword">💡 1.11. Explicit Keyword</h3>
+<p><code>explicit</code> keyword ngăn chặn việc chuyển đổi kiểu ngầm định (implicit conversion) từ một kiểu khác sang kiểu của lớp. Thường được sử dụng với các constructor có một tham số.</p>
+<pre><code class="language-cpp">class MyClass {
+public:
+    explicit MyClass(int val) { // Explicit constructor
+        // ...
+    }
+};
+
+int main() {
+    // MyClass obj1 = 10; // Error: Implicit conversion is not allowed
+    MyClass obj2(10); // OK: Explicit construction
+    return 0;
+}</code></pre>
+<h2 id="-2-code-mẫu">💻 2. CODE MẪU</h2>
+<h3 id="21-all-constructor-types-demo">2.1. All Constructor Types Demo</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class MyClass {
+private:
+    int value;
+    std::string name;
+
+public:
+    // Default constructor
+    MyClass() : value(0), name(&quot;Default&quot;) {
+        std::cout &lt;&lt; &quot;Default constructor called&quot; &lt;&lt; std::endl;
+    }
+
+    // Parameterized constructor
+    MyClass(int val) : value(val), name(&quot;Parameterized&quot;) {
+        std::cout &lt;&lt; &quot;Parameterized constructor called with value: &quot; &lt;&lt; val &lt;&lt; std::endl;
+    }
+
+    // Delegating constructor
+    MyClass(int val, const std::string&amp; nm) : MyClass(val) {
+        name = nm;
+        std::cout &lt;&lt; &quot;Delegating constructor called with name: &quot; &lt;&lt; nm &lt;&lt; std::endl;
+    }
+
+    // Copy constructor
+    MyClass(const MyClass&amp; other) : value(other.value), name(other.name) {
+        std::cout &lt;&lt; &quot;Copy constructor called&quot; &lt;&lt; std::endl;
+    }
+
+    // Move constructor
+    MyClass(MyClass&amp;&amp; other) : value(other.value), name(std::move(other.name)) {
+        std::cout &lt;&lt; &quot;Move constructor called&quot; &lt;&lt; std::endl;
+        other.value = 0;
+        other.name = &quot;&quot;;
+    }
+
+    // Destructor
+    ~MyClass() {
+        std::cout &lt;&lt; &quot;Destructor called for name: &quot; &lt;&lt; name &lt;&lt; std::endl;
+    }
+
+    void print() const {
+        std::cout &lt;&lt; &quot;Value: &quot; &lt;&lt; value &lt;&lt; &quot;, Name: &quot; &lt;&lt; name &lt;&lt; std::endl;
+    }
+};
+
+int main() {
+    MyClass obj1;
+    obj1.print();
+
+    MyClass obj2(5);
+    obj2.print();
+
+    MyClass obj3(10, &quot;Custom&quot;);
+    obj3.print();
+
+    MyClass obj4 = obj2; // Copy constructor
+    obj4.print();
+
+    MyClass obj5 = std::move(obj3); // Move constructor
+    obj5.print();
+    obj3.print();
+
+    return 0;
+}</code></pre>
+<h3 id="22-deep-copy-vs-shallow-copy-mystring-class">2.2. Deep Copy vs Shallow Copy (MyString class)</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+
+class MyString {
+private:
+    char* data;
+    int length;
+
+public:
+    MyString(const char* str) {
+        length = strlen(str);
+        data = new char[length + 1];
+        strcpy(data, str);
+        std::cout &lt;&lt; &quot;Constructor called for: &quot; &lt;&lt; str &lt;&lt; std::endl;
+    }
+
+    // Deep copy constructor
+    MyString(const MyString&amp; other) {
+        length = other.length;
+        data = new char[length + 1];
+        strcpy(data, other.data);
+        std::cout &lt;&lt; &quot;Deep copy constructor called&quot; &lt;&lt; std::endl;
+    }
+
+    // Destructor
+    ~MyString() {
+        std::cout &lt;&lt; &quot;Destructor called for: &quot; &lt;&lt; data &lt;&lt; std::endl;
+        delete[] data;
+    }
+
+    void print() const {
+        std::cout &lt;&lt; &quot;String: &quot; &lt;&lt; data &lt;&lt; std::endl;
+    }
+};
+
+int main() {
+    MyString str1(&quot;Hello&quot;);
+    str1.print();
+
+    MyString str2 = str1; // Deep copy
+    str2.print();
+
+    // Modify str1
+    // char* temp = new char[strlen(&quot;World&quot;) + 1];
+    // strcpy(temp, &quot;World&quot;);
+    // str1.data = temp; // This will cause memory leak and double free
+
+    return 0;
+}</code></pre>
+<h3 id="23-memory-leak-without-proper-destructor">2.3. Memory Leak Without Proper Destructor</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+class MyClass {
+private:
+    int* data;
+
+public:
+    MyClass(int size) {
+        data = new int[size];
+        std::cout &lt;&lt; &quot;Constructor called, allocated memory&quot; &lt;&lt; std::endl;
+    }
+
+    // Without destructor, memory will leak when object is destroyed
+
+    ~MyClass() {
+        std::cout &lt;&lt; &quot;Destructor called, freeing memory&quot; &lt;&lt; std::endl;
+        delete[] data;
+    }
+};
+
+int main() {
+    {
+        MyClass obj(10);
+        // Memory is allocated but not freed without destructor
+    } // obj goes out of scope, destructor is called
+    return 0;
+}</code></pre>
+<h3 id="24-rule-of-five-complete-implementation">2.4. Rule of Five Complete Implementation</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+#include &lt;algorithm&gt;
+
+class MyString {
+private:
+    char* data;
+    int length;
+
+public:
+    // Constructor
+    MyString(const char* str) {
+        length = strlen(str);
+        data = new char[length + 1];
+        strcpy(data, str);
+        std::cout &lt;&lt; &quot;Constructor called for: &quot; &lt;&lt; str &lt;&lt; std::endl;
+    }
+
+    // Copy constructor
+    MyString(const MyString&amp; other) : length(other.length) {
+        data = new char[length + 1];
+        strcpy(data, other.data);
+        std::cout &lt;&lt; &quot;Copy constructor called&quot; &lt;&lt; std::endl;
+    }
+
+    // Move constructor
+    MyString(MyString&amp;&amp; other) : data(other.data), length(other.length) {
+        other.data = nullptr;
+        other.length = 0;
+        std::cout &lt;&lt; &quot;Move constructor called&quot; &lt;&lt; std::endl;
+    }
+
+    // Copy assignment operator
+    MyString&amp; operator=(const MyString&amp; other) {
+        std::cout &lt;&lt; &quot;Copy assignment operator called&quot; &lt;&lt; std::endl;
+        if (this != &amp;other) {
+            delete[] data;
+            length = other.length;
+            data = new char[length + 1];
+            strcpy(data, other.data);
+        }
+        return *this;
+    }
+
+    // Move assignment operator
+    MyString&amp; operator=(MyString&amp;&amp; other) {
+        std::cout &lt;&lt; &quot;Move assignment operator called&quot; &lt;&lt; std::endl;
+        if (this != &amp;other) {
+            delete[] data;
+            data = other.data;
+            length = other.length;
+            other.data = nullptr;
+            other.length = 0;
+        }
+        return *this;
+    }
+
+    // Destructor
+    ~MyString() {
+        std::cout &lt;&lt; &quot;Destructor called for: &quot; &lt;&lt; (data ? data : &quot;nullptr&quot;) &lt;&lt; std::endl;
+        delete[] data;
+    }
+
+    void print() const {
+        std::cout &lt;&lt; &quot;String: &quot; &lt;&lt; (data ? data : &quot;nullptr&quot;) &lt;&lt; std::endl;
+    }
+};
+
+int main() {
+    MyString str1(&quot;Hello&quot;);
+    MyString str2(&quot;World&quot;);
+
+    MyString str3 = str1; // Copy constructor
+    str3.print();
+
+    str3 = str2; // Copy assignment operator
+    str3.print();
+
+    MyString str4 = std::move(str1); // Move constructor
+    str4.print();
+    str1.print();
+
+    str4 = std::move(str2); // Move assignment operator
+    str4.print();
+    str2.print();
+
+    return 0;
+}</code></pre>
+<h3 id="25-static-counter-pattern">2.5. Static Counter Pattern</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+class MyClass {
+private:
+    static int count;
+
+public:
+    MyClass() {
+        count++;
+        std::cout &lt;&lt; &quot;Constructor called, count: &quot; &lt;&lt; count &lt;&lt; std::endl;
+    }
+
+    ~MyClass() {
+        count--;
+        std::cout &lt;&lt; &quot;Destructor called, count: &quot; &lt;&lt; count &lt;&lt; std::endl;
+    }
+
+    static int getCount() {
+        return count;
+    }
+};
+
+int MyClass::count = 0;
+
+int main() {
+    std::cout &lt;&lt; &quot;Initial count: &quot; &lt;&lt; MyClass::getCount() &lt;&lt; std::endl;
+
+    MyClass obj1;
+    MyClass obj2;
+
+    std::cout &lt;&lt; &quot;Current count: &quot; &lt;&lt; MyClass::getCount() &lt;&lt; std::endl;
+
+    {
+        MyClass obj3;
+        std::cout &lt;&lt; &quot;Inside scope, count: &quot; &lt;&lt; MyClass::getCount() &lt;&lt; std::endl;
+    } // obj3 goes out of scope, destructor is called
+
+    std::cout &lt;&lt; &quot;After scope, count: &quot; &lt;&lt; MyClass::getCount() &lt;&lt; std::endl;
+
+    return 0;
+}</code></pre>
+<h3 id="26-object-lifecycle-tracing">2.6. Object Lifecycle Tracing</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+class MyClass {
+public:
+    MyClass() {
+        std::cout &lt;&lt; &quot;Constructor called&quot; &lt;&lt; std::endl;
+    }
+
+    MyClass(const MyClass&amp; other) {
+        std::cout &lt;&lt; &quot;Copy constructor called&quot; &lt;&lt; std::endl;
+    }
+
+    MyClass(MyClass&amp;&amp; other) {
+        std::cout &lt;&lt; &quot;Move constructor called&quot; &lt;&lt; std::endl;
+    }
+
+    MyClass&amp; operator=(const MyClass&amp; other) {
+        std::cout &lt;&lt; &quot;Copy assignment operator called&quot; &lt;&lt; std::endl;
+        return *this;
+    }
+
+    MyClass&amp; operator=(MyClass&amp;&amp; other) {
+        std::cout &lt;&lt; &quot;Move assignment operator called&quot; &lt;&lt; std::endl;
+        return *this;
+    }
+
+    ~MyClass() {
+        std::cout &lt;&lt; &quot;Destructor called&quot; &lt;&lt; std::endl;
+    }
+};
+
+MyClass createObject() {
+    MyClass obj;
+    return obj; // Move constructor is called
+}
+
+int main() {
+    MyClass obj1;
+    MyClass obj2 = obj1; // Copy constructor
+    MyClass obj3 = std::move(obj1); // Move constructor
+    obj2 = obj3; // Copy assignment operator
+
+    MyClass obj4 = createObject();
+
+    return 0;
+}</code></pre>
+<h2 id="-3-bài-tập">📝 3. BÀI TẬP</h2>
+<ol>
+<li>Tạo một lớp <code>Rectangle</code> với các thuộc tính <code>width</code> và <code>height</code>. Triển khai các constructor (default, parameterized, copy), destructor và đảm bảo không có memory leak.</li>
+<li>Tạo một lớp <code>DynamicArray</code> quản lý một mảng số nguyên động. Triển khai Rule of Five.</li>
+<li>Viết một lớp <code>Logger</code> sử dụng static member để đếm số lượng đối tượng <code>Logger</code> được tạo ra.</li>
+<li>Tạo một lớp <code>BankAccount</code> với thuộc tính <code>balance</code> (số dư). Sử dụng <code>const</code> member function để truy cập số dư và <code>mutable</code> để theo dõi số lượng truy cập.</li>
+<li>Viết một lớp <code>Matrix</code> và một friend function để nhân hai ma trận.</li>
+<li>Giải thích sự khác biệt giữa shallow copy và deep copy, và tại sao deep copy quan trọng trong một số trường hợp.</li>
+<li>Khi nào thì move constructor được gọi? Tại sao nó lại quan trọng đối với hiệu suất?</li>
+<li>Giải thích Rule of Zero và tại sao nó được khuyến khích.</li>
+<li>Viết một lớp <code>Singleton</code> sử dụng static member để đảm bảo chỉ có một instance của lớp được tạo ra.</li>
+<li>Tạo một lớp <code>Point</code> và một lớp <code>Line</code>. Lớp <code>Line</code> chứa hai đối tượng <code>Point</code>. Triển khai các constructor và destructor cho cả hai lớp.</li>
+<li>Sử dụng <code>explicit</code> keyword để ngăn chặn implicit conversion trong một lớp.</li>
+<li>Tạo một lớp <code>Student</code> với các thuộc tính <code>name</code> và <code>id</code>. Sử dụng constructor initialization list để khởi tạo các thuộc tính này.</li>
+</ol>
+<h3 id="-mini-project-smart-array-class">🎯 MINI PROJECT: "Smart Array class"</h3>
+<p>Xây dựng một lớp <code>SmartArray</code> quản lý một mảng số nguyên động. Lớp này phải tuân thủ Rule of Five để đảm bảo quản lý bộ nhớ an toàn.</p>
+<ul>
+<li><strong>Yêu cầu:</strong></li>
+<li>Constructor: Khởi tạo mảng với kích thước cho trước.</li>
+<li>Destructor: Giải phóng bộ nhớ đã cấp phát.</li>
+<li>Copy Constructor: Tạo một bản sao độc lập của mảng (deep copy).</li>
+<li>Move Constructor: Chuyển quyền sở hữu bộ nhớ từ một đối tượng tạm thời.</li>
+<li>Copy Assignment Operator: Gán giá trị từ một mảng khác (deep copy).</li>
+<li>Move Assignment Operator: Chuyển quyền sở hữu bộ nhớ từ một đối tượng tạm thời.</li>
+<li>Phương thức <code>get(int index)</code>: Trả về giá trị tại vị trí <code>index</code>.</li>
+<li>Phương thức <code>set(int index, int value)</code>: Gán giá trị <code>value</code> cho vị trí <code>index</code>.</li>
+<li>Xử lý ngoại lệ khi truy cập ngoài phạm vi mảng.</li>
+</ul>
+<h2 id="-4-industry-raii-pattern-smart-pointer-preview-resource-management">🏢 4. INDUSTRY: RAII Pattern, Smart Pointer Preview, Resource Management</h2>
+<h3 id="-41-raii-resource-acquisition-is-initialization">💡 4.1. RAII (Resource Acquisition Is Initialization)</h3>
+<p>RAII là một kỹ thuật lập trình trong C++ mà việc quản lý tài nguyên (ví dụ: bộ nhớ, file handles, mutexes) được gắn liền với vòng đời của một đối tượng. Khi đối tượng được tạo ra, tài nguyên được cấp phát (acquired). Khi đối tượng bị hủy, tài nguyên được giải phóng (released).</p>
+<ul>
+<li><strong>Ưu điểm:</strong></li>
+<li>Đảm bảo tài nguyên luôn được giải phóng khi đối tượng ra khỏi phạm vi, ngay cả khi có ngoại lệ xảy ra.</li>
+<li>Giảm thiểu nguy cơ memory leak và resource leak.</li>
+<li>Code dễ đọc và bảo trì hơn.</li>
+</ul>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;fstream&gt;
+
+class FileHandler {
+private:
+    std::ofstream file;
+public:
+    FileHandler(const char* filename) : file(filename) {
+        if (!file.is_open()) {
+            throw std::runtime_error(&quot;Could not open file&quot;);
+        }
+        std::cout &lt;&lt; &quot;File opened&quot; &lt;&lt; std::endl;
+    }
+
+    ~FileHandler() {
+        file.close();
+        std::cout &lt;&lt; &quot;File closed&quot; &lt;&lt; std::endl;
+    }
+
+    void write(const std::string&amp; data) {
+        file &lt;&lt; data &lt;&lt; std::endl;
+    }
+};
+
+int main() {
+    try {
+        FileHandler handler(&quot;example.txt&quot;);
+        handler.write(&quot;Hello, RAII!&quot;);
+    } catch (const std::exception&amp; e) {
+        std::cerr &lt;&lt; &quot;Exception: &quot; &lt;&lt; e.what() &lt;&lt; std::endl;
+    }
+    return 0;
+}</code></pre>
+<h3 id="-42-smart-pointers-preview">💡 4.2. Smart Pointers Preview</h3>
+<p>Smart pointers là các lớp cung cấp quản lý bộ nhớ tự động cho các con trỏ. Chúng sử dụng RAII để đảm bảo rằng bộ nhớ được giải phóng khi smart pointer ra khỏi phạm vi.</p>
+<ul>
+<li><strong>Các loại smart pointers:</strong></li>
+<li><code>std::unique_ptr</code>: Đảm bảo chỉ có một smart pointer trỏ đến một đối tượng.</li>
+<li><code>std::shared_ptr</code>: Cho phép nhiều smart pointer trỏ đến cùng một đối tượng. Sử dụng reference counting để theo dõi số lượng smart pointer trỏ đến đối tượng.</li>
+<li><code>std::weak_ptr</code>: Trỏ đến một đối tượng được quản lý bởi <code>std::shared_ptr</code>, nhưng không làm tăng reference count.</li>
+</ul>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+
+int main() {
+    // Unique pointer
+    std::unique_ptr&lt;int&gt; uniquePtr(new int(10));
+    std::cout &lt;&lt; &quot;Unique pointer value: &quot; &lt;&lt; *uniquePtr &lt;&lt; std::endl;
+
+    // Shared pointer
+    std::shared_ptr&lt;int&gt; sharedPtr1(new int(20));
+    std::shared_ptr&lt;int&gt; sharedPtr2 = sharedPtr1;
+    std::cout &lt;&lt; &quot;Shared pointer value: &quot; &lt;&lt; *sharedPtr1 &lt;&lt; &quot;, count: &quot; &lt;&lt; sharedPtr1.use_count() &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Shared pointer value: &quot; &lt;&lt; *sharedPtr2 &lt;&lt; &quot;, count: &quot; &lt;&lt; sharedPtr2.use_count() &lt;&lt; std::endl;
+
+    return 0; // Memory is automatically freed when smart pointers go out of scope
+}</code></pre>
+<h3 id="-43-resource-management">💡 4.3. Resource Management</h3>
+<p>Quản lý tài nguyên là một khía cạnh quan trọng của lập trình C++. Sử dụng RAII và smart pointers là các phương pháp hiệu quả để đảm bảo rằng tài nguyên được cấp phát và giải phóng đúng cách.</p>
+<ul>
+<li><strong>Best practices:</strong></li>
+<li>Sử dụng RAII để quản lý tài nguyên.</li>
+<li>Sử dụng smart pointers để quản lý bộ nhớ.</li>
+<li>Tránh sử dụng con trỏ thô (raw pointers) nếu có thể.</li>
+<li>Luôn giải phóng tài nguyên khi không còn cần thiết.</li>
+</ul>
+<h2 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</h2>
+<h3 id="-git-workflow">⚙️ Git Workflow</h3>
+<ul>
+<li><strong>Commit:</strong> Ghi lại các thay đổi trong code của bạn.</li>
+<li><code>git commit -m &quot;Fix: Corrected memory leak in MyString class&quot;</code></li>
+<li><strong>Branch:</strong> Tạo một nhánh mới để phát triển tính năng hoặc sửa lỗi.</li>
+<li><code>git checkout -b feature/smart-array</code></li>
+<li><strong>Review Code:</strong> Yêu cầu đồng nghiệp xem xét code của bạn trước khi merge vào nhánh chính.</li>
+<li>Sử dụng pull request trên GitHub/GitLab.</li>
+</ul>
+<h3 id="-code-review-checklist">✅ Code Review Checklist</h3>
+<ul>
+<li><strong>Naming Conventions:</strong> Tên biến, hàm, lớp phải rõ ràng và tuân theo quy ước đặt tên.</li>
+<li><strong>SOLID Principles:</strong> Code có tuân thủ các nguyên tắc SOLID không?</li>
+<li><strong>DRY (Don't Repeat Yourself):</strong> Tránh lặp lại code.</li>
+<li><strong>KISS (Keep It Simple, Stupid):</strong> Giữ cho code đơn giản và dễ hiểu.</li>
+</ul>
+<h3 id="-debugging-techniques">🐞 Debugging Techniques</h3>
+<ul>
+<li><strong>GDB:</strong> GNU Debugger - công cụ debug mạnh mẽ cho C++.</li>
+<li><code>gdb ./myprogram</code></li>
+<li><strong>Breakpoints:</strong> Đặt điểm dừng trong code để kiểm tra trạng thái.</li>
+<li><code>break main.cpp:20</code></li>
+<li><strong>Print Debugging:</strong> Sử dụng <code>std::cout</code> để in ra giá trị của các biến.</li>
+<li><strong>Logging:</strong> Sử dụng thư viện logging để ghi lại thông tin về chương trình.</li>
+</ul>
+<h3 id="-build-systems">🏗️ Build Systems</h3>
+<ul>
+<li><strong>CMake:</strong> Hệ thống build đa nền tảng.</li>
+<li><code>cmake CMakeLists.txt</code></li>
+<li><code>make</code></li>
+<li><strong>Makefile:</strong> File cấu hình build đơn giản.</li>
+</ul>
+<h3 id="-ide-tips">💡 IDE Tips</h3>
+<ul>
+<li><strong>VS Code / CLion:</strong> Sử dụng các phím tắt và extension để tăng năng suất.</li>
+<li>Ví dụ: Ctrl+Shift+P (VS Code) để mở command palette.</li>
+</ul>
+<h3 id="-coding-standards">📜 Coding Standards</h3>
+<ul>
+<li><strong>Google C++ Style Guide:</strong> Tuân theo các quy tắc và hướng dẫn về phong cách code.</li>
+</ul>
+<h3 id="-unit-testing">🧪 Unit Testing</h3>
+<ul>
+<li><strong>Google Test:</strong> Framework unit testing phổ biến cho C++.</li>
+<li>Viết các test case để kiểm tra tính đúng đắn của code.</li>
+</ul>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</h2>
+<ul>
+<li><strong>Step-by-step tutorial với screenshots:</strong> (Sẽ được cung cấp trong buổi thực hành)</li>
+<li><strong>Checklist trước khi submit code:</strong></li>
+<li>Code có biên dịch được không?</li>
+<li>Code có tuân theo coding standards không?</li>
+<li>Code có unit test không?</li>
+<li>Code có memory leak không?</li>
+<li><strong>Common mistakes và cách debug:</strong> (Sẽ được thảo luận trong buổi thực hành)</li>
+<li><strong>Performance tips và memory optimization:</strong> (Sẽ được thảo luận trong buổi thực hành)</li>
+<li><strong>Best practices trong production code:</strong> (Sẽ được thảo luận trong buổi thực hành)</li>
+</ul>
+<h2 id="-dự-án-mini-real-world-simulation">🎯 DỰ ÁN MINI (Real-world simulation)</h2>
+<ul>
+<li><strong>Mỗi tuần có 1 mini project liên quan đến bài học:</strong> "Smart Array class" (đã nêu ở trên).</li>
+<li><strong>Code review simulation:</strong> Cho code có bug, tìm và sửa.</li>
+<li><strong>Pair programming exercise:</strong> Mô tả scenario: Hai lập trình viên cùng nhau giải quyết một vấn đề. Một người viết code, người kia xem xét và đưa ra gợi ý.</li>
+</ul>
+<h2 id="-từ-cơ-bản-đến-nâng-cao">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO</h2>
+<ul>
+<li><strong>Level 1 (Beginner):</strong> Hiểu concept, viết code đơn giản.</li>
+<li><strong>Level 2 (Intermediate):</strong> Áp dụng vào bài toán phức tạp hơn.</li>
+<li><strong>Level 3 (Advanced):</strong> Tối ưu, design patterns, production-ready code.</li>
+</ul>
+<p>Chúc các bạn học tốt và áp dụng thành công các kiến thức đã học vào thực tế! Hẹn gặp lại các bạn trong buổi thực hành.</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week06_Struct_và_Giới_thiệu_Class.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 6: Struct và Giới thiệu Class</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week08_Kế_thừa_(Inheritance).html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 8: Kế thừa (Inheritance)</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

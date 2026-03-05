@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 8: Kế thừa (Inheritance) - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week08_Kế_thừa_(Inheritance).html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item active" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="01_OOP_CPP_ROADMAP.html">💻 OOP C++</a> / 
+                    Week 8: Kế thừa (Inheritance)
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-object-oriented-programming-c-tuần-8"><strong>📚 Object-Oriented Programming (C++) - Tuần 8</strong></a></li>
+  <li><a href="#kế-thừa-inheritance">Kế thừa (Inheritance)</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#tuần-8-kế-thừa-inheritance-trong-c-"><strong>Tuần 8: Kế thừa (Inheritance) trong C++ 🚀</strong></a></li>
+  <li><a href="#1-lý-thuyết-nền-tảng-vững-chắc-">1. LÝ THUYẾT: Nền tảng vững chắc 📚</a></li>
+    <li><a href="#11-is-a-vs-has-a-kế-thừa-inheritance-vs-hợp-thành-composition-">1.1. IS-A vs HAS-A: Kế thừa (Inheritance) vs. Hợp thành (Composition) 🤔</a></li>
+    <li><a href="#12-các-loại-kế-thừa-đa-dạng-lựa-chọn-">1.2. Các loại kế thừa: Đa dạng lựa chọn 🌳</a></li>
+    <li><a href="#13-đa-kế-thừa-và-vấn-đề-diamond-problem-">1.3. Đa kế thừa và vấn đề "Diamond Problem" 💎</a></li>
+    <li><a href="#14-kiểm-soát-truy-cập-publicprotectedprivate-inheritance-">1.4. Kiểm soát truy cập: public/protected/private Inheritance 🔒</a></li>
+    <li><a href="#15-thứ-tự-constructordestructor-từ-gốc-đến-ngọn-">1.5. Thứ tự Constructor/Destructor: Từ gốc đến ngọn 🌱</a></li>
+    <li><a href="#16-upcasting-downcasting-chuyển-đổi-kiểu-">1.6. Upcasting & Downcasting: Chuyển đổi kiểu ⬆️⬇️</a></li>
+    <li><a href="#17-sử-dụng-constructor-của-lớp-cha-using-basebase-">1.7. Sử dụng constructor của lớp cha: `using Base::Base` 🏗️</a></li>
+    <li><a href="#18-hiding-vs-overriding-che-giấu-và-ghi-đè-">1.8. Hiding vs. Overriding: Che giấu và ghi đè 🙈🙉</a></li>
+    <li><a href="#19-composition-over-inheritance-principle-ưu-tiên-hợp-thành-hơn-kế-thừa-">1.9. Composition over Inheritance Principle: Ưu tiên hợp thành hơn kế thừa 🥇</a></li>
+    <li><a href="#110-liskov-substitution-principle-lsp-nguyên-tắc-thay-thế-liskov-">1.10. Liskov Substitution Principle (LSP): Nguyên tắc thay thế Liskov 🔄</a></li>
+  <li><a href="#2-code-mẫu-thực-hành-để-hiểu-rõ-hơn-">2. CODE MẪU: Thực hành để hiểu rõ hơn 💻</a></li>
+    <li><a href="#21-shape-hierarchy-hình-học-trực-quan-">2.1. Shape Hierarchy: Hình học trực quan 📐</a></li>
+    <li><a href="#22-employee-hierarchy-quản-lý-nhân-sự-">2.2. Employee Hierarchy: Quản lý nhân sự 💼</a></li>
+    <li><a href="#23-diamond-problem-với-giải-pháp-">2.3. Diamond Problem với giải pháp 💎</a></li>
+    <li><a href="#24-constructordestructor-order-trace-">2.4. Constructor/Destructor Order Trace 👣</a></li>
+    <li><a href="#25-composition-example-car-has-engine-wheels-">2.5. Composition Example: Car has Engine, Wheels 🚗</a></li>
+  <li><a href="#3-bài-tập-12-bài-mini-project-company-employee-system-">3. BÀI TẬP (12 bài) + MINI PROJECT: "Company Employee System" 📝</a></li>
+  <li><a href="#4-industry-khi-nào-dùng-kế-thừa-vs-hợp-thành-quyết-định-thiết-kế-">4. INDUSTRY: Khi nào dùng kế thừa vs. hợp thành, quyết định thiết kế 🏢</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ:</a></li>
+    <li><a href="#git-workflow-hợp-tác-hiệu-quả-">Git Workflow: Hợp tác hiệu quả 🤝</a></li>
+    <li><a href="#code-review-checklist-đảm-bảo-chất-lượng-">Code Review Checklist: Đảm bảo chất lượng 📝</a></li>
+    <li><a href="#debugging-techniques-tìm-và-sửa-lỗi-">Debugging Techniques: Tìm và sửa lỗi 🐛</a></li>
+    <li><a href="#build-systems-cmake-cơ-bản-makefile-">Build Systems: CMake cơ bản, Makefile ⚙️</a></li>
+    <li><a href="#ide-tips-vs-code-clion-shortcuts-extensions-">IDE Tips: VS Code / CLion Shortcuts, Extensions ⌨️</a></li>
+    <li><a href="#coding-standards-google-c-style-guide-highlights-">Coding Standards: Google C++ Style Guide Highlights 📜</a></li>
+    <li><a href="#unit-testing-google-test-framework-giới-thiệu-">Unit Testing: Google Test framework giới thiệu ✅</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH:</a></li>
+    <li><a href="#step-by-step-tutorial-với-screenshots-mô-tả-text">Step-by-step Tutorial với Screenshots (mô tả text)</a></li>
+    <li><a href="#ví-dụ-code-employeeh">Ví dụ Code (Employee.h):</a></li>
+    <li><a href="#ví-dụ-code-employeecpp">Ví dụ Code (Employee.cpp):</a></li>
+    <li><a href="#ví-dụ-code-managerh">Ví dụ Code (Manager.h):</a></li>
+    <li><a href="#ví-dụ-code-managercpp">Ví dụ Code (Manager.cpp):</a></li>
+    <li><a href="#ví-dụ-code-maincpp">Ví dụ Code (main.cpp):</a></li>
+  <li><a href="#-bài-tập-và-dự-án-mở-rộng">📚 BÀI TẬP VÀ DỰ ÁN MỞ RỘNG:</a></li>
+  <li><a href="#-kết-luận">📝 KẾT LUẬN:</a></li>
+</ul>
+</div>
+
+            <h1 id="-object-oriented-programming-c-tuần-8">📚 Object-Oriented Programming (C++) - Tuần 8</h1>
+<h2 id="kế-thừa-inheritance">Kế thừa (Inheritance)</h2>
+<blockquote><strong>Môn:</strong> Object-Oriented Programming (C++)<br><strong>Giáo trình:</strong> 명품 C++ Programming - Saengneung, 2025<br><strong>Tuần:</strong> 8<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>객체지향 프로그래밍</td><td>Object-Oriented Programming (OOP)</td><td>Lập trình hướng đối tượng</td><td>gaekcheji-hyang peurogeuraeming</td></tr>
+<tr><td>상속</td><td>Inheritance</td><td>Kế thừa</td><td>sangsok</td></tr>
+<tr><td>기본 클래스</td><td>Base Class</td><td>Lớp cơ sở</td><td>gibon keullaeseu</td></tr>
+<tr><td>파생 클래스</td><td>Derived Class</td><td>Lớp dẫn xuất</td><td>paseang keullaeseu</td></tr>
+<tr><td>부모 클래스</td><td>Parent Class</td><td>Lớp cha</td><td>bumo keullaeseu</td></tr>
+<tr><td>자식 클래스</td><td>Child Class</td><td>Lớp con</td><td>jasik keullaeseu</td></tr>
+<tr><td>접근 지정자</td><td>Access Specifier</td><td>Bộ chỉ định truy cập</td><td>jeopgeun jijeongja</td></tr>
+<tr><td>public</td><td>public</td><td>public</td><td>peobeullik</td></tr>
+<tr><td>private</td><td>private</td><td>private</td><td>peuraibeit</td></tr>
+<tr><td>protected</td><td>protected</td><td>protected</td><td>peurotekteudeu</td></tr>
+<tr><td>캡슐화</td><td>Encapsulation</td><td>Đóng gói</td><td>kaepsyulhwa</td></tr>
+<tr><td>은닉성</td><td>Information Hiding</td><td>Ẩn thông tin</td><td>eunnikseong</td></tr>
+<tr><td>다중 상속</td><td>Multiple Inheritance</td><td>Đa kế thừa</td><td>daju sangsok</td></tr>
+<tr><td>가상 상속</td><td>Virtual Inheritance</td><td>Kế thừa ảo</td><td>gasang sangsok</td></tr>
+<tr><td>모호성</td><td>Ambiguity</td><td>Tính mơ hồ</td><td>mohoseong</td></tr>
+<tr><td>클래스 다이어그램</td><td>Class Diagram</td><td>Sơ đồ lớp</td><td>keullaeseu daieogeuraem</td></tr>
+<tr><td>멤버 변수</td><td>Member Variable</td><td>Biến thành viên</td><td>membeo byeonsu</td></tr>
+<tr><td>멤버 함수</td><td>Member Function</td><td>Hàm thành viên</td><td>membeo hamsu</td></tr>
+<tr><td>생성자</td><td>Constructor</td><td>Hàm khởi tạo</td><td>saengseongja</td></tr>
+<tr><td>소멸자</td><td>Destructor</td><td>Hàm hủy</td><td>somyeolja</td></tr>
+<tr><td>오버라이딩</td><td>Overriding</td><td>Ghi đè</td><td>obeoraiding</td></tr>
+<tr><td>오버로딩</td><td>Overloading</td><td>Nạp chồng</td><td>oberoding</td></tr>
+<tr><td>다형성</td><td>Polymorphism</td><td>Đa hình</td><td>dahyeongseong</td></tr>
+<tr><td>추상 클래스</td><td>Abstract Class</td><td>Lớp trừu tượng</td><td>chusang keullaeseu</td></tr>
+<tr><td>인터페이스</td><td>Interface</td><td>Giao diện</td><td>inteopeiseu</td></tr>
+<tr><td>가상 함수</td><td>Virtual Function</td><td>Hàm ảo</td><td>gasang hamsu</td></tr>
+<tr><td>순수 가상 함수</td><td>Pure Virtual Function</td><td>Hàm ảo thuần túy</td><td>sunsu gasang hamsu</td></tr>
+<tr><td>구현</td><td>Implementation</td><td>Triển khai</td><td>guhyeon</td></tr>
+<tr><td>상속 계층</td><td>Inheritance Hierarchy</td><td>Cây kế thừa</td><td>sangsok gyecheung</td></tr>
+<tr><td>코드 재사용</td><td>Code Reuse</td><td>Tái sử dụng mã</td><td>kodeu jaesayong</td></tr>
+<tr><td>유지보수</td><td>Maintenance</td><td>Bảo trì</td><td>yujibosu</td></tr>
+<tr><td>확장성</td><td>Extensibility</td><td>Khả năng mở rộng</td><td>hwakjangseong</td></tr>
+<tr><td>유연성</td><td>Flexibility</td><td>Tính linh hoạt</td><td>yuyeonseong</td></tr>
+<tr><td>컴파일</td><td>Compile</td><td>Biên dịch</td><td>keompail</td></tr>
+<tr><td>런타임</td><td>Runtime</td><td>Thời gian chạy</td><td>reontaimeu</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>"상속은 코드 재사용성을 높이는 중요한 개념입니다." → (Kế thừa là một khái niệm quan trọng giúp tăng khả năng tái sử dụng mã.)</li>
+<li>"기본 클래스의 멤버는 파생 클래스에서 접근할 수 있습니다." → (Các thành viên của lớp cơ sở có thể được truy cập từ lớp dẫn xuất.)</li>
+<li>"접근 지정자를 사용하여 멤버의 접근 권한을 제어할 수 있습니다." → (Bạn có thể kiểm soát quyền truy cập của các thành viên bằng cách sử dụng bộ chỉ định truy cập.)</li>
+<li>"다중 상속은 여러 기본 클래스를 상속받는 것을 의미합니다." → (Đa kế thừa có nghĩa là kế thừa từ nhiều lớp cơ sở.)</li>
+<li>"가상 상속은 다이아몬드 상속 문제를 해결하는 데 도움이 됩니다." → (Kế thừa ảo giúp giải quyết vấn đề kế thừa hình thoi.)</li>
+<li>"이 예제 코드를 자세히 살펴보겠습니다." → (Chúng ta hãy xem xét kỹ hơn đoạn code ví dụ này.)</li>
+<li>"질문 있으신 분?" → (Có ai có câu hỏi không?)</li>
+<li>"다음 주제로 넘어가겠습니다." → (Chúng ta sẽ chuyển sang chủ đề tiếp theo.)</li>
+<li>"이 부분은 시험에 나올 수 있습니다." → (Phần này có thể xuất hiện trong bài thi.)</li>
+<li>"오늘 수업은 여기까지입니다." → (Buổi học hôm nay đến đây là kết thúc.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>"상속의 장점과 단점을 설명하시오." → (Hãy giải thích ưu điểm và nhược điểm của kế thừa.)</li>
+<li>"다음 코드에서 에러가 발생하는 부분을 찾고 이유를 설명하시오." → (Hãy tìm phần gây ra lỗi trong đoạn code sau và giải thích lý do.)</li>
+<li>"다중 상속의 문제점을 설명하고, 해결 방안을 제시하시오." → (Hãy giải thích các vấn đề của đa kế thừa và đề xuất giải pháp.)</li>
+<li>"가상 상속이 필요한 이유를 설명하시오." → (Hãy giải thích lý do tại sao cần kế thừa ảo.)</li>
+<li>"다음 클래스 다이어그램을 보고, C++ 코드로 구현하시오." → (Hãy xem sơ đồ lớp sau và triển khai nó bằng code C++.)</li>
+<li>"다음 중 상속과 관련된 키워드가 아닌 것은?" (Trắc nghiệm) → (Từ khóa nào sau đây không liên quan đến kế thừa?)</li>
+<li>"다음 코드의 출력 결과를 예측하시오." → (Hãy dự đoán kết quả output của đoạn code sau.)</li>
+<li>"기본 클래스와 파생 클래스의 관계를 설명하시오." → (Hãy giải thích mối quan hệ giữa lớp cơ sở và lớp dẫn xuất.)</li>
+<li>"접근 지정자의 종류와 각각의 특징을 설명하시오." → (Hãy giải thích các loại bộ chỉ định truy cập và đặc điểm của từng loại.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ul>
+<li>"상속은 기존 클래스의 기능을 재사용하고 확장하는 강력한 메커니즘입니다. 이를 통해 코드 중복을 줄이고 유지보수성을 향상시킬 수 있습니다." → (Kế thừa là một cơ chế mạnh mẽ để tái sử dụng và mở rộng các tính năng của lớp hiện có. Điều này có thể giảm trùng lặp mã và cải thiện khả năng bảo trì.)</li>
+<li>"기본 클래스는 파생 클래스의 기반이 되는 클래스이며, 파생 클래스는 기본 클래스의 속성과 메서드를 상속받습니다." → (Lớp cơ sở là lớp nền tảng cho lớp dẫn xuất, và lớp dẫn xuất kế thừa các thuộc tính và phương thức của lớp cơ sở.)</li>
+<li>"접근 지정자는 클래스 멤버의 접근 권한을 제어하는 데 사용됩니다. public, private, protected 세 가지 종류가 있습니다." → (Bộ chỉ định truy cập được sử dụng để kiểm soát quyền truy cập của các thành viên lớp. Có ba loại: public, private và protected.)</li>
+<li>"다중 상속은 여러 기본 클래스를 상속받는 기능이지만, 모호성 문제를 야기할 수 있습니다. 가상 상속을 통해 이러한 문제를 해결할 수 있습니다." → (Đa kế thừa là một tính năng kế thừa từ nhiều lớp cơ sở, nhưng nó có thể gây ra các vấn đề về tính mơ hồ. Có thể giải quyết những vấn đề này thông qua kế thừa ảo.)</li>
+<li>"가상 함수는 파생 클래스에서 오버라이딩될 수 있는 함수입니다. 이를 통해 다형성을 구현할 수 있습니다." → (Hàm ảo là một hàm có thể được ghi đè trong lớp dẫn xuất. Điều này cho phép triển khai đa hình.)</li>
+</ul>
+<hr>
+<h1 id="tuần-8-kế-thừa-inheritance-trong-c-">Tuần 8: Kế thừa (Inheritance) trong C++ 🚀</h1>
+<p>Chào mừng các bạn đến với tuần thứ 8 của môn Lập trình hướng đối tượng (OOP) với C++! Tuần này, chúng ta sẽ đi sâu vào một trong những trụ cột quan trọng của OOP: <strong>Kế thừa (Inheritance)</strong>. Kế thừa cho phép chúng ta tạo ra các lớp mới dựa trên các lớp đã tồn tại, tái sử dụng code và xây dựng các hệ thống phân cấp lớp phức tạp.</p>
+<h2 id="1-lý-thuyết-nền-tảng-vững-chắc-">1. LÝ THUYẾT: Nền tảng vững chắc 📚</h2>
+<h3 id="11-is-a-vs-has-a-kế-thừa-inheritance-vs-hợp-thành-composition-">1.1. IS-A vs HAS-A: Kế thừa (Inheritance) vs. Hợp thành (Composition) 🤔</h3>
+<p>Đây là một trong những câu hỏi quan trọng nhất khi thiết kế các lớp trong OOP.</p>
+<ul>
+<li><strong>IS-A (Kế thừa):</strong> Thể hiện mối quan hệ "là một". Ví dụ: "Một <code>Circle</code> <em>là một</em> <code>Shape</code>".  Kế thừa khi lớp con <em>thực sự</em> là một dạng đặc biệt của lớp cha.</li>
+<li><strong>HAS-A (Hợp thành):</strong> Thể hiện mối quan hệ "có một". Ví dụ: "Một <code>Car</code> <em>có một</em> <code>Engine</code>". Hợp thành khi một lớp chứa một hoặc nhiều đối tượng của lớp khác.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-c++">// IS-A (Inheritance)
+class Animal {
+public:
+    virtual void makeSound() {
+        std::cout &lt;&lt; &quot;Generic animal sound&quot; &lt;&lt; std::endl;
+    }
+};
+
+class Dog : public Animal {
+public:
+    void makeSound() override {
+        std::cout &lt;&lt; &quot;Woof!&quot; &lt;&lt; std::endl;
+    }
+};
+
+// HAS-A (Composition)
+class Engine {
+public:
+    void start() {
+        std::cout &lt;&lt; &quot;Engine started&quot; &lt;&lt; std::endl;
+    }
+};
+
+class Car {
+private:
+    Engine engine; // Car has-a Engine
+public:
+    void drive() {
+        engine.start();
+        std::cout &lt;&lt; &quot;Car is driving&quot; &lt;&lt; std::endl;
+    }
+};</code></pre>
+<p><strong>Khi nào nên dùng kế thừa? Khi nào nên dùng hợp thành?</strong></p>
+<ul>
+<li><strong>Kế thừa:</strong> Khi bạn muốn tái sử dụng code và mở rộng chức năng của một lớp đã tồn tại, và mối quan hệ IS-A là rõ ràng.</li>
+<li><strong>Hợp thành:</strong> Khi bạn muốn một lớp chứa các đối tượng của các lớp khác để thực hiện các chức năng của nó, và mối quan hệ HAS-A là rõ ràng.  Hợp thành thường linh hoạt hơn kế thừa vì nó cho phép bạn thay đổi các thành phần bên trong một lớp mà không ảnh hưởng đến các lớp khác.</li>
+</ul>
+<p><strong>Tips:</strong> Ưu tiên hợp thành hơn kế thừa khi có thể.</p>
+<h3 id="12-các-loại-kế-thừa-đa-dạng-lựa-chọn-">1.2. Các loại kế thừa: Đa dạng lựa chọn 🌳</h3>
+<ul>
+<li><strong>Đơn kế thừa (Single Inheritance):</strong> Một lớp chỉ kế thừa từ một lớp duy nhất. Đây là loại kế thừa phổ biến nhất.</li>
+<li><strong>Đa cấp kế thừa (Multi-level Inheritance):</strong> Một lớp kế thừa từ một lớp khác, lớp đó lại kế thừa từ một lớp khác nữa, tạo thành một chuỗi kế thừa.</li>
+<li><strong>Phân cấp kế thừa (Hierarchical Inheritance):</strong> Nhiều lớp kế thừa từ một lớp duy nhất.</li>
+<li><strong>Đa kế thừa (Multiple Inheritance):</strong> Một lớp kế thừa từ nhiều lớp khác nhau.  Có thể gây ra vấn đề "Diamond Problem" (sẽ giải thích sau).</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-c++">// Single Inheritance
+class Vehicle { /* ... */ };
+class Car : public Vehicle { /* ... */ };
+
+// Multi-level Inheritance
+class Animal { /* ... */ };
+class Mammal : public Animal { /* ... */ };
+class Dog : public Mammal { /* ... */ };
+
+// Hierarchical Inheritance
+class Shape { /* ... */ };
+class Circle : public Shape { /* ... */ };
+class Rectangle : public Shape { /* ... */ };
+
+// Multiple Inheritance
+class Swimmer { public: virtual void swim() = 0; };
+class Walker { public: virtual void walk() = 0; };
+class Duck : public Swimmer, public Walker {
+public:
+    void swim() override { std::cout &lt;&lt; &quot;Duck swimming&quot; &lt;&lt; std::endl; }
+    void walk() override { std::cout &lt;&lt; &quot;Duck walking&quot; &lt;&lt; std::endl; }
+};</code></pre>
+<h3 id="13-đa-kế-thừa-và-vấn-đề-diamond-problem-">1.3. Đa kế thừa và vấn đề "Diamond Problem" 💎</h3>
+<p><strong>Vấn đề Diamond Problem:</strong> Xảy ra khi một lớp kế thừa từ hai lớp, và cả hai lớp đó đều kế thừa từ một lớp cha chung. Điều này có thể dẫn đến việc lớp con có hai bản sao của các thành viên của lớp cha, gây ra sự mơ hồ.</p>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-c++">class A {
+public:
+    int x;
+};
+
+class B : public A {};
+class C : public A {};
+class D : public B, public C {};
+
+int main() {
+    D d;
+    //d.x = 10; // Lỗi: Ambiguous!  d.B::x hay d.C::x?
+    d.B::x = 10; // Đúng
+    d.C::x = 20; // Đúng
+    std::cout &lt;&lt; d.B::x &lt;&lt; &quot; &quot; &lt;&lt; d.C::x &lt;&lt; std::endl; // Output: 10 20
+    return 0;
+}</code></pre>
+<p><strong>Giải pháp: Virtual Inheritance</strong></p>
+<p>Sử dụng <code>virtual</code> khi kế thừa để đảm bảo rằng chỉ có một bản sao của lớp cha được chia sẻ giữa các lớp con.</p>
+<pre><code class="language-c++">class A {
+public:
+    int x;
+};
+
+class B : public virtual A {};
+class C : public virtual A {};
+class D : public B, public C {};
+
+int main() {
+    D d;
+    d.x = 10; // Đúng! Chỉ có một bản sao của A::x
+    std::cout &lt;&lt; d.x &lt;&lt; std::endl; // Output: 10
+    return 0;
+}</code></pre>
+<p><strong>Lưu ý:</strong> Virtual inheritance có thể ảnh hưởng đến hiệu suất.</p>
+<h3 id="14-kiểm-soát-truy-cập-publicprotectedprivate-inheritance-">1.4. Kiểm soát truy cập: public/protected/private Inheritance 🔒</h3>
+<p>Khi kế thừa, chúng ta có thể chỉ định mức độ truy cập của các thành viên của lớp cha trong lớp con.</p>
+<table>
+<thead>
+<tr><th>Inheritance Type</th><th><code>public</code> members of Base</th><th><code>protected</code> members of Base</th><th><code>private</code> members of Base</th></tr>
+</thead>
+<tbody>
+<tr><td><code>public</code></td><td><code>public</code></td><td><code>protected</code></td><td>Inaccessible</td></tr>
+<tr><td><code>protected</code></td><td><code>protected</code></td><td><code>protected</code></td><td>Inaccessible</td></tr>
+<tr><td><code>private</code></td><td><code>private</code></td><td><code>private</code></td><td>Inaccessible</td></tr>
+</tbody>
+</table>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-c++">class Base {
+public:
+    int publicVar;
+protected:
+    int protectedVar;
+private:
+    int privateVar;
+};
+
+class PublicDerived : public Base {
+public:
+    void accessBase() {
+        publicVar = 1;       // OK
+        protectedVar = 2;    // OK
+        //privateVar = 3;    // Error: Inaccessible
+    }
+};
+
+class ProtectedDerived : protected Base {
+public:
+    void accessBase() {
+        publicVar = 1;       // OK, but publicVar is now protected in ProtectedDerived
+        protectedVar = 2;    // OK
+        //privateVar = 3;    // Error: Inaccessible
+    }
+};
+
+class PrivateDerived : private Base {
+public:
+    void accessBase() {
+        publicVar = 1;       // OK, but publicVar is now private in PrivateDerived
+        protectedVar = 2;    // OK
+        //privateVar = 3;    // Error: Inaccessible
+    }
+};</code></pre>
+<p><strong>Best Practice:</strong> Thường sử dụng <code>public</code> inheritance khi muốn thể hiện mối quan hệ IS-A.  <code>protected</code> và <code>private</code> inheritance ít được sử dụng hơn.</p>
+<h3 id="15-thứ-tự-constructordestructor-từ-gốc-đến-ngọn-">1.5. Thứ tự Constructor/Destructor: Từ gốc đến ngọn 🌱</h3>
+<ul>
+<li><strong>Constructor:</strong> Các constructor của lớp cha được gọi <em>trước</em> các constructor của lớp con.  Thứ tự: Lớp gốc -> Lớp dẫn xuất.</li>
+<li><strong>Destructor:</strong> Các destructor của lớp con được gọi <em>trước</em> các destructor của lớp cha.  Thứ tự: Lớp dẫn xuất -> Lớp gốc.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+
+class Base {
+public:
+    Base() { std::cout &lt;&lt; &quot;Base constructor called&quot; &lt;&lt; std::endl; }
+    ~Base() { std::cout &lt;&lt; &quot;Base destructor called&quot; &lt;&lt; std::endl; }
+};
+
+class Derived : public Base {
+public:
+    Derived() { std::cout &lt;&lt; &quot;Derived constructor called&quot; &lt;&lt; std::endl; }
+    ~Derived() { std::cout &lt;&lt; &quot;Derived destructor called&quot; &lt;&lt; std::endl; }
+};
+
+int main() {
+    Derived d;
+    return 0;
+}
+
+// Output:
+// Base constructor called
+// Derived constructor called
+// Derived destructor called
+// Base destructor called</code></pre>
+<p><strong>Quan trọng:</strong> Nếu lớp cha có constructor mặc định (không tham số), thì không cần chỉ định constructor của lớp cha trong danh sách khởi tạo của lớp con. Nếu lớp cha không có constructor mặc định, thì <em>bắt buộc</em> phải chỉ định constructor của lớp cha trong danh sách khởi tạo của lớp con.</p>
+<h3 id="16-upcasting-downcasting-chuyển-đổi-kiểu-">1.6. Upcasting & Downcasting: Chuyển đổi kiểu ⬆️⬇️</h3>
+<ul>
+<li><strong>Upcasting:</strong> Chuyển đổi một con trỏ hoặc tham chiếu của lớp con thành con trỏ hoặc tham chiếu của lớp cha.  Luôn an toàn (vì lớp con IS-A lớp cha).</li>
+<li><strong>Downcasting:</strong> Chuyển đổi một con trỏ hoặc tham chiếu của lớp cha thành con trỏ hoặc tham chiếu của lớp con.  Có thể không an toàn (vì lớp cha không nhất thiết IS-A lớp con).</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-c++">class Animal {
+public:
+    virtual void makeSound() { std::cout &lt;&lt; &quot;Animal sound&quot; &lt;&lt; std::endl; }
+};
+
+class Dog : public Animal {
+public:
+    void makeSound() override { std::cout &lt;&lt; &quot;Woof!&quot; &lt;&lt; std::endl; }
+    void bark() { std::cout &lt;&lt; &quot;Bark!&quot; &lt;&lt; std::endl; }
+};
+
+int main() {
+    Animal* animal = new Dog(); // Upcasting (implicit)
+    animal-&gt;makeSound(); // Output: Woof! (Polymorphism)
+
+    //Dog* dog = animal; // Error: Cannot implicitly convert Animal* to Dog*
+
+    Dog* dog = static_cast&lt;Dog*&gt;(animal); // Downcasting (explicit)
+    dog-&gt;bark(); // Output: Bark!
+
+    Animal* animal2 = new Animal();
+    Dog* dog2 = dynamic_cast&lt;Dog*&gt;(animal2); // Downcasting with dynamic_cast
+    if (dog2 == nullptr) {
+        std::cout &lt;&lt; &quot;Invalid cast!&quot; &lt;&lt; std::endl; // Output: Invalid cast!
+    }
+
+    delete animal;
+    delete animal2;
+
+    return 0;
+}</code></pre>
+<p>**<code>static_cast</code> vs. <code>dynamic_cast</code>:**</p>
+<ul>
+<li>**<code>static_cast</code>:** Thực hiện chuyển đổi kiểu tại thời điểm biên dịch.  Nhanh hơn <code>dynamic_cast</code>, nhưng không an toàn bằng.  Sử dụng khi bạn <em>chắc chắn</em> rằng chuyển đổi là hợp lệ.</li>
+<li>**<code>dynamic_cast</code>:** Thực hiện chuyển đổi kiểu tại thời điểm chạy.  An toàn hơn <code>static_cast</code>, vì nó kiểm tra xem chuyển đổi có hợp lệ hay không.  Trả về <code>nullptr</code> nếu chuyển đổi không hợp lệ.  Yêu cầu lớp cha phải có ít nhất một hàm ảo (virtual function).</li>
+</ul>
+<p><strong>Best Practice:</strong> Sử dụng <code>dynamic_cast</code> để đảm bảo an toàn khi downcasting.</p>
+<h3 id="17-sử-dụng-constructor-của-lớp-cha-using-basebase-">1.7. Sử dụng constructor của lớp cha: <code>using Base::Base</code> 🏗️</h3>
+<p>Trong C++11 trở lên, bạn có thể sử dụng <code>using Base::Base</code> để kế thừa tất cả các constructor của lớp cha.</p>
+<pre><code class="language-c++">class Base {
+public:
+    Base(int x) : value(x) { std::cout &lt;&lt; &quot;Base(int)&quot; &lt;&lt; std::endl; }
+    Base(double y) : value(static_cast&lt;int&gt;(y)) { std::cout &lt;&lt; &quot;Base(double)&quot; &lt;&lt; std::endl; }
+private:
+    int value;
+};
+
+class Derived : public Base {
+public:
+    using Base::Base; // Inherit all constructors from Base
+};
+
+int main() {
+    Derived d1(10); // Calls Base(int)
+    Derived d2(3.14); // Calls Base(double)
+    return 0;
+}</code></pre>
+<h3 id="18-hiding-vs-overriding-che-giấu-và-ghi-đè-">1.8. Hiding vs. Overriding: Che giấu và ghi đè 🙈🙉</h3>
+<ul>
+<li><strong>Hiding (Che giấu):</strong> Khi một lớp con định nghĩa một hàm có cùng tên với một hàm trong lớp cha, nhưng có danh sách tham số khác nhau, hàm của lớp cha sẽ bị "che giấu" (hidden) trong lớp con.</li>
+<li><strong>Overriding (Ghi đè):</strong> Khi một lớp con định nghĩa một hàm có cùng tên và danh sách tham số với một hàm ảo (virtual function) trong lớp cha, hàm của lớp con sẽ "ghi đè" (override) hàm của lớp cha.  Đây là cơ chế quan trọng của tính đa hình (polymorphism).</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-c++">class Base {
+public:
+    void print(int x) { std::cout &lt;&lt; &quot;Base::print(int)&quot; &lt;&lt; std::endl; }
+    virtual void display() { std::cout &lt;&lt; &quot;Base::display()&quot; &lt;&lt; std::endl; }
+};
+
+class Derived : public Base {
+public:
+    void print(double x) { std::cout &lt;&lt; &quot;Derived::print(double)&quot; &lt;&lt; std::endl; } // Hiding
+    void display() override { std::cout &lt;&lt; &quot;Derived::display()&quot; &lt;&lt; std::endl; } // Overriding
+};
+
+int main() {
+    Derived d;
+    d.print(10.0); // Output: Derived::print(double)
+    //d.print(10); // Error: Base::print(int) is hidden
+
+    Base* b = &amp;d;
+    b-&gt;display(); // Output: Derived::display() (Polymorphism)
+    return 0;
+}</code></pre>
+<p><strong>Lưu ý:</strong> Sử dụng từ khóa <code>override</code> (C++11 trở lên) để đảm bảo rằng bạn đang thực sự ghi đè một hàm ảo. Nếu không có <code>override</code>, trình biên dịch sẽ không báo lỗi nếu bạn vô tình định nghĩa một hàm mới thay vì ghi đè một hàm ảo.</p>
+<h3 id="19-composition-over-inheritance-principle-ưu-tiên-hợp-thành-hơn-kế-thừa-">1.9. Composition over Inheritance Principle: Ưu tiên hợp thành hơn kế thừa 🥇</h3>
+<p>Như đã đề cập ở trên, nguyên tắc này khuyến khích sử dụng hợp thành thay vì kế thừa khi có thể.  Hợp thành thường linh hoạt hơn, dễ bảo trì hơn, và tránh được các vấn đề phức tạp của đa kế thừa.</p>
+<h3 id="110-liskov-substitution-principle-lsp-nguyên-tắc-thay-thế-liskov-">1.10. Liskov Substitution Principle (LSP): Nguyên tắc thay thế Liskov 🔄</h3>
+<p>Nguyên tắc này nói rằng: "Nếu <code>S</code> là một kiểu con của <code>T</code>, thì các đối tượng của kiểu <code>T</code> có thể được thay thế bằng các đối tượng của kiểu <code>S</code> (tức là các đối tượng của kiểu <code>S</code> có thể được sử dụng ở bất kỳ nơi nào mà các đối tượng của kiểu <code>T</code> có thể được sử dụng) mà không làm thay đổi tính đúng đắn của chương trình."</p>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-c++">class Rectangle {
+public:
+    virtual void setWidth(int width) { this-&gt;width = width; }
+    virtual void setHeight(int height) { this-&gt;height = height; }
+    int getWidth() const { return width; }
+    int getHeight() const { return height; }
+protected:
+    int width;
+    int height;
+};
+
+class Square : public Rectangle {
+public:
+    void setWidth(int width) override {
+        Rectangle::setWidth(width);
+        Rectangle::setHeight(width);
+    }
+    void setHeight(int height) override {
+        Rectangle::setWidth(height);
+        Rectangle::setHeight(height);
+    }
+};
+
+void processRectangle(Rectangle&amp; rect) {
+    rect.setWidth(5);
+    rect.setHeight(10);
+    std::cout &lt;&lt; &quot;Area: &quot; &lt;&lt; rect.getWidth() * rect.getHeight() &lt;&lt; std::endl;
+}
+
+int main() {
+    Rectangle rect;
+    processRectangle(rect); // Output: Area: 50
+
+    Square square;
+    processRectangle(square); // Output: Area: 100 (Violation of LSP!)
+    return 0;
+}</code></pre>
+<p>Trong ví dụ trên, <code>Square</code> vi phạm LSP vì khi chúng ta thay thế <code>Rectangle</code> bằng <code>Square</code>, kết quả của <code>processRectangle</code> không còn đúng nữa.  <code>Square</code> không thể được sử dụng ở bất kỳ nơi nào mà <code>Rectangle</code> có thể được sử dụng.</p>
+<p><strong>Cách sửa:</strong> Không nên cho <code>Square</code> kế thừa từ <code>Rectangle</code>. Thay vào đó, nên tạo một lớp cha chung cho cả <code>Rectangle</code> và <code>Square</code>, hoặc sử dụng hợp thành.</p>
+<h2 id="2-code-mẫu-thực-hành-để-hiểu-rõ-hơn-">2. CODE MẪU: Thực hành để hiểu rõ hơn 💻</h2>
+<h3 id="21-shape-hierarchy-hình-học-trực-quan-">2.1. Shape Hierarchy: Hình học trực quan 📐</h3>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+#include &lt;cmath&gt;
+
+// Lớp cha: Shape
+class Shape {
+public:
+    virtual double area() const = 0; // Hàm ảo thuần túy (pure virtual function)
+    virtual double perimeter() const = 0; // Hàm ảo thuần túy
+    virtual ~Shape() {} // Destructor ảo để đảm bảo giải phóng bộ nhớ đúng cách
+};
+
+// Lớp con: Circle
+class Circle : public Shape {
+public:
+    Circle(double radius) : radius(radius) {}
+    double area() const override { return M_PI * radius * radius; }
+    double perimeter() const override { return 2 * M_PI * radius; }
+private:
+    double radius;
+};
+
+// Lớp con: Rectangle
+class Rectangle : public Shape {
+public:
+    Rectangle(double width, double height) : width(width), height(height) {}
+    double area() const override { return width * height; }
+    double perimeter() const override { return 2 * (width + height); }
+private:
+    double width;
+    double height;
+};
+
+// Lớp con: Triangle (tam giác thường)
+class Triangle : public Shape {
+public:
+    Triangle(double a, double b, double c) : a(a), b(b), c(c) {}
+    double area() const override {
+        double s = (a + b + c) / 2.0;
+        return sqrt(s * (s - a) * (s - b) * (s - c)); // Heron&#x27;s formula
+    }
+    double perimeter() const override { return a + b + c; }
+private:
+    double a, b, c;
+};
+
+int main() {
+    Shape* circle = new Circle(5);
+    Shape* rectangle = new Rectangle(4, 6);
+    Shape* triangle = new Triangle(3, 4, 5);
+
+    std::cout &lt;&lt; &quot;Circle area: &quot; &lt;&lt; circle-&gt;area() &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Circle perimeter: &quot; &lt;&lt; circle-&gt;perimeter() &lt;&lt; std::endl;
+
+    std::cout &lt;&lt; &quot;Rectangle area: &quot; &lt;&lt; rectangle-&gt;area() &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Rectangle perimeter: &quot; &lt;&lt; rectangle-&gt;perimeter() &lt;&lt; std::endl;
+
+    std::cout &lt;&lt; &quot;Triangle area: &quot; &lt;&lt; triangle-&gt;area() &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Triangle perimeter: &quot; &lt;&lt; triangle-&gt;perimeter() &lt;&lt; std::endl;
+
+    delete circle;
+    delete rectangle;
+    delete triangle;
+
+    return 0;
+}</code></pre>
+<h3 id="22-employee-hierarchy-quản-lý-nhân-sự-">2.2. Employee Hierarchy: Quản lý nhân sự 💼</h3>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class Employee {
+public:
+    Employee(const std::string&amp; name, double salary) : name(name), salary(salary) {}
+    virtual void display() const {
+        std::cout &lt;&lt; &quot;Employee: &quot; &lt;&lt; name &lt;&lt; &quot;, Salary: &quot; &lt;&lt; salary &lt;&lt; std::endl;
+    }
+    virtual ~Employee() {}
+protected:
+    std::string name;
+    double salary;
+};
+
+class Manager : public Employee {
+public:
+    Manager(const std::string&amp; name, double salary, const std::string&amp; department)
+        : Employee(name, salary), department(department) {}
+    void display() const override {
+        std::cout &lt;&lt; &quot;Manager: &quot; &lt;&lt; name &lt;&lt; &quot;, Salary: &quot; &lt;&lt; salary &lt;&lt; &quot;, Department: &quot; &lt;&lt; department &lt;&lt; std::endl;
+    }
+private:
+    std::string department;
+};
+
+class Director : public Manager {
+public:
+    Director(const std::string&amp; name, double salary, const std::string&amp; department, double bonus)
+        : Manager(name, salary, department), bonus(bonus) {}
+    void display() const override {
+        std::cout &lt;&lt; &quot;Director: &quot; &lt;&lt; name &lt;&lt; &quot;, Salary: &quot; &lt;&lt; salary &lt;&lt; &quot;, Department: &quot; &lt;&lt; getDepartment() &lt;&lt; &quot;, Bonus: &quot; &lt;&lt; bonus &lt;&lt; std::endl;
+    }
+private:
+    double bonus;
+    std::string getDepartment() const { return department; } // Accessing protected member via a getter
+protected:
+    std::string department = &quot;Default Department&quot;; // Protected member
+};
+
+class Developer : public Employee {
+public:
+    Developer(const std::string&amp; name, double salary, const std::string&amp; programmingLanguage)
+        : Employee(name, salary), programmingLanguage(programmingLanguage) {}
+    void display() const override {
+        std::cout &lt;&lt; &quot;Developer: &quot; &lt;&lt; name &lt;&lt; &quot;, Salary: &quot; &lt;&lt; salary &lt;&lt; &quot;, Language: &quot; &lt;&lt; programmingLanguage &lt;&lt; std::endl;
+    }
+private:
+    std::string programmingLanguage;
+};
+
+class SeniorDev : public Developer {
+public:
+    SeniorDev(const std::string&amp; name, double salary, const std::string&amp; programmingLanguage, int yearsOfExperience)
+        : Developer(name, salary, programmingLanguage), yearsOfExperience(yearsOfExperience) {}
+    void display() const override {
+        std::cout &lt;&lt; &quot;SeniorDev: &quot; &lt;&lt; name &lt;&lt; &quot;, Salary: &quot; &lt;&lt; salary &lt;&lt; &quot;, Language: &quot; &lt;&lt; getProgrammingLanguage() &lt;&lt; &quot;, Experience: &quot; &lt;&lt; yearsOfExperience &lt;&lt; &quot; years&quot; &lt;&lt; std::endl;
+    }
+private:
+    int yearsOfExperience;
+    std::string getProgrammingLanguage() const { return programmingLanguage; } // Accessing protected member via a getter
+protected:
+    std::string programmingLanguage = &quot;Default Language&quot;; // Protected member
+};
+
+int main() {
+    Employee* employee = new Employee(&quot;John Doe&quot;, 50000);
+    Employee* manager = new Manager(&quot;Jane Smith&quot;, 80000, &quot;Sales&quot;);
+    Employee* director = new Director(&quot;Alice Johnson&quot;, 120000, &quot;Marketing&quot;, 20000);
+    Employee* developer = new Developer(&quot;Bob Williams&quot;, 60000, &quot;C++&quot;);
+    Employee* seniorDev = new SeniorDev(&quot;Eve Brown&quot;, 90000, &quot;Java&quot;, 5);
+
+    employee-&gt;display();
+    manager-&gt;display();
+    director-&gt;display();
+    developer-&gt;display();
+    seniorDev-&gt;display();
+
+    delete employee;
+    delete manager;
+    delete director;
+    delete developer;
+    delete seniorDev;
+
+    return 0;
+}</code></pre>
+<h3 id="23-diamond-problem-với-giải-pháp-">2.3. Diamond Problem với giải pháp 💎</h3>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+
+class Component {
+public:
+    Component(int value) : value(value) {}
+    int getValue() const { return value; }
+protected:
+    int value;
+};
+
+class Renderer : virtual public Component {
+public:
+    Renderer(int value) : Component(value) {}
+};
+
+class InputHandler : virtual public Component {
+public:
+    InputHandler(int value) : Component(value) {}
+};
+
+class GameEntity : public Renderer, public InputHandler {
+public:
+    GameEntity(int rendererValue, int inputHandlerValue) : Component(rendererValue), Renderer(rendererValue), InputHandler(inputHandlerValue) {}
+
+    void displayValue() const {
+        std::cout &lt;&lt; &quot;Value: &quot; &lt;&lt; value &lt;&lt; std::endl; // Accessing the shared Component::value
+    }
+};
+
+int main() {
+    GameEntity entity(10, 20);
+    entity.displayValue(); // Output: Value: 10 (Virtual inheritance ensures only one copy)
+    return 0;
+}</code></pre>
+<h3 id="24-constructordestructor-order-trace-">2.4. Constructor/Destructor Order Trace 👣</h3>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+
+class Grandparent {
+public:
+    Grandparent() { std::cout &lt;&lt; &quot;Grandparent constructor&quot; &lt;&lt; std::endl; }
+    ~Grandparent() { std::cout &lt;&lt; &quot;Grandparent destructor&quot; &lt;&lt; std::endl; }
+};
+
+class Parent : public Grandparent {
+public:
+    Parent() { std::cout &lt;&lt; &quot;Parent constructor&quot; &lt;&lt; std::endl; }
+    ~Parent() { std::cout &lt;&lt; &quot;Parent destructor&quot; &lt;&lt; std::endl; }
+};
+
+class Child : public Parent {
+public:
+    Child() { std::cout &lt;&lt; &quot;Child constructor&quot; &lt;&lt; std::endl; }
+    ~Child() { std::cout &lt;&lt; &quot;Child destructor&quot; &lt;&lt; std::endl; }
+};
+
+int main() {
+    Child c;
+    return 0;
+}
+
+// Output:
+// Grandparent constructor
+// Parent constructor
+// Child constructor
+// Child destructor
+// Parent destructor
+// Grandparent destructor</code></pre>
+<h3 id="25-composition-example-car-has-engine-wheels-">2.5. Composition Example: Car has Engine, Wheels 🚗</h3>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+class Engine {
+public:
+    void start() { std::cout &lt;&lt; &quot;Engine started&quot; &lt;&lt; std::endl; }
+    void stop() { std::cout &lt;&lt; &quot;Engine stopped&quot; &lt;&lt; std::endl; }
+};
+
+class Wheel {
+public:
+    void rotate() { std::cout &lt;&lt; &quot;Wheel rotating&quot; &lt;&lt; std::endl; }
+};
+
+class Car {
+private:
+    Engine engine; // Car has-a Engine
+    std::vector&lt;Wheel&gt; wheels; // Car has-a multiple Wheels
+
+public:
+    Car() {
+        wheels.resize(4); // Initialize with 4 wheels
+    }
+
+    void drive() {
+        engine.start();
+        for (auto&amp; wheel : wheels) {
+            wheel.rotate();
+        }
+        std::cout &lt;&lt; &quot;Car is driving&quot; &lt;&lt; std::endl;
+    }
+
+    void stop() {
+        engine.stop();
+        std::cout &lt;&lt; &quot;Car stopped&quot; &lt;&lt; std::endl;
+    }
+};
+
+int main() {
+    Car myCar;
+    myCar.drive();
+    myCar.stop();
+    return 0;
+}</code></pre>
+<h2 id="3-bài-tập-12-bài-mini-project-company-employee-system-">3. BÀI TẬP (12 bài) + MINI PROJECT: "Company Employee System" 📝</h2>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tạo một lớp <code>Animal</code> với các thuộc tính như <code>name</code>, <code>age</code>, và phương thức ảo <code>makeSound()</code>. Tạo các lớp con như <code>Dog</code>, <code>Cat</code>, <code>Cow</code> ghi đè phương thức <code>makeSound()</code>.</li>
+<li>Tạo một lớp <code>BankAccount</code> với các thuộc tính như <code>accountNumber</code>, <code>balance</code>, và các phương thức <code>deposit()</code>, <code>withdraw()</code>. Tạo các lớp con như <code>CheckingAccount</code>, <code>SavingsAccount</code> với các quy tắc rút tiền khác nhau.</li>
+<li>Tạo một lớp <code>Publication</code> với các thuộc tính như <code>title</code>, <code>price</code>. Tạo các lớp con như <code>Book</code>, <code>Magazine</code> với các thuộc tính riêng (ví dụ: <code>author</code>, <code>publisher</code>).</li>
+<li>Mở rộng ví dụ <code>Shape</code> bằng cách thêm lớp <code>Square</code> và <code>Parallelogram</code>.</li>
+<li>Mở rộng ví dụ <code>Employee</code> bằng cách thêm lớp <code>SalesPerson</code> và <code>Technician</code>.</li>
+<li>Tìm hiểu và triển khai một ví dụ khác về Diamond Problem và giải pháp sử dụng virtual inheritance.</li>
+<li>Viết một chương trình minh họa sự khác biệt giữa <code>static_cast</code> và <code>dynamic_cast</code>.</li>
+<li>Viết một chương trình sử dụng <code>using Base::Base</code> để kế thừa constructor của lớp cha.</li>
+<li>Viết một chương trình minh họa sự khác biệt giữa hiding và overriding.</li>
+<li>Viết một chương trình minh họa Liskov Substitution Principle (LSP) và một chương trình vi phạm LSP.</li>
+<li>Tìm hiểu và triển khai một ví dụ về Composition over Inheritance Principle.</li>
+<li>Thiết kế và triển khai một hệ thống phân cấp lớp cho các loại phương tiện giao thông (Vehicle, Car, Motorcycle, Truck, Bicycle).</li>
+</ol>
+<p><strong>Mini Project: "Company Employee System"</strong></p>
+<p>Xây dựng một hệ thống quản lý nhân viên cho một công ty, sử dụng đa cấp kế thừa. Hệ thống nên bao gồm các lớp sau:</p>
+<ul>
+<li><code>Employee</code>: Lớp cơ sở, chứa thông tin chung về nhân viên (tên, ID, lương).</li>
+<li><code>Manager</code>: Kế thừa từ <code>Employee</code>, thêm thông tin về phòng ban quản lý.</li>
+<li><code>TeamLead</code>: Kế thừa từ <code>Manager</code>, thêm thông tin về nhóm làm việc.</li>
+<li><code>Director</code>: Kế thừa từ <code>Manager</code>, thêm thông tin về bonus.</li>
+</ul>
+<p>Hệ thống nên có các chức năng sau:</p>
+<ul>
+<li>Thêm, sửa, xóa nhân viên.</li>
+<li>Hiển thị thông tin nhân viên.</li>
+<li>Tính lương cho nhân viên (có thể khác nhau tùy theo loại nhân viên).</li>
+</ul>
+<h2 id="4-industry-khi-nào-dùng-kế-thừa-vs-hợp-thành-quyết-định-thiết-kế-">4. INDUSTRY: Khi nào dùng kế thừa vs. hợp thành, quyết định thiết kế 🏢</h2>
+<p>Trong môi trường làm việc thực tế, việc lựa chọn giữa kế thừa và hợp thành là một quyết định thiết kế quan trọng.</p>
+<ul>
+<li><strong>Kế thừa:</strong> Thường được sử dụng khi có một mối quan hệ IS-A rõ ràng và bạn muốn tái sử dụng code và mở rộng chức năng của một lớp đã tồn tại. Tuy nhiên, cần cẩn thận với các vấn đề như Diamond Problem và vi phạm LSP.</li>
+<li><strong>Hợp thành:</strong> Thường được ưu tiên hơn kế thừa vì nó linh hoạt hơn, dễ bảo trì hơn, và tránh được các vấn đề phức tạp của đa kế thừa.  Hợp thành cho phép bạn thay đổi các thành phần bên trong một lớp mà không ảnh hưởng đến các lớp khác.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li>Trong một hệ thống game, bạn có thể sử dụng kế thừa để tạo các loại nhân vật khác nhau (Player, Enemy, NPC). Tuy nhiên, các hành vi của nhân vật (di chuyển, tấn công, phòng thủ) có thể được triển khai bằng cách sử dụng hợp thành, với các thành phần như <code>MovementComponent</code>, <code>AttackComponent</code>, <code>DefenseComponent</code>.</li>
+</ul>
+<p><strong>Quy trình ra quyết định:</strong></p>
+<ol>
+<li><strong>Xác định mối quan hệ:</strong> IS-A hay HAS-A?</li>
+<li><strong>Xem xét tính linh hoạt:</strong> Kế thừa có thể dẫn đến các hệ thống phân cấp lớp cứng nhắc. Hợp thành cho phép thay đổi dễ dàng hơn.</li>
+<li><strong>Đánh giá khả năng tái sử dụng code:</strong> Kế thừa cho phép tái sử dụng code, nhưng có thể dẫn đến code trùng lặp nếu không được thiết kế cẩn thận.</li>
+<li><strong>Xem xét các nguyên tắc SOLID:</strong> Đặc biệt là Liskov Substitution Principle (LSP) và Interface Segregation Principle (ISP).</li>
+</ol>
+<h2 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ:</h2>
+<h3 id="git-workflow-hợp-tác-hiệu-quả-">Git Workflow: Hợp tác hiệu quả 🤝</h3>
+<ul>
+<li><strong>Branching:</strong> Tạo branch mới cho mỗi tính năng hoặc bug fix. Ví dụ: <code>feature/add-employee</code>, <code>bugfix/salary-calculation</code>.</li>
+<li><strong>Committing:</strong> Commit thường xuyên với message rõ ràng, mô tả những thay đổi đã thực hiện.  Sử dụng convention như "feat: Add employee creation functionality" hoặc "fix: Correct salary calculation bug".</li>
+<li><strong>Pull Request (PR):</strong> Tạo PR khi tính năng đã hoàn thành và sẵn sàng để review.</li>
+<li><strong>Code Review:</strong> Các thành viên khác trong nhóm review code của bạn, đưa ra nhận xét và đề xuất cải tiến.</li>
+<li><strong>Merging:</strong> Sau khi code được review và chấp nhận, merge branch vào branch chính (ví dụ: <code>main</code> hoặc <code>develop</code>).</li>
+</ul>
+<h3 id="code-review-checklist-đảm-bảo-chất-lượng-">Code Review Checklist: Đảm bảo chất lượng 📝</h3>
+<ul>
+<li><strong>Naming Conventions:</strong> Tên biến, hàm, lớp phải rõ ràng, dễ hiểu, tuân theo convention của dự án (ví dụ: camelCase cho biến, PascalCase cho lớp).</li>
+<li><strong>SOLID Principles:</strong> Kiểm tra xem code có tuân thủ các nguyên tắc SOLID hay không.</li>
+<li><strong>DRY (Don't Repeat Yourself):</strong> Loại bỏ code trùng lặp bằng cách sử dụng hàm, lớp, hoặc template.</li>
+<li><strong>KISS (Keep It Simple, Stupid):</strong> Giữ code đơn giản, dễ hiểu, tránh các giải pháp phức tạp không cần thiết.</li>
+</ul>
+<h3 id="debugging-techniques-tìm-và-sửa-lỗi-">Debugging Techniques: Tìm và sửa lỗi 🐛</h3>
+<ul>
+<li><strong>GDB:</strong> Sử dụng GDB để debug code C++. Đặt breakpoint, xem giá trị biến, và theo dõi luồng thực thi của chương trình.</li>
+<li><strong>Breakpoints:</strong> Đặt breakpoint tại các vị trí nghi ngờ có lỗi.</li>
+<li><strong>Print Debugging:</strong> Sử dụng <code>std::cout</code> để in giá trị biến và theo dõi luồng thực thi của chương trình. (Cách này tuy đơn giản nhưng vẫn rất hiệu quả trong nhiều trường hợp).</li>
+<li><strong>Logging:</strong> Sử dụng thư viện logging để ghi lại thông tin về quá trình thực thi của chương trình.  Điều này giúp bạn theo dõi và phân tích lỗi sau khi chương trình đã chạy.</li>
+</ul>
+<h3 id="build-systems-cmake-cơ-bản-makefile-">Build Systems: CMake cơ bản, Makefile ⚙️</h3>
+<ul>
+<li><strong>CMake:</strong> Một hệ thống build phổ biến, cho phép bạn tạo các file build cho nhiều nền tảng khác nhau.</li>
+<li><strong>Makefile:</strong> Một hệ thống build đơn giản hơn, thường được sử dụng trên các hệ thống Unix-like.</li>
+</ul>
+<h3 id="ide-tips-vs-code-clion-shortcuts-extensions-">IDE Tips: VS Code / CLion Shortcuts, Extensions ⌨️</h3>
+<ul>
+<li><strong>VS Code:</strong> Cài đặt các extension hữu ích như C/C++ extension, CMake Tools extension. Học các shortcut cơ bản như <code>Ctrl+Shift+P</code> (mở command palette), <code>Ctrl+B</code> (build), <code>F5</code> (debug).</li>
+<li><strong>CLion:</strong> Một IDE mạnh mẽ cho C++. Tích hợp sẵn các công cụ debugging, profiling, và code analysis.</li>
+</ul>
+<h3 id="coding-standards-google-c-style-guide-highlights-">Coding Standards: Google C++ Style Guide Highlights 📜</h3>
+<ul>
+<li><strong>Header Files:</strong> Sử dụng <code>#ifndef</code> để tránh include guard.</li>
+<li><strong>Naming:</strong> Sử dụng camelCase cho biến, PascalCase cho lớp, UPPER_SNAKE_CASE cho hằng số.</li>
+<li><strong>Comments:</strong> Viết comment rõ ràng, giải thích mục đích của code.</li>
+<li><strong>Formatting:</strong> Sử dụng formatting nhất quán để code dễ đọc.</li>
+</ul>
+<h3 id="unit-testing-google-test-framework-giới-thiệu-">Unit Testing: Google Test framework giới thiệu ✅</h3>
+<ul>
+<li><strong>Google Test:</strong> Một framework unit testing phổ biến cho C++.</li>
+<li><strong>Test Cases:</strong> Viết các test case để kiểm tra các chức năng của code.</li>
+<li><strong>Assertions:</strong> Sử dụng assertions để kiểm tra xem kết quả của code có đúng như mong đợi hay không.</li>
+</ul>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH:</h2>
+<h3 id="step-by-step-tutorial-với-screenshots-mô-tả-text">Step-by-step Tutorial với Screenshots (mô tả text)</h3>
+<p>(Do giới hạn về định dạng, không thể chèn screenshots. Tuy nhiên, các bước sẽ được mô tả chi tiết.)</p>
+<ol>
+<li><strong>Cài đặt môi trường:</strong> Cài đặt trình biên dịch C++ (ví dụ: g++) và IDE (ví dụ: VS Code hoặc CLion).</li>
+<li><strong>Tạo project:</strong> Tạo một project C++ mới trong IDE của bạn.</li>
+<li><strong>Tạo các file:</strong> Tạo các file <code>.h</code> và <code>.cpp</code> cho các lớp của bạn (ví dụ: <code>Employee.h</code>, <code>Employee.cpp</code>, <code>Manager.h</code>, <code>Manager.cpp</code>).</li>
+<li>**Viết code</li>
+</ol>
+<p>cho lớp cơ sở <code>Employee</code>:** Trong <code>Employee.h</code>, định nghĩa lớp <code>Employee</code> với các thuộc tính như <code>name</code>, <code>salary</code>, và các phương thức như <code>getSalary()</code>, <code>displayDetails()</code>. Trong <code>Employee.cpp</code>, triển khai các phương thức này.</p>
+<h3 id="ví-dụ-code-employeeh">Ví dụ Code (Employee.h):</h3>
+<pre><code class="language-cpp">#ifndef EMPLOYEE_H
+#define EMPLOYEE_H
+
+#include &lt;string&gt;
+#include &lt;iostream&gt;
+
+class Employee {
+protected:
+    std::string name;
+    double salary;
+
+public:
+    Employee(std::string name, double salary) : name(name), salary(salary) {}
+    virtual ~Employee() {}
+
+    virtual double getSalary() const { return salary; }
+    virtual void displayDetails() const {
+        std::cout &lt;&lt; &quot;Name: &quot; &lt;&lt; name &lt;&lt; std::endl;
+        std::cout &lt;&lt; &quot;Salary: &quot; &lt;&lt; salary &lt;&lt; std::endl;
+    }
+};
+
+#endif</code></pre>
+<h3 id="ví-dụ-code-employeecpp">Ví dụ Code (Employee.cpp):</h3>
+<pre><code class="language-cpp">#include &quot;Employee.h&quot;
+
+// Implementation of Employee methods (if any)</code></pre>
+<ol>
+<li>**Viết code cho lớp dẫn xuất <code>Manager</code>:** Trong <code>Manager.h</code>, định nghĩa lớp <code>Manager</code> kế thừa từ lớp <code>Employee</code>. Thêm thuộc tính riêng cho <code>Manager</code> như <code>bonus</code>. Ghi đè các phương thức <code>getSalary()</code> và <code>displayDetails()</code> để tính toán lương và hiển thị thông tin của <code>Manager</code>. Trong <code>Manager.cpp</code>, triển khai các phương thức này.</li>
+</ol>
+<h3 id="ví-dụ-code-managerh">Ví dụ Code (Manager.h):</h3>
+<pre><code class="language-cpp">#ifndef MANAGER_H
+#define MANAGER_H
+
+#include &quot;Employee.h&quot;
+
+class Manager : public Employee {
+private:
+    double bonus;
+
+public:
+    Manager(std::string name, double salary, double bonus) : Employee(name, salary), bonus(bonus) {}
+    ~Manager() override {}
+
+    double getSalary() const override { return Employee::getSalary() + bonus; }
+    void displayDetails() const override {
+        Employee::displayDetails();
+        std::cout &lt;&lt; &quot;Bonus: &quot; &lt;&lt; bonus &lt;&lt; std::endl;
+    }
+};
+
+#endif</code></pre>
+<h3 id="ví-dụ-code-managercpp">Ví dụ Code (Manager.cpp):</h3>
+<pre><code class="language-cpp">#include &quot;Manager.h&quot;
+
+// Implementation of Manager methods (if any)</code></pre>
+<ol>
+<li>**Tạo <code>main.cpp</code>:** Tạo một file <code>main.cpp</code> để tạo các đối tượng <code>Employee</code> và <code>Manager</code>, và gọi các phương thức của chúng.</li>
+</ol>
+<h3 id="ví-dụ-code-maincpp">Ví dụ Code (main.cpp):</h3>
+<pre><code class="language-cpp">#include &quot;Employee.h&quot;
+#include &quot;Manager.h&quot;
+
+int main() {
+    Employee emp(&quot;Alice&quot;, 50000);
+    Manager mgr(&quot;Bob&quot;, 80000, 20000);
+
+    emp.displayDetails();
+    std::cout &lt;&lt; &quot;Employee Salary: &quot; &lt;&lt; emp.getSalary() &lt;&lt; std::endl;
+
+    mgr.displayDetails();
+    std::cout &lt;&lt; &quot;Manager Salary: &quot; &lt;&lt; mgr.getSalary() &lt;&lt; std::endl;
+
+    return 0;
+}</code></pre>
+<ol>
+<li><strong>Build và chạy chương trình:</strong> Sử dụng IDE hoặc command line để build và chạy chương trình. Kiểm tra xem kết quả có đúng như mong đợi hay không.</li>
+</ol>
+<h2 id="-bài-tập-và-dự-án-mở-rộng">📚 BÀI TẬP VÀ DỰ ÁN MỞ RỘNG:</h2>
+<ol>
+<li><strong>Thêm các lớp dẫn xuất khác:</strong> Tạo các lớp dẫn xuất khác từ <code>Employee</code>, ví dụ như <code>Developer</code>, <code>SalesPerson</code>, và định nghĩa các thuộc tính và phương thức riêng cho mỗi lớp.</li>
+<li><strong>Sử dụng tính đa hình (Polymorphism):</strong> Tạo một mảng các con trỏ <code>Employee*</code>, và lưu trữ các đối tượng <code>Employee</code>, <code>Manager</code>, <code>Developer</code>, <code>SalesPerson</code> trong mảng này. Duyệt qua mảng và gọi phương thức <code>displayDetails()</code> cho mỗi đối tượng.  Điều này thể hiện tính đa hình trong C++.</li>
+<li><strong>Áp dụng các nguyên tắc SOLID:</strong> Thiết kế lại hệ thống phân cấp lớp để tuân thủ các nguyên tắc SOLID, đặc biệt là Liskov Substitution Principle (LSP) và Interface Segregation Principle (ISP).</li>
+<li><strong>Dự án:</strong> Xây dựng một hệ thống quản lý nhân sự đơn giản, sử dụng kế thừa để quản lý các loại nhân viên khác nhau.</li>
+</ol>
+<h2 id="-kết-luận">📝 KẾT LUẬN:</h2>
+<p>Kế thừa là một công cụ mạnh mẽ trong C++, cho phép bạn tái sử dụng code và xây dựng các hệ thống phân cấp lớp phức tạp. Tuy nhiên, cần sử dụng kế thừa một cách cẩn thận và tuân thủ các nguyên tắc thiết kế để tránh các vấn đề tiềm ẩn. Hy vọng tài liệu này đã cung cấp cho bạn một cái nhìn tổng quan về kế thừa trong C++ và giúp bạn áp dụng nó vào các dự án của mình một cách hiệu quả. Chúc bạn thành công!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 7: Constructor, Destructor và Ob...</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 9: Đa hình (Polymorphism) và Vir...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

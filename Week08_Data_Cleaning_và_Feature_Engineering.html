@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 8: Data Cleaning và Feature Engineering - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week08_Data_Cleaning_và_Feature_Engineering.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item active" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="04_DATA_ANALYSIS_ROADMAP.html">📊 Data Analysis</a> / 
+                    Week 8: Data Cleaning và Feature Engineering
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-fundamentals-of-data-analysis-tuần-8"><strong>📚 Fundamentals of Data Analysis - Tuần 8</strong></a></li>
+  <li><a href="#data-cleaning-và-feature-engineering">Data Cleaning và Feature Engineering</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</a></li>
+<li><a href="#-tuần-8-data-cleaning-và-feature-engineering"><strong>📊 Tuần 8: Data Cleaning và Feature Engineering</strong></a></li>
+  <li><a href="#1-data-cleaning">1. 🧹 Data Cleaning</a></li>
+    <li><a href="#11-missing-values-giá-trị-thiếu">1.1. Missing Values (Giá trị thiếu)</a></li>
+    <li><a href="#12-duplicates-dữ-liệu-trùng-lặp">1.2. Duplicates (Dữ liệu trùng lặp)</a></li>
+<li><a href="#tạo-dataframe-với-dữ-liệu-trùng-lặp"><strong>Tạo DataFrame với dữ liệu trùng lặp</strong></a></li>
+<li><a href="#phát-hiện-dữ-liệu-trùng-lặp"><strong>Phát hiện dữ liệu trùng lặp</strong></a></li>
+<li><a href="#xóa-dữ-liệu-trùng-lặp"><strong>Xóa dữ liệu trùng lặp</strong></a></li>
+    <li><a href="#13-outliers-giá-trị-ngoại-lệ">1.3. Outliers (Giá trị ngoại lệ)</a></li>
+<li><a href="#tạo-dataframe-với-giá-trị-ngoại-lệ"><strong>Tạo DataFrame với giá trị ngoại lệ</strong></a></li>
+<li><a href="#phát-hiện-giá-trị-ngoại-lệ-bằng-iqr"><strong>Phát hiện giá trị ngoại lệ bằng IQR</strong></a></li>
+<li><a href="#phát-hiện-giá-trị-ngoại-lệ-bằng-z-score"><strong>Phát hiện giá trị ngoại lệ bằng Z-score</strong></a></li>
+<li><a href="#xử-lý-giá-trị-ngoại-lệ-bằng-cách-giới-hạn"><strong>Xử lý giá trị ngoại lệ bằng cách giới hạn</strong></a></li>
+    <li><a href="#14-data-types-kiểu-dữ-liệu">1.4. Data Types (Kiểu dữ liệu)</a></li>
+<li><a href="#tạo-dataframe-với-kiểu-dữ-liệu-không-chính-xác"><strong>Tạo DataFrame với kiểu dữ liệu không chính xác</strong></a></li>
+<li><a href="#kiểm-tra-kiểu-dữ-liệu"><strong>Kiểm tra kiểu dữ liệu</strong></a></li>
+<li><a href="#chuyển-đổi-kiểu-dữ-liệu"><strong>Chuyển đổi kiểu dữ liệu</strong></a></li>
+<li><a href="#kiểm-tra-kiểu-dữ-liệu-sau-khi-chuyển-đổi"><strong>Kiểm tra kiểu dữ liệu sau khi chuyển đổi</strong></a></li>
+    <li><a href="#15-inconsistencies-sự-không-nhất-quán">1.5. Inconsistencies (Sự không nhất quán)</a></li>
+<li><a href="#tạo-dataframe-với-sự-không-nhất-quán"><strong>Tạo DataFrame với sự không nhất quán</strong></a></li>
+<li><a href="#chuẩn-hóa-văn-bản"><strong>Chuẩn hóa văn bản</strong></a></li>
+<li><a href="#so-khớp-gần-đúng"><strong>So khớp gần đúng</strong></a></li>
+  <li><a href="#2-feature-engineering">2. ⚙️ Feature Engineering</a></li>
+    <li><a href="#21-encoding-mã-hóa">2.1. Encoding (Mã hóa)</a></li>
+    <li><a href="#22-scaling-tỉ-lệ-hóa">2.2. Scaling (Tỉ lệ hóa)</a></li>
+    <li><a href="#23-binningdiscretization-phân-nhómrời-rạc-hóa">2.3. Binning/Discretization (Phân nhóm/Rời rạc hóa)</a></li>
+    <li><a href="#24-feature-creation-tạo-đặc-trưng">2.4. Feature Creation (Tạo đặc trưng)</a></li>
+    <li><a href="#25-feature-selection-lựa-chọn-đặc-trưng">2.5. Feature Selection (Lựa chọn đặc trưng)</a></li>
+    <li><a href="#26-feature-scaling-chuẩn-hóa-đặc-trưng">2.6. Feature Scaling (Chuẩn hóa đặc trưng)</a></li>
+    <li><a href="#27-kết-luận">2.7. Kết luận</a></li>
+</ul>
+</div>
+
+            <h1 id="-fundamentals-of-data-analysis-tuần-8">📚 Fundamentals of Data Analysis - Tuần 8</h1>
+<h2 id="data-cleaning-và-feature-engineering">Data Cleaning và Feature Engineering</h2>
+<blockquote><strong>Môn:</strong> Fundamentals of Data Analysis<br><strong>Giáo trình:</strong> Lecture slides via LMS<br><strong>Tuần:</strong> 8<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>데이터 분석 기초</td><td>Introduction to Data Analysis</td><td>Nhập môn Phân tích Dữ liệu</td><td>데-이-터 분-석 기-초</td></tr>
+<tr><td>데이터 전처리</td><td>Data Preprocessing</td><td>Tiền xử lý dữ liệu</td><td>데-이-터 전-처-리</td></tr>
+<tr><td>결측값</td><td>Missing Value</td><td>Giá trị thiếu</td><td>결-측-값</td></tr>
+<tr><td>결측값 처리</td><td>Missing Value Handling</td><td>Xử lý giá trị thiếu</td><td>결-측-값 처-리</td></tr>
+<tr><td>이상치</td><td>Outlier</td><td>Giá trị ngoại lệ</td><td>이-상-치</td></tr>
+<tr><td>이상치 처리</td><td>Outlier Handling</td><td>Xử lý giá trị ngoại lệ</td><td>이-상-치 처-리</td></tr>
+<tr><td>특성 공학</td><td>Feature Engineering</td><td>Kỹ thuật đặc trưng</td><td>특-성 공-학</td></tr>
+<tr><td>원-핫 인코딩</td><td>One-Hot Encoding</td><td>Mã hóa One-Hot</td><td>원-핫 인-코-딩</td></tr>
+<tr><td>정규화</td><td>Normalization</td><td>Chuẩn hóa</td><td>정-규-화</td></tr>
+<tr><td>표준화</td><td>Standardization</td><td>Tiêu chuẩn hóa</td><td>표-준-화</td></tr>
+<tr><td>데이터 세트</td><td>Data Set</td><td>Tập dữ liệu</td><td>데-이-터 세-트</td></tr>
+<tr><td>변수</td><td>Variable</td><td>Biến</td><td>변-수</td></tr>
+<tr><td>속성</td><td>Attribute</td><td>Thuộc tính</td><td>속-성</td></tr>
+<tr><td>특징</td><td>Feature</td><td>Đặc trưng</td><td>특-징</td></tr>
+<tr><td>관측치</td><td>Observation</td><td>Quan sát</td><td>관-측-치</td></tr>
+<tr><td>분포</td><td>Distribution</td><td>Phân phối</td><td>분-포</td></tr>
+<tr><td>평균</td><td>Mean/Average</td><td>Trung bình</td><td>평-균</td></tr>
+<tr><td>중앙값</td><td>Median</td><td>Trung vị</td><td>중-앙-값</td></tr>
+<tr><td>최빈값</td><td>Mode</td><td>Yếu vị</td><td>최-빈-값</td></tr>
+<tr><td>분산</td><td>Variance</td><td>Phương sai</td><td>분-산</td></tr>
+<tr><td>표준 편차</td><td>Standard Deviation</td><td>Độ lệch chuẩn</td><td>표-준 편-차</td></tr>
+<tr><td>범위</td><td>Range</td><td>Phạm vi</td><td>범-위</td></tr>
+<tr><td>사분위수</td><td>Quartile</td><td>Tứ phân vị</td><td>사-분-위-수</td></tr>
+<tr><td>상관 관계</td><td>Correlation</td><td>Tương quan</td><td>상-관 관-계</td></tr>
+<tr><td>시각화</td><td>Visualization</td><td>Trực quan hóa</td><td>시-각-화</td></tr>
+<tr><td>알고리즘</td><td>Algorithm</td><td>Thuật toán</td><td>알-고-리-즘</td></tr>
+<tr><td>모델</td><td>Model</td><td>Mô hình</td><td>모-델</td></tr>
+<tr><td>성능</td><td>Performance</td><td>Hiệu năng</td><td>성-능</td></tr>
+<tr><td>평가</td><td>Evaluation</td><td>Đánh giá</td><td>평-가</td></tr>
+<tr><td>학습</td><td>Learning</td><td>Học</td><td>학-습</td></tr>
+<tr><td>예측</td><td>Prediction</td><td>Dự đoán</td><td>예-측</td></tr>
+<tr><td>분석</td><td>Analysis</td><td>Phân tích</td><td>분-석</td></tr>
+<tr><td>결과</td><td>Result</td><td>Kết quả</td><td>결-과</td></tr>
+<tr><td>설명</td><td>Explanation</td><td>Giải thích</td><td>설-명</td></tr>
+<tr><td>과제</td><td>Assignment</td><td>Bài tập</td><td>과-제</td></tr>
+<tr><td>질문</td><td>Question</td><td>Câu hỏi</td><td>질-문</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</h3>
+<ul>
+<li>이 데이터 세트는 결측값을 포함하고 있습니다. → (Tập dữ liệu này chứa giá trị thiếu.)</li>
+<li>이상치를 처리하는 방법은 여러 가지가 있습니다. → (Có nhiều phương pháp để xử lý giá trị ngoại lệ.)</li>
+<li>특성 공학은 모델 성능을 향상시키는 데 도움이 됩니다. → (Kỹ thuật đặc trưng giúp cải thiện hiệu năng của mô hình.)</li>
+<li>원-핫 인코딩은 범주형 데이터를 수치형 데이터로 변환합니다. → (Mã hóa One-Hot chuyển đổi dữ liệu phân loại thành dữ liệu số.)</li>
+<li>정규화는 데이터의 범위를 조정합니다. → (Chuẩn hóa điều chỉnh phạm vi của dữ liệu.)</li>
+<li>표준화는 데이터를 평균 0, 표준 편차 1로 만듭니다. → (Tiêu chuẩn hóa dữ liệu thành trung bình 0, độ lệch chuẩn 1.)</li>
+<li>다음 코드를 실행해 보세요. → (Hãy chạy đoạn code sau.)</li>
+<li>이 그래프는 데이터의 분포를 보여줍니다. → (Biểu đồ này cho thấy phân phối của dữ liệu.)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음 주에 과제를 제출하세요. → (Hãy nộp bài tập vào tuần sau.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</h3>
+<ul>
+<li>다음 중 결측값 처리 방법으로 적절하지 않은 것은? (객관식) → (Phương pháp nào sau đây không phù hợp để xử lý giá trị thiếu? (Trắc nghiệm))</li>
+<li>이상치를 탐지하는 방법 3가지를 설명하시오. (주관식) → (Hãy giải thích 3 phương pháp phát hiện giá trị ngoại lệ. (Tự luận))</li>
+<li>원-핫 인코딩의 장점과 단점을 설명하시오. (주관식) → (Hãy giải thích ưu điểm và nhược điểm của mã hóa One-Hot. (Tự luận))</li>
+<li>정규화와 표준화의 차이점을 설명하시오. (주관식) → (Hãy giải thích sự khác biệt giữa chuẩn hóa và tiêu chuẩn hóa. (Tự luận))</li>
+<li>다음 코드를 실행한 후 변수 'x'의 값은 무엇입니까? (객관식/주관식) → (Sau khi chạy đoạn code sau, giá trị của biến 'x' là gì? (Trắc nghiệm/Tự luận))</li>
+<li>특성 공학의 중요성에 대해 논하시오. (주관식) → (Hãy thảo luận về tầm quan trọng của kỹ thuật đặc trưng. (Tự luận))</li>
+<li>결측값 처리 방법 중 하나를 선택하고, 그 이유를 설명하시오. (주관식) → (Hãy chọn một phương pháp xử lý giá trị thiếu và giải thích lý do. (Tự luận))</li>
+<li>다음 데이터 세트에서 이상치를 찾고, 그 이유를 설명하시오. (주관식) → (Hãy tìm giá trị ngoại lệ trong tập dữ liệu sau và giải thích lý do. (Tự luận))</li>
+<li>다음 중 데이터 전처리 단계에 해당하지 않는 것은? (객관식) → (Điều nào sau đây không thuộc giai đoạn tiền xử lý dữ liệu? (Trắc nghiệm))</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</h3>
+<ul>
+<li><strong>결측값은 데이터 분석의 정확도를 떨어뜨릴 수 있습니다. 따라서 적절한 결측값 처리 방법을 선택하는 것이 중요합니다.</strong> (Giá trị thiếu có thể làm giảm độ chính xác của phân tích dữ liệu. Do đó, việc lựa chọn phương pháp xử lý giá trị thiếu phù hợp là rất quan trọng.)</li>
+<li><strong>이상치는 모델 학습에 부정적인 영향을 미칠 수 있습니다. 이상치 탐지 및 제거는 필수적인 단계입니다.</strong> (Giá trị ngoại lệ có thể ảnh hưởng tiêu cực đến việc học mô hình. Việc phát hiện và loại bỏ giá trị ngoại lệ là một bước thiết yếu.)</li>
+<li><strong>특성 공학은 기존 변수를 사용하여 새로운 변수를 생성하는 과정입니다. 이를 통해 모델의 예측력을 향상시킬 수 있습니다.</strong> (Kỹ thuật đặc trưng là quá trình tạo ra các biến mới bằng cách sử dụng các biến hiện có. Thông qua đó, có thể cải thiện khả năng dự đoán của mô hình.)</li>
+<li><strong>정규화는 데이터의 스케일을 조정하여 모델 학습 속도를 높이고 성능을 개선합니다. Min-Max 스케일링이 대표적인 예시입니다.</strong> (Chuẩn hóa điều chỉnh tỷ lệ của dữ liệu để tăng tốc độ học mô hình và cải thiện hiệu năng. Min-Max scaling là một ví dụ điển hình.)</li>
+<li><strong>표준화는 데이터의 평균을 0, 표준 편차를 1로 만드는 변환입니다. 이는 이상치에 덜 민감하며, 일부 알고리즘에서 더 나은 성능을 보입니다.</strong> (Tiêu chuẩn hóa là một phép biến đổi làm cho trung bình của dữ liệu là 0 và độ lệch chuẩn là 1. Nó ít nhạy cảm hơn với các giá trị ngoại lệ và cho thấy hiệu năng tốt hơn trong một số thuật toán.)</li>
+</ul>
+<hr>
+<p>OK. Dưới đây là nội dung bài giảng chi tiết cho Tuần 8: "Data Cleaning và Feature Engineering" trong môn Fundamentals of Data Analysis. Bài giảng được thiết kế để cung cấp kiến thức từ cơ bản đến nâng cao, đi kèm với ví dụ code hoàn chỉnh và bài tập thực hành.</p>
+<h1 id="-tuần-8-data-cleaning-và-feature-engineering">📊 Tuần 8: Data Cleaning và Feature Engineering</h1>
+<h2 id="1-data-cleaning">1. 🧹 Data Cleaning</h2>
+<p>Data Cleaning là quá trình làm sạch dữ liệu, loại bỏ hoặc sửa chữa các lỗi, sự không nhất quán và dữ liệu không đầy đủ để đảm bảo chất lượng dữ liệu tốt nhất cho phân tích và mô hình hóa.</p>
+<h3 id="11-missing-values-giá-trị-thiếu">1.1. Missing Values (Giá trị thiếu)</h3>
+<h4 id="111-lý-thuyết">1.1.1. Lý thuyết</h4>
+<ul>
+<li><strong>MCAR (Missing Completely At Random):</strong> Dữ liệu thiếu hoàn toàn ngẫu nhiên. Không có mối liên hệ giữa việc thiếu dữ liệu và bất kỳ biến nào khác.</li>
+<li><strong>MAR (Missing At Random):</strong> Dữ liệu thiếu ngẫu nhiên, nhưng có thể giải thích được bởi các biến khác trong tập dữ liệu.</li>
+<li><strong>MNAR (Missing Not At Random):</strong> Dữ liệu thiếu không ngẫu nhiên. Việc thiếu dữ liệu phụ thuộc vào chính giá trị bị thiếu.</li>
+</ul>
+<h4 id="112-strategies-chiến-lược-xử-lý">1.1.2. Strategies (Chiến lược xử lý)</h4>
+<ul>
+<li><strong>Delete (Xóa):</strong> Xóa các hàng hoặc cột chứa giá trị thiếu. Thích hợp khi số lượng giá trị thiếu ít và không ảnh hưởng lớn đến phân tích.</li>
+<li><strong>Fill (Điền):</strong> Điền giá trị thiếu bằng một giá trị cụ thể (ví dụ: 0, giá trị trung bình, giá trị trung vị).</li>
+<li><strong>Impute (Ước tính):</strong> Sử dụng các thuật toán để ước tính giá trị thiếu dựa trên các giá trị khác trong tập dữ liệu.</li>
+</ul>
+<h4 id="113-imputation-techniques-kỹ-thuật-ước-tính">1.1.3. Imputation Techniques (Kỹ thuật ước tính)</h4>
+<ul>
+<li><strong>SimpleImputer:</strong> Điền giá trị thiếu bằng giá trị trung bình, trung vị hoặc giá trị thường xuyên xuất hiện nhất.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import numpy as np
+    import pandas as pd
+    from sklearn.impute import SimpleImputer
+
+    # Tạo DataFrame với giá trị thiếu
+    data = {&#x27;A&#x27;: [1, 2, np.nan, 4, 5],
+            &#x27;B&#x27;: [6, np.nan, 8, 9, 10]}
+    df = pd.DataFrame(data)
+
+    # Khởi tạo SimpleImputer để điền giá trị trung bình
+    imputer = SimpleImputer(strategy=&#x27;mean&#x27;)
+
+    # Fit và transform dữ liệu
+    df[&#x27;A&#x27;] = imputer.fit_transform(df[[&#x27;A&#x27;]])
+    df[&#x27;B&#x27;] = imputer.fit_transform(df[[&#x27;B&#x27;]])
+
+    print(df)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Điền giá trị thiếu trong các cột số khi không có thông tin gì khác để dựa vào.</li>
+<li><strong>KNNImputer:</strong> Điền giá trị thiếu bằng giá trị trung bình của k hàng gần nhất (dựa trên khoảng cách).</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import numpy as np
+    import pandas as pd
+    from sklearn.impute import KNNImputer
+
+    # Tạo DataFrame với giá trị thiếu
+    data = {&#x27;A&#x27;: [1, 2, np.nan, 4, 5],
+            &#x27;B&#x27;: [6, np.nan, 8, 9, 10]}
+    df = pd.DataFrame(data)
+
+    # Khởi tạo KNNImputer với k=2
+    imputer = KNNImputer(n_neighbors=2)
+
+    # Fit và transform dữ liệu
+    df = pd.DataFrame(imputer.fit_transform(df), columns=df.columns)
+
+    print(df)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Ước tính giá trị thiếu dựa trên các hàng tương tự trong tập dữ liệu.</li>
+<li><strong>IterativeImputer:</strong> Sử dụng thuật toán lặp để ước tính giá trị thiếu. Mỗi cột có giá trị thiếu sẽ được coi là mục tiêu và các cột khác là các biến dự đoán.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import numpy as np
+    import pandas as pd
+    from sklearn.experimental import enable_iterative_imputer
+    from sklearn.impute import IterativeImputer
+
+    # Tạo DataFrame với giá trị thiếu
+    data = {&#x27;A&#x27;: [1, 2, np.nan, 4, 5],
+            &#x27;B&#x27;: [6, np.nan, 8, 9, 10],
+            &#x27;C&#x27;: [11, 12, 13, np.nan, 15]}
+    df = pd.DataFrame(data)
+
+    # Khởi tạo IterativeImputer
+    imputer = IterativeImputer(max_iter=10, random_state=0)
+
+    # Fit và transform dữ liệu
+    df = pd.DataFrame(imputer.fit_transform(df), columns=df.columns)
+
+    print(df)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Ước tính giá trị thiếu khi có nhiều cột liên quan đến nhau.</li>
+</ul>
+<h4 id="114-bài-tập">1.1.4. Bài tập</h4>
+<ol>
+<li>Tạo một DataFrame với các giá trị thiếu ngẫu nhiên.</li>
+<li>Sử dụng <code>SimpleImputer</code> để điền giá trị thiếu bằng giá trị trung vị.</li>
+<li>Sử dụng <code>KNNImputer</code> để điền giá trị thiếu với <code>n_neighbors=3</code>.</li>
+<li>Sử dụng <code>IterativeImputer</code> để điền giá trị thiếu. So sánh kết quả của ba phương pháp.</li>
+</ol>
+<h4 id="115-tipstrickscommon-mistakesbest-practices">1.1.5. Tips/Tricks/Common Mistakes/Best Practices</h4>
+<ul>
+<li><strong>Tip:</strong> Luôn kiểm tra phân phối của dữ liệu trước khi quyết định phương pháp imputation.</li>
+<li><strong>Common Mistake:</strong> Điền giá trị thiếu mà không hiểu rõ lý do tại sao chúng bị thiếu.</li>
+<li><strong>Best Practice:</strong> Ghi lại phương pháp imputation đã sử dụng và lý do.</li>
+</ul>
+<h3 id="12-duplicates-dữ-liệu-trùng-lặp">1.2. Duplicates (Dữ liệu trùng lặp)</h3>
+<h4 id="121-lý-thuyết">1.2.1. Lý thuyết</h4>
+<p>Dữ liệu trùng lặp là các bản ghi giống hệt nhau hoặc gần giống nhau trong tập dữ liệu.</p>
+<h4 id="122-detection-phát-hiện">1.2.2. Detection (Phát hiện)</h4>
+<p>Sử dụng các phương pháp để xác định các bản ghi trùng lặp.</p>
+<h4 id="123-handling-xử-lý">1.2.3. Handling (Xử lý)</h4>
+<ul>
+<li><strong>Remove (Xóa):</strong> Xóa các bản ghi trùng lặp.</li>
+<li><strong>Keep (Giữ):</strong> Giữ lại một bản ghi và xóa các bản ghi trùng lặp khác.</li>
+</ul>
+<h4 id="124-ví-dụ">1.2.4. Ví dụ</h4>
+<pre><code class="language-python">import pandas as pd
+
+# Tạo DataFrame với dữ liệu trùng lặp
+data = {&#x27;ID&#x27;: [1, 2, 3, 1, 2],
+        &#x27;Name&#x27;: [&#x27;Alice&#x27;, &#x27;Bob&#x27;, &#x27;Charlie&#x27;, &#x27;Alice&#x27;, &#x27;Bob&#x27;]}
+df = pd.DataFrame(data)
+
+# Phát hiện dữ liệu trùng lặp
+duplicates = df.duplicated()
+print(&quot;Dữ liệu trùng lặp:\n&quot;, duplicates)
+
+# Xóa dữ liệu trùng lặp
+df_no_duplicates = df.drop_duplicates()
+print(&quot;\nDataFrame sau khi xóa trùng lặp:\n&quot;, df_no_duplicates)</code></pre>
+<h4 id="125-bài-tập">1.2.5. Bài tập</h4>
+<ol>
+<li>Tạo một DataFrame với dữ liệu trùng lặp.</li>
+<li>Sử dụng <code>duplicated()</code> để tìm các hàng trùng lặp.</li>
+<li>Sử dụng <code>drop_duplicates()</code> để xóa các hàng trùng lặp.</li>
+<li>Thử xóa trùng lặp dựa trên một cột cụ thể.</li>
+</ol>
+<h4 id="126-tipstrickscommon-mistakesbest-practices">1.2.6. Tips/Tricks/Common Mistakes/Best Practices</h4>
+<ul>
+<li><strong>Tip:</strong> Kiểm tra trùng lặp trên nhiều cột để phát hiện các bản ghi gần giống nhau.</li>
+<li><strong>Common Mistake:</strong> Xóa trùng lặp mà không hiểu rõ ý nghĩa của việc đó.</li>
+<li><strong>Best Practice:</strong> Luôn giữ lại một bản sao của dữ liệu gốc trước khi xóa trùng lặp.</li>
+</ul>
+<h3 id="13-outliers-giá-trị-ngoại-lệ">1.3. Outliers (Giá trị ngoại lệ)</h3>
+<h4 id="131-lý-thuyết">1.3.1. Lý thuyết</h4>
+<p>Giá trị ngoại lệ là các giá trị nằm ngoài phạm vi phân phối thông thường của dữ liệu.</p>
+<h4 id="132-detect-phát-hiện">1.3.2. Detect (Phát hiện)</h4>
+<ul>
+<li><strong>IQR (Interquartile Range):</strong> Sử dụng khoảng tứ phân vị để xác định các giá trị ngoại lệ.</li>
+<li><strong>Z-score:</strong> Sử dụng độ lệch chuẩn để xác định các giá trị ngoại lệ.</li>
+</ul>
+<h4 id="133-handle-xử-lý">1.3.3. Handle (Xử lý)</h4>
+<ul>
+<li><strong>Cap (Giới hạn):</strong> Thay thế các giá trị ngoại lệ bằng một giá trị giới hạn.</li>
+<li><strong>Remove (Xóa):</strong> Xóa các giá trị ngoại lệ.</li>
+<li><strong>Transform (Biến đổi):</strong> Biến đổi dữ liệu để giảm ảnh hưởng của các giá trị ngoại lệ (ví dụ: log transform).</li>
+<li><strong>Keep (Giữ):</strong> Giữ lại các giá trị ngoại lệ nếu chúng có ý nghĩa.</li>
+</ul>
+<h4 id="134-ví-dụ">1.3.4. Ví dụ</h4>
+<pre><code class="language-python">import pandas as pd
+import numpy as np
+from scipy import stats
+
+# Tạo DataFrame với giá trị ngoại lệ
+data = {&#x27;Value&#x27;: [10, 12, 15, 11, 13, 100]}
+df = pd.DataFrame(data)
+
+# Phát hiện giá trị ngoại lệ bằng IQR
+Q1 = df[&#x27;Value&#x27;].quantile(0.25)
+Q3 = df[&#x27;Value&#x27;].quantile(0.75)
+IQR = Q3 - Q1
+lower_bound = Q1 - 1.5 * IQR
+upper_bound = Q3 + 1.5 * IQR
+outliers_iqr = df[(df[&#x27;Value&#x27;] &lt; lower_bound) | (df[&#x27;Value&#x27;] &gt; upper_bound)]
+print(&quot;Giá trị ngoại lệ (IQR):\n&quot;, outliers_iqr)
+
+# Phát hiện giá trị ngoại lệ bằng Z-score
+z_scores = np.abs(stats.zscore(df[&#x27;Value&#x27;]))
+outliers_zscore = df[z_scores &gt; 2]
+print(&quot;\nGiá trị ngoại lệ (Z-score):\n&quot;, outliers_zscore)
+
+# Xử lý giá trị ngoại lệ bằng cách giới hạn
+df[&#x27;Value&#x27;] = df[&#x27;Value&#x27;].clip(lower_bound, upper_bound)
+print(&quot;\nDataFrame sau khi xử lý giá trị ngoại lệ:\n&quot;, df)</code></pre>
+<h4 id="135-bài-tập">1.3.5. Bài tập</h4>
+<ol>
+<li>Tạo một DataFrame với các giá trị ngoại lệ.</li>
+<li>Sử dụng IQR và Z-score để phát hiện các giá trị ngoại lệ.</li>
+<li>Thử các phương pháp khác nhau để xử lý giá trị ngoại lệ (cap, remove, transform).</li>
+<li>So sánh kết quả của các phương pháp khác nhau.</li>
+</ol>
+<h4 id="136-tipstrickscommon-mistakesbest-practices">1.3.6. Tips/Tricks/Common Mistakes/Best Practices</h4>
+<ul>
+<li><strong>Tip:</strong> Sử dụng biểu đồ (ví dụ: boxplot, scatter plot) để trực quan hóa các giá trị ngoại lệ.</li>
+<li><strong>Common Mistake:</strong> Xóa giá trị ngoại lệ mà không hiểu rõ nguyên nhân của chúng.</li>
+<li><strong>Best Practice:</strong> Luôn xem xét ngữ cảnh của dữ liệu trước khi quyết định xử lý giá trị ngoại lệ.</li>
+</ul>
+<h3 id="14-data-types-kiểu-dữ-liệu">1.4. Data Types (Kiểu dữ liệu)</h3>
+<h4 id="141-lý-thuyết">1.4.1. Lý thuyết</h4>
+<p>Kiểu dữ liệu không chính xác có thể gây ra lỗi trong quá trình phân tích và mô hình hóa.</p>
+<h4 id="142-strategies-chiến-lược-xử-lý">1.4.2. Strategies (Chiến lược xử lý)</h4>
+<ul>
+<li><strong>Fix mixed types (Sửa kiểu dữ liệu hỗn hợp):</strong> Chuyển đổi các cột có kiểu dữ liệu hỗn hợp sang một kiểu dữ liệu thống nhất.</li>
+<li><strong>Parse dates (Phân tích cú pháp ngày tháng):</strong> Chuyển đổi các cột chứa ngày tháng từ chuỗi sang kiểu datetime.</li>
+<li><strong>Categorical encoding (Mã hóa dữ liệu hạng mục):</strong> Chuyển đổi các cột chứa dữ liệu hạng mục sang dạng số.</li>
+</ul>
+<h4 id="143-ví-dụ">1.4.3. Ví dụ</h4>
+<pre><code class="language-python">import pandas as pd
+
+# Tạo DataFrame với kiểu dữ liệu không chính xác
+data = {&#x27;ID&#x27;: [1, 2, 3],
+        &#x27;Date&#x27;: [&#x27;2023-01-01&#x27;, &#x27;2023-02-01&#x27;, &#x27;2023-03-01&#x27;],
+        &#x27;Value&#x27;: [&#x27;10&#x27;, &#x27;20&#x27;, &#x27;30&#x27;]}
+df = pd.DataFrame(data)
+
+# Kiểm tra kiểu dữ liệu
+print(&quot;Kiểu dữ liệu ban đầu:\n&quot;, df.dtypes)
+
+# Chuyển đổi kiểu dữ liệu
+df[&#x27;Date&#x27;] = pd.to_datetime(df[&#x27;Date&#x27;])
+df[&#x27;Value&#x27;] = df[&#x27;Value&#x27;].astype(int)
+
+# Kiểm tra kiểu dữ liệu sau khi chuyển đổi
+print(&quot;\nKiểu dữ liệu sau khi chuyển đổi:\n&quot;, df.dtypes)</code></pre>
+<h4 id="144-bài-tập">1.4.4. Bài tập</h4>
+<ol>
+<li>Tạo một DataFrame với các kiểu dữ liệu không chính xác.</li>
+<li>Sử dụng <code>pd.to_datetime()</code> để chuyển đổi cột ngày tháng sang kiểu datetime.</li>
+<li>Sử dụng <code>astype()</code> để chuyển đổi các cột số sang kiểu int hoặc float.</li>
+<li>Sử dụng <code>pd.Categorical()</code> để chuyển đổi cột chuỗi sang kiểu categorical.</li>
+</ol>
+<h4 id="145-tipstrickscommon-mistakesbest-practices">1.4.5. Tips/Tricks/Common Mistakes/Best Practices</h4>
+<ul>
+<li><strong>Tip:</strong> Sử dụng <code>infer_objects()</code> để tự động chuyển đổi kiểu dữ liệu.</li>
+<li><strong>Common Mistake:</strong> Không kiểm tra kiểu dữ liệu trước khi thực hiện các phép toán.</li>
+<li><strong>Best Practice:</strong> Luôn xác định rõ kiểu dữ liệu của từng cột trước khi phân tích.</li>
+</ul>
+<h3 id="15-inconsistencies-sự-không-nhất-quán">1.5. Inconsistencies (Sự không nhất quán)</h3>
+<h4 id="151-lý-thuyết">1.5.1. Lý thuyết</h4>
+<p>Sự không nhất quán là các lỗi hoặc sự khác biệt trong dữ liệu có thể gây ra sai lệch trong phân tích.</p>
+<h4 id="152-strategies-chiến-lược-xử-lý">1.5.2. Strategies (Chiến lược xử lý)</h4>
+<ul>
+<li><strong>Text standardization (Chuẩn hóa văn bản):</strong> Chuyển đổi văn bản về một dạng chuẩn (ví dụ: chữ thường, không dấu).</li>
+<li><strong>Fuzzy matching (So khớp gần đúng):</strong> Sử dụng các thuật toán để tìm các chuỗi văn bản tương tự nhau.</li>
+</ul>
+<h4 id="153-ví-dụ">1.5.3. Ví dụ</h4>
+<pre><code class="language-python">import pandas as pd
+from fuzzywuzzy import fuzz
+from fuzzywuzzy import process
+
+# Tạo DataFrame với sự không nhất quán
+data = {&#x27;City&#x27;: [&#x27;Hanoi&#x27;, &#x27;Ha Noi&#x27;, &#x27;Ho Chi Minh&#x27;, &#x27;HCM&#x27;]}
+df = pd.DataFrame(data)
+
+# Chuẩn hóa văn bản
+df[&#x27;City&#x27;] = df[&#x27;City&#x27;].str.lower().str.strip()
+
+# So khớp gần đúng
+def find_closest_match(city, choices):
+    return process.extractOne(city, choices)
+
+choices = [&#x27;hanoi&#x27;, &#x27;ho chi minh&#x27;]
+df[&#x27;Closest_Match&#x27;] = df[&#x27;City&#x27;].apply(lambda x: find_closest_match(x, choices)[0])
+
+print(df)</code></pre>
+<h4 id="154-bài-tập">1.5.4. Bài tập</h4>
+<ol>
+<li>Tạo một DataFrame với sự không nhất quán trong dữ liệu văn bản.</li>
+<li>Sử dụng <code>str.lower()</code>, <code>str.strip()</code> để chuẩn hóa văn bản.</li>
+<li>Sử dụng <code>fuzzywuzzy</code> để tìm các chuỗi văn bản tương tự nhau.</li>
+<li>Thay thế các chuỗi văn bản không nhất quán bằng các giá trị chuẩn.</li>
+</ol>
+<h4 id="155-tipstrickscommon-mistakesbest-practices">1.5.5. Tips/Tricks/Common Mistakes/Best Practices</h4>
+<ul>
+<li><strong>Tip:</strong> Sử dụng từ điển để ánh xạ các giá trị không nhất quán về các giá trị chuẩn.</li>
+<li><strong>Common Mistake:</strong> Không xử lý sự không nhất quán trong dữ liệu văn bản.</li>
+<li><strong>Best Practice:</strong> Luôn kiểm tra và xử lý sự không nhất quán trước khi phân tích.</li>
+</ul>
+<h2 id="2-feature-engineering">2. ⚙️ Feature Engineering</h2>
+<p>Feature Engineering là quá trình tạo ra các đặc trưng mới từ dữ liệu hiện có để cải thiện hiệu suất của các mô hình học máy.</p>
+<h3 id="21-encoding-mã-hóa">2.1. Encoding (Mã hóa)</h3>
+<h4 id="211-lý-thuyết">2.1.1. Lý thuyết</h4>
+<p>Mã hóa là quá trình chuyển đổi dữ liệu hạng mục sang dạng số để có thể sử dụng trong các mô hình học máy.</p>
+<h4 id="212-techniques-kỹ-thuật">2.1.2. Techniques (Kỹ thuật)</h4>
+<ul>
+<li><strong>LabelEncoder:</strong> Gán một số nguyên duy nhất cho mỗi giá trị hạng mục.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import pandas as pd
+    from sklearn.preprocessing import LabelEncoder
+
+    # Tạo DataFrame với dữ liệu hạng mục
+    data = {&#x27;Color&#x27;: [&#x27;Red&#x27;, &#x27;Green&#x27;, &#x27;Blue&#x27;, &#x27;Red&#x27;]}
+    df = pd.DataFrame(data)
+
+    # Khởi tạo LabelEncoder
+    encoder = LabelEncoder()
+
+    # Mã hóa dữ liệu
+    df[&#x27;Color_Encoded&#x27;] = encoder.fit_transform(df[&#x27;Color&#x27;])
+
+    print(df)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Mã hóa các biến hạng mục khi thứ tự không quan trọng.</li>
+<li><strong>OneHotEncoder:</strong> Tạo một cột mới cho mỗi giá trị hạng mục, với giá trị là 1 nếu hàng đó thuộc về giá trị đó và 0 nếu không.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import pandas as pd
+    from sklearn.preprocessing import OneHotEncoder
+
+    # Tạo DataFrame với dữ liệu hạng mục
+    data = {&#x27;Color&#x27;: [&#x27;Red&#x27;, &#x27;Green&#x27;, &#x27;Blue&#x27;, &#x27;Red&#x27;]}
+    df = pd.DataFrame(data)
+
+    # Khởi tạo OneHotEncoder
+    encoder = OneHotEncoder(sparse_output=False)
+
+    # Mã hóa dữ liệu
+    color_encoded = encoder.fit_transform(df[[&#x27;Color&#x27;]])
+    color_df = pd.DataFrame(color_encoded, columns=encoder.get_feature_names_out([&#x27;Color&#x27;]))
+    df = pd.concat([df, color_df], axis=1)
+
+    print(df)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Mã hóa các biến hạng mục khi thứ tự không quan trọng và số lượng giá trị không quá lớn.</li>
+<li><strong>OrdinalEncoder:</strong> Gán một số nguyên cho mỗi giá trị hạng mục dựa trên thứ tự.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import pandas as pd
+    from sklearn.preprocessing import OrdinalEncoder
+
+    # Tạo DataFrame với dữ liệu hạng mục
+    data = {&#x27;Size&#x27;: [&#x27;Small&#x27;, &#x27;Medium&#x27;, &#x27;Large&#x27;, &#x27;Small&#x27;]}
+    df = pd.DataFrame(data)
+
+    # Khởi tạo OrdinalEncoder
+    encoder = OrdinalEncoder(categories=[[&#x27;Small&#x27;, &#x27;Medium&#x27;, &#x27;Large&#x27;]])
+
+    # Mã hóa dữ liệu
+    df[&#x27;Size_Encoded&#x27;] = encoder.fit_transform(df[[&#x27;Size&#x27;]])
+
+    print(df)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Mã hóa các biến hạng mục khi thứ tự quan trọng.</li>
+<li><strong>TargetEncoder:</strong> Thay thế mỗi giá trị hạng mục bằng giá trị trung bình của biến mục tiêu cho giá trị đó.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import pandas as pd
+    from category_encoders import TargetEncoder
+
+    # Tạo DataFrame với dữ liệu hạng mục và biến mục tiêu
+    data = {&#x27;City&#x27;: [&#x27;Hanoi&#x27;, &#x27;HCM&#x27;, &#x27;Hanoi&#x27;, &#x27;HCM&#x27;],
+            &#x27;Target&#x27;: [0, 1, 1, 0]}
+    df = pd.DataFrame(data)
+
+    # Khởi tạo TargetEncoder
+    encoder = TargetEncoder(cols=[&#x27;City&#x27;])
+
+    # Mã hóa dữ liệu
+    df[&#x27;City_Encoded&#x27;] = encoder.fit_transform(df[&#x27;City&#x27;], df[&#x27;Target&#x27;])
+
+    print(df)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Mã hóa các biến hạng mục khi có mối quan hệ mạnh mẽ với biến mục tiêu. <strong>Lưu ý:</strong> Cần cẩn thận với overfitting, đặc biệt khi số lượng giá trị hạng mục lớn.</li>
+<li><strong>BinaryEncoder:</strong> Chuyển đổi mỗi giá trị hạng mục thành một chuỗi bit.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import pandas as pd
+    from category_encoders import BinaryEncoder
+
+    # Tạo DataFrame với dữ liệu hạng mục
+    data = {&#x27;City&#x27;: [&#x27;Hanoi&#x27;, &#x27;HCM&#x27;, &#x27;Danang&#x27;, &#x27;Hanoi&#x27;]}
+    df = pd.DataFrame(data)
+
+    # Khởi tạo BinaryEncoder
+    encoder = BinaryEncoder(cols=[&#x27;City&#x27;])
+
+    # Mã hóa dữ liệu
+    df = encoder.fit_transform(df)
+
+    print(df)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Mã hóa các biến hạng mục khi số lượng giá trị lớn.</li>
+</ul>
+<h4 id="213-bài-tập">2.1.3. Bài tập</h4>
+<ol>
+<li>Tạo một DataFrame với dữ liệu hạng mục.</li>
+<li>Sử dụng <code>LabelEncoder</code>, <code>OneHotEncoder</code>, <code>OrdinalEncoder</code>, <code>TargetEncoder</code>, <code>BinaryEncoder</code> để mã hóa dữ liệu.</li>
+<li>So sánh kết quả của các phương pháp khác nhau.</li>
+<li>Thử mã hóa dữ liệu với các tham số khác nhau.</li>
+</ol>
+<h4 id="214-tipstrickscommon-mistakesbest-practices">2.1.4. Tips/Tricks/Common Mistakes/Best Practices</h4>
+<ul>
+<li><strong>Tip:</strong> Sử dụng <code>OneHotEncoder</code> cho các biến hạng mục có ít giá trị và không có thứ tự.</li>
+<li><strong>Common Mistake:</strong> Sử dụng <code>LabelEncoder</code> cho các biến hạng mục không có thứ tự, gây ra hiểu lầm cho mô hình.</li>
+<li><strong>Best Practice:</strong> Chọn phương pháp mã hóa phù hợp với tính chất của dữ liệu và mục tiêu của bài toán.</li>
+</ul>
+<h3 id="22-scaling-tỉ-lệ-hóa">2.2. Scaling (Tỉ lệ hóa)</h3>
+<h4 id="221-lý-thuyết">2.2.1. Lý thuyết</h4>
+<p>Tỉ lệ hóa là quá trình chuyển đổi dữ liệu số về một phạm vi nhất định để đảm bảo rằng không có biến nào có ảnh hưởng quá lớn đến mô hình.</p>
+<h4 id="222-techniques-kỹ-thuật">2.2.2. Techniques (Kỹ thuật)</h4>
+<ul>
+<li><strong>MinMaxScaler:</strong> Chuyển đổi dữ liệu về phạm vi \[0, 1].</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import pandas as pd
+    from sklearn.preprocessing import MinMaxScaler
+
+    # Tạo DataFrame với dữ liệu số
+    data = {&#x27;Value&#x27;: [1, 2, 3, 4, 5]}
+    df = pd.DataFrame(data)
+
+    # Khởi tạo MinMaxScaler
+    scaler = MinMaxScaler()
+
+    # Tỉ lệ hóa dữ liệu
+    df[&#x27;Value_Scaled&#x27;] = scaler.fit_transform(df[[&#x27;Value&#x27;]])
+
+    print(df)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Tỉ lệ hóa dữ liệu khi phạm vi của các biến khác nhau.</li>
+<li><strong>StandardScaler:</strong> Chuyển đổi dữ liệu về phân phối chuẩn (mean = 0, std = 1).</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import pandas as pd
+    from sklearn.preprocessing import StandardScaler
+
+    # Tạo DataFrame với dữ liệu số
+    data = {&#x27;Value&#x27;: [1, 2, 3, 4, 5]}
+    df = pd.DataFrame(data)
+
+    # Khởi tạo StandardScaler
+    scaler = StandardScaler()
+
+    # Tỉ lệ hóa dữ liệu
+    df[&#x27;Value_Scaled&#x27;] = scaler.fit_transform(df[[&#x27;Value&#x27;]])
+
+    print(df)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Tỉ lệ hóa dữ liệu khi các biến có phân phối khác nhau.</li>
+<li><strong>RobustScaler:</strong> Sử dụng khoảng tứ phân vị để tỉ lệ hóa dữ liệu, ít bị ảnh hưởng bởi các giá trị ngoại lệ.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import pandas as pd
+    from sklearn.preprocessing import RobustScaler
+
+    # Tạo DataFrame với dữ liệu số
+    data = {&#x27;Value&#x27;: [1, 2, 3, 4, 100]}
+    df = pd.DataFrame(data)
+
+    # Khởi tạo RobustScaler
+    scaler = RobustScaler()
+
+    # Tỉ lệ hóa dữ liệu
+    df[&#x27;Value_Scaled&#x27;] = scaler.fit_transform(df[[&#x27;Value&#x27;]])
+
+    print(df)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Tỉ lệ hóa dữ liệu khi có nhiều giá trị ngoại lệ.</li>
+<li><strong>MaxAbsScaler:</strong> Chuyển đổi dữ liệu về phạm vi \[-1, 1] bằng cách chia cho giá trị tuyệt đối lớn nhất.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import pandas as pd
+    from sklearn.preprocessing import MaxAbsScaler
+
+    # Tạo DataFrame với dữ liệu số
+    data = {&#x27;Value&#x27;: [-1, 2, -3, 4, -5]}
+    df = pd.DataFrame(data)
+
+    # Khởi tạo MaxAbsScaler
+    scaler = MaxAbsScaler()
+
+    # Tỉ lệ hóa dữ liệu
+    df[&#x27;Value_Scaled&#x27;] = scaler.fit_transform(df[[&#x27;Value&#x27;]])
+
+    print(df)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Tỉ lệ hóa dữ liệu khi cần giữ lại dấu của các giá trị.</li>
+<li><strong>Log/Power/Box-Cox transform:</strong> Biến đổi dữ liệu bằng các hàm toán học để giảm độ lệch và làm cho phân phối gần với phân phối chuẩn hơn.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import pandas as pd
+    import numpy as np
+    from scipy import stats
+
+    # Tạo DataFrame với dữ liệu số
+    data = {&#x27;Value&#x27;: [1, 10, 100, 1000]}
+    df = pd.DataFrame(data)
+
+    # Log transform
+    df[&#x27;Value_Log&#x27;] = np.log(df[&#x27;Value&#x27;])
+
+    # Power transform (Box-Cox)
+    transformed_data, lambda_value = stats.boxcox(df[&#x27;Value&#x27;])
+    df[&#x27;Value_BoxCox&#x27;] = transformed_data
+
+    print(df)
+    print(&quot;Lambda value for Box-Cox:&quot;, lambda_value)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Biến đổi dữ liệu khi có độ lệch lớn.</li>
+</ul>
+<h4 id="223-bài-tập">2.2.3. Bài tập</h4>
+<ol>
+<li>Tạo một DataFrame với dữ liệu số.</li>
+<li>Sử dụng <code>MinMaxScaler</code>, <code>StandardScaler</code>, <code>RobustScaler</code>, <code>MaxAbsScaler</code> để tỉ lệ hóa dữ liệu.</li>
+<li>Sử dụng <code>log</code>, <code>power</code>, <code>Box-Cox</code> transform để biến đổi dữ liệu.</li>
+<li>So sánh kết quả của các phương pháp khác nhau.</li>
+</ol>
+<h4 id="224-tipstrickscommon-mistakesbest-practices">2.2.4. Tips/Tricks/Common Mistakes/Best Practices</h4>
+<ul>
+<li><strong>Tip:</strong> Sử dụng <code>StandardScaler</code> khi dữ liệu có phân phối gần chuẩn.</li>
+<li><strong>Common Mistake:</strong> Áp dụng tỉ lệ hóa trước khi xử lý giá trị ngoại lệ.</li>
+<li><strong>Best Practice:</strong> Chọn phương pháp tỉ lệ hóa phù hợp với tính chất của dữ liệu và yêu cầu của mô hình.</li>
+</ul>
+<h3 id="23-binningdiscretization-phân-nhómrời-rạc-hóa">2.3. Binning/Discretization (Phân nhóm/Rời rạc hóa)</h3>
+<h4 id="231-lý-thuyết">2.3.1. Lý thuyết</h4>
+<p>Phân nhóm/Rời rạc hóa là quá trình chia dữ liệu số thành các nhóm hoặc khoảng rời rạc.</p>
+<h4 id="232-techniques-kỹ-thuật">2.3.2. Techniques (Kỹ thuật)</h4>
+<ul>
+<li><strong>KBinsDiscretizer:</strong> Chia dữ liệu thành k khoảng dựa trên các chiến lược khác nhau (ví dụ: equal-width, equal-frequency).</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import pandas as pd
+    from sklearn.preprocessing import KBinsDiscretizer
+
+    # Tạo DataFrame với dữ liệu số
+    data = {&#x27;Value&#x27;: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+    df = pd.DataFrame(data)
+
+    # Khởi tạo KBinsDiscretizer
+    discretizer = KBinsDiscretizer(n_bins=3, encode=&#x27;ordinal&#x27;, strategy=&#x27;uniform&#x27;)
+
+    # Phân nhóm dữ liệu
+    df[&#x27;Value_Binned&#x27;] = discretizer.fit_transform(df[[&#x27;Value&#x27;]])
+
+    print(df)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Phân nhóm dữ liệu khi muốn giảm số lượng giá trị duy nhất hoặc khi dữ liệu có mối quan hệ phi tuyến tính với biến mục tiêu.</li>
+<li><strong>cut:</strong> Chia dữ liệu thành các khoảng dựa trên các giá trị biên được chỉ định.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import pandas as pd
+
+    # Tạo DataFrame với dữ liệu số
+    data = {&#x27;Value&#x27;: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+    df = pd.DataFrame(data)
+
+    # Phân nhóm dữ liệu
+    bins = [0, 3, 7, 10]
+    labels = [&#x27;Low&#x27;, &#x27;Medium&#x27;, &#x27;High&#x27;]
+    df[&#x27;Value_Binned&#x27;] = pd.cut(df[&#x27;Value&#x27;], bins=bins, labels=labels)
+
+    print(df)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Phân nhóm dữ liệu khi có các khoảng giá trị quan trọng.</li>
+<li><strong>qcut:</strong> Chia dữ liệu thành các khoảng có số lượng phần tử bằng nhau.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import pandas as pd
+
+    # Tạo DataFrame với dữ liệu số
+    data = {&#x27;Value&#x27;: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+    df = pd.DataFrame(data)
+
+    # Phân nhóm dữ liệu
+    df[&#x27;Value_Binned&#x27;] = pd.qcut(df[&#x27;Value&#x27;], q=3, labels=[&#x27;Low&#x27;, &#x27;Medium&#x27;, &#x27;High&#x27;])
+
+    print(df)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Phân nhóm dữ liệu khi muốn tạo ra các nhóm có kích thước tương đương.</li>
+</ul>
+<h4 id="233-bài-tập">2.3.3. Bài tập</h4>
+<ol>
+<li>Tạo một DataFrame với dữ liệu số.</li>
+<li>Sử dụng <code>KBinsDiscretizer</code>, <code>cut</code>, <code>qcut</code> để phân nhóm dữ liệu.</li>
+<li>So sánh kết quả của các phương pháp khác nhau.</li>
+</ol>
+<h4 id="234-tipstrickscommon-mistakesbest-practices">2.3.4. Tips/Tricks/Common Mistakes/Best Practices</h4>
+<ul>
+<li><strong>Tip:</strong> Sử dụng <code>qcut</code> khi dữ liệu không phân phối đều.</li>
+<li><strong>Common Mistake:</strong> Chọn số lượng khoảng không phù hợp.</li>
+<li><strong>Best Practice:</strong> Luôn xem xét phân phối của dữ liệu trước khi quyết định phương pháp phân nhóm.</li>
+</ul>
+<h3 id="24-feature-creation-tạo-đặc-trưng">2.4. Feature Creation (Tạo đặc trưng)</h3>
+<h4 id="241-lý-thuyết">2.4.1. Lý thuyết</h4>
+<p>Tạo đặc trưng là quá trình tạo ra các đặc trưng mới từ dữ liệu hiện có bằng cách sử dụng kiến thức về lĩnh vực, các phép toán hoặc các kỹ thuật khác.</p>
+<h4 id="242-techniques-kỹ-thuật">2.4.2. Techniques (Kỹ thuật)</h4>
+<ul>
+<li><strong>Domain knowledge (Kiến thức về lĩnh vực):</strong> Sử dụng kiến thức về lĩnh vực để tạo ra các đặc trưng có ý nghĩa.</li>
+<li><strong>Ví dụ:</strong> Trong lĩnh vực tài chính, có thể tạo ra các đặc trưng như tỷ lệ nợ trên vốn chủ sở hữu, tỷ lệ lợi nhuận trên doanh thu.</li>
+<li><strong>Mathematical combinations (Kết hợp toán học):</strong> Sử dụng các phép toán (ví dụ: cộng, trừ, nhân, chia) để kết hợp các đặc trưng hiện có.</li>
+<li><strong>Ví dụ:</strong> Tạo đặc trưng "Tổng chi phí" bằng cách cộng các đặc trưng "Chi phí nguyên vật liệu", "Chi phí nhân công", "Chi phí vận chuyển".</li>
+<li><strong>Polynomial features (Đặc trưng đa thức):</strong> Tạo ra các đặc trưng bằng cách nâng các đặc trưng hiện có lên lũy thừa hoặc kết hợp chúng với nhau.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import pandas as pd
+    from sklearn.preprocessing import PolynomialFeatures
+
+    # Tạo DataFrame với dữ liệu số
+    data = {&#x27;A&#x27;: [1, 2, 3],
+            &#x27;B&#x27;: [4, 5, 6]}
+    df = pd.DataFrame(data)
+
+    # Khởi tạo PolynomialFeatures
+    poly = PolynomialFeatures(degree=2, include_bias=False)
+
+    # Tạo đặc trưng đa thức
+    poly_features = poly.fit_transform(df)
+    poly_df = pd.DataFrame(poly_features, columns=poly.get_feature_names_out())
+
+    print(poly_df)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Tạo ra các mối quan hệ phi tuyến tính giữa các đặc trưng.</li>
+<li><strong>Interaction terms (Đặc trưng tương tác):</strong> Tạo ra các đặc trưng bằng cách nhân các đặc trưng hiện có với nhau.</li>
+<li><strong>Ví dụ:</strong> Tạo đặc trưng tương tác giữa "Tuổi" và "Giới tính" để xem xét ảnh hưởng kết hợp của hai yếu tố này đến biến mục tiêu.</li>
+</ul>
+<h4 id="243-bài-tập">2.4.3. Bài tập</h4>
+<ol>
+<li>Tạo một DataFrame với dữ liệu số.</li>
+<li>Sử dụng các phép toán để kết hợp các đặc trưng hiện có.</li>
+<li>Sử dụng <code>PolynomialFeatures</code> để tạo ra các đặc trưng đa thức.</li>
+<li>Tạo ra các đặc trưng tương tác giữa các đặc trưng hiện có.</li>
+</ol>
+<h4 id="244-tipstrickscommon-mistakesbest-practices">2.4.4. Tips/Tricks/Common Mistakes/Best Practices</h4>
+<ul>
+<li><strong>Tip:</strong> Sử dụng kiến thức về lĩnh vực để tạo ra các đặc trưng có ý nghĩa.</li>
+<li><strong>Common Mistake:</strong> Tạo ra quá nhiều đặc trưng không cần thiết, dẫn đến overfitting.</li>
+<li><strong>Best Practice:</strong> Luôn kiểm tra và đánh giá các đặc trưng mới trước khi sử dụng chúng trong mô hình.</li>
+</ul>
+<h3 id="25-feature-selection-lựa-chọn-đặc-trưng">2.5. Feature Selection (Lựa chọn đặc trưng)</h3>
+<h4 id="251-lý-thuyết">2.5.1. Lý thuyết</h4>
+<p>Lựa chọn đặc trưng là quá trình chọn ra một tập con các đặc trưng quan trọng nhất từ tập hợp tất cả các đặc trưng.</p>
+<h4 id="252-techniques-kỹ-thuật">2.5.2. Techniques (Kỹ thuật)</h4>
+<ul>
+<li><strong>Correlation filter (Bộ lọc tương quan):</strong> Loại bỏ các đặc trưng có tương quan cao với nhau.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import pandas as pd
+    import numpy as np
+
+    # Tạo DataFrame với dữ liệu số
+    data = {&#x27;A&#x27;: [1, 2, 3, 4, 5],
+            &#x27;B&#x27;: [2, 4, 6, 8, 10],
+            &#x27;C&#x27;: [5, 4, 3, 2, 1]}
+    df = pd.DataFrame(data)
+
+    # Tính ma trận tương quan
+    corr_matrix = df.corr()
+    print(&quot;Ma trận tương quan:\n&quot;, corr_matrix)
+
+    # Loại bỏ các đặc trưng có tương quan cao
+    def correlation(dataset, threshold):
+        col_corr = set()  # Set of all the names of correlated columns
+        corr_matrix = dataset.corr()
+        for i in range(len(corr_matrix.columns)):
+            for j in range(i):
+                if abs(corr_matrix.iloc[i, j]) &gt; threshold: # we are interested in absolute coeff value
+                    colname = corr_matrix.columns[i]  # getting the name of column
+                    col_corr.add(colname)
+        return col_corr
+
+    correlated_cols = correlation(df, 0.7)
+    print(&quot;\nCác cột có tương quan cao:&quot;, correlated_cols)
+    df.drop(correlated_cols, axis=1, inplace=True)
+    print(&quot;\nDataFrame sau khi loại bỏ các cột có tương quan cao:\n&quot;, df)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Loại bỏ các đặc trưng dư thừa, giảm độ phức tạp của mô hình.</li>
+<li><strong>Variance threshold (Ngưỡng phương sai):</strong> Loại bỏ các đặc trưng có phương sai thấp.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import pandas as pd
+    from sklearn.feature_selection import VarianceThreshold
+
+    # Tạo DataFrame với dữ liệu số
+    data = {&#x27;A&#x27;: [1, 1, 1, 1, 1],
+            &#x27;B&#x27;: [1, 2, 3, 4, 5],
+            &#x27;C&#x27;: [5, 4, 3, 2, 1]}
+    
+python
+    df = pd.DataFrame(data)
+
+    # Khởi tạo VarianceThreshold
+    vt = VarianceThreshold(threshold=0.5)
+
+    # Loại bỏ các đặc trưng có phương sai thấp
+    vt.fit(df)
+    print(&quot;Các cột được giữ lại:&quot;, df.columns[vt.get_support()])
+    df_filtered = df.loc[:, vt.get_support()]
+
+    print(&quot;\nDataFrame sau khi loại bỏ các cột có phương sai thấp:\n&quot;, df_filtered)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Loại bỏ các đặc trưng không thay đổi nhiều, không mang lại nhiều thông tin.</li>
+<li><strong>SelectKBest:</strong> Chọn K đặc trưng tốt nhất dựa trên một hàm đánh giá.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    import pandas as pd
+    from sklearn.feature_selection import SelectKBest
+    from sklearn.feature_selection import f_classif # For classification
+    from sklearn.feature_selection import f_regression # For regression
+    import numpy as np
+
+    # Tạo DataFrame với dữ liệu số và biến mục tiêu
+    X = pd.DataFrame({&#x27;A&#x27;: [1, 2, 3, 4, 5],
+                    &#x27;B&#x27;: [2, 4, 6, 8, 10],
+                    &#x27;C&#x27;: [5, 4, 3, 2, 1]})
+    y = np.array([0, 1, 0, 1, 0]) # Biến mục tiêu dạng classification
+
+    # Khởi tạo SelectKBest
+    bestfeatures = SelectKBest(score_func=f_classif, k=2) # Hoặc f_regression nếu là regression
+    fit = bestfeatures.fit(X,y)
+
+    dfscores = pd.DataFrame(fit.scores_)
+    dfcolumns = pd.DataFrame(X.columns)
+
+    # Concatenate để xem kết quả
+    featureScore = pd.concat([dfcolumns,dfscores],axis=1)
+    featureScore.columns = [&#x27;Specs&#x27;,&#x27;Score&#x27;]  #naming the dataframe columns
+
+    print(featureScore.nlargest(2,&#x27;Score&#x27;)) # Print top 2 features</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Chọn ra các đặc trưng có ảnh hưởng lớn nhất đến biến mục tiêu.</li>
+<li><strong>Recursive Feature Elimination (RFE):</strong> Đệ quy loại bỏ các đặc trưng ít quan trọng nhất cho đến khi đạt được số lượng đặc trưng mong muốn.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<pre><code class="language-python">    from sklearn.feature_selection import RFE
+    from sklearn.linear_model import LogisticRegression
+    import pandas as pd
+
+    # Tạo DataFrame với dữ liệu số và biến mục tiêu
+    data = {&#x27;A&#x27;: [1, 2, 3, 4, 5],
+            &#x27;B&#x27;: [2, 4, 6, 8, 10],
+            &#x27;C&#x27;: [5, 4, 3, 2, 1]}
+    df = pd.DataFrame(data)
+    X = df
+    y = [0, 1, 0, 1, 0]
+
+    # Khởi tạo RFE
+    model = LogisticRegression(solver=&#x27;liblinear&#x27;)
+    rfe = RFE(model, n_features_to_select=2)
+    fit = rfe.fit(X, y)
+
+    print(&quot;Số lượng đặc trưng:&quot;, fit.n_features_)
+    print(&quot;Các đặc trưng được chọn:&quot;, fit.support_)
+    print(&quot;Xếp hạng đặc trưng:&quot;, fit.ranking_)</code></pre>
+<ul>
+<li><strong>Ứng dụng thực tế:</strong> Loại bỏ các đặc trưng không quan trọng, cải thiện hiệu suất của mô hình.</li>
+</ul>
+<h4 id="253-bài-tập">2.5.3. Bài tập</h4>
+<ol>
+<li>Tạo một DataFrame với dữ liệu số.</li>
+<li>Sử dụng <code>Correlation filter</code> để loại bỏ các đặc trưng có tương quan cao.</li>
+<li>Sử dụng <code>VarianceThreshold</code> để loại bỏ các đặc trưng có phương sai thấp.</li>
+<li>Sử dụng <code>SelectKBest</code> để chọn K đặc trưng tốt nhất.</li>
+<li>Sử dụng <code>RFE</code> để loại bỏ các đặc trưng ít quan trọng nhất.</li>
+</ol>
+<h4 id="254-tipstrickscommon-mistakesbest-practices">2.5.4. Tips/Tricks/Common Mistakes/Best Practices</h4>
+<ul>
+<li><strong>Tip:</strong> Sử dụng nhiều kỹ thuật lựa chọn đặc trưng khác nhau để tìm ra tập hợp đặc trưng tốt nhất.</li>
+<li><strong>Common Mistake:</strong> Loại bỏ các đặc trưng quan trọng, dẫn đến giảm hiệu suất của mô hình.</li>
+<li><strong>Best Practice:</strong> Luôn đánh giá hiệu suất của mô hình sau khi lựa chọn đặc trưng.</li>
+</ul>
+<h3 id="26-feature-scaling-chuẩn-hóa-đặc-trưng">2.6. Feature Scaling (Chuẩn hóa đặc trưng)</h3>
+<h4 id="261-lý-thuyết">2.6.1. Lý thuyết</h4>
+<p>Chuẩn hóa đặc trưng là quá trình biến đổi các đặc trưng số về một phạm vi giá trị chung.</p>
+<h4 id="262-techniques-kỹ-thuật">2.6.2. Techniques (Kỹ thuật)</h4>
+<ul>
+<li><strong>Min-Max Scaling:</strong> Chia tỷ lệ các giá trị về phạm vi \[0, 1].</li>
+<li><strong>StandardScaler:</strong> Chuẩn hóa các giá trị về phân phối chuẩn (mean = 0, standard deviation = 1).</li>
+<li><strong>RobustScaler:</strong> Sử dụng median và interquartile range để xử lý outliers.</li>
+<li><strong>Normalizer:</strong> Chuẩn hóa mỗi mẫu vector về độ dài đơn vị.</li>
+</ul>
+<p>(Các ví dụ code và bài tập tương tự như các phần trên, có thể tham khảo để tự viết)</p>
+<h3 id="27-kết-luận">2.7. Kết luận</h3>
+<p>Data cleaning và Feature engineering là những bước quan trọng trong quá trình xây dựng mô hình học máy. Việc thực hiện tốt các bước này sẽ giúp cải thiện đáng kể hiệu suất của mô hình. Hy vọng tài liệu này cung cấp cho bạn những kiến thức và kỹ năng cần thiết để thực hiện data cleaning và feature engineering một cách hiệu quả. Chúc bạn thành công!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week07_EDA_-_Exploratory_Data_Analysis.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 7: EDA - Exploratory Data Analysis</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

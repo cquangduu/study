@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 10: Classification Algorithms - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week10_Classification_Algorithms.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item active" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="02_AI_BASICS_ROADMAP.html">🤖 AI Basics</a> / 
+                    Week 10: Classification Algorithms
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ai-basics-and-applications-tuần-10"><strong>📚 AI Basics and Applications - Tuần 10</strong></a></li>
+  <li><a href="#classification-algorithms">Classification Algorithms</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#-classification-algorithms-từ-a-đến-z"><strong>🤖 Classification Algorithms: Từ A đến Z</strong></a></li>
+  <li><a href="#-1-lý-thuyết">📚 1. LÝ THUYẾT</a></li>
+    <li><a href="#11-logistic-regression-hồi-quy-logistic">1.1. Logistic Regression (Hồi quy Logistic)</a></li>
+    <li><a href="#12-knn-k-nearest-neighbors-k-láng-giềng-gần-nhất">1.2. KNN (K-Nearest Neighbors - K láng giềng gần nhất)</a></li>
+    <li><a href="#13-decision-trees-cây-quyết-định">1.3. Decision Trees (Cây Quyết định)</a></li>
+    <li><a href="#14-random-forest-rừng-ngẫu-nhiên">1.4. Random Forest (Rừng Ngẫu nhiên)</a></li>
+    <li><a href="#15-svm-support-vector-machine-máy-vector-hỗ-trợ">1.5. SVM (Support Vector Machine - Máy Vector Hỗ trợ)</a></li>
+    <li><a href="#16-ensemble-methods-phương-pháp-ensemble">1.6. Ensemble Methods (Phương pháp Ensemble)</a></li>
+    <li><a href="#17-evaluation-đánh-giá">1.7. Evaluation (Đánh giá)</a></li>
+    <li><a href="#18-hyperparameter-tuning-điều-chỉnh-siêu-tham-số">1.8. Hyperparameter Tuning (Điều chỉnh Siêu tham số)</a></li>
+  <li><a href="#-2-code-python">💻 2. CODE PYTHON</a></li>
+    <li><a href="#21-knn-from-scratch-sklearn">2.1. KNN from Scratch + Sklearn</a></li>
+<li><a href="#knn-from-scratch"><strong>KNN from scratch</strong></a></li>
+<li><a href="#generate-sample-data"><strong>Generate sample data</strong></a></li>
+<li><a href="#split-data-into-training-and-testing-sets"><strong>Split data into training and testing sets</strong></a></li>
+<li><a href="#train-knn-from-scratch"><strong>Train KNN from scratch</strong></a></li>
+<li><a href="#knn-using-sklearn"><strong>KNN using sklearn</strong></a></li>
+    <li><a href="#22-decision-tree-visualization">2.2. Decision Tree Visualization</a></li>
+<li><a href="#load-the-iris-dataset"><strong>Load the Iris dataset</strong></a></li>
+<li><a href="#split-data-into-training-and-testing-sets"><strong>Split data into training and testing sets</strong></a></li>
+<li><a href="#train-a-decision-tree-model"><strong>Train a Decision Tree model</strong></a></li>
+<li><a href="#make-predictions"><strong>Make predictions</strong></a></li>
+<li><a href="#export-the-decision-tree-to-a-dot-format"><strong>Export the decision tree to a DOT format</strong></a></li>
+<li><a href="#create-a-graph-from-the-dot-data"><strong>Create a graph from the DOT data</strong></a></li>
+<li><a href="#render-the-graph-to-a-pdf-file-or-other-formats-like-png"><strong>Render the graph to a PDF file (or other formats like PNG)</strong></a></li>
+    <li><a href="#23-random-forest-vs-single-tree">2.3. Random Forest vs Single Tree</a></li>
+<li><a href="#load-the-iris-dataset"><strong>Load the Iris dataset</strong></a></li>
+<li><a href="#split-data-into-training-and-testing-sets"><strong>Split data into training and testing sets</strong></a></li>
+<li><a href="#train-a-single-decision-tree-model"><strong>Train a single Decision Tree model</strong></a></li>
+<li><a href="#train-a-random-forest-model"><strong>Train a Random Forest model</strong></a></li>
+    <li><a href="#24-full-classification-pipeline-iris-titanic">2.4. Full Classification Pipeline (Iris, Titanic)</a></li>
+<li><a href="#-iris-dataset-"><strong>--- Iris Dataset ---</strong></a></li>
+<li><a href="#load-the-iris-dataset"><strong>Load the Iris dataset</strong></a></li>
+<li><a href="#define-features-and-target"><strong>Define features and target</strong></a></li>
+<li><a href="#split-data-into-training-and-testing-sets"><strong>Split data into training and testing sets</strong></a></li>
+<li><a href="#create-a-pipeline-for-preprocessing-and-model-training"><strong>Create a pipeline for preprocessing and model training</strong></a></li>
+<li><a href="#train-the-model"><strong>Train the model</strong></a></li>
+<li><a href="#make-predictions"><strong>Make predictions</strong></a></li>
+<li><a href="#-titanic-dataset-"><strong>--- Titanic Dataset ---</strong></a></li>
+<li><a href="#load-the-titanic-dataset"><strong>Load the Titanic dataset</strong></a></li>
+<li><a href="#drop-unnecessary-columns"><strong>Drop unnecessary columns</strong></a></li>
+<li><a href="#define-features-and-target"><strong>Define features and target</strong></a></li>
+<li><a href="#identify-numerical-and-categorical-features"><strong>Identify numerical and categorical features</strong></a></li>
+<li><a href="#split-data-into-training-and-testing-sets"><strong>Split data into training and testing sets</strong></a></li>
+<li><a href="#create-a-column-transformer-for-preprocessing"><strong>Create a column transformer for preprocessing</strong></a></li>
+<li><a href="#create-a-pipeline-for-preprocessing-and-model-training"><strong>Create a pipeline for preprocessing and model training</strong></a></li>
+<li><a href="#train-the-model"><strong>Train the model</strong></a></li>
+<li><a href="#make-predictions"><strong>Make predictions</strong></a></li>
+    <li><a href="#25-roc-curve-confusion-matrix-visualization">2.5. ROC Curve, Confusion Matrix Visualization</a></li>
+<li><a href="#generate-synthetic-data-for-demonstration"><strong>Generate synthetic data for demonstration</strong></a></li>
+<li><a href="#split-data-into-training-and-testing-sets"><strong>Split data into training and testing sets</strong></a></li>
+<li><a href="#train-a-logistic-regression-model"><strong>Train a Logistic Regression model</strong></a></li>
+<li><a href="#predict-probabilities-for-the-positive-class"><strong>Predict probabilities for the positive class</strong></a></li>
+<li><a href="#-roc-curve-"><strong>--- ROC Curve ---</strong></a></li>
+<li><a href="#-confusion-matrix-"><strong>--- Confusion Matrix ---</strong></a></li>
+<li><a href="#using-confusionmatrixdisplay-to-visualize-the-confusion-matrix"><strong>Using ConfusionMatrixDisplay to visualize the confusion matrix</strong></a></li>
+  <li><a href="#-3-bài-tập-12-bài-mini-project">📝 3. BÀI TẬP (12 Bài) + MINI PROJECT</a></li>
+  <li><a href="#-4-industry-model-selection-ab-testing-model-deployment">🏢 4. INDUSTRY: Model Selection, A/B Testing, Model Deployment</a></li>
+    <li><a href="#41-model-selection-lựa-chọn-mô-hình">4.1. Model Selection (Lựa chọn Mô hình)</a></li>
+    <li><a href="#42-ab-testing">4.2. A/B Testing</a></li>
+    <li><a href="#43-model-deployment-triển-khai-mô-hình">4.3. Model Deployment (Triển khai Mô hình)</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</a></li>
+</ul>
+</div>
+
+            <h1 id="-ai-basics-and-applications-tuần-10">📚 AI Basics and Applications - Tuần 10</h1>
+<h2 id="classification-algorithms">Classification Algorithms</h2>
+<blockquote><strong>Môn:</strong> AI Basics and Applications<br><strong>Giáo trình:</strong> Lecture materials provided<br><strong>Tuần:</strong> 10<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>분류 알고리즘</td><td>Classification Algorithm</td><td>Thuật toán phân loại</td><td>bullyu algorijeum</td></tr>
+<tr><td>결정 트리</td><td>Decision Tree</td><td>Cây quyết định</td><td>gyeoljeong teuri</td></tr>
+<tr><td>k-NN (k 최근접 이웃)</td><td>k-Nearest Neighbors</td><td>k láng giềng gần nhất</td><td>kei choegeunjeop iut</td></tr>
+<tr><td>SVM (서포트 벡터 머신)</td><td>Support Vector Machine</td><td>Máy vectơ hỗ trợ</td><td>seopoteu bekteo meosin</td></tr>
+<tr><td>나이브 베이즈</td><td>Naive Bayes</td><td>Naive Bayes</td><td>naibeu beijeu</td></tr>
+<tr><td>정밀도</td><td>Precision</td><td>Độ chính xác</td><td>jeongmildo</td></tr>
+<tr><td>재현율</td><td>Recall</td><td>Độ phủ</td><td>jaehyeonnyul</td></tr>
+<tr><td>F1 점수</td><td>F1 Score</td><td>Điểm F1</td><td>epeuwon jeomsu</td></tr>
+<tr><td>특징</td><td>Feature</td><td>Đặc trưng</td><td>teukjing</td></tr>
+<tr><td>데이터셋</td><td>Dataset</td><td>Tập dữ liệu</td><td>deiteoset</td></tr>
+<tr><td>훈련 데이터</td><td>Training Data</td><td>Dữ liệu huấn luyện</td><td>hullyeon deiteo</td></tr>
+<tr><td>테스트 데이터</td><td>Test Data</td><td>Dữ liệu kiểm tra</td><td>testeuteu deiteo</td></tr>
+<tr><td>과적합</td><td>Overfitting</td><td>Quá khớp</td><td>gwajeokhap</td></tr>
+<tr><td>일반화</td><td>Generalization</td><td>Tổng quát hóa</td><td>ilbanhwa</td></tr>
+<tr><td>모델</td><td>Model</td><td>Mô hình</td><td>model</td></tr>
+<tr><td>매개변수</td><td>Parameter</td><td>Tham số</td><td>maegaebyeonsu</td></tr>
+<tr><td>하이퍼파라미터</td><td>Hyperparameter</td><td>Siêu tham số</td><td>haipeoparamiteo</td></tr>
+<tr><td>성능 평가</td><td>Performance Evaluation</td><td>Đánh giá hiệu năng</td><td>seongneung pyeongga</td></tr>
+<tr><td>정확도</td><td>Accuracy</td><td>Độ chính xác (tổng thể)</td><td>jeonghwakdo</td></tr>
+<tr><td>오차 행렬</td><td>Confusion Matrix</td><td>Ma trận nhầm lẫn</td><td>ocha haengnyeol</td></tr>
+<tr><td>예측</td><td>Prediction</td><td>Dự đoán</td><td>yecheuk</td></tr>
+<tr><td>실제 값</td><td>Actual Value</td><td>Giá trị thực tế</td><td>silje gap</td></tr>
+<tr><td>거짓 긍정</td><td>False Positive</td><td>Dương tính giả</td><td>geojit geungjeong</td></tr>
+<tr><td>거짓 부정</td><td>False Negative</td><td>Âm tính giả</td><td>geojit bujeong</td></tr>
+<tr><td>참 긍정</td><td>True Positive</td><td>Dương tính thật</td><td>cham geungjeong</td></tr>
+<tr><td>참 부정</td><td>True Negative</td><td>Âm tính thật</td><td>cham bujeong</td></tr>
+<tr><td>임계값</td><td>Threshold</td><td>Ngưỡng</td><td>imgyegap</td></tr>
+<tr><td>불균형 데이터</td><td>Imbalanced Data</td><td>Dữ liệu mất cân bằng</td><td>bulgyunhyeong deiteo</td></tr>
+<tr><td>전처리</td><td>Preprocessing</td><td>Tiền xử lý</td><td>jeoncheori</td></tr>
+<tr><td>특성 공학</td><td>Feature Engineering</td><td>Kỹ thuật đặc trưng</td><td>teukseong gonghak</td></tr>
+<tr><td>최적화</td><td>Optimization</td><td>Tối ưu hóa</td><td>choejeokhwa</td></tr>
+<tr><td>학습</td><td>Learning</td><td>Học</td><td>hakseup</td></tr>
+<tr><td>지도 학습</td><td>Supervised Learning</td><td>Học có giám sát</td><td>jido hakseup</td></tr>
+<tr><td>비지도 학습</td><td>Unsupervised Learning</td><td>Học không giám sát</td><td>bijido hakseup</td></tr>
+<tr><td>평가 지표</td><td>Evaluation Metric</td><td>Chỉ số đánh giá</td><td>pyeongga jipyo</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>이 알고리즘은 분류 문제에 적합합니다. → (Thuật toán này phù hợp cho bài toán phân loại.)</li>
+<li>결정 트리는 이해하기 쉬운 모델입니다. → (Cây quyết định là một mô hình dễ hiểu.)</li>
+<li>k-NN 알고리즘은 데이터 간의 거리를 기반으로 합니다. → (Thuật toán k-NN dựa trên khoảng cách giữa các dữ liệu.)</li>
+<li>SVM은 마진을 최대화하는 것을 목표로 합니다. → (SVM nhắm đến việc tối đa hóa margin.)</li>
+<li>나이브 베이즈는 독립성을 가정합니다. → (Naive Bayes giả định tính độc lập.)</li>
+<li>정밀도는 예측된 긍정 중 실제 긍정의 비율입니다. → (Độ chính xác là tỷ lệ các giá trị dương tính thật trong số các giá trị dương tính được dự đoán.)</li>
+<li>재현율은 실제 긍정 중 예측된 긍정의 비율입니다. → (Độ phủ là tỷ lệ các giá trị dương tính được dự đoán trong số các giá trị dương tính thực tế.)</li>
+<li>F1 점수는 정밀도와 재현율의 조화 평균입니다. → (Điểm F1 là trung bình điều hòa của độ chính xác và độ phủ.)</li>
+<li>이 모델의 성능을 평가해 봅시다. → (Chúng ta hãy đánh giá hiệu năng của mô hình này.)</li>
+<li>다음 슬라이드를 보시겠습니다. → (Chúng ta hãy xem slide tiếp theo.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>결정 트리의 장단점을 설명하시오. → (Hãy giải thích ưu và nhược điểm của cây quyết định.)</li>
+<li>k-NN 알고리즘에서 k 값을 선택하는 방법은 무엇입니까? → (Phương pháp chọn giá trị k trong thuật toán k-NN là gì?)</li>
+<li>SVM의 마진(margin)은 무엇을 의미합니까? → (Margin trong SVM có nghĩa là gì?)</li>
+<li>나이브 베이즈 분류기가 독립성을 가정하는 이유는 무엇입니까? → (Tại sao bộ phân loại Naive Bayes giả định tính độc lập?)</li>
+<li>정밀도와 재현율의 차이점을 설명하고, 언제 어떤 지표를 사용하는 것이 적절한지 설명하시오. → (Hãy giải thích sự khác biệt giữa độ chính xác và độ phủ, và giải thích khi nào thì nên sử dụng chỉ số nào.)</li>
+<li>다음 중 분류 알고리즘이 아닌 것은? (1) 결정 트리 (2) k-NN (3) 선형 회귀 (4) SVM → (Cái nào sau đây không phải là thuật toán phân loại? (1) Cây quyết định (2) k-NN (3) Hồi quy tuyến tính (4) SVM)</li>
+<li>F1 점수를 계산하는 공식을 쓰시오. → (Hãy viết công thức tính điểm F1.)</li>
+<li>과적합을 방지하기 위한 방법들을 설명하시오. → (Hãy giải thích các phương pháp để ngăn chặn quá khớp.)</li>
+<li>오차 행렬을 이용하여 정밀도와 재현율을 계산하시오. (Cho một ma trận nhầm lẫn, hãy tính độ chính xác và độ phủ.)</li>
+<li>다음 데이터셋에 k-NN 알고리즘을 적용하여 분류 결과를 예측하시오. (Cho một tập dữ liệu, hãy áp dụng thuật toán k-NN và dự đoán kết quả phân loại.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li>결정 트리는 데이터를 분할하는 규칙을 학습하여 분류를 수행합니다. 각 노드는 특성에 대한 테스트를 나타내며, 가지는 테스트 결과에 따라 하위 노드로 연결됩니다.</li>
+</ol>
+<p>    → (Cây quyết định thực hiện phân loại bằng cách học các quy tắc phân chia dữ liệu. Mỗi nút đại diện cho một phép thử trên một đặc trưng, và các nhánh được kết nối với các nút con tùy thuộc vào kết quả của phép thử.)</p>
+<ol>
+<li>k-NN 알고리즘은 새로운 데이터 포인트를 분류하기 위해 가장 가까운 k개의 이웃을 찾습니다. 이웃들의 클래스 레이블을 기반으로 다수결 투표를 통해 최종 클래스를 결정합니다.</li>
+</ol>
+<p>    → (Thuật toán k-NN tìm k láng giềng gần nhất để phân loại một điểm dữ liệu mới. Lớp cuối cùng được xác định thông qua bỏ phiếu đa số dựa trên nhãn lớp của các láng giềng.)</p>
+<ol>
+<li>SVM은 데이터를 가장 잘 분리하는 초평면을 찾습니다. 이 초평면은 마진을 최대화하도록 선택되며, 마진은 초평면과 가장 가까운 데이터 포인트 사이의 거리입니다.</li>
+</ol>
+<p>    → (SVM tìm một siêu phẳng phân tách dữ liệu tốt nhất. Siêu phẳng này được chọn để tối đa hóa margin, và margin là khoảng cách giữa siêu phẳng và các điểm dữ liệu gần nhất.)</p>
+<ol>
+<li>나이브 베이즈 분류기는 각 특성이 클래스 레이블과 독립적이라고 가정합니다. 이 가정은 계산을 단순화하지만, 실제 데이터에서는 항상 성립하지 않을 수 있습니다.</li>
+</ol>
+<p>    → (Bộ phân loại Naive Bayes giả định rằng mỗi đặc trưng là độc lập với nhãn lớp. Giả định này đơn giản hóa tính toán, nhưng nó có thể không phải lúc nào cũng đúng trong dữ liệu thực tế.)</p>
+<ol>
+<li>성능 평가 지표는 모델의 성능을 객관적으로 측정하는 데 사용됩니다. 정확도, 정밀도, 재현율, F1 점수 등이 대표적인 예시입니다.</li>
+</ol>
+<p>    → (Các chỉ số đánh giá hiệu năng được sử dụng để đo lường hiệu năng của mô hình một cách khách quan. Độ chính xác, độ chính xác, độ phủ, điểm F1, v.v. là những ví dụ điển hình.)</p>
+<hr>
+<p>Tuyệt vời! Chúng ta hãy bắt đầu bài giảng chi tiết về <strong>Classification Algorithms (Thuật toán Phân loại)</strong>, một chủ đề quan trọng trong AI Basics and Applications. Chúng ta sẽ đi từ lý thuyết cơ bản đến ứng dụng thực tế, kết hợp code Python, bài tập, và mô phỏng môi trường làm việc thực tế.</p>
+<h1 id="-classification-algorithms-từ-a-đến-z">🤖 Classification Algorithms: Từ A đến Z</h1>
+<p>Tuần này, chúng ta sẽ khám phá thế giới của các thuật toán phân loại, một nhánh quan trọng của Machine Learning. Mục tiêu là giúp các bạn hiểu rõ bản chất, cách hoạt động, ưu nhược điểm, và ứng dụng của từng thuật toán. Đồng thời, chúng ta sẽ thực hành code Python để xây dựng và đánh giá các mô hình phân loại.</p>
+<h2 id="-1-lý-thuyết">📚 1. LÝ THUYẾT</h2>
+<h3 id="11-logistic-regression-hồi-quy-logistic">1.1. Logistic Regression (Hồi quy Logistic)</h3>
+<ul>
+<li><strong>Khái niệm:</strong> Logistic Regression là một thuật toán phân loại tuyến tính, sử dụng hàm sigmoid để dự đoán xác suất một mẫu thuộc về một lớp cụ thể. Mặc dù có từ "regression" (hồi quy) trong tên, đây là một thuật toán <strong>phân loại</strong> chứ không phải hồi quy.</li>
+<li><strong>Sigmoid Function (Hàm Sigmoid):</strong> Hàm sigmoid, ký hiệu là σ(x), biến đổi bất kỳ giá trị thực nào thành một giá trị nằm trong khoảng (0, 1), biểu diễn xác suất.</li>
+</ul>
+<pre><code>    σ(x) = 1 / (1 + e^(-x))</code></pre>
+<ul>
+<li><strong>Ví dụ:</strong> Nếu x = 0, σ(x) = 0.5. Nếu x rất lớn, σ(x) gần 1. Nếu x rất nhỏ, σ(x) gần 0.</li>
+<li><strong>Cross-Entropy Loss (Hàm Mất mát Cross-Entropy):</strong> Hàm mất mát cross-entropy đo lường sự khác biệt giữa xác suất dự đoán và nhãn thực tế. Mục tiêu là cực tiểu hóa hàm mất mát này.</li>
+</ul>
+<pre><code>    Loss = -[y * log(p) + (1 - y) * log(1 - p)]</code></pre>
+<ul>
+<li><code>y</code>: Nhãn thực tế (0 hoặc 1).</li>
+<li><code>p</code>: Xác suất dự đoán.</li>
+<li><strong>Decision Boundary (Ranh giới Quyết định):</strong> Ranh giới quyết định là đường (hoặc siêu phẳng trong không gian nhiều chiều) phân chia các lớp khác nhau. Trong Logistic Regression, ranh giới quyết định là tuyến tính.</li>
+<li><strong>Ví dụ:</strong> Nếu p > 0.5, dự đoán là lớp 1; ngược lại, dự đoán là lớp 0.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Dự đoán khả năng một email là spam dựa trên số lượng từ khóa "khuyến mãi", "giảm giá".</p>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Giải thích tại sao hàm sigmoid lại phù hợp cho bài toán phân loại nhị phân.</li>
+<li>Tính cross-entropy loss cho một mẫu có nhãn thực tế là 1 và xác suất dự đoán là 0.8.</li>
+<li>Vẽ ranh giới quyết định cho một bài toán Logistic Regression đơn giản với hai thuộc tính.</li>
+</ol>
+<p><strong>Tips/Tricks/Common Mistakes:</strong></p>
+<ul>
+<li><strong>Tránh:</strong> Quên chuẩn hóa dữ liệu, dẫn đến hội tụ chậm hoặc không hội tụ.</li>
+<li><strong>Sử dụng:</strong> Regularization (L1, L2) để tránh overfitting.</li>
+<li><strong>Hiểu:</strong> Logistic Regression chỉ phù hợp cho các bài toán phân loại tuyến tính.</li>
+</ul>
+<h3 id="12-knn-k-nearest-neighbors-k-láng-giềng-gần-nhất">1.2. KNN (K-Nearest Neighbors - K láng giềng gần nhất)</h3>
+<ul>
+<li><strong>Khái niệm:</strong> KNN là một thuật toán phân loại <em>lazy learning</em> (học lười biếng). Thay vì xây dựng một mô hình rõ ràng, KNN lưu trữ toàn bộ dữ liệu huấn luyện và phân loại một điểm dữ liệu mới bằng cách tìm K điểm dữ liệu gần nhất trong tập huấn luyện và gán nhãn phổ biến nhất cho điểm mới.</li>
+<li><strong>Algorithm (Thuật toán):</strong></li>
+</ul>
+<ol>
+<li>Tính khoảng cách giữa điểm dữ liệu mới và tất cả các điểm trong tập huấn luyện.</li>
+<li>Chọn K điểm gần nhất.</li>
+<li>Gán nhãn phổ biến nhất trong K điểm đó cho điểm mới.</li>
+</ol>
+<ul>
+<li><strong>Distance Metrics (Độ đo Khoảng cách):</strong></li>
+<li><strong>Euclidean Distance (Khoảng cách Euclid):</strong> Khoảng cách "thẳng" giữa hai điểm.</li>
+</ul>
+<pre><code>        d(p, q) = sqrt(Σ(qi - pi)^2)</code></pre>
+<ul>
+<li><strong>Manhattan Distance (Khoảng cách Manhattan):</strong> Tổng của các khoảng cách tuyệt đối giữa các tọa độ.</li>
+</ul>
+<pre><code>        d(p, q) = Σ|qi - pi|</code></pre>
+<ul>
+<li><strong>Minkowski Distance (Khoảng cách Minkowski):</strong> Tổng quát hóa của Euclidean và Manhattan.</li>
+<li><strong>Choosing K (Chọn K):</strong> Chọn K là một bước quan trọng.</li>
+<li><strong>K nhỏ:</strong> Mô hình phức tạp, dễ overfitting, nhạy cảm với nhiễu.</li>
+<li><strong>K lớn:</strong> Mô hình đơn giản, dễ underfitting, bỏ qua thông tin cục bộ.</li>
+<li><strong>Sử dụng:</strong> Cross-validation để chọn K tối ưu.</li>
+<li><strong>Curse of Dimensionality (Lời nguyền chiều cao):</strong> Khi số lượng thuộc tính tăng lên, khoảng cách giữa các điểm dữ liệu trở nên ít phân biệt hơn, làm giảm hiệu suất của KNN.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Dự đoán loại hoa dựa trên chiều dài và chiều rộng của cánh hoa.</p>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>So sánh ưu và nhược điểm của Euclidean và Manhattan distance.</li>
+<li>Giải thích tại sao KNN là một thuật toán lazy learning.</li>
+<li>Tìm giá trị K tối ưu cho một bài toán KNN cụ thể bằng cross-validation.</li>
+</ol>
+<p><strong>Tips/Tricks/Common Mistakes:</strong></p>
+<ul>
+<li><strong>Tránh:</strong> Sử dụng KNN với dữ liệu có chiều cao lớn mà không giảm chiều.</li>
+<li><strong>Sử dụng:</strong> Chuẩn hóa dữ liệu trước khi sử dụng KNN.</li>
+<li><strong>Hiểu:</strong> KNN tốn nhiều bộ nhớ và thời gian tính toán khi tập dữ liệu lớn.</li>
+</ul>
+<h3 id="13-decision-trees-cây-quyết-định">1.3. Decision Trees (Cây Quyết định)</h3>
+<ul>
+<li><strong>Khái niệm:</strong> Decision Tree là một thuật toán phân loại và hồi quy sử dụng cấu trúc cây để đưa ra quyết định. Mỗi nút trong cây đại diện cho một thuộc tính, mỗi nhánh đại diện cho một giá trị của thuộc tính, và mỗi lá đại diện cho một lớp hoặc giá trị dự đoán.</li>
+<li><strong>Entropy (Độ đo Entropy):</strong> Độ đo sự hỗn loạn hoặc không chắc chắn của một tập dữ liệu.</li>
+</ul>
+<pre><code>    Entropy(S) = - Σ pi * log2(pi)</code></pre>
+<ul>
+<li><code>S</code>: Tập dữ liệu.</li>
+<li><code>pi</code>: Tỷ lệ mẫu thuộc lớp i.</li>
+<li><strong>Information Gain (Độ lợi Thông tin):</strong> Độ giảm entropy sau khi chia tập dữ liệu dựa trên một thuộc tính.</li>
+</ul>
+<pre><code>    InformationGain(S, A) = Entropy(S) - Σ (|Sv| / |S|) * Entropy(Sv)</code></pre>
+<ul>
+<li><code>A</code>: Thuộc tính.</li>
+<li><code>Sv</code>: Tập con của S có giá trị v cho thuộc tính A.</li>
+<li><strong>Gini Impurity (Độ Tinh khiết Gini):</strong> Một độ đo khác của sự hỗn loạn, thường được sử dụng thay cho entropy.</li>
+</ul>
+<pre><code>    Gini(S) = 1 - Σ pi^2</code></pre>
+<ul>
+<li><strong>Pruning (Cắt tỉa):</strong> Loại bỏ các nhánh không cần thiết của cây để tránh overfitting.</li>
+<li><strong>Pre-pruning:</strong> Dừng việc mở rộng cây khi đạt đến một điều kiện nhất định (ví dụ: độ sâu tối đa, số lượng mẫu tối thiểu trong một nút).</li>
+<li><strong>Post-pruning:</strong> Xây dựng cây đầy đủ, sau đó loại bỏ các nhánh không cần thiết.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Dự đoán xem một người có chơi golf hay không dựa trên thời tiết (nắng, mưa, u ám), nhiệt độ, độ ẩm, và gió.</p>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tính entropy cho một tập dữ liệu có 60 mẫu thuộc lớp 1 và 40 mẫu thuộc lớp 0.</li>
+<li>Tính information gain khi chia tập dữ liệu trên dựa trên một thuộc tính cụ thể.</li>
+<li>So sánh pre-pruning và post-pruning.</li>
+</ol>
+<p><strong>Tips/Tricks/Common Mistakes:</strong></p>
+<ul>
+<li><strong>Tránh:</strong> Xây dựng cây quá sâu, dẫn đến overfitting.</li>
+<li><strong>Sử dụng:</strong> Pruning để đơn giản hóa cây và cải thiện khả năng tổng quát hóa.</li>
+<li><strong>Hiểu:</strong> Decision Trees dễ bị overfitting, đặc biệt khi dữ liệu có nhiều thuộc tính.</li>
+</ul>
+<h3 id="14-random-forest-rừng-ngẫu-nhiên">1.4. Random Forest (Rừng Ngẫu nhiên)</h3>
+<ul>
+<li><strong>Khái niệm:</strong> Random Forest là một thuật toán ensemble learning, sử dụng nhiều Decision Trees để đưa ra dự đoán.</li>
+<li><strong>Bagging (Bootstrap Aggregating):</strong> Lấy mẫu ngẫu nhiên từ tập dữ liệu huấn luyện với phép thay thế để tạo ra nhiều tập dữ liệu con. Mỗi Decision Tree được huấn luyện trên một tập dữ liệu con khác nhau.</li>
+<li><strong>Feature Importance (Độ quan trọng của Thuộc tính):</strong> Đo lường mức độ ảnh hưởng của mỗi thuộc tính đến dự đoán của mô hình.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Dự đoán xem một khách hàng có click vào quảng cáo hay không dựa trên thông tin nhân khẩu học và hành vi trực tuyến.</p>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Giải thích tại sao Random Forest thường có hiệu suất tốt hơn so với một Decision Tree đơn lẻ.</li>
+<li>Tính feature importance cho một mô hình Random Forest cụ thể.</li>
+<li>So sánh ưu và nhược điểm của Bagging và Boosting.</li>
+</ol>
+<p><strong>Tips/Tricks/Common Mistakes:</strong></p>
+<ul>
+<li><strong>Tránh:</strong> Sử dụng quá nhiều cây trong Random Forest, có thể làm tăng thời gian huấn luyện mà không cải thiện đáng kể hiệu suất.</li>
+<li><strong>Sử dụng:</strong> Feature importance để chọn các thuộc tính quan trọng nhất.</li>
+<li><strong>Hiểu:</strong> Random Forest ít bị overfitting hơn Decision Trees, nhưng vẫn có thể bị overfitting nếu số lượng cây quá lớn hoặc độ sâu của cây quá lớn.</li>
+</ul>
+<h3 id="15-svm-support-vector-machine-máy-vector-hỗ-trợ">1.5. SVM (Support Vector Machine - Máy Vector Hỗ trợ)</h3>
+<ul>
+<li><strong>Khái niệm:</strong> SVM là một thuật toán phân loại tìm kiếm siêu phẳng (hyperplane) tối ưu để phân chia các lớp dữ liệu.</li>
+<li><strong>Margin (Lề):</strong> Khoảng cách giữa siêu phẳng và các điểm dữ liệu gần nhất của mỗi lớp (support vectors). Mục tiêu của SVM là tối đa hóa lề.</li>
+<li><strong>Kernel Trick (Mẹo Kernel):</strong> Sử dụng các hàm kernel để ánh xạ dữ liệu vào không gian chiều cao hơn, nơi có thể tìm thấy siêu phẳng phân chia tuyến tính.</li>
+<li><strong>Linear Kernel (Kernel Tuyến tính):</strong></li>
+</ul>
+<pre><code>        K(x, y) = x · y</code></pre>
+<ul>
+<li><strong>RBF Kernel (Kernel RBF - Radial Basis Function):</strong></li>
+</ul>
+<pre><code>        K(x, y) = exp(-γ ||x - y||^2)</code></pre>
+<ul>
+<li><strong>Polynomial Kernel (Kernel Đa thức):</strong></li>
+</ul>
+<pre><code>        K(x, y) = (x · y + c)^d</code></pre>
+<p><strong>Ví dụ:</strong> Phân loại ảnh chó và mèo.</p>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Giải thích tại sao SVM lại hiệu quả trong các bài toán phân loại phi tuyến tính.</li>
+<li>So sánh ưu và nhược điểm của các kernel khác nhau.</li>
+<li>Tìm tham số C và gamma tối ưu cho một mô hình SVM với RBF kernel bằng cross-validation.</li>
+</ol>
+<p><strong>Tips/Tricks/Common Mistakes:</strong></p>
+<ul>
+<li><strong>Tránh:</strong> Sử dụng SVM mà không chuẩn hóa dữ liệu.</li>
+<li><strong>Sử dụng:</strong> Kernel thích hợp cho từng bài toán cụ thể.</li>
+<li><strong>Hiểu:</strong> SVM có thể tốn nhiều thời gian huấn luyện với dữ liệu lớn.</li>
+</ul>
+<h3 id="16-ensemble-methods-phương-pháp-ensemble">1.6. Ensemble Methods (Phương pháp Ensemble)</h3>
+<ul>
+<li><strong>Khái niệm:</strong> Ensemble methods kết hợp nhiều mô hình học máy để cải thiện hiệu suất.</li>
+<li><strong>Bagging:</strong> Đã đề cập ở phần Random Forest.</li>
+<li><strong>Boosting:</strong> Huấn luyện các mô hình tuần tự, mỗi mô hình tập trung vào việc sửa chữa các lỗi của mô hình trước đó.</li>
+<li><strong>AdaBoost (Adaptive Boosting):</strong> Gán trọng số cho các mẫu dữ liệu, tập trung vào các mẫu bị phân loại sai.</li>
+<li><strong>XGBoost (Extreme Gradient Boosting):</strong> Một thuật toán boosting mạnh mẽ, sử dụng gradient boosting và regularization.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Dự đoán gian lận thẻ tín dụng.</p>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>So sánh Bagging và Boosting.</li>
+<li>Giải thích cách AdaBoost hoạt động.</li>
+<li>Tìm hiểu về các tham số quan trọng của XGBoost.</li>
+</ol>
+<p><strong>Tips/Tricks/Common Mistakes:</strong></p>
+<ul>
+<li><strong>Tránh:</strong> Sử dụng các mô hình quá tương đồng trong ensemble, giảm tính đa dạng.</li>
+<li><strong>Sử dụng:</strong> Cross-validation để đánh giá hiệu suất của ensemble.</li>
+<li><strong>Hiểu:</strong> Ensemble methods thường có hiệu suất tốt hơn so với các mô hình đơn lẻ, nhưng phức tạp hơn và tốn nhiều thời gian huấn luyện hơn.</li>
+</ul>
+<h3 id="17-evaluation-đánh-giá">1.7. Evaluation (Đánh giá)</h3>
+<ul>
+<li><strong>Accuracy (Độ chính xác):</strong> Tỷ lệ dự đoán đúng trên tổng số dự đoán.</li>
+</ul>
+<pre><code>    Accuracy = (TP + TN) / (TP + TN + FP + FN)</code></pre>
+<ul>
+<li><strong>Precision (Độ chuẩn xác):</strong> Tỷ lệ dự đoán đúng là dương tính trên tổng số dự đoán dương tính.</li>
+</ul>
+<pre><code>    Precision = TP / (TP + FP)</code></pre>
+<ul>
+<li><strong>Recall (Độ phủ):</strong> Tỷ lệ dự đoán đúng là dương tính trên tổng số thực tế là dương tính.</li>
+</ul>
+<pre><code>    Recall = TP / (TP + FN)</code></pre>
+<ul>
+<li><strong>F1-Score:</strong> Trung bình điều hòa của precision và recall.</li>
+</ul>
+<pre><code>    F1 = 2 * (Precision * Recall) / (Precision + Recall)</code></pre>
+<ul>
+<li><strong>Confusion Matrix (Ma trận Nhầm lẫn):</strong> Bảng hiển thị số lượng dự đoán đúng và sai cho mỗi lớp.</li>
+<li><strong>ROC-AUC (Receiver Operating Characteristic - Area Under the Curve):</strong> Diện tích dưới đường cong ROC, đo lường khả năng phân biệt giữa các lớp.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Đánh giá mô hình dự đoán bệnh ung thư.</p>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tính accuracy, precision, recall, và F1-score từ một confusion matrix cho trước.</li>
+<li>Vẽ đường cong ROC cho một mô hình phân loại.</li>
+<li>So sánh các độ đo đánh giá khác nhau và chọn độ đo phù hợp cho từng bài toán.</li>
+</ol>
+<p><strong>Tips/Tricks/Common Mistakes:</strong></p>
+<ul>
+<li><strong>Tránh:</strong> Chỉ sử dụng accuracy để đánh giá mô hình, đặc biệt khi dữ liệu không cân bằng.</li>
+<li><strong>Sử dụng:</strong> Confusion matrix để hiểu rõ hơn về các loại lỗi mà mô hình mắc phải.</li>
+<li><strong>Hiểu:</strong> ROC-AUC là một độ đo tốt để so sánh các mô hình phân loại khác nhau.</li>
+</ul>
+<h3 id="18-hyperparameter-tuning-điều-chỉnh-siêu-tham-số">1.8. Hyperparameter Tuning (Điều chỉnh Siêu tham số)</h3>
+<ul>
+<li><strong>Khái niệm:</strong> Hyperparameter tuning là quá trình tìm kiếm các giá trị tối ưu cho các siêu tham số của mô hình.</li>
+<li><strong>Grid Search (Tìm kiếm Lưới):</strong> Thử tất cả các tổ hợp siêu tham số trong một lưới xác định trước.</li>
+<li><strong>Random Search (Tìm kiếm Ngẫu nhiên):</strong> Chọn ngẫu nhiên các tổ hợp siêu tham số.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Tìm tham số C và gamma tối ưu cho một mô hình SVM.</p>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>So sánh Grid Search và Random Search.</li>
+<li>Sử dụng cross-validation để đánh giá hiệu suất của các tổ hợp siêu tham số khác nhau.</li>
+<li>Tìm hiểu về các kỹ thuật điều chỉnh siêu tham số nâng cao hơn như Bayesian optimization.</li>
+</ol>
+<p><strong>Tips/Tricks/Common Mistakes:</strong></p>
+<ul>
+<li><strong>Tránh:</strong> Điều chỉnh siêu tham số trên toàn bộ tập dữ liệu, dẫn đến overfitting.</li>
+<li><strong>Sử dụng:</strong> Cross-validation để đánh giá hiệu suất của các tổ hợp siêu tham số khác nhau.</li>
+<li><strong>Hiểu:</strong> Hyperparameter tuning là một quá trình lặp đi lặp lại, đòi hỏi nhiều thời gian và thử nghiệm.</li>
+</ul>
+<h2 id="-2-code-python">💻 2. CODE PYTHON</h2>
+<p>Bây giờ chúng ta sẽ đi vào phần thực hành, code Python để xây dựng và đánh giá các mô hình phân loại.</p>
+<h3 id="21-knn-from-scratch-sklearn">2.1. KNN from Scratch + Sklearn</h3>
+<pre><code class="language-python">import numpy as np
+from collections import Counter
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score
+
+# KNN from scratch
+def euclidean_distance(x1, x2):
+    return np.sqrt(np.sum((x1 - x2)**2))
+
+class KNN:
+    def __init__(self, k=3):
+        self.k = k
+
+    def fit(self, X, y):
+        self.X_train = X
+        self.y_train = y
+
+    def predict(self, X):
+        y_pred = [self._predict(x) for x in X]
+        return np.array(y_pred)
+
+    def _predict(self, x):
+        # Compute distances between x and all examples in the training set
+        distances = [euclidean_distance(x, x_train) for x_train in self.X_train]
+        # Get indices of the k nearest neighbors
+        k_idx = np.argsort(distances)[:self.k]
+        # Extract the labels of the k nearest neighbor training samples
+        k_neighbor_labels = [self.y_train[i] for i in k_idx]
+        # return the most common class label
+        most_common = Counter(k_neighbor_labels).most_common(1)[0][0]
+        return most_common
+
+# Generate sample data
+X = np.array([[1, 2], [1.5, 1.8], [5, 8], [8, 8], [1, 0.6], [9, 11]])
+y = np.array([0, 0, 1, 1, 0, 1])
+
+# Split data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=1234)
+
+# Train KNN from scratch
+knn = KNN(k=3)
+knn.fit(X_train, y_train)
+predictions = knn.predict(X_test)
+print(&quot;KNN from scratch accuracy:&quot;, accuracy_score(y_test, predictions))
+
+# KNN using sklearn
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+knn_sklearn = KNeighborsClassifier(n_neighbors=3)
+knn_sklearn.fit(X_train, y_train)
+predictions_sklearn = knn_sklearn.predict(X_test)
+print(&quot;KNN using sklearn accuracy:&quot;, accuracy_score(y_test, predictions_sklearn))</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li><strong>KNN from scratch:</strong> Xây dựng KNN từ đầu, sử dụng numpy để tính toán khoảng cách Euclidean và Counter để tìm nhãn phổ biến nhất.</li>
+<li><strong>KNN using sklearn:</strong> Sử dụng thư viện sklearn để xây dựng KNN một cách dễ dàng hơn.</li>
+<li><strong>Chuẩn hóa dữ liệu:</strong> Sử dụng StandardScaler để chuẩn hóa dữ liệu trước khi sử dụng KNN trong sklearn.</li>
+</ol>
+<h3 id="22-decision-tree-visualization">2.2. Decision Tree Visualization</h3>
+<pre><code class="language-python">from sklearn.tree import DecisionTreeClassifier, export_graphviz
+import graphviz
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+
+# Load the Iris dataset
+iris = load_iris()
+X, y = iris.data, iris.target
+
+# Split data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+# Train a Decision Tree model
+dtree = DecisionTreeClassifier(max_depth=3) # Limiting max_depth for better visualization
+dtree.fit(X_train, y_train)
+
+# Make predictions
+y_pred = dtree.predict(X_test)
+print(&quot;Decision Tree Accuracy:&quot;, accuracy_score(y_test, y_pred))
+
+# Export the decision tree to a DOT format
+dot_data = export_graphviz(dtree, out_file=None,
+                            feature_names=iris.feature_names,
+                            class_names=iris.target_names,
+                            filled=True, rounded=True,
+                            special_characters=True)
+
+# Create a graph from the DOT data
+graph = graphviz.Source(dot_data)
+
+# Render the graph to a PDF file (or other formats like PNG)
+graph.render(&quot;iris_decision_tree&quot;, view=True) #This will open the PDF</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li><strong>Load Iris dataset:</strong> Sử dụng dataset Iris có sẵn trong sklearn.</li>
+<li><strong>Train Decision Tree:</strong> Huấn luyện mô hình Decision Tree với độ sâu tối đa là 3.</li>
+<li><strong>Export Graphviz:</strong> Sử dụng <code>export_graphviz</code> để xuất cây quyết định sang định dạng DOT.</li>
+<li><strong>Visualize the tree:</strong> Sử dụng thư viện <code>graphviz</code> để hiển thị cây quyết định.</li>
+</ol>
+<p><strong>Lưu ý:</strong> Bạn cần cài đặt <code>graphviz</code> bằng lệnh <code>pip install graphviz</code> và cài đặt Graphviz system packages (ví dụ: <code>brew install graphviz</code> trên macOS hoặc <code>sudo apt-get install graphviz</code> trên Ubuntu).</p>
+<h3 id="23-random-forest-vs-single-tree">2.3. Random Forest vs Single Tree</h3>
+<pre><code class="language-python">from sklearn.ensemble import RandomForestClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+
+# Load the Iris dataset
+iris = load_iris()
+X, y = iris.data, iris.target
+
+# Split data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+# Train a single Decision Tree model
+dtree = DecisionTreeClassifier(max_depth=5)
+dtree.fit(X_train, y_train)
+y_pred_dtree = dtree.predict(X_test)
+print(&quot;Single Decision Tree Accuracy:&quot;, accuracy_score(y_test, y_pred_dtree))
+
+# Train a Random Forest model
+rf = RandomForestClassifier(n_estimators=100, max_depth=5, random_state=42)
+rf.fit(X_train, y_train)
+y_pred_rf = rf.predict(X_test)
+print(&quot;Random Forest Accuracy:&quot;, accuracy_score(y_test, y_pred_rf))</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li><strong>Train Decision Tree:</strong> Huấn luyện một mô hình Decision Tree đơn lẻ.</li>
+<li><strong>Train Random Forest:</strong> Huấn luyện một mô hình Random Forest với 100 cây.</li>
+<li><strong>So sánh hiệu suất:</strong> So sánh độ chính xác của hai mô hình. Thông thường, Random Forest sẽ có hiệu suất tốt hơn.</li>
+</ol>
+<h3 id="24-full-classification-pipeline-iris-titanic">2.4. Full Classification Pipeline (Iris, Titanic)</h3>
+<pre><code class="language-python">import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.compose import ColumnTransformer
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import accuracy_score
+from sklearn.impute import SimpleImputer
+from sklearn.pipeline import Pipeline
+
+# --- Iris Dataset ---
+# Load the Iris dataset
+iris = load_iris()
+iris_df = pd.DataFrame(data=iris.data, columns=iris.feature_names)
+iris_df[&#x27;target&#x27;] = iris.target
+
+# Define features and target
+X_iris = iris_df.drop(&#x27;target&#x27;, axis=1)
+y_iris = iris_df[&#x27;target&#x27;]
+
+# Split data into training and testing sets
+X_train_iris, X_test_iris, y_train_iris, y_test_iris = train_test_split(X_iris, y_iris, test_size=0.3, random_state=42)
+
+# Create a pipeline for preprocessing and model training
+iris_pipeline = Pipeline([
+    (&#x27;scaler&#x27;, StandardScaler()),
+    (&#x27;model&#x27;, GaussianNB())
+])
+
+# Train the model
+iris_pipeline.fit(X_train_iris, y_train_iris)
+
+# Make predictions
+y_pred_iris = iris_pipeline.predict(X_test_iris)
+print(&quot;Iris Dataset Accuracy:&quot;, accuracy_score(y_test_iris, y_pred_iris))
+
+
+# --- Titanic Dataset ---
+# Load the Titanic dataset
+titanic_df = pd.read_csv(&#x27;titanic.csv&#x27;)  # Replace &#x27;titanic.csv&#x27; with the actual path to your Titanic dataset
+
+# Drop unnecessary columns
+titanic_df = titanic_df.drop([&#x27;PassengerId&#x27;,&#x27;Name&#x27;,&#x27;Ticket&#x27;, &#x27;Cabin&#x27;], axis=1)
+
+# Define features and target
+X_titanic = titanic_df.drop(&#x27;Survived&#x27;, axis=1)
+y_titanic = titanic_df[&#x27;Survived&#x27;]
+
+# Identify numerical and categorical features
+numerical_features = X_titanic.select_dtypes(include=[&#x27;int64&#x27;, &#x27;float64&#x27;]).columns
+categorical_features = X_titanic.select_dtypes(include=[&#x27;object&#x27;]).columns
+
+# Split data into training and testing sets
+X_train_titanic, X_test_titanic, y_train_titanic, y_test_titanic = train_test_split(X_titanic, y_titanic, test_size=0.3, random_state=42)
+
+# Create a column transformer for preprocessing
+preprocessor = ColumnTransformer(
+    transformers=[
+        (&#x27;num&#x27;, SimpleImputer(strategy=&#x27;mean&#x27;), numerical_features), # Impute missing numerical values with mean
+        (&#x27;cat&#x27;, OneHotEncoder(handle_unknown=&#x27;ignore&#x27;), categorical_features) # One-hot encode categorical features
+    ])
+
+# Create a pipeline for preprocessing and model training
+titanic_pipeline = Pipeline([
+    (&#x27;preprocessor&#x27;, preprocessor),
+    (&#x27;model&#x27;, GaussianNB())
+])
+
+# Train the model
+titanic_pipeline.fit(X_train_titanic, y_train_titanic)
+
+# Make predictions
+y_pred_titanic = titanic_pipeline.predict(X_test_titanic)
+print(&quot;Titanic Dataset Accuracy:&quot;, accuracy_score(y_test_titanic, y_pred_titanic))</code></pre>
+<p><strong>Lưu ý:</strong> Bạn cần tải xuống dataset Titanic từ Kaggle (hoặc nguồn khác) và đặt vào cùng thư mục với code.</p>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li><strong>Iris Dataset:</strong></li>
+</ol>
+<ul>
+<li>Load dataset Iris.</li>
+<li>Sử dụng <code>StandardScaler</code> để chuẩn hóa dữ liệu.</li>
+<li>Sử dụng <code>GaussianNB</code> (Naive Bayes) làm mô hình phân loại.</li>
+<li>Sử dụng <code>Pipeline</code> để kết hợp các bước tiền xử lý và huấn luyện mô hình.</li>
+</ul>
+<ol>
+<li><strong>Titanic Dataset:</strong></li>
+</ol>
+<ul>
+<li>Load dataset Titanic.</li>
+<li>Xử lý dữ liệu thiếu bằng <code>SimpleImputer</code>.</li>
+<li>Sử dụng <code>OneHotEncoder</code> để mã hóa các thuộc tính categorical.</li>
+<li>Sử dụng <code>ColumnTransformer</code> để áp dụng các bước tiền xử lý khác nhau cho các thuộc tính khác nhau.</li>
+<li>Sử dụng <code>GaussianNB</code> làm mô hình phân loại.</li>
+<li>Sử dụng <code>Pipeline</code> để kết hợp các bước tiền xử lý và huấn luyện mô hình.</li>
+</ul>
+<h3 id="25-roc-curve-confusion-matrix-visualization">2.5. ROC Curve, Confusion Matrix Visualization</h3>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+from sklearn.metrics import roc_curve, auc, confusion_matrix, ConfusionMatrixDisplay
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.datasets import make_classification
+
+# Generate synthetic data for demonstration
+X, y = make_classification(n_samples=1000, n_features=2, n_informative=2,
+                           n_redundant=0, n_repeated=0, n_classes=2, random_state=42)
+
+# Split data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+# Train a Logistic Regression model
+model = LogisticRegression()
+model.fit(X_train, y_train)
+
+# Predict probabilities for the positive class
+y_prob = model.predict_proba(X_test)[:, 1]
+
+# --- ROC Curve ---
+fpr, tpr, thresholds = roc_curve(y_test, y_prob)
+roc_auc = auc(fpr, tpr)
+
+plt.figure(figsize=(8, 6))
+plt.plot(fpr, tpr, color=&#x27;darkorange&#x27;, lw=2, label=&#x27;ROC curve (area = %0.2f)&#x27; % roc_auc)
+plt.plot([0, 1], [0, 1], color=&#x27;navy&#x27;, lw=2, linestyle=&#x27;--&#x27;)
+plt.xlim([0.0, 1.0])
+plt.ylim([0.0, 1.05])
+plt.xlabel(&#x27;False Positive Rate&#x27;)
+plt.ylabel(&#x27;True Positive Rate&#x27;)
+plt.title(&#x27;Receiver Operating Characteristic&#x27;)
+plt.legend(loc=&quot;lower right&quot;)
+plt.show()
+
+# --- Confusion Matrix ---
+y_pred = model.predict(X_test)
+cm = confusion_matrix(y_test, y_pred)
+
+# Using ConfusionMatrixDisplay to visualize the confusion matrix
+disp = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=[&#x27;Negative&#x27;, &#x27;Positive&#x27;])
+disp.plot(cmap=plt.cm.Blues)
+plt.title(&#x27;Confusion Matrix&#x27;)
+plt.show()</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li><strong>Generate Synthetic Data:</strong> Tạo dữ liệu giả lập để minh họa.</li>
+<li><strong>Train Logistic Regression:</strong> Huấn luyện mô hình Logistic Regression.</li>
+<li><strong>ROC Curve:</strong></li>
+</ol>
+<ul>
+<li>Sử dụng <code>roc_curve</code> để tính toán false positive rate (fpr) và true positive rate (tpr).</li>
+<li>Sử dụng <code>auc</code> để tính diện tích dưới đường cong ROC.</li>
+<li>Vẽ đường cong ROC bằng <code>matplotlib</code>.</li>
+</ul>
+<ol>
+<li><strong>Confusion Matrix:</strong></li>
+</ol>
+<ul>
+<li>Sử dụng <code>confusion_matrix</code> để tính toán confusion matrix.</li>
+<li>Sử dụng <code>ConfusionMatrixDisplay</code> để hiển thị confusion matrix.</li>
+</ul>
+<h2 id="-3-bài-tập-12-bài-mini-project">📝 3. BÀI TẬP (12 Bài) + MINI PROJECT</h2>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li><strong>Logistic Regression:</strong> Xây dựng mô hình Logistic Regression từ đầu (không sử dụng sklearn) và áp dụng cho dataset Iris.</li>
+<li><strong>KNN:</strong> Tìm giá trị K tối ưu cho dataset MNIST bằng cross-validation.</li>
+<li><strong>Decision Trees:</strong> Xây dựng mô hình Decision Tree với pruning và so sánh hiệu suất với mô hình không pruning.</li>
+<li><strong>Random Forest:</strong> So sánh hiệu suất của Random Forest với các thuật toán phân loại khác trên dataset Titanic.</li>
+<li><strong>SVM:</strong> Tìm kernel tối ưu cho dataset Breast Cancer bằng cross-validation.</li>
+<li><strong>Ensemble Methods:</strong> Xây dựng mô hình ensemble sử dụng Bagging và Boosting và so sánh hiệu suất.</li>
+<li><strong>Evaluation:</strong> Đánh giá mô hình phân loại sử dụng các độ đo khác nhau (accuracy, precision, recall, F1-score, ROC-AUC) trên dataset Imbalanced Data.</li>
+<li><strong>Hyperparameter Tuning:</strong> Điều chỉnh siêu tham số cho mô hình Random Forest bằng Grid Search và Random Search trên dataset Credit Card Fraud Detection.</li>
+<li><strong>Feature Selection:</strong> Sử dụng feature importance từ Random Forest để chọn các thuộc tính quan trọng nhất và xây dựng lại mô hình.</li>
+<li><strong>Data Imputation:</strong> Xử lý dữ liệu thiếu bằng các phương pháp khác nhau (mean, median, mode, KNN) và so sánh hiệu suất của mô hình.</li>
+<li><strong>Outlier Detection:</strong> Phát hiện và loại bỏ outlier trong dataset và so sánh hiệu suất của mô hình.</li>
+<li><strong>Model Explainability:</strong> Sử dụng các kỹ thuật explainable AI (SHAP, LIME) để giải thích dự đoán của mô hình.</li>
+</ol>
+<p><strong>Mini Project: Titanic Survival Prediction (Kaggle-style)</strong></p>
+<ul>
+<li><strong>Mô tả:</strong> Dự đoán khả năng sống sót của hành khách trên tàu Titanic dựa trên thông tin cá nhân (tuổi, giới tính, v.v.).</li>
+<li><strong>Yêu cầu:</strong></li>
+<li>Sử dụng các thuật toán phân loại đã học.</li>
+<li>Áp dụng các kỹ thuật tiền xử lý dữ liệu.</li>
+<li>Điều chỉnh siêu tham số để tối ưu hóa hiệu suất.</li>
+<li>Đánh giá mô hình bằng các độ đo phù hợp.</li>
+<li>Nộp kết quả lên Kaggle để so sánh với các bài nộp khác.</li>
+</ul>
+<h2 id="-4-industry-model-selection-ab-testing-model-deployment">🏢 4. INDUSTRY: Model Selection, A/B Testing, Model Deployment</h2>
+<h3 id="41-model-selection-lựa-chọn-mô-hình">4.1. Model Selection (Lựa chọn Mô hình)</h3>
+<ul>
+<li><strong>Khái niệm:</strong> Chọn mô hình phù hợp nhất cho bài toán cụ thể dựa trên hiệu suất, độ phức tạp, và khả năng giải thích.</li>
+<li><strong>Quy trình:</strong></li>
+</ul>
+<ol>
+<li>Xác định bài toán và mục tiêu.</li>
+<li>Thu thập và chuẩn bị dữ liệu.</li>
+<li>Chọn các mô hình tiềm năng.</li>
+<li>Huấn luyện và đánh giá các mô hình.</li>
+<li>So sánh hiệu suất của các mô hình.</li>
+<li>Chọn mô hình tốt nhất.</li>
+</ol>
+<ul>
+<li><strong>Ví dụ:</strong> Trong bài toán dự đoán gian lận thẻ tín dụng, có thể so sánh Logistic Regression, Random Forest, và XGBoost.</li>
+</ul>
+<h3 id="42-ab-testing">4.2. A/B Testing</h3>
+<ul>
+<li><strong>Khái niệm:</strong> So sánh hai phiên bản khác nhau của một mô hình (hoặc sản phẩm) để xem phiên bản nào có hiệu suất tốt hơn.</li>
+<li><strong>Quy trình:</strong></li>
+</ul>
+<ol>
+<li>Xác định mục tiêu (ví dụ: tăng tỷ lệ click, tăng doanh thu).</li>
+<li>Chia người dùng thành hai nhóm (A và B).</li>
+<li>Áp dụng phiên bản A cho nhóm A và phiên bản B cho nhóm B.</li>
+<li>Thu thập dữ liệu và phân tích kết quả.</li>
+<li>Chọn phiên bản tốt hơn.</li>
+</ol>
+<ul>
+<li><strong>Ví dụ:</strong> So sánh hai mô hình dự đoán tỷ lệ rời bỏ khách hàng (churn rate) để xem mô hình nào có độ chính xác cao hơn.</li>
+</ul>
+<h3 id="43-model-deployment-triển-khai-mô-hình">4.3. Model Deployment (Triển khai Mô hình)</h3>
+<ul>
+<li><strong>Khái niệm:</strong> Đưa mô hình đã huấn luyện vào môi trường sản xuất để sử dụng trong thực tế.</li>
+<li><strong>Quy trình:</strong></li>
+</ul>
+<ol>
+<li>Chọn nền tảng triển khai (ví dụ: cloud, edge).</li>
+<li>Đóng gói mô hình và các phụ thuộc.</li>
+<li>Triển khai mô hình lên nền tảng đã chọn.</li>
+<li>Giám sát hiệu suất của mô hình.</li>
+<li>Tái huấn luyện mô hình khi cần thiết.</li>
+</ol>
+<ul>
+<li><strong>Ví dụ:</strong> Triển khai mô hình dự đoán giá nhà lên một ứng dụng web.</li>
+</ul>
+<h2 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</h2>
+<ul>
+<li><strong>ML Pipeline:</strong> Mô phỏng quy trình ML pipeline trong công ty AI (Google AI, OpenAI, Samsung AI Center...).</li>
+<li><strong>Jupyter Notebook Best Practices:</strong> Viết code rõ ràng, dễ đọc, và dễ bảo trì.</li>
+<li><strong>Experiment Tracking:</strong> Sử dụng MLflow, Weights & Biases để theo dõi các thử nghiệm và so sánh kết quả.</li>
+<li><strong>Data Versioning:</strong> Sử dụng DVC để quản lý phiên bản dữ liệu.</li>
+<li><strong>Model Deployment Workflow:</strong> Huấn luyện → Đánh giá → Phục vụ.</li>
+<li><strong>Collaboration:</strong> Làm việc nhóm bằng Git, code review.</li>
+<li><strong>AI Ethics Review Process:</strong> Đảm bảo mô hình không gây ra phân biệt đối xử hoặc các vấn đề đạo đức khác.</li>
+</ul>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week09_Machine_Learning_Fundamentals.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 9: Machine Learning Fundamentals</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week11_Unsupervised_Learning_và_Neural_Networks.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 11: Unsupervised Learning và Neu...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

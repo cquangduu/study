@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 11: STL - Standard Template Library - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week11_STL_-_Standard_Template_Library.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item active" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="01_OOP_CPP_ROADMAP.html">💻 OOP C++</a> / 
+                    Week 11: STL - Standard Template Library
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-object-oriented-programming-c-tuần-11"><strong>📚 Object-Oriented Programming (C++) - Tuần 11</strong></a></li>
+  <li><a href="#stl-standard-template-library">STL - Standard Template Library</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#-tuần-11-stl-standard-template-library-c"><strong>🚀 Tuần 11: STL - Standard Template Library (C++)</strong></a></li>
+  <li><a href="#1-lý-thuyết">1. LÝ THUYẾT</a></li>
+    <li><a href="#11-kiến-trúc-stl">1.1. Kiến trúc STL</a></li>
+    <li><a href="#12-sequence-containers">1.2. Sequence Containers</a></li>
+    <li><a href="#13-associative-containers">1.3. Associative Containers</a></li>
+    <li><a href="#14-unordered-containers-hash-tables">1.4. Unordered Containers (Hash Tables)</a></li>
+    <li><a href="#15-adaptors">1.5. Adaptors</a></li>
+    <li><a href="#16-iterators">1.6. Iterators</a></li>
+    <li><a href="#17-stl-algorithms">1.7. STL Algorithms</a></li>
+    <li><a href="#18-lambda-expressions">1.8. Lambda Expressions</a></li>
+    <li><a href="#19-stdpair-stdtuple">1.9. `std::pair`, `std::tuple`</a></li>
+    <li><a href="#110-complexity-analysis-big-o">1.10. Complexity Analysis (Big-O)</a></li>
+  <li><a href="#2-code-mẫu">2. CODE MẪU</a></li>
+    <li><a href="#21-crud-operations-trên-vector">2.1. CRUD Operations trên `vector`</a></li>
+    <li><a href="#22-algorithms-với-lambdas">2.2. Algorithms với Lambdas</a></li>
+    <li><a href="#23-ứng-dụng-thực-tế-word-frequency-counter">2.3. Ứng dụng thực tế: Word Frequency Counter</a></li>
+    <li><a href="#24-performance-comparison-vector-vs-list-vs-deque">2.4. Performance Comparison: `vector` vs `list` vs `deque`</a></li>
+  <li><a href="#3-bài-tập">3. BÀI TẬP</a></li>
+    <li><a href="#mini-project-student-management-system-v2-using-stl">MINI PROJECT: "Student Management System v2" (using STL)</a></li>
+  <li><a href="#4-industry-stl-in-production-code">4. INDUSTRY: STL in Production Code</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</a></li>
+    <li><a href="#git-workflow">Git Workflow</a></li>
+    <li><a href="#code-review-checklist">Code Review Checklist</a></li>
+    <li><a href="#debugging-techniques">Debugging Techniques</a></li>
+    <li><a href="#build-systems">Build Systems</a></li>
+    <li><a href="#ide-tips-vs-code-clion">IDE Tips (VS Code / CLion)</a></li>
+    <li><a href="#coding-standards-google-c-style-guide">Coding Standards (Google C++ Style Guide)</a></li>
+    <li><a href="#unit-testing-google-test-framework">Unit Testing (Google Test Framework)</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</a></li>
+    <li><a href="#step-by-step-tutorial">Step-by-step Tutorial</a></li>
+    <li><a href="#checklist-trước-khi-submit-code">Checklist trước khi Submit Code</a></li>
+    <li><a href="#common-mistakes-và-cách-debug">Common Mistakes và Cách Debug</a></li>
+    <li><a href="#performance-tips-và-memory-optimization">Performance Tips và Memory Optimization</a></li>
+    <li><a href="#best-practices-trong-production-code">Best Practices trong Production Code</a></li>
+  <li><a href="#-dự-án-mini-real-world-simulation">🎯 DỰ ÁN MINI (Real-world Simulation)</a></li>
+    <li><a href="#mini-project-task-scheduler">Mini Project: "Task Scheduler"</a></li>
+    <li><a href="#code-review-simulation">Code Review Simulation</a></li>
+    <li><a href="#pair-programming-exercise">Pair Programming Exercise</a></li>
+  <li><a href="#-từ-cơ-bản-đến-nâng-cao">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO</a></li>
+    <li><a href="#level-1-beginner">Level 1 (Beginner)</a></li>
+    <li><a href="#level-2-intermediate">Level 2 (Intermediate)</a></li>
+    <li><a href="#level-3-advanced">Level 3 (Advanced)</a></li>
+</ul>
+</div>
+
+            <h1 id="-object-oriented-programming-c-tuần-11">📚 Object-Oriented Programming (C++) - Tuần 11</h1>
+<h2 id="stl-standard-template-library">STL - Standard Template Library</h2>
+<blockquote><strong>Môn:</strong> Object-Oriented Programming (C++)<br><strong>Giáo trình:</strong> 명품 C++ Programming - Saengneung, 2025<br><strong>Tuần:</strong> 11<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>객체지향 프로그래밍</td><td>Object-Oriented Programming (OOP)</td><td>Lập trình hướng đối tượng</td><td>gaekchejieong peurogeuraeming</td></tr>
+<tr><td>표준 템플릿 라이브러리 (STL)</td><td>Standard Template Library (STL)</td><td>Thư viện mẫu chuẩn (STL)</td><td>pyojun tempeullit laibeureori (STL)</td></tr>
+<tr><td>컨테이너</td><td>Container</td><td>Bộ chứa</td><td>konteineo</td></tr>
+<tr><td>벡터</td><td>Vector</td><td>Vector</td><td>bekteo</td></tr>
+<tr><td>리스트</td><td>List</td><td>Danh sách</td><td>riseuteu</td></tr>
+<tr><td>맵</td><td>Map</td><td>Map</td><td>maep</td></tr>
+<tr><td>셋</td><td>Set</td><td>Set</td><td>set</td></tr>
+<tr><td>반복자</td><td>Iterator</td><td>Iterator</td><td>banbokja</td></tr>
+<tr><td>알고리즘</td><td>Algorithm</td><td>Thuật toán</td><td>algorijeum</td></tr>
+<tr><td>함수 객체</td><td>Function Object</td><td>Đối tượng hàm</td><td>hamsu gaekche</td></tr>
+<tr><td>템플릿</td><td>Template</td><td>Template</td><td>tempeullit</td></tr>
+<tr><td>클래스</td><td>Class</td><td>Lớp</td><td>keullaeseu</td></tr>
+<tr><td>객체</td><td>Object</td><td>Đối tượng</td><td>gaekche</td></tr>
+<tr><td>멤버 함수</td><td>Member Function</td><td>Hàm thành viên</td><td>membeo hamsu</td></tr>
+<tr><td>변수</td><td>Variable</td><td>Biến</td><td>byeonsu</td></tr>
+<tr><td>자료 구조</td><td>Data Structure</td><td>Cấu trúc dữ liệu</td><td>jaryo gujo</td></tr>
+<tr><td>시간 복잡도</td><td>Time Complexity</td><td>Độ phức tạp thời gian</td><td>sigan bokjapdo</td></tr>
+<tr><td>공간 복잡도</td><td>Space Complexity</td><td>Độ phức tạp không gian</td><td>gonggan bokjapdo</td></tr>
+<tr><td>효율성</td><td>Efficiency</td><td>Tính hiệu quả</td><td>hyoyulseong</td></tr>
+<tr><td>성능</td><td>Performance</td><td>Hiệu năng</td><td>seongneung</td></tr>
+<tr><td>구현</td><td>Implementation</td><td>Triển khai</td><td>guhyeon</td></tr>
+<tr><td>선언</td><td>Declaration</td><td>Khai báo</td><td>seoneon</td></tr>
+<tr><td>정의</td><td>Definition</td><td>Định nghĩa</td><td>jeongui</td></tr>
+<tr><td>초기화</td><td>Initialization</td><td>Khởi tạo</td><td>chogihwa</td></tr>
+<tr><td>할당</td><td>Allocation</td><td>Cấp phát</td><td>haldang</td></tr>
+<tr><td>해제</td><td>Deallocation</td><td>Giải phóng</td><td>haeje</td></tr>
+<tr><td>예외 처리</td><td>Exception Handling</td><td>Xử lý ngoại lệ</td><td>yeoe cheori</td></tr>
+<tr><td>디버깅</td><td>Debugging</td><td>Gỡ lỗi</td><td>dibeoging</td></tr>
+<tr><td>컴파일</td><td>Compile</td><td>Biên dịch</td><td>keompail</td></tr>
+<tr><td>링크</td><td>Link</td><td>Liên kết</td><td>lingkeu</td></tr>
+<tr><td>실행</td><td>Execution</td><td>Thực thi</td><td>silhaeng</td></tr>
+<tr><td>포인터</td><td>Pointer</td><td>Con trỏ</td><td>pointeo</td></tr>
+<tr><td>참조</td><td>Reference</td><td>Tham chiếu</td><td>chamjo</td></tr>
+<tr><td>매개변수</td><td>Parameter</td><td>Tham số</td><td>maegaebyeonsu</td></tr>
+<tr><td>반환 값</td><td>Return Value</td><td>Giá trị trả về</td><td>banhwan gap</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>STL은 C++ 표준 라이브러리의 중요한 부분입니다. → (STL là một phần quan trọng của thư viện chuẩn C++)</li>
+<li>벡터는 동적 배열입니다. → (Vector là một mảng động.)</li>
+<li>리스트는 연결 리스트입니다. → (List là một danh sách liên kết.)</li>
+<li>맵은 키-값 쌍을 저장합니다. → (Map lưu trữ các cặp key-value.)</li>
+<li>반복자를 사용하여 컨테이너의 요소에 접근할 수 있습니다. → (Bạn có thể truy cập các phần tử của bộ chứa bằng cách sử dụng iterator.)</li>
+<li>이 알고리즘은 효율적입니다. → (Thuật toán này hiệu quả.)</li>
+<li>함수 객체는 함수처럼 동작하는 객체입니다. → (Đối tượng hàm là một đối tượng hoạt động như một hàm.)</li>
+<li>이제 코드를 작성해 봅시다. → (Bây giờ chúng ta hãy viết code.)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음 주에 시험이 있습니다. → (Tuần sau có bài kiểm tra.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 중 STL 컨테이너가 아닌 것은 무엇입니까? (a) vector (b) list (c) map (d) array → (Cái nào sau đây không phải là một container STL? (a) vector (b) list (c) map (d) array)</li>
+<li>벡터의 크기를 변경하는 방법은 무엇입니까? → (Làm thế nào để thay đổi kích thước của một vector?)</li>
+<li>반복자의 종류를 설명하시오. → (Hãy giải thích các loại iterator.)</li>
+<li>다음 코드의 출력 결과를 쓰시오. → (Hãy viết kết quả output của đoạn code sau.)</li>
+<li>맵에서 특정 키에 해당하는 값을 찾는 방법은 무엇입니까? → (Làm thế nào để tìm giá trị tương ứng với một key cụ thể trong map?)</li>
+<li>함수 객체의 장점을 설명하시오. → (Hãy giải thích ưu điểm của đối tượng hàm.)</li>
+<li>STL 알고리즘 중 정렬 알고리즘의 종류를 나열하시오. → (Liệt kê các loại thuật toán sắp xếp trong các thuật toán STL.)</li>
+<li>시간 복잡도 O(log n)을 가지는 알고리즘의 예시를 드시오. → (Cho một ví dụ về thuật toán có độ phức tạp thời gian O(log n).)</li>
+<li>다음 코드를 분석하고 시간 복잡도를 계산하시오. → (Phân tích đoạn code sau và tính độ phức tạp thời gian.)</li>
+<li>STL 컨테이너를 사용할 때 주의해야 할 점을 설명하시오. → (Hãy giải thích những điều cần lưu ý khi sử dụng container STL.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li>STL은 다양한 컨테이너, 알고리즘, 반복자를 제공하여 C++ 프로그래밍을 더욱 효율적으로 만들어줍니다. 이러한 구성 요소들을 사용하면 코드의 재사용성을 높이고 개발 시간을 단축할 수 있습니다.</li>
+</ol>
+<p>    → (STL cung cấp nhiều container, thuật toán và iterator khác nhau, giúp lập trình C++ hiệu quả hơn. Sử dụng các thành phần này có thể tăng khả năng tái sử dụng code và rút ngắn thời gian phát triển.)</p>
+<ol>
+<li>벡터는 메모리 상에 연속적으로 저장되는 동적 배열입니다. 요소에 빠르게 접근할 수 있지만, 중간에 요소를 삽입하거나 삭제하는 데에는 비용이 많이 듭니다.</li>
+</ol>
+<p>    → (Vector là một mảng động được lưu trữ liên tục trong bộ nhớ. Nó có thể truy cập các phần tử một cách nhanh chóng, nhưng việc chèn hoặc xóa các phần tử ở giữa tốn kém.)</p>
+<ol>
+<li>맵은 키와 값의 쌍으로 이루어진 데이터를 저장하는 컨테이너입니다. 키를 사용하여 값을 빠르게 검색할 수 있으며, 키는 중복될 수 없습니다.</li>
+</ol>
+<p>    → (Map là một container lưu trữ dữ liệu bao gồm các cặp key và value. Bạn có thể tìm kiếm giá trị nhanh chóng bằng cách sử dụng key và key không được trùng lặp.)</p>
+<ol>
+<li>반복자는 컨테이너의 요소를 순회하는 데 사용되는 객체입니다. 반복자를 사용하면 컨테이너의 내부 구조를 알 필요 없이 요소에 접근할 수 있습니다.</li>
+</ol>
+<p>    → (Iterator là một đối tượng được sử dụng để duyệt qua các phần tử của container. Sử dụng iterator cho phép bạn truy cập các phần tử mà không cần biết cấu trúc bên trong của container.)</p>
+<ol>
+<li>함수 객체는 operator()를 오버로딩한 클래스의 객체입니다. 함수 객체를 사용하면 함수 포인터보다 더 유연하게 알고리즘을 사용자 정의할 수 있습니다.</li>
+</ol>
+<p>    → (Đối tượng hàm là một đối tượng của một lớp đã overload operator(). Sử dụng đối tượng hàm cho phép bạn tùy chỉnh thuật toán linh hoạt hơn so với con trỏ hàm.)</p>
+<hr>
+<h1 id="-tuần-11-stl-standard-template-library-c">🚀 Tuần 11: STL - Standard Template Library (C++)</h1>
+<p>Chào mừng các bạn đến với tuần 11 của môn Lập trình hướng đối tượng (C++)! Trong tuần này, chúng ta sẽ khám phá một trong những thư viện mạnh mẽ nhất của C++: STL (Standard Template Library). STL cung cấp các container, iterator, algorithm và function object đã được kiểm chứng, giúp chúng ta viết code hiệu quả, dễ bảo trì và tái sử dụng.</p>
+<h2 id="1-lý-thuyết">1. LÝ THUYẾT</h2>
+<h3 id="11-kiến-trúc-stl">1.1. Kiến trúc STL</h3>
+<p>STL được xây dựng dựa trên 4 thành phần chính:</p>
+<ul>
+<li><strong>Containers:</strong> Là các đối tượng chứa dữ liệu. Ví dụ: <code>vector</code>, <code>list</code>, <code>set</code>, <code>map</code>.</li>
+<li><strong>Iterators:</strong> Là các đối tượng cho phép duyệt qua các phần tử trong container. Tương tự như con trỏ, nhưng tổng quát hơn.</li>
+<li><strong>Algorithms:</strong> Là các hàm thực hiện các thao tác trên dữ liệu trong container, như tìm kiếm, sắp xếp, biến đổi.</li>
+<li><strong>Function Objects (Functors):</strong> Là các đối tượng có thể được gọi như hàm. Chúng thường được sử dụng để tùy chỉnh hành vi của các algorithm.</li>
+</ul>
+<h3 id="12-sequence-containers">1.2. Sequence Containers</h3>
+<p>Sequence containers lưu trữ các phần tử theo thứ tự tuyến tính.</p>
+<ul>
+<li>**<code>vector</code>:** Mảng động. Truy cập ngẫu nhiên nhanh, thêm/xóa ở cuối nhanh (amortized O(1)).</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;vector&gt;
+
+    int main() {
+        std::vector&lt;int&gt; vec = {1, 2, 3};
+        vec.push_back(4); // Thêm phần tử vào cuối
+        std::cout &lt;&lt; vec[0] &lt;&lt; std::endl; // Truy cập phần tử bằng index
+        return 0;
+    }</code></pre>
+<ul>
+<li>**<code>deque</code> (Double-ended queue):** Hàng đợi hai đầu. Thêm/xóa ở đầu và cuối nhanh (O(1)).</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;deque&gt;
+
+    int main() {
+        std::deque&lt;int&gt; deq = {1, 2, 3};
+        deq.push_front(0); // Thêm phần tử vào đầu
+        deq.pop_back();    // Xóa phần tử ở cuối
+        std::cout &lt;&lt; deq.front() &lt;&lt; std::endl;
+        return 0;
+    }</code></pre>
+<ul>
+<li>**<code>list</code>:** Danh sách liên kết đôi. Thêm/xóa ở bất kỳ vị trí nào nhanh (O(1)), nhưng truy cập ngẫu nhiên chậm (O(n)).</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;list&gt;
+
+    int main() {
+        std::list&lt;int&gt; lst = {1, 2, 3};
+        lst.push_back(4);
+        lst.push_front(0);
+        for (int x : lst) {
+            std::cout &lt;&lt; x &lt;&lt; &quot; &quot;;
+        }
+        std::cout &lt;&lt; std::endl;
+        return 0;
+    }</code></pre>
+<ul>
+<li>**<code>forward_list</code>:** Danh sách liên kết đơn. Tiết kiệm bộ nhớ hơn <code>list</code>, nhưng chỉ duyệt được theo một chiều.</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;forward_list&gt;
+
+    int main() {
+        std::forward_list&lt;int&gt; flst = {1, 2, 3};
+        flst.push_front(0);
+        for (int x : flst) {
+            std::cout &lt;&lt; x &lt;&lt; &quot; &quot;;
+        }
+        std::cout &lt;&lt; std::endl;
+        return 0;
+    }</code></pre>
+<ul>
+<li>**<code>array</code>:** Mảng tĩnh. Kích thước cố định tại thời điểm biên dịch. Hiệu năng tương đương mảng C, nhưng an toàn hơn.</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;array&gt;
+
+    int main() {
+        std::array&lt;int, 3&gt; arr = {1, 2, 3};
+        std::cout &lt;&lt; arr[0] &lt;&lt; std::endl;
+        return 0;
+    }</code></pre>
+<h3 id="13-associative-containers">1.3. Associative Containers</h3>
+<p>Associative containers lưu trữ các phần tử theo thứ tự dựa trên key.</p>
+<ul>
+<li>**<code>set</code>:** Tập hợp các phần tử duy nhất, được sắp xếp theo thứ tự.</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;set&gt;
+
+    int main() {
+        std::set&lt;int&gt; s = {3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5};
+        for (int x : s) {
+            std::cout &lt;&lt; x &lt;&lt; &quot; &quot;; // Output: 1 2 3 4 5 6 9
+        }
+        std::cout &lt;&lt; std::endl;
+        return 0;
+    }</code></pre>
+<ul>
+<li>**<code>multiset</code>:** Tương tự <code>set</code>, nhưng cho phép các phần tử trùng lặp.</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;set&gt;
+
+    int main() {
+        std::multiset&lt;int&gt; ms = {3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5};
+        for (int x : ms) {
+            std::cout &lt;&lt; x &lt;&lt; &quot; &quot;; // Output: 1 1 2 3 3 4 5 5 5 6 9
+        }
+        std::cout &lt;&lt; std::endl;
+        return 0;
+    }</code></pre>
+<ul>
+<li>**<code>map</code>:** Ánh xạ từ key sang value. Key phải là duy nhất.</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;map&gt;
+
+    int main() {
+        std::map&lt;std::string, int&gt; age;
+        age[&quot;Alice&quot;] = 30;
+        age[&quot;Bob&quot;] = 25;
+        std::cout &lt;&lt; age[&quot;Alice&quot;] &lt;&lt; std::endl; // Output: 30
+        return 0;
+    }</code></pre>
+<ul>
+<li>**<code>multimap</code>:** Tương tự <code>map</code>, nhưng cho phép nhiều value cho cùng một key.</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;map&gt;
+
+    int main() {
+        std::multimap&lt;std::string, int&gt; age;
+        age.insert({&quot;Alice&quot;, 30});
+        age.insert({&quot;Alice&quot;, 32}); // Alice có 2 tuổi
+        for (auto const&amp; [name, a] : age) {
+            std::cout &lt;&lt; name &lt;&lt; &quot;: &quot; &lt;&lt; a &lt;&lt; std::endl;
+        }
+        return 0;
+    }</code></pre>
+<h3 id="14-unordered-containers-hash-tables">1.4. Unordered Containers (Hash Tables)</h3>
+<p>Unordered containers lưu trữ các phần tử không theo thứ tự cụ thể, sử dụng hash function để truy cập nhanh (trung bình O(1)).</p>
+<ul>
+<li>**<code>unordered_set</code>:** Tập hợp các phần tử duy nhất, không được sắp xếp.</li>
+<li>**<code>unordered_map</code>:** Ánh xạ từ key sang value, không được sắp xếp.</li>
+</ul>
+<p>Ví dụ:</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;unordered_map&gt;
+
+int main() {
+    std::unordered_map&lt;std::string, int&gt; age;
+    age[&quot;Alice&quot;] = 30;
+    age[&quot;Bob&quot;] = 25;
+    std::cout &lt;&lt; age[&quot;Alice&quot;] &lt;&lt; std::endl;
+    return 0;
+}</code></pre>
+<h3 id="15-adaptors">1.5. Adaptors</h3>
+<p>Adaptors cung cấp một interface khác cho các container hiện có.</p>
+<ul>
+<li>**<code>stack</code>:** LIFO (Last-In, First-Out). Dựa trên <code>deque</code> theo mặc định.</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;stack&gt;
+
+    int main() {
+        std::stack&lt;int&gt; s;
+        s.push(1);
+        s.push(2);
+        std::cout &lt;&lt; s.top() &lt;&lt; std::endl; // Output: 2
+        s.pop();
+        std::cout &lt;&lt; s.top() &lt;&lt; std::endl; // Output: 1
+        return 0;
+    }</code></pre>
+<ul>
+<li>**<code>queue</code>:** FIFO (First-In, First-Out). Dựa trên <code>deque</code> theo mặc định.</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;queue&gt;
+
+    int main() {
+        std::queue&lt;int&gt; q;
+        q.push(1);
+        q.push(2);
+        std::cout &lt;&lt; q.front() &lt;&lt; std::endl; // Output: 1
+        q.pop();
+        std::cout &lt;&lt; q.front() &lt;&lt; std::endl; // Output: 2
+        return 0;
+    }</code></pre>
+<ul>
+<li>**<code>priority_queue</code>:** Hàng đợi ưu tiên. Phần tử có độ ưu tiên cao nhất sẽ được lấy ra trước. Dựa trên <code>vector</code> và heap.</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;queue&gt;
+
+    int main() {
+        std::priority_queue&lt;int&gt; pq; // Max heap
+        pq.push(3);
+        pq.push(1);
+        pq.push(4);
+        std::cout &lt;&lt; pq.top() &lt;&lt; std::endl; // Output: 4
+        pq.pop();
+        std::cout &lt;&lt; pq.top() &lt;&lt; std::endl; // Output: 3
+        return 0;
+    }</code></pre>
+<h3 id="16-iterators">1.6. Iterators</h3>
+<p>Iterators cung cấp một cách tổng quát để truy cập các phần tử trong container.</p>
+<ul>
+<li>**<code>begin()</code>/<code>end()</code>:** Trả về iterator đến phần tử đầu tiên và vị trí sau phần tử cuối cùng.</li>
+<li>**<code>rbegin()</code>/<code>rend()</code>:** Trả về reverse iterator đến phần tử cuối cùng và vị trí trước phần tử đầu tiên.</li>
+<li>**<code>const_iterator</code>:** Iterator chỉ đọc, không cho phép thay đổi giá trị của phần tử.</li>
+</ul>
+<p>Các loại iterator:</p>
+<ul>
+<li><strong>Input iterator:</strong> Chỉ đọc, chỉ duyệt một chiều.</li>
+<li><strong>Output iterator:</strong> Chỉ ghi, chỉ duyệt một chiều.</li>
+<li><strong>Forward iterator:</strong> Đọc và ghi, chỉ duyệt một chiều.</li>
+<li><strong>Bidirectional iterator:</strong> Đọc và ghi, duyệt hai chiều.</li>
+<li><strong>Random access iterator:</strong> Đọc và ghi, truy cập ngẫu nhiên.</li>
+</ul>
+<p>Ví dụ:</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; vec = {1, 2, 3, 4, 5};
+    for (auto it = vec.begin(); it != vec.end(); ++it) {
+        std::cout &lt;&lt; *it &lt;&lt; &quot; &quot;;
+    }
+    std::cout &lt;&lt; std::endl;
+    return 0;
+}</code></pre>
+<h3 id="17-stl-algorithms">1.7. STL Algorithms</h3>
+<p>STL cung cấp nhiều algorithm để thực hiện các thao tác trên dữ liệu.</p>
+<ul>
+<li>**<code>sort()</code>:** Sắp xếp các phần tử.</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;vector&gt;
+    #include &lt;algorithm&gt;
+
+    int main() {
+        std::vector&lt;int&gt; vec = {3, 1, 4, 1, 5, 9, 2, 6};
+        std::sort(vec.begin(), vec.end());
+        for (int x : vec) {
+            std::cout &lt;&lt; x &lt;&lt; &quot; &quot;; // Output: 1 1 2 3 4 5 6 9
+        }
+        std::cout &lt;&lt; std::endl;
+        return 0;
+    }</code></pre>
+<ul>
+<li>**<code>find()</code>:** Tìm kiếm phần tử.</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;vector&gt;
+    #include &lt;algorithm&gt;
+
+    int main() {
+        std::vector&lt;int&gt; vec = {1, 2, 3, 4, 5};
+        auto it = std::find(vec.begin(), vec.end(), 3);
+        if (it != vec.end()) {
+            std::cout &lt;&lt; &quot;Found: &quot; &lt;&lt; *it &lt;&lt; std::endl; // Output: Found: 3
+        }
+        return 0;
+    }</code></pre>
+<ul>
+<li>**<code>binary_search()</code>:** Tìm kiếm nhị phân (yêu cầu mảng đã được sắp xếp).</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;vector&gt;
+    #include &lt;algorithm&gt;
+
+    int main() {
+        std::vector&lt;int&gt; vec = {1, 2, 3, 4, 5};
+        bool found = std::binary_search(vec.begin(), vec.end(), 3);
+        if (found) {
+            std::cout &lt;&lt; &quot;Found&quot; &lt;&lt; std::endl;
+        }
+        return 0;
+    }</code></pre>
+<ul>
+<li>**<code>count()</code>:** Đếm số lần xuất hiện của một phần tử.</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;vector&gt;
+    #include &lt;algorithm&gt;
+
+    int main() {
+        std::vector&lt;int&gt; vec = {1, 2, 3, 1, 4, 1, 5};
+        int count = std::count(vec.begin(), vec.end(), 1);
+        std::cout &lt;&lt; &quot;Count: &quot; &lt;&lt; count &lt;&lt; std::endl; // Output: Count: 3
+        return 0;
+    }</code></pre>
+<ul>
+<li>**<code>accumulate()</code>:** Tính tổng các phần tử.</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;vector&gt;
+    #include &lt;numeric&gt;
+
+    int main() {
+        std::vector&lt;int&gt; vec = {1, 2, 3, 4, 5};
+        int sum = std::accumulate(vec.begin(), vec.end(), 0);
+        std::cout &lt;&lt; &quot;Sum: &quot; &lt;&lt; sum &lt;&lt; std::endl; // Output: Sum: 15
+        return 0;
+    }</code></pre>
+<ul>
+<li>**<code>transform()</code>:** Biến đổi các phần tử.</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;vector&gt;
+    #include &lt;algorithm&gt;
+
+    int main() {
+        std::vector&lt;int&gt; vec = {1, 2, 3, 4, 5};
+        std::vector&lt;int&gt; squared(vec.size());
+        std::transform(vec.begin(), vec.end(), squared.begin(), [](int x){ return x * x; });
+        for (int x : squared) {
+            std::cout &lt;&lt; x &lt;&lt; &quot; &quot;; // Output: 1 4 9 16 25
+        }
+        std::cout &lt;&lt; std::endl;
+        return 0;
+    }</code></pre>
+<h3 id="18-lambda-expressions">1.8. Lambda Expressions</h3>
+<p>Lambda expressions cho phép tạo các hàm inline không tên.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+int main() {
+    std::vector&lt;int&gt; vec = {1, 2, 3, 4, 5};
+    std::for_each(vec.begin(), vec.end(), [](int x){ std::cout &lt;&lt; x * 2 &lt;&lt; &quot; &quot;; });
+    std::cout &lt;&lt; std::endl;
+    return 0;
+}</code></pre>
+<h3 id="19-stdpair-stdtuple">1.9. <code>std::pair</code>, <code>std::tuple</code></h3>
+<ul>
+<li>**<code>std::pair</code>:** Lưu trữ hai giá trị có thể có kiểu khác nhau.</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;utility&gt;
+
+    int main() {
+        std::pair&lt;std::string, int&gt; person = {&quot;Alice&quot;, 30};
+        std::cout &lt;&lt; person.first &lt;&lt; &quot;: &quot; &lt;&lt; person.second &lt;&lt; std::endl;
+        return 0;
+    }</code></pre>
+<ul>
+<li>**<code>std::tuple</code>:** Lưu trữ nhiều giá trị có thể có kiểu khác nhau.</li>
+</ul>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    #include &lt;tuple&gt;
+
+    int main() {
+        std::tuple&lt;std::string, int, double&gt; student = {&quot;Bob&quot;, 20, 8.5};
+        std::cout &lt;&lt; std::get&lt;0&gt;(student) &lt;&lt; &quot;: &quot; &lt;&lt; std::get&lt;1&gt;(student) &lt;&lt; &quot;, &quot; &lt;&lt; std::get&lt;2&gt;(student) &lt;&lt; std::endl;
+        return 0;
+    }</code></pre>
+<h3 id="110-complexity-analysis-big-o">1.10. Complexity Analysis (Big-O)</h3>
+<table>
+<thead>
+<tr><th>Container</th><th>Thêm/Xóa (đầu)</th><th>Thêm/Xóa (cuối)</th><th>Truy cập (index)</th><th>Tìm kiếm</th></tr>
+</thead>
+<tbody>
+<tr><td><code>vector</code></td><td>O(n)</td><td>O(1) (amortized)</td><td>O(1)</td><td>O(n)</td></tr>
+<tr><td><code>deque</code></td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td></tr>
+<tr><td><code>list</code></td><td>O(1)</td><td>O(1)</td><td>O(n)</td><td>O(n)</td></tr>
+<tr><td><code>forward_list</code></td><td>O(1)</td><td>N/A</td><td>O(n)</td><td>O(n)</td></tr>
+<tr><td><code>set</code></td><td>O(log n)</td><td>O(log n)</td><td>N/A</td><td>O(log n)</td></tr>
+<tr><td><code>unordered_set</code></td><td>O(1) (average)</td><td>O(1) (average)</td><td>N/A</td><td>O(1) (average)</td></tr>
+<tr><td><code>map</code></td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td></tr>
+<tr><td><code>unordered_map</code></td><td>O(1) (average)</td><td>O(1) (average)</td><td>O(1) (average)</td><td>O(1) (average)</td></tr>
+</tbody>
+</table>
+<h2 id="2-code-mẫu">2. CODE MẪU</h2>
+<h3 id="21-crud-operations-trên-vector">2.1. CRUD Operations trên <code>vector</code></h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; vec;
+
+    // Create
+    vec.push_back(10);
+    vec.push_back(20);
+    vec.push_back(30);
+
+    // Read
+    std::cout &lt;&lt; &quot;Elements: &quot;;
+    for (int x : vec) {
+        std::cout &lt;&lt; x &lt;&lt; &quot; &quot;;
+    }
+    std::cout &lt;&lt; std::endl;
+
+    // Update
+    vec[1] = 25;
+    std::cout &lt;&lt; &quot;Updated element at index 1: &quot; &lt;&lt; vec[1] &lt;&lt; std::endl;
+
+    // Delete
+    vec.erase(vec.begin() + 0); // Xóa phần tử đầu tiên
+    std::cout &lt;&lt; &quot;Elements after deletion: &quot;;
+    for (int x : vec) {
+        std::cout &lt;&lt; x &lt;&lt; &quot; &quot;;
+    }
+    std::cout &lt;&lt; std::endl;
+
+    return 0;
+}</code></pre>
+<h3 id="22-algorithms-với-lambdas">2.2. Algorithms với Lambdas</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+int main() {
+    std::vector&lt;int&gt; vec = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+
+    // Lọc các số chẵn
+    std::vector&lt;int&gt; even_numbers;
+    std::copy_if(vec.begin(), vec.end(), std::back_inserter(even_numbers), [](int x){ return x % 2 == 0; });
+
+    std::cout &lt;&lt; &quot;Even numbers: &quot;;
+    for (int x : even_numbers) {
+        std::cout &lt;&lt; x &lt;&lt; &quot; &quot;;
+    }
+    std::cout &lt;&lt; std::endl;
+
+    // Tính tổng bình phương các số
+    int sum_of_squares = 0;
+    std::for_each(vec.begin(), vec.end(), [&amp;](int x){ sum_of_squares += x * x; });
+    std::cout &lt;&lt; &quot;Sum of squares: &quot; &lt;&lt; sum_of_squares &lt;&lt; std::endl;
+
+    return 0;
+}</code></pre>
+<h3 id="23-ứng-dụng-thực-tế-word-frequency-counter">2.3. Ứng dụng thực tế: Word Frequency Counter</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;fstream&gt;
+#include &lt;string&gt;
+#include &lt;sstream&gt;
+#include &lt;unordered_map&gt;
+#include &lt;algorithm&gt;
+
+int main() {
+    std::ifstream file(&quot;input.txt&quot;); // Tạo file input.txt với nội dung tùy ý
+    std::string line;
+    std::unordered_map&lt;std::string, int&gt; word_count;
+
+    while (std::getline(file, line)) {
+        std::stringstream ss(line);
+        std::string word;
+        while (ss &gt;&gt; word) {
+            // Loại bỏ dấu câu và chuyển về chữ thường
+            word.erase(std::remove_if(word.begin(), word.end(), ispunct), word.end());
+            std::transform(word.begin(), word.end(), word.begin(), ::tolower);
+            word_count[word]++;
+        }
+    }
+
+    for (auto const&amp; [word, count] : word_count) {
+        std::cout &lt;&lt; word &lt;&lt; &quot;: &quot; &lt;&lt; count &lt;&lt; std::endl;
+    }
+
+    return 0;
+}</code></pre>
+<h3 id="24-performance-comparison-vector-vs-list-vs-deque">2.4. Performance Comparison: <code>vector</code> vs <code>list</code> vs <code>deque</code></h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;list&gt;
+#include &lt;deque&gt;
+#include &lt;chrono&gt;
+#include &lt;random&gt;
+
+int main() {
+    int n = 100000;
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution&lt;&gt; distrib(1, 100);
+
+    // Vector
+    auto start = std::chrono::high_resolution_clock::now();
+    std::vector&lt;int&gt; vec;
+    for (int i = 0; i &lt; n; ++i) {
+        vec.push_back(distrib(gen));
+    }
+    auto end = std::chrono::high_resolution_clock::now();
+    auto duration = std::chrono::duration_cast&lt;std::chrono::milliseconds&gt;(end - start);
+    std::cout &lt;&lt; &quot;Vector insert time: &quot; &lt;&lt; duration.count() &lt;&lt; &quot; ms&quot; &lt;&lt; std::endl;
+
+    // List
+    start = std::chrono::high_resolution_clock::now();
+    std::list&lt;int&gt; lst;
+    for (int i = 0; i &lt; n; ++i) {
+        lst.push_back(distrib(gen));
+    }
+    end = std::chrono::high_resolution_clock::now();
+    duration = std::chrono::duration_cast&lt;std::chrono::milliseconds&gt;(end - start);
+    std::cout &lt;&lt; &quot;List insert time: &quot; &lt;&lt; duration.count() &lt;&lt; &quot; ms&quot; &lt;&lt; std::endl;
+
+    // Deque
+    start = std::chrono::high_resolution_clock::now();
+    std::deque&lt;int&gt; deq;
+    for (int i = 0; i &lt; n; ++i) {
+        deq.push_back(distrib(gen));
+    }
+    end = std::chrono::high_resolution_clock::now();
+    duration = std::chrono::duration_cast&lt;std::chrono::milliseconds&gt;(end - start);
+    std::cout &lt;&lt; &quot;Deque insert time: &quot; &lt;&lt; duration.count() &lt;&lt; &quot; ms&quot; &lt;&lt; std::endl;
+
+    return 0;
+}</code></pre>
+<h2 id="3-bài-tập">3. BÀI TẬP</h2>
+<ol>
+<li>Viết chương trình sử dụng <code>vector</code> để lưu trữ thông tin về các sản phẩm (tên, giá, số lượng). Cho phép người dùng thêm, sửa, xóa sản phẩm.</li>
+<li>Viết chương trình sử dụng <code>list</code> để quản lý danh sách các task cần thực hiện. Cho phép thêm task vào đầu, cuối danh sách, xóa task theo ID.</li>
+<li>Viết chương trình sử dụng <code>set</code> để lưu trữ các số nguyên duy nhất. Cho phép người dùng thêm, xóa số.</li>
+<li>Viết chương trình sử dụng <code>map</code> để lưu trữ thông tin về điểm số của sinh viên (tên sinh viên, điểm). Cho phép thêm, sửa, xem điểm của sinh viên.</li>
+<li>Viết chương trình sử dụng <code>unordered_map</code> để đếm số lần xuất hiện của mỗi ký tự trong một chuỗi.</li>
+<li>Viết chương trình sử dụng <code>stack</code> để kiểm tra tính hợp lệ của biểu thức ngoặc.</li>
+<li>Viết chương trình sử dụng <code>queue</code> để mô phỏng hàng đợi chờ phục vụ.</li>
+<li>Viết chương trình sử dụng <code>priority_queue</code> để quản lý danh sách các task với độ ưu tiên khác nhau.</li>
+<li>Sử dụng algorithm <code>sort()</code> để sắp xếp một <code>vector</code> các số nguyên theo thứ tự giảm dần.</li>
+<li>Sử dụng algorithm <code>find()</code> để tìm kiếm một phần tử trong một <code>list</code>.</li>
+<li>Sử dụng algorithm <code>transform()</code> để chuyển đổi một <code>vector</code> các chuỗi về chữ hoa.</li>
+<li>Sử dụng algorithm <code>remove_if()</code> để xóa các số âm khỏi một <code>vector</code>.</li>
+<li>Sử dụng algorithm <code>unique()</code> để loại bỏ các phần tử trùng lặp trong một <code>vector</code>.</li>
+<li>Sử dụng lambda expression để tính tổng các số chẵn trong một <code>vector</code>.</li>
+<li>Viết hàm nhận vào một <code>vector</code> các số nguyên và trả về một <code>std::pair</code> chứa giá trị lớn nhất và nhỏ nhất.</li>
+</ol>
+<h3 id="mini-project-student-management-system-v2-using-stl">MINI PROJECT: "Student Management System v2" (using STL)</h3>
+<p>Nâng cấp hệ thống quản lý sinh viên từ tuần trước, sử dụng STL để lưu trữ và quản lý dữ liệu.</p>
+<ul>
+<li>Sử dụng <code>vector</code> để lưu trữ danh sách sinh viên.</li>
+<li>Sử dụng <code>map</code> để lưu trữ thông tin về điểm số của sinh viên (mã môn học, điểm).</li>
+<li>Sử dụng algorithm <code>sort()</code> để sắp xếp danh sách sinh viên theo điểm trung bình.</li>
+<li>Sử dụng lambda expression để tìm kiếm sinh viên theo tên.</li>
+</ul>
+<h2 id="4-industry-stl-in-production-code">4. INDUSTRY: STL in Production Code</h2>
+<p>STL được sử dụng rộng rãi trong các dự án phần mềm lớn.</p>
+<ul>
+<li>**Khi nào nên sử dụng <code>vector</code>:** Khi cần truy cập ngẫu nhiên nhanh và số lượng phần tử không thay đổi nhiều.</li>
+<li>**Khi nào nên sử dụng <code>list</code>:** Khi cần thêm/xóa phần tử ở nhiều vị trí và không cần truy cập ngẫu nhiên.</li>
+<li>**Khi nào nên sử dụng <code>map</code>:** Khi cần lưu trữ dữ liệu theo cặp key-value và key là duy nhất.</li>
+<li>**Khi nào nên sử dụng <code>unordered_map</code>:** Khi cần truy cập nhanh theo key và không quan tâm đến thứ tự.</li>
+</ul>
+<p><strong>Performance analysis:</strong> Sử dụng các công cụ profiling để đo hiệu năng của code và xác định các bottleneck.</p>
+<h2 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</h2>
+<h3 id="git-workflow">Git Workflow</h3>
+<ol>
+<li>**<code>git checkout -b feature/stl-implementation</code>:** Tạo một branch mới để thực hiện các thay đổi liên quan đến STL.</li>
+<li><strong>Viết code, commit thường xuyên với message rõ ràng:</strong></li>
+</ol>
+<ul>
+<li><code>git add .</code></li>
+<li><code>git commit -m &quot;Implement Student class using vector&quot;</code></li>
+</ul>
+<ol>
+<li>**<code>git push origin feature/stl-implementation</code>:** Đẩy branch lên remote repository.</li>
+<li><strong>Tạo Pull Request (PR):</strong> Yêu cầu review code từ đồng nghiệp.</li>
+</ol>
+<h3 id="code-review-checklist">Code Review Checklist</h3>
+<ul>
+<li><strong>Naming conventions:</strong> Tên biến, hàm, class phải rõ ràng, dễ hiểu.</li>
+<li><strong>SOLID principles:</strong> Đảm bảo code tuân thủ các nguyên tắc SOLID.</li>
+<li><strong>DRY (Don't Repeat Yourself):</strong> Tránh lặp lại code.</li>
+<li><strong>KISS (Keep It Simple, Stupid):</strong> Giữ code đơn giản nhất có thể.</li>
+</ul>
+<h3 id="debugging-techniques">Debugging Techniques</h3>
+<ul>
+<li><strong>GDB:</strong> Sử dụng GDB để debug code C++.</li>
+<li><strong>Breakpoints:</strong> Đặt breakpoints để dừng chương trình tại một vị trí cụ thể.</li>
+<li><strong>Print debugging:</strong> Sử dụng <code>std::cout</code> để in ra giá trị của các biến.</li>
+<li><strong>Logging:</strong> Sử dụng thư viện logging để ghi lại thông tin về hoạt động của chương trình.</li>
+</ul>
+<h3 id="build-systems">Build Systems</h3>
+<ul>
+<li><strong>CMake:</strong> Sử dụng CMake để quản lý quá trình build.</li>
+</ul>
+<pre><code class="language-cmake">    cmake_minimum_required(VERSION 3.10)
+    project(StudentManagement)
+
+    set(CMAKE_CXX_STANDARD 17)
+
+    add_executable(StudentManagement main.cpp student.cpp student.h)</code></pre>
+<ul>
+<li><strong>Makefile:</strong> Sử dụng Makefile để tự động hóa quá trình build.</li>
+</ul>
+<h3 id="ide-tips-vs-code-clion">IDE Tips (VS Code / CLion)</h3>
+<ul>
+<li><strong>Shortcuts:</strong> Học các shortcut để tăng tốc độ coding.</li>
+<li><strong>Extensions:</strong> Cài đặt các extension hữu ích, như C/C++ extension cho VS Code.</li>
+</ul>
+<h3 id="coding-standards-google-c-style-guide">Coding Standards (Google C++ Style Guide)</h3>
+<ul>
+<li><strong>Indentation:</strong> Sử dụng 2 spaces cho indentation.</li>
+<li><strong>Line length:</strong> Giới hạn độ dài dòng là 80 ký tự.</li>
+<li><strong>Comments:</strong> Viết comment rõ ràng, dễ hiểu.</li>
+</ul>
+<h3 id="unit-testing-google-test-framework">Unit Testing (Google Test Framework)</h3>
+<pre><code class="language-cpp">#include &quot;gtest/gtest.h&quot;
+#include &quot;student.h&quot;
+
+TEST(StudentTest, GetName) {
+    Student s(&quot;Alice&quot;, 20);
+    ASSERT_EQ(s.getName(), &quot;Alice&quot;);
+}</code></pre>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</h2>
+<h3 id="step-by-step-tutorial">Step-by-step Tutorial</h3>
+<p>(Xem các ví dụ code ở trên)</p>
+<h3 id="checklist-trước-khi-submit-code">Checklist trước khi Submit Code</h3>
+<ul>
+<li>Code đã được format theo coding standard.</li>
+<li>Code đã được unit test.</li>
+<li>Code đã được review bởi đồng nghiệp.</li>
+<li>Code không có lỗi.</li>
+</ul>
+<h3 id="common-mistakes-và-cách-debug">Common Mistakes và Cách Debug</h3>
+<ul>
+<li><strong>Segmentation fault:</strong> Lỗi truy cập bộ nhớ không hợp lệ. Kiểm tra lại con trỏ, index mảng.</li>
+<li><strong>Memory leak:</strong> Lỗi rò rỉ bộ nhớ. Đảm bảo giải phóng bộ nhớ đã cấp phát.</li>
+<li><strong>Compiler errors:</strong> Đọc kỹ thông báo lỗi của compiler để tìm ra nguyên nhân.</li>
+</ul>
+<h3 id="performance-tips-và-memory-optimization">Performance Tips và Memory Optimization</h3>
+<ul>
+<li>Sử dụng container phù hợp với yêu cầu.</li>
+<li>Tránh copy dữ liệu không cần thiết.</li>
+<li>Sử dụng move semantics để chuyển dữ liệu hiệu quả hơn.</li>
+</ul>
+<h3 id="best-practices-trong-production-code">Best Practices trong Production Code</h3>
+<ul>
+<li>Viết code rõ ràng, dễ hiểu.</li>
+<li>Viết unit test đầy đủ.</li>
+<li>Sử dụng logging để theo dõi hoạt động của chương trình.</li>
+<li>Thực hiện code review thường xuyên.</li>
+</ul>
+<h2 id="-dự-án-mini-real-world-simulation">🎯 DỰ ÁN MINI (Real-world Simulation)</h2>
+<h3 id="mini-project-task-scheduler">Mini Project: "Task Scheduler"</h3>
+<p>Viết một chương trình task scheduler sử dụng <code>priority_queue</code> để quản lý các task với độ ưu tiên khác nhau. Mỗi task có các thuộc tính: tên, độ ưu tiên, thời gian thực hiện.</p>
+<h3 id="code-review-simulation">Code Review Simulation</h3>
+<p>Cho code có bug (ví dụ: không giải phóng bộ nhớ), tìm và sửa.</p>
+<h3 id="pair-programming-exercise">Pair Programming Exercise</h3>
+<p>Mô tả scenario: Hai người cùng nhau viết một module để quản lý danh sách sinh viên sử dụng <code>vector</code> và <code>algorithm</code>. Một người viết code, người kia review code và đưa ra gợi ý.</p>
+<h2 id="-từ-cơ-bản-đến-nâng-cao">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO</h2>
+<h3 id="level-1-beginner">Level 1 (Beginner)</h3>
+<ul>
+<li>Hiểu concept STL.</li>
+<li>Sử dụng các container cơ bản như <code>vector</code>, <code>list</code>, <code>map</code>.</li>
+<li>Sử dụng các algorithm cơ bản như <code>sort</code>, <code>find</code>.</li>
+<li>Viết code đơn giản, dễ hiểu.</li>
+</ul>
+<h3 id="level-2-intermediate">Level 2 (Intermediate)</h3>
+<ul>
+<li>Áp dụng STL vào các bài toán phức tạp hơn.</li>
+<li>Sử dụng các container nâng cao như <code>set</code>, <code>unordered_map</code>.</li>
+<li>Sử dụng lambda expression để tùy chỉnh hành vi của algorithm.</li>
+<li>Hiểu về complexity analysis của các container và algorithm.</li>
+</ul>
+<h3 id="level-3-advanced">Level 3 (Advanced)</h3>
+<ul>
+<li>Tối ưu code STL để đạt hiệu năng cao nhất.</li>
+<li>Sử dụng design patterns với STL.</li>
+<li>Viết code production-ready, có unit test đầy đủ, logging, và code review.</li>
+</ul>
+<p>Chúc các bạn học tốt!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week10_Templates_và_Generic_Programming.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 10: Templates và Generic Program...</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week12_Exception_Handling_và_File_I_O.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 12: Exception Handling và File I O</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

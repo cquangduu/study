@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KNU Study Hub - 경북대학교 학습 자료</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body>
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb"><strong>🏠 Trang chủ</strong></div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            
+        <div style="text-align:center;padding:40px 0 20px">
+            <h1 style="font-size:36px;font-weight:800;margin-bottom:8px">📚 KNU Study Hub</h1>
+            <p style="font-size:16px;color:var(--text-secondary)">경북대학교 학습 자료 - Tài liệu học tập</p>
+            <p style="font-size:14px;color:var(--text-secondary);margin-top:4px">Học kỳ 1/2026 • 6 môn học • 52 bài học</p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;margin-top:24px">
+            
+        <div style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;padding:24px;transition:transform 0.15s,box-shadow 0.15s;cursor:pointer" 
+             onclick="window.location.href='01_OOP_CPP_ROADMAP.html'"
+             onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'"
+             onmouseout="this.style.transform='';this.style.boxShadow=''">
+            <div style="font-size:36px;margin-bottom:12px">💻</div>
+            <h3 style="font-size:18px;font-weight:700;margin-bottom:4px">OOP C++<br><span style="font-size:14px;color:var(--text-secondary)">객체지향프로그래밍</span></h3>
+            <p style="font-size:13px;color:var(--text-secondary);margin-top:8px">14 tuần học</p>
+            <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:4px">
+                <a href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Giới thiệu C++ và Môi trường phát triển">W01</a>
+                <a href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Biến, Kiểu dữ liệu và Toán tử">W02</a>
+                <a href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Cấu trúc điều khiển và Vòng lặp">W03</a>
+                <a href="Week04_Hàm_(Functions)_trong_C++.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Hàm (Functions) trong C++">W04</a>
+                <a href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Mảng, Con trỏ và Chuỗi">W05</a>
+                <a href="Week06_Struct_và_Giới_thiệu_Class.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Struct và Giới thiệu Class">W06</a>
+                <a href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Constructor, Destructor và Object Lifecycle">W07</a>
+                <a href="Week08_Kế_thừa_(Inheritance).html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Kế thừa (Inheritance)">W08</a>
+                <a href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Đa hình (Polymorphism) và Virtual Functions">W09</a>
+                <a href="Week10_Templates_và_Generic_Programming.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Templates và Generic Programming">W10</a>
+                <a href="Week11_STL_-_Standard_Template_Library.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="STL - Standard Template Library">W11</a>
+                <a href="Week12_Exception_Handling_và_File_I_O.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Exception Handling và File I O">W12</a>
+                <a href="Week13_Smart_Pointers_và_Modern_C++.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Smart Pointers và Modern C++">W13</a>
+                <a href="Week14_Design_Patterns_cơ_bản.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Design Patterns cơ bản">W14</a>
+            </div>
+        </div>
+
+        <div style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;padding:24px;transition:transform 0.15s,box-shadow 0.15s;cursor:pointer" 
+             onclick="window.location.href='02_AI_BASICS_ROADMAP.html'"
+             onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'"
+             onmouseout="this.style.transform='';this.style.boxShadow=''">
+            <div style="font-size:36px;margin-bottom:12px">🤖</div>
+            <h3 style="font-size:18px;font-weight:700;margin-bottom:4px">AI Basics<br><span style="font-size:14px;color:var(--text-secondary)">인공지능 기초</span></h3>
+            <p style="font-size:13px;color:var(--text-secondary);margin-top:8px">12 tuần học</p>
+            <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:4px">
+                <a href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Giới thiệu AI - Lịch sử và Khái niệm">W01</a>
+                <a href="Week02_Intelligent_Agents.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Intelligent Agents">W02</a>
+                <a href="Week03_Search_Algorithms_-_Uninformed_Search.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Search Algorithms - Uninformed Search">W03</a>
+                <a href="Week04_Informed_Search_-_A_và_Heuristics.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Informed Search - A và Heuristics">W04</a>
+                <a href="Week05_Adversarial_Search_-_Game_Playing_AI.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Adversarial Search - Game Playing AI">W05</a>
+                <a href="Week06_Knowledge_Representation_và_Logic.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Knowledge Representation và Logic">W06</a>
+                <a href="Week07_Xác_suất_và_Bayesian_Networks.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Xác suất và Bayesian Networks">W07</a>
+                <a href="Week08_CSP_-_Constraint_Satisfaction_Problems.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="CSP - Constraint Satisfaction Problems">W08</a>
+                <a href="Week09_Machine_Learning_Fundamentals.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Machine Learning Fundamentals">W09</a>
+                <a href="Week10_Classification_Algorithms.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Classification Algorithms">W10</a>
+                <a href="Week11_Unsupervised_Learning_và_Neural_Networks.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Unsupervised Learning và Neural Networks">W11</a>
+                <a href="Week12_Deep_Learning_và_Ứng_dụng_AI.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Deep Learning và Ứng dụng AI">W12</a>
+            </div>
+        </div>
+
+        <div style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;padding:24px;transition:transform 0.15s,box-shadow 0.15s;cursor:pointer" 
+             onclick="window.location.href='03_AI_MATH_2_ROADMAP.html'"
+             onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'"
+             onmouseout="this.style.transform='';this.style.boxShadow=''">
+            <div style="font-size:36px;margin-bottom:12px">📐</div>
+            <h3 style="font-size:18px;font-weight:700;margin-bottom:4px">AI Math 2<br><span style="font-size:14px;color:var(--text-secondary)">인공지능수학2</span></h3>
+            <p style="font-size:13px;color:var(--text-secondary);margin-top:8px">8 tuần học</p>
+            <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:4px">
+                <a href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Hệ phương trình tuyến tính và Khử Gauss">W01</a>
+                <a href="Week02_Phép_toán_Ma_trận.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Phép toán Ma trận">W02</a>
+                <a href="Week03_Vectors_trong_ℝⁿ.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Vectors trong ℝⁿ">W03</a>
+                <a href="Week04_Không_gian_Vector_(Vector_Spaces).html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Không gian Vector (Vector Spaces)">W04</a>
+                <a href="Week05_Phép_biến_đổi_tuyến_tính.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Phép biến đổi tuyến tính">W05</a>
+                <a href="Week06_Orthogonality_và_Gram-Schmidt.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Orthogonality và Gram-Schmidt">W06</a>
+                <a href="Week07_Eigenvalues_và_Eigenvectors.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Eigenvalues và Eigenvectors">W07</a>
+                <a href="Week08_SVD_-_Singular_Value_Decomposition.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="SVD - Singular Value Decomposition">W08</a>
+            </div>
+        </div>
+
+        <div style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;padding:24px;transition:transform 0.15s,box-shadow 0.15s;cursor:pointer" 
+             onclick="window.location.href='04_DATA_ANALYSIS_ROADMAP.html'"
+             onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'"
+             onmouseout="this.style.transform='';this.style.boxShadow=''">
+            <div style="font-size:36px;margin-bottom:12px">📊</div>
+            <h3 style="font-size:18px;font-weight:700;margin-bottom:4px">Data Analysis<br><span style="font-size:14px;color:var(--text-secondary)">데이터분석</span></h3>
+            <p style="font-size:13px;color:var(--text-secondary);margin-top:8px">8 tuần học</p>
+            <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:4px">
+                <a href="Week01_Python_Foundation_cho_Data_Science.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Python Foundation cho Data Science">W01</a>
+                <a href="Week02_NumPy_-_Tính_toán_khoa_học.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="NumPy - Tính toán khoa học">W02</a>
+                <a href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Pandas cơ bản - Series và DataFrame">W03</a>
+                <a href="Week04_Pandas_nâng_cao.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Pandas nâng cao">W04</a>
+                <a href="Week05_Matplotlib_-_Data_Visualization.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Matplotlib - Data Visualization">W05</a>
+                <a href="Week06_Seaborn_và_Advanced_Visualization.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Seaborn và Advanced Visualization">W06</a>
+                <a href="Week07_EDA_-_Exploratory_Data_Analysis.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="EDA - Exploratory Data Analysis">W07</a>
+                <a href="Week08_Data_Cleaning_và_Feature_Engineering.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Data Cleaning và Feature Engineering">W08</a>
+            </div>
+        </div>
+
+        <div style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;padding:24px;transition:transform 0.15s,box-shadow 0.15s;cursor:pointer" 
+             onclick="window.location.href='05_GERMAN_1_ROADMAP.html'"
+             onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'"
+             onmouseout="this.style.transform='';this.style.boxShadow=''">
+            <div style="font-size:36px;margin-bottom:12px">🇩🇪</div>
+            <h3 style="font-size:18px;font-weight:700;margin-bottom:4px">German 1<br><span style="font-size:14px;color:var(--text-secondary)">독일어1</span></h3>
+            <p style="font-size:13px;color:var(--text-secondary);margin-top:8px">4 tuần học</p>
+            <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:4px">
+                <a href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Bảng chữ cái và Phát âm tiếng Đức">W01</a>
+                <a href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Giới thiệu bản thân - Động từ sein, heißen">W02</a>
+                <a href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Số đếm, Mạo từ (der die das) và Danh từ">W03</a>
+                <a href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="Động từ cơ bản và Câu hỏi Phủ định">W04</a>
+            </div>
+        </div>
+
+        <div style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;padding:24px;transition:transform 0.15s,box-shadow 0.15s;cursor:pointer" 
+             onclick="window.location.href='06_IELTS_ROADMAP.html'"
+             onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'"
+             onmouseout="this.style.transform='';this.style.boxShadow=''">
+            <div style="font-size:36px;margin-bottom:12px">🇬🇧</div>
+            <h3 style="font-size:18px;font-weight:700;margin-bottom:4px">IELTS</h3>
+            <p style="font-size:13px;color:var(--text-secondary);margin-top:8px">6 tuần học</p>
+            <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:4px">
+                <a href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="IELTS Overview và Listening Skills Foundation">W01</a>
+                <a href="Week02_IELTS_Reading_Strategies.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="IELTS Reading Strategies">W02</a>
+                <a href="Week03_IELTS_Writing_Task_1_-_Mastery.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="IELTS Writing Task 1 - Mastery">W03</a>
+                <a href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="IELTS Writing Task 2 - Essay Mastery">W04</a>
+                <a href="Week05_IELTS_Speaking_Complete_Guide.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="IELTS Speaking Complete Guide">W05</a>
+                <a href="Week06_IELTS_Vocabulary_Masterclass.html" style="display:inline-block;padding:2px 8px;background:var(--accent-light);border-radius:4px;font-size:11px;color:var(--accent);text-decoration:none" title="IELTS Vocabulary Masterclass">W06</a>
+            </div>
+        </div>
+
+        </div>
+        <div style="text-align:center;margin-top:48px;padding:24px;color:var(--text-secondary);font-size:13px;border-top:1px solid var(--border)">
+            Built with ❤️ for KNU students • Generated by AI
+        </div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

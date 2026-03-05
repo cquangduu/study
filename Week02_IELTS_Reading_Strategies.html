@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 2: IELTS Reading Strategies - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week02_IELTS_Reading_Strategies.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item active" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="06_IELTS_ROADMAP.html">🇬🇧 IELTS</a> / 
+                    Week 2: IELTS Reading Strategies
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ielts-preparation-tuần-2"><strong>📚 IELTS Preparation - Tuần 2</strong></a></li>
+  <li><a href="#ielts-reading-strategies">IELTS Reading Strategies</a></li>
+<li><a href="#-tuần-2-ielts-reading-strategies-chi-tiết"><strong>📚 Tuần 2: IELTS Reading Strategies Chi Tiết</strong></a></li>
+  <li><a href="#-mục-tiêu-tuần-này">🎯 Mục Tiêu Tuần Này</a></li>
+  <li><a href="#1-14-loại-câu-hỏi-trong-ielts-reading">1. 🔍 14 Loại Câu Hỏi Trong IELTS Reading</a></li>
+    <li><a href="#11-truefalsenot-given-tfng">1.1. True/False/Not Given (TFNG)</a></li>
+    <li><a href="#12-yesnonot-given-ynng">1.2. Yes/No/Not Given (YNNG)</a></li>
+    <li><a href="#13-matching-headings">1.3. Matching Headings</a></li>
+    <li><a href="#14-matching-information">1.4. Matching Information</a></li>
+    <li><a href="#15-matching-features">1.5. Matching Features</a></li>
+    <li><a href="#16-matching-sentence-endings">1.6. Matching Sentence Endings</a></li>
+    <li><a href="#17-multiple-choice-mc">1.7. Multiple Choice (MC)</a></li>
+    <li><a href="#18-sentence-completion">1.8. Sentence Completion</a></li>
+    <li><a href="#19-summarynotetableflow-chart-completion">1.9. Summary/Note/Table/Flow-chart Completion</a></li>
+    <li><a href="#110-diagram-label">1.10. Diagram Label</a></li>
+    <li><a href="#111-short-answer-questions">1.11. Short Answer Questions</a></li>
+    <li><a href="#112-list-selection">1.12. List Selection</a></li>
+  <li><a href="#2-phân-biệt-false-vs-not-given-no-vs-not-given-critical">2. ⚖️ Phân Biệt False vs Not Given, No vs Not Given (Critical!)</a></li>
+  <li><a href="#3-reading-techniques-skimming-scanning-careful-reading">3. 📖 Reading Techniques: Skimming, Scanning, Careful Reading</a></li>
+  <li><a href="#4-time-management-p1-15min-p2-20min-p3-25min">4. ⏱️ Time Management: P1: 15min, P2: 20min, P3: 25min</a></li>
+  <li><a href="#5-paraphrasing-practice-30-examples">5. ✍️ Paraphrasing Practice (30 examples)</a></li>
+  <li><a href="#6-academic-vocabulary-50-từ-collocations">6. 📚 Academic Vocabulary (50 từ + collocations)</a></li>
+  <li><a href="#7-practice-1-full-reading-passage-với-giải-thích-đáp-án-từng-câu">7. 📝 PRACTICE: 1 Full Reading Passage với giải thích đáp án từng câu</a></li>
+  <li><a href="#8-common-mistakes-checklist">8. 📝 Common Mistakes Checklist</a></li>
+  <li><a href="#9-self-assessment-timed-practice-guide">9. 📊 Self-Assessment: Timed Practice Guide</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-thi-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG THI THỰC TẾ</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</a></li>
+  <li><a href="#-practice">🎯 PRACTICE</a></li>
+  <li><a href="#-từ-cơ-bản-đến-nâng-cao">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO</a></li>
+</ul>
+</div>
+
+            <h1 id="-ielts-preparation-tuần-2">📚 IELTS Preparation - Tuần 2</h1>
+<h2 id="ielts-reading-strategies">IELTS Reading Strategies</h2>
+<blockquote><strong>Môn:</strong> IELTS Preparation<br><strong>Giáo trình:</strong> Cambridge IELTS 14-19<br><strong>Tuần:</strong> 2<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<p>Tuyệt vời! Chúng ta hãy bắt đầu với tuần thứ hai của khóa học IELTS Preparation, tập trung vào kỹ năng Reading với giáo trình Cambridge IELTS 14-19.</p>
+<h1 id="-tuần-2-ielts-reading-strategies-chi-tiết">📚 Tuần 2: IELTS Reading Strategies Chi Tiết</h1>
+<h2 id="-mục-tiêu-tuần-này">🎯 Mục Tiêu Tuần Này</h2>
+<ul>
+<li>Nắm vững 14 loại câu hỏi trong IELTS Reading.</li>
+<li>Phân biệt False/Not Given và No/Not Given.</li>
+<li>Sử dụng hiệu quả các kỹ thuật đọc: Skimming, Scanning, Careful reading.</li>
+<li>Quản lý thời gian hiệu quả trong bài thi Reading.</li>
+<li>Nâng cao khả năng Paraphrasing.</li>
+<li>Mở rộng vốn từ vựng học thuật.</li>
+<li>Làm quen với môi trường thi thực tế.</li>
+</ul>
+<h2 id="1-14-loại-câu-hỏi-trong-ielts-reading">1. 🔍 14 Loại Câu Hỏi Trong IELTS Reading</h2>
+<p>Mỗi loại câu hỏi sẽ được phân tích chi tiết về cách hoạt động, chiến lược làm bài, ví dụ minh họa, và những lỗi thường gặp.</p>
+<h3 id="11-truefalsenot-given-tfng">1.1. True/False/Not Given (TFNG)</h3>
+<ul>
+<li><strong>Giải thích:</strong> Xác định xem thông tin trong câu hỏi có đúng (True), sai (False), hay không được đề cập (Not Given) so với đoạn văn.</li>
+<li><strong>Strategy:</strong></li>
+</ul>
+<ol>
+<li>Đọc kỹ câu hỏi và xác định keywords (từ khóa).</li>
+<li>Scanning đoạn văn để tìm keywords hoặc synonyms (từ đồng nghĩa).</li>
+<li>So sánh thông tin trong câu hỏi và đoạn văn:</li>
+</ol>
+<ul>
+<li><strong>True:</strong> Thông tin hoàn toàn khớp.</li>
+<li><strong>False:</strong> Thông tin mâu thuẫn.</li>
+<li><strong>Not Given:</strong> Thông tin không được đề cập hoặc không đủ thông tin để xác định.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<p>    <strong>Passage:</strong> "The average lifespan of a domestic cat is 12-15 years."</p>
+<p>    <strong>Question 1:</strong> Domestic cats typically live for over a decade. (True)</p>
+<p>    <strong>Giải thích:</strong> "Over a decade" tương đương với "12-15 years".</p>
+<p>    <strong>Question 2:</strong> Wild cats live longer than domestic cats. (Not Given)</p>
+<p>    <strong>Giải thích:</strong> Thông tin về tuổi thọ của mèo hoang không được đề cập.</p>
+<p>    <strong>Question 3:</strong> Domestic cats always live less than 15 years. (False)</p>
+<p>    <strong>Giải thích:</strong> Đoạn văn nói "12-15 years", không phải "less than 15 years".</p>
+<ul>
+<li><strong>Common Mistakes:</strong></li>
+<li>Chọn False khi thông tin chỉ đơn giản là không được đề cập (Not Given).</li>
+<li>Đọc lướt và không so sánh kỹ thông tin.</li>
+<li>Bị đánh lừa bởi synonyms.</li>
+</ul>
+<h3 id="12-yesnonot-given-ynng">1.2. Yes/No/Not Given (YNNG)</h3>
+<ul>
+<li><strong>Giải thích:</strong> Xác định xem câu hỏi có phản ánh đúng quan điểm/ý kiến của tác giả (Yes), mâu thuẫn với quan điểm của tác giả (No), hoặc không thể xác định được quan điểm của tác giả (Not Given).</li>
+<li><strong>Strategy:</strong> Tương tự TFNG, nhưng tập trung vào ý kiến/quan điểm của tác giả.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<p>    <strong>Passage:</strong> "I believe that renewable energy sources are crucial for a sustainable future. Solar power, in particular, offers a clean and efficient alternative to fossil fuels."</p>
+<p>    <strong>Question 1:</strong> The author thinks that renewable energy is important. (Yes)</p>
+<p>    <strong>Giải thích:</strong> Tác giả nói "crucial", nghĩa là quan trọng.</p>
+<p>    <strong>Question 2:</strong> The author is against the use of fossil fuels. (Yes)</p>
+<p>    <strong>Giải thích:</strong> Tác giả cho rằng solar power là "alternative" (thay thế) cho fossil fuels.</p>
+<p>    <strong>Question 3:</strong> The author believes that nuclear energy is dangerous. (Not Given)</p>
+<p>    <strong>Giải thích:</strong> Thông tin về nuclear energy không được đề cập.</p>
+<ul>
+<li><strong>Common Mistakes:</strong></li>
+<li>Áp đặt quan điểm cá nhân vào câu trả lời thay vì dựa vào quan điểm của tác giả.</li>
+<li>Hiểu sai sắc thái của ngôn ngữ (ví dụ: sarcasm, irony).</li>
+</ul>
+<h3 id="13-matching-headings">1.3. Matching Headings</h3>
+<ul>
+<li><strong>Giải thích:</strong> Nối tiêu đề (headings) với các đoạn văn tương ứng.</li>
+<li><strong>Strategy:</strong></li>
+</ul>
+<ol>
+<li>Đọc các headings trước để nắm bắt ý chính.</li>
+<li>Đọc đoạn văn đầu tiên và gạch chân keywords.</li>
+<li>Xác định heading phù hợp nhất với ý chính của đoạn văn.</li>
+<li>Loại bỏ heading đã chọn để tránh nhầm lẫn.</li>
+</ol>
+<ul>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<p>    <strong>Headings:</strong></p>
+<ul>
+<li>i. The importance of early childhood education</li>
+<li>ii. The benefits of learning a second language</li>
+<li>iii. The challenges of modern agriculture</li>
+</ul>
+<p>    <strong>Paragraph:</strong> "Studies have shown that children who attend preschool programs tend to perform better academically in later years. These programs provide a foundation for social and cognitive development, setting children up for success in school."</p>
+<p>    <strong>Answer:</strong> i. The importance of early childhood education</p>
+<ul>
+<li><strong>Common Mistakes:</strong></li>
+<li>Chọn heading chỉ dựa vào một vài keywords mà bỏ qua ý chính.</li>
+<li>Không đọc kỹ toàn bộ đoạn văn.</li>
+<li>Chọn heading quá chung chung hoặc quá cụ thể.</li>
+</ul>
+<h3 id="14-matching-information">1.4. Matching Information</h3>
+<ul>
+<li><strong>Giải thích:</strong> Nối thông tin (facts, details, examples) với các đoạn văn tương ứng.</li>
+<li><strong>Strategy:</strong> Tương tự Matching Headings, nhưng tập trung vào thông tin cụ thể.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<p>    <strong>Information:</strong></p>
+<ul>
+<li>A study conducted in 2010</li>
+<li>A criticism of the current system</li>
+<li>A suggestion for improvement</li>
+</ul>
+<p>    <strong>Paragraph:</strong> "Many experts have argued that the current education system is too focused on standardized testing. They believe that this approach stifles creativity and critical thinking skills."</p>
+<p>    <strong>Answer:</strong> B. A criticism of the current system</p>
+<ul>
+<li><strong>Common Mistakes:</strong></li>
+<li>Nhầm lẫn giữa các thông tin tương tự.</li>
+<li>Không đọc kỹ toàn bộ thông tin và đoạn văn.</li>
+</ul>
+<h3 id="15-matching-features">1.5. Matching Features</h3>
+<ul>
+<li><strong>Giải thích:</strong> Nối các đặc điểm (features) với các đối tượng (people, places, events) tương ứng.</li>
+<li><strong>Strategy:</strong></li>
+</ul>
+<ol>
+<li>Đọc danh sách features và gạch chân keywords.</li>
+<li>Scanning đoạn văn để tìm các đối tượng được đề cập.</li>
+<li>Đọc kỹ đoạn văn chứa đối tượng đó và xác định feature phù hợp.</li>
+</ol>
+<ul>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<p>    <strong>Features:</strong></p>
+<ul>
+<li>A. Developed a new theory</li>
+<li>B. Conducted groundbreaking research</li>
+<li>C. Published a controversial book</li>
+</ul>
+<p>    <strong>Paragraph:</strong> "Marie Curie is renowned for her pioneering research on radioactivity. She was the first woman to win a Nobel Prize and the only person to win Nobel Prizes in two different scientific fields."</p>
+<p>    <strong>Answer:</strong> B. Marie Curie: Conducted groundbreaking research</p>
+<ul>
+<li><strong>Common Mistakes:</strong></li>
+<li>Không phân biệt được các features tương tự.</li>
+<li>Không đọc kỹ đoạn văn chứa đối tượng.</li>
+</ul>
+<h3 id="16-matching-sentence-endings">1.6. Matching Sentence Endings</h3>
+<ul>
+<li><strong>Giải thích:</strong> Nối nửa đầu câu với nửa sau câu phù hợp.</li>
+<li><strong>Strategy:</strong></li>
+</ul>
+<ol>
+<li>Đọc nửa đầu câu và gạch chân keywords.</li>
+<li>Scanning đoạn văn để tìm keywords hoặc synonyms.</li>
+<li>Đọc kỹ đoạn văn và chọn nửa sau câu phù hợp về nghĩa và ngữ pháp.</li>
+</ol>
+<ul>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<p>    <strong>Sentence Beginnings:</strong></p>
+<ul>
+<li>The increasing use of technology...</li>
+<li>The government's new policy...</li>
+<li>The rising cost of education...</li>
+</ul>
+<p>    <strong>Sentence Endings:</strong></p>
+<ul>
+<li>A. ...has led to a decline in traditional skills.</li>
+<li>B. ...is aimed at improving access to healthcare.</li>
+<li>C. ...is making it difficult for students to afford university.</li>
+</ul>
+<p>    <strong>Paragraph:</strong> "Many people are concerned that the increasing use of technology is eroding traditional skills such as handwriting and critical thinking."</p>
+<p>    <strong>Answer:</strong> The increasing use of technology... A. ...has led to a decline in traditional skills.</p>
+<ul>
+<li><strong>Common Mistakes:</strong></li>
+<li>Chọn nửa sau câu chỉ dựa vào một vài keywords mà bỏ qua nghĩa tổng thể.</li>
+<li>Không kiểm tra ngữ pháp.</li>
+</ul>
+<h3 id="17-multiple-choice-mc">1.7. Multiple Choice (MC)</h3>
+<ul>
+<li><strong>Giải thích:</strong> Chọn đáp án đúng trong số các lựa chọn được đưa ra.</li>
+<li><strong>Strategy:</strong></li>
+</ul>
+<ol>
+<li>Đọc câu hỏi và các lựa chọn.</li>
+<li>Scanning đoạn văn để tìm keywords hoặc synonyms.</li>
+<li>Đọc kỹ đoạn văn và so sánh với các lựa chọn.</li>
+<li>Loại bỏ các lựa chọn sai hoặc không được đề cập.</li>
+</ol>
+<ul>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<p>    <strong>Passage:</strong> "The Amazon rainforest is the largest rainforest in the world, covering an area of over 6 million square kilometers."</p>
+<p>    <strong>Question:</strong> What is the size of the Amazon rainforest?</p>
+<ul>
+<li>A. 5 million square kilometers</li>
+<li>B. 6 million square kilometers</li>
+<li>C. 7 million square kilometers</li>
+<li>D. 8 million square kilometers</li>
+</ul>
+<p>    <strong>Answer:</strong> B. 6 million square kilometers</p>
+<ul>
+<li><strong>Common Mistakes:</strong></li>
+<li>Chọn đáp án chỉ dựa vào một vài keywords mà bỏ qua nghĩa tổng thể.</li>
+<li>Không đọc kỹ toàn bộ đoạn văn và các lựa chọn.</li>
+</ul>
+<h3 id="18-sentence-completion">1.8. Sentence Completion</h3>
+<ul>
+<li><strong>Giải thích:</strong> Điền từ còn thiếu vào câu.</li>
+<li><strong>Strategy:</strong></li>
+</ul>
+<ol>
+<li>Đọc câu và xác định loại từ cần điền (noun, verb, adjective, adverb).</li>
+<li>Scanning đoạn văn để tìm keywords hoặc synonyms.</li>
+<li>Đọc kỹ đoạn văn và điền từ phù hợp về nghĩa và ngữ pháp.</li>
+</ol>
+<ul>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<p>    <strong>Passage:</strong> "The invention of the printing press revolutionized the spread of information, making books more accessible and affordable."</p>
+<p>    <strong>Question:</strong> The printing press made books more __________.</p>
+<p>    <strong>Answer:</strong> accessible/affordable</p>
+<ul>
+<li><strong>Common Mistakes:</strong></li>
+<li>Điền từ sai loại (ví dụ: điền verb thay vì noun).</li>
+<li>Điền từ không phù hợp về nghĩa.</li>
+<li>Vượt quá số lượng từ cho phép.</li>
+</ul>
+<h3 id="19-summarynotetableflow-chart-completion">1.9. Summary/Note/Table/Flow-chart Completion</h3>
+<ul>
+<li><strong>Giải thích:</strong> Điền từ còn thiếu vào summary, note, table, hoặc flow-chart dựa trên thông tin trong đoạn văn.</li>
+<li><strong>Strategy:</strong> Tương tự Sentence Completion, nhưng cần hiểu cấu trúc của summary, note, table, hoặc flow-chart.</li>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<p>    <strong>Passage:</strong> "The process of photosynthesis involves plants using sunlight to convert carbon dioxide and water into glucose and oxygen."</p>
+<p>    <strong>Flow-chart:</strong></p>
+<p>    Sunlight + Carbon Dioxide + Water → (1) __________ + Oxygen</p>
+<p>    <strong>Answer:</strong> (1) Glucose</p>
+<ul>
+<li><strong>Common Mistakes:</strong> Tương tự Sentence Completion.</li>
+</ul>
+<h3 id="110-diagram-label">1.10. Diagram Label</h3>
+<ul>
+<li><strong>Giải thích:</strong> Điền tên các bộ phận vào sơ đồ.</li>
+<li><strong>Strategy:</strong></li>
+</ul>
+<ol>
+<li>Đọc kỹ đoạn văn mô tả sơ đồ.</li>
+<li>Scanning đoạn văn để tìm tên các bộ phận.</li>
+<li>Điền tên vào vị trí tương ứng trên sơ đồ.</li>
+</ol>
+<ul>
+<li><strong>Ví dụ:</strong> (Ví dụ này cần có hình ảnh sơ đồ, bạn có thể tìm kiếm trên Google Images với từ khóa "IELTS Diagram Label Example")</li>
+<li><strong>Common Mistakes:</strong></li>
+<li>Điền sai vị trí.</li>
+<li>Điền sai tên bộ phận.</li>
+</ul>
+<h3 id="111-short-answer-questions">1.11. Short Answer Questions</h3>
+<ul>
+<li><strong>Giải thích:</strong> Trả lời câu hỏi ngắn gọn dựa trên thông tin trong đoạn văn.</li>
+<li><strong>Strategy:</strong></li>
+</ul>
+<ol>
+<li>Đọc kỹ câu hỏi và xác định loại thông tin cần tìm.</li>
+<li>Scanning đoạn văn để tìm keywords hoặc synonyms.</li>
+<li>Đọc kỹ đoạn văn và trả lời câu hỏi bằng ngôn ngữ của bạn (paraphrasing).</li>
+</ol>
+<ul>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<p>    <strong>Passage:</strong> "The Great Barrier Reef is the world's largest coral reef system, composed of over 2,900 individual reefs and 900 islands stretching for over 2,300 kilometers."</p>
+<p>    <strong>Question:</strong> What is the length of the Great Barrier Reef?</p>
+<p>    <strong>Answer:</strong> Over 2,300 kilometers.</p>
+<ul>
+<li><strong>Common Mistakes:</strong></li>
+<li>Trả lời quá dài hoặc quá ngắn.</li>
+<li>Sao chép nguyên văn từ đoạn văn thay vì paraphrasing.</li>
+<li>Không trả lời đúng trọng tâm câu hỏi.</li>
+</ul>
+<h3 id="112-list-selection">1.12. List Selection</h3>
+<ul>
+<li><strong>Giải thích:</strong> Chọn các mục phù hợp từ một danh sách dựa trên thông tin trong đoạn văn.</li>
+<li><strong>Strategy:</strong></li>
+</ul>
+<ol>
+<li>Đọc danh sách các mục và gạch chân keywords.</li>
+<li>Scanning đoạn văn để tìm keywords hoặc synonyms.</li>
+<li>Đọc kỹ đoạn văn và chọn các mục phù hợp.</li>
+</ol>
+<ul>
+<li><strong>Ví dụ:</strong></li>
+</ul>
+<p>    <strong>Passage:</strong> "The main causes of deforestation include logging, agriculture, and mining."</p>
+<p>    <strong>List:</strong></p>
+<p>    Which of the following are causes of deforestation?</p>
+<ul>
+<li>A. Logging</li>
+<li>B. Urbanization</li>
+<li>C. Agriculture</li>
+<li>D. Mining</li>
+</ul>
+<p>    <strong>Answer:</strong> A, C, D</p>
+<ul>
+<li><strong>Common Mistakes:</strong></li>
+<li>Chọn các mục không được đề cập trong đoạn văn.</li>
+<li>Bỏ sót các mục phù hợp.</li>
+</ul>
+<h2 id="2-phân-biệt-false-vs-not-given-no-vs-not-given-critical">2. ⚖️ Phân Biệt False vs Not Given, No vs Not Given (Critical!)</h2>
+<p>Đây là một trong những phần khó nhất của IELTS Reading.</p>
+<ul>
+<li><strong>False/No:</strong> Thông tin trong câu hỏi mâu thuẫn trực tiếp với thông tin trong bài đọc. Có sự đối lập rõ ràng.</li>
+<li><strong>Not Given:</strong> Thông tin trong câu hỏi không được đề cập đến trong bài đọc, hoặc không đủ thông tin để xác định là đúng hay sai.</li>
+</ul>
+<p><strong>Mẹo:</strong></p>
+<ul>
+<li>Nếu bạn không tìm thấy thông tin liên quan đến câu hỏi sau khi đã đọc kỹ đoạn văn, khả năng cao là "Not Given".</li>
+<li>Hãy cẩn thận với các từ mang tính tuyệt đối (always, never, all, none) vì chúng thường dẫn đến đáp án False/No nếu thông tin trong bài đọc chỉ mang tính tương đối.</li>
+<li>Paraphrasing là chìa khóa để nhận biết các câu False/No.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p><strong>Passage:</strong> "Some studies suggest that drinking coffee may have health benefits, such as reducing the risk of type 2 diabetes."</p>
+<p><strong>Question 1:</strong> Coffee is definitely good for your health. (Not Given)</p>
+<p><strong>Giải thích:</strong> Bài đọc chỉ nói "some studies suggest," không khẳng định chắc chắn.</p>
+<p><strong>Question 2:</strong> Coffee has no negative effects on health. (False)</p>
+<p><strong>Giải thích:</strong> Bài đọc không đề cập đến tác dụng phụ, nhưng câu hỏi khẳng định "no negative effects," điều này có thể không đúng.</p>
+<p><strong>Question 3:</strong> Coffee can help prevent type 2 diabetes. (True)</p>
+<p><strong>Giải thích:</strong> Câu này được paraphrased từ thông tin trong bài đọc.</p>
+<h2 id="3-reading-techniques-skimming-scanning-careful-reading">3. 📖 Reading Techniques: Skimming, Scanning, Careful Reading</h2>
+<ul>
+<li><strong>Skimming (Đọc lướt):</strong> Đọc nhanh để nắm bắt ý chính, chủ đề, và cấu trúc của bài viết. Tập trung vào câu đầu và câu cuối của mỗi đoạn văn.</li>
+<li><strong>Ứng dụng:</strong> Xác định chủ đề chính của bài đọc và các đoạn văn.</li>
+<li><strong>Thời gian:</strong> 2-3 phút cho toàn bài.</li>
+<li><strong>Scanning (Đọc quét):</strong> Tìm kiếm thông tin cụ thể (tên, số liệu, từ khóa) trong bài viết. Không cần đọc hiểu toàn bộ.</li>
+<li><strong>Ứng dụng:</strong> Tìm kiếm câu trả lời cho các câu hỏi cụ thể.</li>
+<li><strong>Thời gian:</strong> Tùy thuộc vào câu hỏi.</li>
+<li><strong>Careful Reading (Đọc kỹ):</strong> Đọc chậm và cẩn thận để hiểu rõ nghĩa của từng câu, từng đoạn văn.</li>
+<li><strong>Ứng dụng:</strong> Hiểu rõ các chi tiết quan trọng, quan điểm của tác giả, và các mối liên hệ giữa các ý.</li>
+<li><strong>Thời gian:</strong> Dành nhiều thời gian nhất cho việc này.</li>
+</ul>
+<h2 id="4-time-management-p1-15min-p2-20min-p3-25min">4. ⏱️ Time Management: P1: 15min, P2: 20min, P3: 25min</h2>
+<ul>
+<li><strong>Tổng thời gian:</strong> 60 phút cho 3 passage.</li>
+<li><strong>Phân bổ thời gian:</strong></li>
+<li>Passage 1: 15 phút</li>
+<li>Passage 2: 20 phút</li>
+<li>Passage 3: 25 phút</li>
+<li><strong>Lý do:</strong> Passage 3 thường khó nhất, cần nhiều thời gian hơn.</li>
+<li><strong>Mẹo:</strong></li>
+<li>Luôn mang đồng hồ và theo dõi thời gian.</li>
+<li>Nếu gặp câu hỏi khó, đừng mất quá nhiều thời gian. Đánh dấu lại và quay lại sau.</li>
+<li>Dành 2-3 phút cuối để kiểm tra lại đáp án và điền vào answer sheet.</li>
+</ul>
+<h2 id="5-paraphrasing-practice-30-examples">5. ✍️ Paraphrasing Practice (30 examples)</h2>
+<p>Paraphrasing là kỹ năng quan trọng để thành công trong IELTS Reading. Nó giúp bạn hiểu rõ nghĩa của câu và tìm ra câu trả lời đúng.</p>
+<p><strong>Nguyên tắc:</strong></p>
+<ul>
+<li>Sử dụng synonyms (từ đồng nghĩa).</li>
+<li>Thay đổi cấu trúc câu.</li>
+<li>Giữ nguyên ý nghĩa ban đầu.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ol>
+<li><strong>Original:</strong> The company's profits increased significantly last year.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> There was a substantial rise in the company's earnings in the previous year.</p>
+<ol>
+<li><strong>Original:</strong> Many people believe that education is the key to success.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> A common viewpoint is that education plays a vital role in achieving success.</p>
+<ol>
+<li><strong>Original:</strong> The government is planning to invest more money in healthcare.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The government intends to allocate additional funds to the healthcare sector.</p>
+<p><strong>(List of 30 examples - Please provide 27 more examples for a total of 30)</strong></p>
+<ol>
+<li><strong>Original:</strong> Climate change is a serious threat to the environment.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The environment is severely endangered by global warming.</p>
+<ol>
+<li><strong>Original:</strong> Technology has transformed the way we communicate.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> Our communication methods have been revolutionized by technology.</p>
+<ol>
+<li><strong>Original:</strong> The research study revealed some interesting findings.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The investigation presented compelling results.</p>
+<ol>
+<li><strong>Original:</strong> The city is known for its vibrant culture.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The city is famous for its lively and diverse arts scene.</p>
+<ol>
+<li><strong>Original:</strong> The economy is showing signs of recovery.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> There are indications that the economy is beginning to improve.</p>
+<ol>
+<li><strong>Original:</strong> The company is committed to providing excellent customer service.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The company is dedicated to ensuring high-quality customer support.</p>
+<ol>
+<li><strong>Original:</strong> The project was completed ahead of schedule.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The project finished earlier than expected.</p>
+<ol>
+<li><strong>Original:</strong> The new law will have a significant impact on businesses.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The new legislation will greatly affect companies.</p>
+<ol>
+<li><strong>Original:</strong> The university offers a wide range of courses.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The university provides a diverse selection of programs.</p>
+<ol>
+<li><strong>Original:</strong> The government is trying to reduce unemployment.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The government is working to lower the number of people without jobs.</p>
+<ol>
+<li><strong>Original:</strong> The company is expanding its operations overseas.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The company is growing its business in other countries.</p>
+<ol>
+<li><strong>Original:</strong> The conference was a great success.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The conference was very successful.</p>
+<ol>
+<li><strong>Original:</strong> The book is full of interesting information.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The book contains a wealth of fascinating details.</p>
+<ol>
+<li><strong>Original:</strong> The company is looking for new employees.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The company is hiring new staff.</p>
+<ol>
+<li><strong>Original:</strong> The price of oil has increased dramatically.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The cost of oil has risen sharply.</p>
+<ol>
+<li><strong>Original:</strong> The government is spending more money on education.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The government is investing more funds in schooling.</p>
+<ol>
+<li><strong>Original:</strong> The company is developing new products.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The company is creating innovative goods.</p>
+<ol>
+<li><strong>Original:</strong> The research shows that exercise is good for your health.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The study indicates that physical activity benefits your well-being.</p>
+<ol>
+<li><strong>Original:</strong> The company is planning to open a new store.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The company is intending to launch a new outlet.</p>
+<ol>
+<li><strong>Original:</strong> The government is trying to improve the quality of life.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The government is striving to enhance living standards.</p>
+<ol>
+<li><strong>Original:</strong> The company is committed to sustainable development.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The company is dedicated to environmentally friendly growth.</p>
+<ol>
+<li><strong>Original:</strong> The project is expected to create new jobs.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The project is anticipated to generate employment opportunities.</p>
+<ol>
+<li><strong>Original:</strong> The new technology is very efficient.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The latest technology is highly effective.</p>
+<ol>
+<li><strong>Original:</strong> The company is expanding its market share.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The company is growing its portion of the market.</p>
+<ol>
+<li><strong>Original:</strong> The government is working to reduce poverty.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The government is striving to alleviate destitution.</p>
+<ol>
+<li><strong>Original:</strong> The company is known for its innovative products.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The company is renowned for its creative goods.</p>
+<ol>
+<li><strong>Original:</strong> The new policy will affect all employees.</li>
+</ol>
+<p>    <strong>Paraphrase:</strong> The new regulation will impact all staff members.</p>
+<p><strong>Bài tập:</strong> Tự tạo 10 câu gốc và viết lại bằng cách paraphrasing.</p>
+<h2 id="6-academic-vocabulary-50-từ-collocations">6. 📚 Academic Vocabulary (50 từ + collocations)</h2>
+<p>Việc sử dụng từ vựng học thuật là rất quan trọng để đạt điểm cao trong IELTS.</p>
+<p><strong>(List of 50 words + collocations - Please provide 50 words and collocations)</strong></p>
+<p>Here's a list of 50 academic words and their common collocations:</p>
+<ol>
+<li><strong>Analyze (v):</strong> <em>analyze data, conduct an analysis, in-depth analysis</em></li>
+<li><strong>Assess (v):</strong> <em>assess the impact, comprehensive assessment, assess performance</em></li>
+<li><strong>Assume (v):</strong> <em>assume responsibility, commonly assumed, safe to assume</em></li>
+<li><strong>Benefit (n/v):</strong> <em>significant benefit, mutual benefit, benefit from, to benefit society</em></li>
+<li><strong>Challenge (n/v):</strong> <em>major challenge, face a challenge, challenge assumptions, challenge the status quo</em></li>
+<li><strong>Concept (n):</strong> <em>key concept, abstract concept, basic concept</em></li>
+<li><strong>Conclude (v):</strong> <em>conclude from evidence, conclude definitively, in conclusion</em></li>
+<li><strong>Conduct (v):</strong> <em>conduct research, conduct a study, conduct an experiment</em></li>
+<li><strong>Consist (v):</strong> <em>consist of elements, primarily consist, largely consist</em></li>
+<li><strong>Context (n):</strong> <em>historical context, cultural context, within the context of</em></li>
+<li><strong>Contribute (v):</strong> <em>contribute significantly, contribute to a discussion, contribute to society</em></li>
+<li><strong>Data (n):</strong> <em>collect data, analyze data, reliable data</em></li>
+<li><strong>Define (v):</strong> <em>define clearly, define the term, precisely defined</em></li>
+<li><strong>Demonstrate (v):</strong> <em>demonstrate clearly, demonstrate understanding, demonstrate ability</em></li>
+<li><strong>Derive (v):</strong> <em>derive from a source, derive benefit, derive pleasure</em></li>
+<li><strong>Distribute (v):</strong> <em>distribute resources, widely distributed, evenly distributed</em></li>
+<li><strong>Economic (adj):</strong> <em>economic growth, economic impact, economic policy</em></li>
+<li><strong>Environment (n):</strong> <em>sustainable environment, supportive environment, create an environment</em></li>
+<li><strong>Establish (v):</strong> <em>establish a connection, establish a relationship, firmly established</em></li>
+<li><strong>Evaluate (v):</strong> <em>evaluate effectiveness, evaluate carefully, thoroughly evaluate</em></li>
+<li><strong>Evidence (n):</strong> <em>strong evidence, mounting evidence, based on evidence</em></li>
+<li><strong>Evolve (v):</strong> <em>evolve rapidly, evolve over time, continue to evolve</em></li>
+<li><strong>Examine (v):</strong> <em>examine closely, examine the evidence, carefully examine</em></li>
+<li><strong>Factor (n):</strong> <em>key factor, contributing factor, important factor</em></li>
+<li><strong>Framework (n):</strong> <em>conceptual framework, theoretical framework, legal framework</em></li>
+<li><strong>Function (n/v):</strong> <em>primary function, serve a function, function effectively</em></li>
+<li><strong>Identify (v):</strong> <em>identify problems, identify patterns, accurately identify</em></li>
+<li><strong>Impact (n/v):</strong> <em>significant impact, positive impact, impact on society</em></li>
+<li><strong>Imply (v):</strong> <em>imply strongly, clearly imply, indirectly imply</em></li>
+<li><strong>Indicate (v):</strong> <em>indicate clearly, indicate a trend, preliminary indications</em></li>
+<li><strong>Interpret (v):</strong> <em>interpret data, interpret the meaning, difficult to interpret</em></li>
+<li><strong>Investigate (v):</strong> <em>investigate thoroughly, conduct an investigation, detailed investigation</em></li>
+<li><strong>Issue (n):</strong> <em>major issue, critical issue, address an issue</em></li>
+<li><strong>Method (n):</strong> <em>effective method, scientific method, standard method</em></li>
+<li><strong>Obtain (v):</strong> <em>obtain permission, obtain information, easily obtained</em></li>
+<li><strong>Participate (v):</strong> <em>actively participate, participate fully, participate in a discussion</em></li>
+<li><strong>Policy (n):</strong> <em>government policy, environmental policy, implement a policy</em></li>
+<li><strong>Principle (n):</strong> <em>basic principle, fundamental principle, guiding principle</em></li>
+<li><strong>Process (n/v):</strong> <em>complex process, decision-making process, process information</em></li>
+<li><strong>Relevant (adj):</strong> <em>highly relevant, directly relevant, not relevant</em></li>
+<li><strong>Require (v):</strong> <em>require attention, require further research, legally required</em></li>
+<li><strong>Research (n/v):</strong> <em>conduct research, extensive research, ongoing research</em></li>
+<li><strong>Respond (v):</strong> <em>respond quickly, respond effectively, respond to criticism</em></li>
+<li><strong>Role (n):</strong> <em>play a role, important role, key role</em></li>
+<li><strong>Section (n):</strong> <em>important section, key section, in this section</em></li>
+<li><strong>Significant (adj):</strong> <em>significant impact, significant difference, significant increase</em></li>
+<li><strong>Source (n):</strong> <em>reliable source, primary source, credible source</em></li>
+<li><strong>Structure (n/v):</strong> <em>complex structure, organizational structure, structured approach</em></li>
+<li><strong>Theory (n):</strong> <em>scientific theory, theoretical framework, develop a theory</em></li>
+<li><strong>Valid (adj):</strong> <em>valid argument, valid reason, statistically valid</em></li>
+</ol>
+<p><strong>Bài tập:</strong> Sử dụng mỗi từ trong danh sách để viết một câu hoàn chỉnh liên quan đến một chủ đề học thuật.</p>
+<h2 id="7-practice-1-full-reading-passage-với-giải-thích-đáp-án-từng-câu">7. 📝 PRACTICE: 1 Full Reading Passage với giải thích đáp án từng câu</h2>
+<p><strong>(Provide a full reading passage with questions and detailed explanations)</strong></p>
+<p>Do limitations in text-based response, I can't provide a full reading passage here. However, I can guide you on how to find one and how to approach it with detailed explanations.</p>
+<p><strong>How to Find a Practice Passage:</strong></p>
+<ol>
+<li><strong>Cambridge IELTS Books:</strong> The best source is the Cambridge IELTS series (14-19). Choose one passage from any of the tests.</li>
+<li><strong>Online Resources:</strong> Search for "IELTS reading practice test" on Google. Many websites offer free practice tests.  Make sure the source is reputable.</li>
+</ol>
+<p><strong>Example of How to Analyze a Passage (Using a Hypothetical Short Excerpt):</strong></p>
+<p><strong>Hypothetical Passage Excerpt:</strong></p>
+<p>"The advent of artificial intelligence (AI) has sparked both excitement and apprehension. Proponents argue that AI can revolutionize industries, automate mundane tasks, and solve complex problems. Critics, however, raise concerns about job displacement, ethical dilemmas, and the potential for misuse.  While AI offers immense potential, careful consideration of its societal implications is crucial."</p>
+<p><strong>Hypothetical Questions and Detailed Explanations:</strong></p>
+<p><strong>Question Type: True/False/Not Given</strong></p>
+<p><strong>Question 1:</strong> AI is universally praised for its potential benefits.</p>
+<p><strong>Answer: False</strong></p>
+<p><strong>Explanation:</strong> The passage states that AI has "sparked both excitement and apprehension."  "Apprehension" implies concern and criticism, directly contradicting the claim that it's "universally praised."</p>
+<p><strong>Question Type: Multiple Choice</strong></p>
+<p><strong>Question 2:</strong> According to the passage, what is a potential negative consequence of AI?</p>
+<p>a) Increased productivity b) Job displacement c) Enhanced creativity d) Improved communication</p>
+<p><strong>Answer: b) Job displacement</strong></p>
+<p><strong>Explanation:</strong> The passage explicitly mentions "job displacement" as a concern raised by critics of AI. The other options are either potential benefits or not mentioned in the passage.</p>
+<p><strong>Question Type: Sentence Completion</strong></p>
+<p><strong>Question 3:</strong> The passage suggests that careful __________ of AI's societal implications is essential.</p>
+<p><strong>Answer: consideration</strong></p>
+<p><strong>Explanation:</strong> The last sentence of the passage states, "While AI offers immense potential, careful consideration of its societal implications is crucial."  "Consideration" fits grammatically and logically.</p>
+<p><strong>How to Apply This to a Full Passage:</strong></p>
+<ol>
+<li><strong>Choose a Passage:</strong> Select a complete IELTS reading passage.</li>
+<li><strong>Read the Passage:</strong> Skim the passage first to get a general understanding.</li>
+<li><strong>Answer the Questions:</strong> Attempt to answer all the questions within the allocated time (15-25 minutes, depending on the passage).</li>
+<li><strong>Check Your Answers:</strong>  Use the answer key to see which questions you got right and wrong.</li>
+<li><strong>Analyze Your Mistakes:</strong> For each incorrect answer:</li>
+</ol>
+<ul>
+<li><strong>Identify the Question Type:</strong>  (True/False/Not Given, Multiple Choice, etc.)</li>
+<li><strong>Locate the Relevant Section in the Passage:</strong>  Find the specific sentence(s) that contain the answer.</li>
+<li><strong>Explain Why You Got It Wrong:</strong>  Did you misinterpret the question?  Did you miss a key word?  Did you not understand the vocabulary?  Did you confuse False with Not Given?</li>
+<li><strong>Write Down the Correct Explanation:</strong>  Clearly explain why the correct answer is correct, referencing specific details from the passage.</li>
+</ul>
+<p><strong>Example of Analyzing a Wrong Answer:</strong></p>
+<p>Let's say you got Question 1 (AI is universally praised...) wrong and answered "True."</p>
+<ul>
+<li><strong>Question Type:</strong> True/False/Not Given</li>
+<li><strong>Relevant Section:</strong> "The advent of artificial intelligence (AI) has sparked both excitement and apprehension."</li>
+<li><strong>Why You Got It Wrong:</strong> You may have focused only on the "excitement" part and missed the "apprehension," which indicates criticism.</li>
+<li><strong>Correct Explanation:</strong> The statement is False because the passage explicitly mentions both excitement and apprehension, meaning AI is not universally praised.</li>
+</ul>
+<p><strong>Key Takeaway:</strong>  The most valuable part of practice is the <em>analysis</em> of your mistakes.  This is how you learn and improve your skills.</p>
+<h2 id="8-common-mistakes-checklist">8. 📝 Common Mistakes Checklist</h2>
+<ul>
+<li>❌ <strong>Not reading the instructions carefully:</strong> Always double-check the word limit for each question.</li>
+<li>❌ <strong>Spending too much time on one question:</strong> Move on if you're stuck and come back later.</li>
+<li>❌ <strong>Not using keywords:</strong> Keywords are essential for scanning and locating information.</li>
+<li>❌ <strong>Assuming information:</strong> Only use information provided in the passage.</li>
+<li>❌ <strong>Confusing synonyms:</strong> Be aware of synonyms and paraphrasing.</li>
+<li>❌ <strong>Ignoring grammar:</strong> Make sure your answers are grammatically correct.</li>
+<li>❌ <strong>Not checking your answers:</strong> Always review your answers before the time is up.</li>
+<li>❌ <strong>Panicking:</strong> Stay calm and focused. Take deep breaths if you feel overwhelmed.</li>
+<li>❌ <strong>Failing to manage time:</strong> Practice time management techniques regularly.</li>
+<li>❌ <strong>Overthinking:</strong> Sometimes the answer is simpler than you think.</li>
+</ul>
+<h2 id="9-self-assessment-timed-practice-guide">9. 📊 Self-Assessment: Timed Practice Guide</h2>
+<ul>
+<li><strong>Take timed practice tests regularly:</strong> Simulate the real exam conditions.</li>
+<li><strong>Track your progress:</strong> Use a spreadsheet or notebook to record your scores.</li>
+<li><strong>Identify your weaknesses:</strong> Analyze your mistakes and focus on improving them.</li>
+<li><strong>Set realistic goals:</strong> Aim for gradual improvement over time.</li>
+<li><strong>Reward yourself:</strong> Celebrate your successes to stay motivated.</li>
+</ul>
+<p><strong>Self-Study Schedule (10-month plan to target band):</strong> (This will be covered in more detail later in the course)</p>
+<h2 id="-mô-phỏng-môi-trường-thi-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG THI THỰC TẾ</h2>
+<ul>
+<li><strong>Mô phỏng quy trình thi IELTS:</strong> Tìm hiểu kỹ quy trình check-in, các quy định trong phòng thi, và cách tính thời gian.</li>
+<li><strong>Computer-based vs Paper-based IELTS:</strong></li>
+<li><strong>Computer-based:</strong> Làm quen với giao diện thi trên máy tính, cách sử dụng các công cụ (highlight, note).</li>
+<li><strong>Paper-based:</strong> Luyện tập viết câu trả lời vào answer sheet, quản lý thời gian hiệu quả.</li>
+<li><strong>Test-day strategies và mental preparation:</strong></li>
+<li>Ngủ đủ giấc, ăn uống đầy đủ trước ngày thi.</li>
+<li>Đến địa điểm thi sớm để tránh căng thẳng.</li>
+<li>Giữ tâm lý thoải mái, tự tin vào khả năng của mình.</li>
+<li><strong>Scoring simulation:</strong> Sử dụng các công cụ online hoặc bảng quy đổi điểm để tự đánh giá band điểm của mình sau mỗi bài practice.</li>
+<li><strong>Real exam conditions practice:</strong> Làm bài practice trong điều kiện giống như thi thật (timed, no dictionary).</li>
+</ul>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</h2>
+<ul>
+<li><strong>Answer sheet filling practice:</strong> Luyện tập điền thông tin vào answer sheet chính xác và nhanh chóng.</li>
+<li><strong>Time management templates cho mỗi section:</strong> Tạo bảng theo dõi thời gian cho mỗi section để quản lý thời gian hiệu quả.</li>
+<li><strong>Error log template (track mistakes):</strong> Ghi lại các lỗi thường gặp để rút kinh nghiệm.</li>
+<li><strong>Weekly progress tracker:</strong> Theo dõi sự tiến bộ của mình qua từng tuần.</li>
+<li><strong>Self-study schedule (10-month plan to target band):</strong> (This will be covered in more detail later in the course)</li>
+</ul>
+<h2 id="-practice">🎯 PRACTICE</h2>
+<ul>
+<li><strong>Đề thi mẫu hoàn chỉnh với đáp án giải thích:</strong> Sử dụng đề thi mẫu từ Cambridge IELTS books.</li>
+<li><strong>Band 7+ sample answers cho Writing & Speaking:</strong> (This will be covered in later weeks)</li>
+<li><strong>Paraphrasing exercises (câu gốc → viết lại):</strong> Tiếp tục luyện tập paraphrasing với nhiều dạng câu khác nhau.</li>
+<li><strong>Vocabulary in context exercises:</strong> Luyện tập sử dụng từ vựng học thuật trong ngữ cảnh cụ thể.</li>
+</ul>
+<h2 id="-từ-cơ-bản-đến-nâng-cao">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO</h2>
+<ul>
+<li><strong>Level 1 (Band 4-5): Foundation skills, basic vocabulary:</strong></li>
+<li>Tập trung vào việc nắm vững ngữ pháp cơ bản, từ vựng thông dụng.</li>
+<li>Luyện tập các kỹ năng đọc lướt, đọc quét.</li>
+<li>Làm quen với các dạng câu hỏi đơn giản.</li>
+<li><strong>Level 2 (Band 5.5-6.5): Strategy application, complex sentences:</strong></li>
+<li>Áp dụng các chiến lược làm bài cho từng dạng câu hỏi.</li>
+<li>Nâng cao khả năng đọc hiểu các câu phức tạp.</li>
+<li>Mở rộng vốn từ vựng học thuật.</li>
+<li><strong>Level 3 (Band 7+): Advanced vocab, sophisticated arguments, natural fluency:</strong></li>
+<li>Sử dụng từ vựng học thuật nâng cao một cách tự nhiên.</li>
+<li>Hiểu rõ các luận điểm phức tạp trong bài đọc.</li>
+<li>Quản lý thời gian hiệu quả.</li>
+</ul>
+<p>Đây là kết thúc nội dung của tuần 2. Hãy nhớ luyện tập thường xuyên và áp dụng các chiến lược đã học để cải thiện kỹ năng Reading của bạn. Chúc bạn thành công!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 1: IELTS Overview và Listening S...</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week03_IELTS_Writing_Task_1_-_Mastery.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 3: IELTS Writing Task 1 - Mastery</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

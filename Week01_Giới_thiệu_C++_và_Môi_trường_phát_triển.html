@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 1: Giới thiệu C++ và Môi trường phát triển - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item active" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="01_OOP_CPP_ROADMAP.html">💻 OOP C++</a> / 
+                    Week 1: Giới thiệu C++ và Môi trường phát triển
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-object-oriented-programming-c-tuần-1"><strong>📚 Object-Oriented Programming (C++) - Tuần 1</strong></a></li>
+  <li><a href="#giới-thiệu-c-và-môi-trường-phát-triển">Giới thiệu C++ và Môi trường phát triển</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#-tuần-1-giới-thiệu-c-và-môi-trường-phát-triển"><strong>👨‍🏫 Tuần 1: Giới thiệu C++ và Môi trường Phát triển</strong></a></li>
+  <li><a href="#-1-mục-tiêu-học-tập">🎯 1. MỤC TIÊU HỌC TẬP</a></li>
+  <li><a href="#-2-lý-thuyết-chi-tiết">📚 2. LÝ THUYẾT CHI TIẾT</a></li>
+    <li><a href="#21-lịch-sử-c">2.1. Lịch sử C++</a></li>
+    <li><a href="#22-tại-sao-học-c">2.2. Tại sao học C++?</a></li>
+    <li><a href="#23-ứng-dụng-c-thực-tế">2.3. Ứng dụng C++ thực tế</a></li>
+    <li><a href="#24-quy-trình-biên-dịch-c">2.4. Quy trình biên dịch C++</a></li>
+    <li><a href="#25-cài-đặt-môi-trường">2.5. Cài đặt môi trường</a></li>
+    <li><a href="#26-cấu-trúc-chương-trình-c">2.6. Cấu trúc chương trình C++</a></li>
+    <li><a href="#27-iostream">2.7. iostream</a></li>
+    <li><a href="#28-comments">2.8. Comments</a></li>
+    <li><a href="#29-include-bitsstdch">2.9. `#include <bits/stdc++.h>`</a></li>
+  <li><a href="#-3-code-mẫu">💻 3. CODE MẪU</a></li>
+    <li><a href="#31-hello-world-variants">3.1. Hello World variants</a></li>
+    <li><a href="#32-inputoutput-đa-dạng">3.2. Input/Output đa dạng</a></li>
+    <li><a href="#33-tính-toán-đơn-giản">3.3. Tính toán đơn giản</a></li>
+    <li><a href="#34-format-output">3.4. Format output</a></li>
+    <li><a href="#35-interactive-menu-program">3.5. Interactive menu program</a></li>
+  <li><a href="#-4-hướng-dẫn-cài-đặt-môi-trường">⚙️ 4. HƯỚNG DẪN CÀI ĐẶT MÔI TRƯỜNG</a></li>
+    <li><a href="#41-vs-code-cc-extension-code-runner">4.1. VS Code + C/C++ Extension + Code Runner</a></li>
+    <li><a href="#42-compiler-setup-g-flags">4.2. Compiler setup: g++ flags</a></li>
+    <li><a href="#43-debugging-setup-launchjson-configuration">4.3. Debugging setup: launch.json configuration</a></li>
+    <li><a href="#44-terminal-compilation">4.4. Terminal compilation</a></li>
+  <li><a href="#-5-bài-tập-thực-hành">🏋️ 5. BÀI TẬP THỰC HÀNH</a></li>
+    <li><a href="#51-level-1-beginner">5.1. Level 1 (Beginner)</a></li>
+    <li><a href="#52-level-2-intermediate">5.2. Level 2 (Intermediate)</a></li>
+    <li><a href="#53-level-3-advanced">5.3. Level 3 (Advanced)</a></li>
+  <li><a href="#-6-mini-project-personal-info-card-generator">👤 6. MINI PROJECT: "Personal Info Card Generator"</a></li>
+  <li><a href="#-7-code-review-exercise">🐞 7. CODE REVIEW EXERCISE</a></li>
+  <li><a href="#-8-tóm-tắt-flashcards">📝 8. TÓM TẮT & FLASHCARDS</a></li>
+  <li><a href="#-9-tài-liệu-đọc-thêm">📚 9. TÀI LIỆU ĐỌC THÊM</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</a></li>
+    <li><a href="#git-workflow">Git workflow</a></li>
+    <li><a href="#code-review-checklist">Code review checklist</a></li>
+    <li><a href="#debugging-techniques">Debugging techniques</a></li>
+    <li><a href="#build-systems">Build systems</a></li>
+    <li><a href="#ide-tips">IDE tips</a></li>
+    <li><a href="#coding-standards">Coding standards</a></li>
+    <li><a href="#unit-testing">Unit testing</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</a></li>
+  <li><a href="#-dự-án-mini-real-world-simulation">🎯 DỰ ÁN MINI (Real-world simulation)</a></li>
+  <li><a href="#-từ-cơ-bản-đến-nâng-cao">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO</a></li>
+</ul>
+</div>
+
+            <h1 id="-object-oriented-programming-c-tuần-1">📚 Object-Oriented Programming (C++) - Tuần 1</h1>
+<h2 id="giới-thiệu-c-và-môi-trường-phát-triển">Giới thiệu C++ và Môi trường phát triển</h2>
+<blockquote><strong>Môn:</strong> Object-Oriented Programming (C++)<br><strong>Giáo trình:</strong> 명품 C++ Programming - Saengneung, 2025<br><strong>Tuần:</strong> 1<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>객체지향 프로그래밍</td><td>Object-Oriented Programming (OOP)</td><td>Lập trình hướng đối tượng</td><td>gaekcheji-hyang peurogeuraeminge</td></tr>
+<tr><td>C++</td><td>C++</td><td>C++</td><td>Ssi-ppeul-ppeul</td></tr>
+<tr><td>소개</td><td>Introduction</td><td>Giới thiệu</td><td>sogae</td></tr>
+<tr><td>개발 환경 설정</td><td>Development Environment Setup</td><td>Thiết lập môi trường phát triển</td><td>gaebal hwan-gyeong seoljeong</td></tr>
+<tr><td>IDE (통합 개발 환경)</td><td>Integrated Development Environment</td><td>Môi trường phát triển tích hợp</td><td>ai-di-i (tonghap gaebal hwan-gyeong)</td></tr>
+<tr><td>컴파일러</td><td>Compiler</td><td>Trình biên dịch</td><td>keompaillaeo</td></tr>
+<tr><td>기본 프로그램 구조</td><td>Basic Program Structure</td><td>Cấu trúc chương trình cơ bản</td><td>gibon peurogeuraem gujo</td></tr>
+<tr><td>변수</td><td>Variable</td><td>Biến</td><td>byeonsu</td></tr>
+<tr><td>자료형</td><td>Data Type</td><td>Kiểu dữ liệu</td><td>jaryohyeong</td></tr>
+<tr><td>함수</td><td>Function</td><td>Hàm</td><td>hamsu</td></tr>
+<tr><td>클래스</td><td>Class</td><td>Lớp</td><td>keullaeseu</td></tr>
+<tr><td>객체</td><td>Object</td><td>Đối tượng</td><td>gaekche</td></tr>
+<tr><td>상속</td><td>Inheritance</td><td>Kế thừa</td><td>sangsok</td></tr>
+<tr><td>다형성</td><td>Polymorphism</td><td>Đa hình</td><td>dahyeongseong</td></tr>
+<tr><td>캡슐화</td><td>Encapsulation</td><td>Đóng gói</td><td>kaepsyulhwa</td></tr>
+<tr><td>헤더 파일</td><td>Header File</td><td>Tệp tiêu đề</td><td>hedeo pa-il</td></tr>
+<tr><td>소스 코드</td><td>Source Code</td><td>Mã nguồn</td><td>soseu kodeu</td></tr>
+<tr><td>주석</td><td>Comment</td><td>Chú thích</td><td>juseok</td></tr>
+<tr><td>실행</td><td>Execution</td><td>Thực thi</td><td>silhaeng</td></tr>
+<tr><td>디버깅</td><td>Debugging</td><td>Gỡ lỗi</td><td>dibeoging</td></tr>
+<tr><td>표준 출력</td><td>Standard Output</td><td>Đầu ra chuẩn</td><td>pyojun chulryeok</td></tr>
+<tr><td>표준 입력</td><td>Standard Input</td><td>Đầu vào chuẩn</td><td>pyojun imnyeok</td></tr>
+<tr><td>연산자</td><td>Operator</td><td>Toán tử</td><td>yeonsanja</td></tr>
+<tr><td>조건문</td><td>Conditional Statement</td><td>Câu lệnh điều kiện</td><td>geonjeonmun</td></tr>
+<tr><td>반복문</td><td>Loop Statement</td><td>Vòng lặp</td><td>banbokmun</td></tr>
+<tr><td>포인터</td><td>Pointer</td><td>Con trỏ</td><td>pointeo</td></tr>
+<tr><td>메모리</td><td>Memory</td><td>Bộ nhớ</td><td>memori</td></tr>
+<tr><td>할당</td><td>Allocation</td><td>Cấp phát</td><td>haldang</td></tr>
+<tr><td>해제</td><td>Deallocation</td><td>Giải phóng</td><td>haeje</td></tr>
+<tr><td>오류</td><td>Error</td><td>Lỗi</td><td>oryu</td></tr>
+<tr><td>예외 처리</td><td>Exception Handling</td><td>Xử lý ngoại lệ</td><td>yeoe cheori</td></tr>
+<tr><td>라이브러리</td><td>Library</td><td>Thư viện</td><td>raibeureori</td></tr>
+<tr><td>알고리즘</td><td>Algorithm</td><td>Thuật toán</td><td>algorijeum</td></tr>
+<tr><td>효율성</td><td>Efficiency</td><td>Tính hiệu quả</td><td>hyoyulseong</td></tr>
+<tr><td>복잡도</td><td>Complexity</td><td>Độ phức tạp</td><td>bokjapdo</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>C++는 객체지향 프로그래밍 언어입니다. → (C++ là một ngôn ngữ lập trình hướng đối tượng.)</li>
+<li>이번 주에는 C++의 기본을 배우겠습니다. → (Tuần này chúng ta sẽ học về những kiến thức cơ bản của C++.)</li>
+<li>개발 환경 설정을 완료했습니까? → (Các bạn đã hoàn thành việc thiết lập môi trường phát triển chưa?)</li>
+<li>이 코드를 컴파일해 보세요. → (Hãy thử biên dịch đoạn code này.)</li>
+<li>이 함수는 어떤 값을 반환합니까? → (Hàm này trả về giá trị gì?)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음 슬라이드를 보겠습니다. → (Chúng ta hãy xem slide tiếp theo.)</li>
+<li>이 부분은 중요합니다. → (Phần này quan trọng.)</li>
+<li>코드를 실행해 보세요. → (Hãy thử chạy code.)</li>
+<li>이 오류를 어떻게 해결할 수 있을까요? → (Chúng ta có thể giải quyết lỗi này như thế nào?)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>C++의 특징을 설명하시오. → (Hãy giải thích các đặc điểm của C++.)</li>
+<li>객체지향 프로그래밍의 주요 개념을 설명하시오. → (Hãy giải thích các khái niệm chính của lập trình hướng đối tượng.)</li>
+<li>다음 코드의 출력 결과를 쓰시오. → (Hãy viết kết quả output của đoạn code sau.)</li>
+<li>다음 중 객체지향 프로그래밍의 특징이 아닌 것은? (a) 상속 (b) 다형성 (c) 절차지향 (d) 캡슐화 → (Trong những điều sau, điều nào không phải là đặc điểm của lập trình hướng đối tượng? (a) Kế thừa (b) Đa hình (c) Lập trình hướng thủ tục (d) Đóng gói)</li>
+<li>컴파일러의 역할을 설명하시오. → (Hãy giải thích vai trò của trình biên dịch.)</li>
+<li>IDE가 개발에 어떻게 도움이 되는지 설명하시오. → (Hãy giải thích IDE giúp ích cho việc phát triển như thế nào.)</li>
+<li>다음 코드를 디버깅하고 오류를 수정하시오. → (Hãy debug đoạn code sau và sửa lỗi.)</li>
+<li>변수와 자료형의 차이점을 설명하시오. → (Hãy giải thích sự khác biệt giữa biến và kiểu dữ liệu.)</li>
+<li>포인터의 개념과 사용법을 설명하시오. → (Hãy giải thích khái niệm và cách sử dụng con trỏ.)</li>
+<li>예외 처리가 왜 필요한지 설명하시오. → (Hãy giải thích tại sao cần xử lý ngoại lệ.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li>C++는 강력한 객체지향 프로그래밍 언어입니다. 다양한 시스템 프로그래밍 및 응용 프로그램 개발에 사용됩니다. C++는 C 언어의 확장으로, 객체지향 기능을 추가했습니다. → (C++ là một ngôn ngữ lập trình hướng đối tượng mạnh mẽ. Nó được sử dụng trong nhiều hệ thống lập trình và phát triển ứng dụng. C++ là một phần mở rộng của ngôn ngữ C, bổ sung thêm các tính năng hướng đối tượng.)</li>
+<li>IDE는 코드 작성, 컴파일, 디버깅을 위한 통합 환경을 제공합니다. Visual Studio, Eclipse, Code::Blocks 등이 인기 있는 IDE입니다. IDE를 사용하면 개발 생산성을 향상시킬 수 있습니다. → (IDE cung cấp một môi trường tích hợp để viết code, biên dịch và debug. Visual Studio, Eclipse, Code::Blocks, v.v. là những IDE phổ biến. Sử dụng IDE có thể cải thiện năng suất phát triển.)</li>
+<li>컴파일러는 소스 코드를 기계어로 번역하는 프로그램입니다. g++, clang 등이 C++ 컴파일러의 예입니다. 컴파일 과정에서 오류가 발생하면 수정해야 합니다. → (Trình biên dịch là một chương trình dịch mã nguồn sang ngôn ngữ máy. g++, clang, v.v. là những ví dụ về trình biên dịch C++. Nếu lỗi xảy ra trong quá trình biên dịch, bạn phải sửa nó.)</li>
+<li>기본 프로그램 구조는 헤더 파일 포함, main 함수 정의, 코드 작성으로 구성됩니다. #include <iostream>은 표준 입출력 스트림을 사용하기 위한 헤더 파일입니다. main 함수는 프로그램의 시작점입니다. → (Cấu trúc chương trình cơ bản bao gồm bao gồm tệp tiêu đề, định nghĩa hàm main và viết code. #include <iostream> là tệp tiêu đề để sử dụng luồng nhập/xuất chuẩn. Hàm main là điểm bắt đầu của chương trình.)</li>
+<li>변수는 데이터를 저장하는 데 사용되는 메모리 공간입니다. 자료형은 변수에 저장할 수 있는 데이터의 종류를 정의합니다. int, float, char 등이 기본적인 자료형입니다. → (Biến là một không gian bộ nhớ được sử dụng để lưu trữ dữ liệu. Kiểu dữ liệu định nghĩa loại dữ liệu có thể được lưu trữ trong biến. int, float, char, v.v. là các kiểu dữ liệu cơ bản.)</li>
+</ol>
+<hr>
+<h1 id="-tuần-1-giới-thiệu-c-và-môi-trường-phát-triển">👨‍🏫 Tuần 1: Giới thiệu C++ và Môi trường Phát triển</h1>
+<p>Chào mừng các bạn đến với môn học Lập trình Hướng Đối Tượng (C++)! Trong tuần đầu tiên này, chúng ta sẽ làm quen với ngôn ngữ C++ và thiết lập môi trường phát triển.</p>
+<h2 id="-1-mục-tiêu-học-tập">🎯 1. MỤC TIÊU HỌC TẬP</h2>
+<ul>
+<li><strong>1.1:</strong> Cài đặt và cấu hình thành công môi trường phát triển C++ (VS Code + MinGW/GCC) trên hệ điều hành Windows/Linux/macOS trong vòng 60 phút.</li>
+<li><strong>1.2:</strong> Viết và chạy thành công ít nhất 5 chương trình C++ cơ bản (Hello World, nhập/xuất dữ liệu, tính toán đơn giản) với độ chính xác 100%.</li>
+<li><strong>1.3:</strong> Hiểu rõ quy trình biên dịch C++ (Preprocessor, Compiler, Assembler, Linker) và giải thích được vai trò của từng bước.</li>
+<li><strong>1.4:</strong> Sử dụng thành thạo các toán tử nhập/xuất (cin, cout) và các công cụ định dạng (setw, setprecision, fixed) để hiển thị dữ liệu theo yêu cầu.</li>
+<li><strong>1.5:</strong> Hoàn thành ít nhất 10 bài tập thực hành C++ ở các mức độ khác nhau (Beginner, Intermediate, Advanced) với điểm số tối thiểu 8/10.</li>
+</ul>
+<h2 id="-2-lý-thuyết-chi-tiết">📚 2. LÝ THUYẾT CHI TIẾT</h2>
+<h3 id="21-lịch-sử-c">2.1. Lịch sử C++</h3>
+<p>C++ được phát triển bởi <strong>Bjarne Stroustrup</strong> tại Bell Labs, bắt đầu từ những năm 1970.</p>
+<ul>
+<li><strong>C:</strong> Ngôn ngữ tiền thân, tập trung vào lập trình thủ tục.</li>
+<li><strong>C with Classes:</strong> Phiên bản đầu tiên của C++ (những năm 1980), thêm các tính năng hướng đối tượng như lớp (class).</li>
+<li><strong>C++98/03:</strong> Phiên bản chuẩn hóa đầu tiên, xác định các tính năng cốt lõi và thư viện chuẩn.</li>
+<li><strong>C++11:</strong> Một bản cập nhật lớn với nhiều tính năng mới như lambda expressions, auto keyword, range-based for loops.</li>
+<li><strong>C++14:</strong> Các cải tiến nhỏ so với C++11.</li>
+<li><strong>C++17:</strong> Thêm các tính năng như structured bindings, constexpr if.</li>
+<li><strong>C++20:</strong> Giới thiệu concepts, ranges, coroutines.</li>
+<li><strong>C++23:</strong> Phiên bản mới nhất với các cải tiến liên tục.</li>
+</ul>
+<h3 id="22-tại-sao-học-c">2.2. Tại sao học C++?</h3>
+<p>C++ là một ngôn ngữ mạnh mẽ và linh hoạt, phù hợp cho nhiều loại ứng dụng.</p>
+<ul>
+<li><strong>Hiệu năng cao:</strong> C++ cho phép kiểm soát bộ nhớ và phần cứng, dẫn đến hiệu năng vượt trội so với các ngôn ngữ như Python hoặc Java.</li>
+</ul>
+<table>
+<thead>
+<tr><th></th><th>Ngôn ngữ</th><th>Thời gian thực thi (giây)</th></tr>
+</thead>
+<tbody>
+<tr><td></td><td>C++</td><td>0.1</td></tr>
+<tr><td></td><td>Java</td><td>0.5</td></tr>
+<tr><td></td><td>Python</td><td>5</td></tr>
+</tbody>
+</table>
+<p>    <em>Benchmark này chỉ mang tính chất minh họa và có thể thay đổi tùy thuộc vào bài toán cụ thể.</em></p>
+<ul>
+<li><strong>Kiểm soát bộ nhớ:</strong> C++ cho phép quản lý bộ nhớ thủ công, giúp tối ưu hóa hiệu năng và tránh rò rỉ bộ nhớ.</li>
+<li><strong>Khả năng tương thích:</strong> C++ có thể tương tác với các thư viện và mã nguồn viết bằng C.</li>
+<li><strong>Lập trình hướng đối tượng:</strong> C++ hỗ trợ đầy đủ các tính năng của lập trình hướng đối tượng (OOP) như đóng gói, kế thừa, đa hình.</li>
+<li><strong>Ứng dụng rộng rãi:</strong> C++ được sử dụng trong nhiều lĩnh vực khác nhau.</li>
+</ul>
+<h3 id="23-ứng-dụng-c-thực-tế">2.3. Ứng dụng C++ thực tế</h3>
+<ul>
+<li><strong>Game Engines:</strong> Unreal Engine (Fortnite, Gears of War)</li>
+<li><strong>Databases:</strong> MySQL, MongoDB</li>
+<li><strong>Browsers:</strong> Chrome, Firefox</li>
+<li><strong>Operating Systems:</strong> Windows, macOS</li>
+<li><strong>Embedded Systems:</strong> Phần mềm nhúng trong ô tô, thiết bị điện tử</li>
+<li><strong>High-Frequency Trading (HFT):</strong> Các hệ thống giao dịch tốc độ cao</li>
+<li><strong>AI Inference:</strong> Các ứng dụng suy luận trí tuệ nhân tạo</li>
+</ul>
+<h3 id="24-quy-trình-biên-dịch-c">2.4. Quy trình biên dịch C++</h3>
+<ol>
+<li><strong>Preprocessor:</strong> Xử lý các chỉ thị tiền xử lý (#include, #define). Thay thế các macro và bao gồm các file header.</li>
+<li><strong>Compiler:</strong> Biên dịch mã nguồn C++ thành mã assembly.</li>
+<li><strong>Assembler:</strong> Chuyển đổi mã assembly thành mã máy (object code).</li>
+<li><strong>Linker:</strong> Liên kết các object code và thư viện thành một file thực thi.</li>
+<li><strong>Executable:</strong> File thực thi cuối cùng có thể chạy được.</li>
+</ol>
+<h3 id="25-cài-đặt-môi-trường">2.5. Cài đặt môi trường</h3>
+<ul>
+<li><strong>Windows:</strong> VS Code + MinGW/GCC</li>
+<li><strong>Linux/macOS:</strong> g++ (thường được cài đặt sẵn)</li>
+<li><strong>Online compilers:</strong> <a href="https://www.onlinegdb.com/">https://www.onlinegdb.com/</a>, <a href="https://www.programiz.com/cpp/online-compiler/">https://www.programiz.com/cpp/online-compiler/</a></li>
+</ul>
+<h3 id="26-cấu-trúc-chương-trình-c">2.6. Cấu trúc chương trình C++</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt; // Bao gồm thư viện iostream
+
+using namespace std; // Sử dụng namespace std
+
+int main() { // Hàm main, điểm bắt đầu của chương trình
+  cout &lt;&lt; &quot;Hello, World!&quot; &lt;&lt; endl; // In ra màn hình
+  return 0; // Trả về 0 để báo hiệu chương trình chạy thành công
+}</code></pre>
+<ul>
+<li><code>#include &lt;iostream&gt;</code>: Bao gồm thư viện <code>iostream</code> để sử dụng các đối tượng nhập/xuất như <code>cin</code> và <code>cout</code>.</li>
+<li><code>using namespace std;</code>: Sử dụng namespace <code>std</code> để tránh việc phải viết <code>std::cout</code> thay vì <code>cout</code>.</li>
+<li><code>int main()</code>: Hàm <code>main</code> là điểm bắt đầu của chương trình.</li>
+<li><code>cout &lt;&lt; &quot;Hello, World!&quot; &lt;&lt; endl;</code>: In ra dòng chữ "Hello, World!" và xuống dòng.</li>
+<li><code>return 0;</code>: Trả về giá trị 0 cho hệ điều hành, báo hiệu chương trình chạy thành công.</li>
+</ul>
+<h3 id="27-iostream">2.7. iostream</h3>
+<ul>
+<li><code>cout &lt;&lt;</code>: In ra màn hình.</li>
+<li><code>cin &gt;&gt;</code>: Nhập dữ liệu từ bàn phím.</li>
+<li><code>endl</code>: Xuống dòng. Tương đương với <code>\n</code> nhưng <code>endl</code> còn flush buffer.</li>
+<li><code>&#x27;\n&#x27;</code>: Ký tự xuống dòng.</li>
+</ul>
+<h3 id="28-comments">2.8. Comments</h3>
+<ul>
+<li><code>//</code>: Comment một dòng.</li>
+<li><code>/* */</code>: Comment nhiều dòng.</li>
+</ul>
+<h3 id="29-include-bitsstdch">2.9. <code>#include &lt;bits/stdc++.h&gt;</code></h3>
+<ul>
+<li>Đây là một header file không chuẩn, chỉ có trong một số compiler (ví dụ: GCC).</li>
+<li>Bao gồm hầu hết các thư viện chuẩn của C++.</li>
+<li>Thường được sử dụng trong competitive programming để tiết kiệm thời gian.</li>
+<li><strong>Không nên sử dụng trong các dự án lớn vì làm tăng thời gian biên dịch và kích thước file thực thi.</strong></li>
+</ul>
+<h2 id="-3-code-mẫu">💻 3. CODE MẪU</h2>
+<h3 id="31-hello-world-variants">3.1. Hello World variants</h3>
+<pre><code class="language-cpp">// Hello World cơ bản
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+  cout &lt;&lt; &quot;Hello, World!&quot; &lt;&lt; endl;
+  return 0;
+}</code></pre>
+<pre><code class="language-cpp">// Hello World sử dụng printf (từ C)
+#include &lt;cstdio&gt;
+
+int main() {
+  printf(&quot;Hello, World!\n&quot;);
+  return 0;
+}</code></pre>
+<pre><code class="language-cpp">// Hello World không sử dụng namespace std
+#include &lt;iostream&gt;
+
+int main() {
+  std::cout &lt;&lt; &quot;Hello, World!&quot; &lt;&lt; std::endl;
+  return 0;
+}</code></pre>
+<h3 id="32-inputoutput-đa-dạng">3.2. Input/Output đa dạng</h3>
+<pre><code class="language-cpp">// Nhập/xuất string
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int main() {
+  string name;
+  cout &lt;&lt; &quot;Enter your name: &quot;;
+  getline(cin, name); // Đọc cả dòng, bao gồm cả khoảng trắng
+  cout &lt;&lt; &quot;Hello, &quot; &lt;&lt; name &lt;&lt; &quot;!&quot; &lt;&lt; endl;
+  return 0;
+}</code></pre>
+<pre><code class="language-cpp">// Nhập/xuất int và float
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+  int age;
+  float height;
+
+  cout &lt;&lt; &quot;Enter your age: &quot;;
+  cin &gt;&gt; age;
+
+  cout &lt;&lt; &quot;Enter your height (in meters): &quot;;
+  cin &gt;&gt; height;
+
+  cout &lt;&lt; &quot;Age: &quot; &lt;&lt; age &lt;&lt; endl;
+  cout &lt;&lt; &quot;Height: &quot; &lt;&lt; height &lt;&lt; endl;
+  return 0;
+}</code></pre>
+<pre><code class="language-cpp">// Nhập nhiều giá trị trên cùng một dòng
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+  int a, b, c;
+  cout &lt;&lt; &quot;Enter three integers separated by spaces: &quot;;
+  cin &gt;&gt; a &gt;&gt; b &gt;&gt; c;
+
+  cout &lt;&lt; &quot;a: &quot; &lt;&lt; a &lt;&lt; &quot;, b: &quot; &lt;&lt; b &lt;&lt; &quot;, c: &quot; &lt;&lt; c &lt;&lt; endl;
+  return 0;
+}</code></pre>
+<h3 id="33-tính-toán-đơn-giản">3.3. Tính toán đơn giản</h3>
+<pre><code class="language-cpp">// BMI calculator
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+  float weight, height, bmi;
+
+  cout &lt;&lt; &quot;Enter your weight (in kg): &quot;;
+  cin &gt;&gt; weight;
+
+  cout &lt;&lt; &quot;Enter your height (in meters): &quot;;
+  cin &gt;&gt; height;
+
+  bmi = weight / (height * height);
+
+  cout &lt;&lt; &quot;Your BMI is: &quot; &lt;&lt; bmi &lt;&lt; endl;
+
+  if (bmi &lt; 18.5) {
+    cout &lt;&lt; &quot;You are underweight.&quot; &lt;&lt; endl;
+  } else if (bmi &lt; 25) {
+    cout &lt;&lt; &quot;You have a normal weight.&quot; &lt;&lt; endl;
+  } else if (bmi &lt; 30) {
+    cout &lt;&lt; &quot;You are overweight.&quot; &lt;&lt; endl;
+  } else {
+    cout &lt;&lt; &quot;You are obese.&quot; &lt;&lt; endl;
+  }
+
+  return 0;
+}</code></pre>
+<pre><code class="language-cpp">// Currency converter (USD to VND)
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+  float usd, vnd;
+  const float exchangeRate = 24000; // Tỷ giá USD/VND
+
+  cout &lt;&lt; &quot;Enter the amount in USD: &quot;;
+  cin &gt;&gt; usd;
+
+  vnd = usd * exchangeRate;
+
+  cout &lt;&lt; usd &lt;&lt; &quot; USD is equal to &quot; &lt;&lt; vnd &lt;&lt; &quot; VND.&quot; &lt;&lt; endl;
+  return 0;
+}</code></pre>
+<h3 id="34-format-output">3.4. Format output</h3>
+<pre><code class="language-cpp">// Sử dụng setw, setprecision, fixed
+#include &lt;iostream&gt;
+#include &lt;iomanip&gt; // Cần include thư viện iomanip để sử dụng setw, setprecision
+using namespace std;
+
+int main() {
+  double pi = 3.14159265359;
+
+  cout &lt;&lt; &quot;Default: &quot; &lt;&lt; pi &lt;&lt; endl;
+  cout &lt;&lt; &quot;setprecision(5): &quot; &lt;&lt; setprecision(5) &lt;&lt; pi &lt;&lt; endl;
+  cout &lt;&lt; &quot;fixed: &quot; &lt;&lt; fixed &lt;&lt; pi &lt;&lt; endl;
+  cout &lt;&lt; &quot;fixed and setprecision(2): &quot; &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; pi &lt;&lt; endl;
+  cout &lt;&lt; &quot;setw(10) and right: &quot; &lt;&lt; setw(10) &lt;&lt; right &lt;&lt; 123 &lt;&lt; endl;
+  cout &lt;&lt; &quot;setw(10) and left: &quot; &lt;&lt; setw(10) &lt;&lt; left &lt;&lt; 123 &lt;&lt; endl;
+
+  return 0;
+}</code></pre>
+<ul>
+<li><code>setw(n)</code>: Đặt độ rộng của trường là <code>n</code> ký tự.</li>
+<li><code>setprecision(n)</code>: Đặt số chữ số thập phân là <code>n</code>.</li>
+<li><code>fixed</code>: Hiển thị số thực với định dạng dấu phẩy động cố định.</li>
+<li><code>left</code>: Căn trái.</li>
+<li><code>right</code>: Căn phải.</li>
+</ul>
+<h3 id="35-interactive-menu-program">3.5. Interactive menu program</h3>
+<pre><code class="language-cpp">// Interactive menu program
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+  int choice;
+
+  do {
+    cout &lt;&lt; &quot;Menu:&quot; &lt;&lt; endl;
+    cout &lt;&lt; &quot;1. Option 1&quot; &lt;&lt; endl;
+    cout &lt;&lt; &quot;2. Option 2&quot; &lt;&lt; endl;
+    cout &lt;&lt; &quot;3. Option 3&quot; &lt;&lt; endl;
+    cout &lt;&lt; &quot;0. Exit&quot; &lt;&lt; endl;
+    cout &lt;&lt; &quot;Enter your choice: &quot;;
+    cin &gt;&gt; choice;
+
+    switch (choice) {
+      case 1:
+        cout &lt;&lt; &quot;You selected Option 1.&quot; &lt;&lt; endl;
+        break;
+      case 2:
+        cout &lt;&lt; &quot;You selected Option 2.&quot; &lt;&lt; endl;
+        break;
+      case 3:
+        cout &lt;&lt; &quot;You selected Option 3.&quot; &lt;&lt; endl;
+        break;
+      case 0:
+        cout &lt;&lt; &quot;Exiting program.&quot; &lt;&lt; endl;
+        break;
+      default:
+        cout &lt;&lt; &quot;Invalid choice. Please try again.&quot; &lt;&lt; endl;
+    }
+
+    cout &lt;&lt; endl; // Thêm một dòng trống để dễ đọc
+  } while (choice != 0);
+
+  return 0;
+}</code></pre>
+<h2 id="-4-hướng-dẫn-cài-đặt-môi-trường">⚙️ 4. HƯỚNG DẪN CÀI ĐẶT MÔI TRƯỜNG</h2>
+<h3 id="41-vs-code-cc-extension-code-runner">4.1. VS Code + C/C++ Extension + Code Runner</h3>
+<ol>
+<li><strong>Cài đặt VS Code:</strong> Tải và cài đặt VS Code từ <a href="https://code.visualstudio.com/">https://code.visualstudio.com/</a></li>
+<li><strong>Cài đặt C/C++ Extension:</strong> Mở VS Code, vào Extensions (Ctrl+Shift+X), tìm kiếm "C/C++" và cài đặt extension của Microsoft.</li>
+<li><strong>Cài đặt Code Runner:</strong> Tìm kiếm "Code Runner" và cài đặt extension của Jun Han.</li>
+</ol>
+<h3 id="42-compiler-setup-g-flags">4.2. Compiler setup: g++ flags</h3>
+<p><strong>Windows (MinGW):</strong></p>
+<ol>
+<li>Tải và cài đặt MinGW từ <a href="https://sourceforge.net/projects/mingw/">https://sourceforge.net/projects/mingw/</a>.</li>
+<li>Thêm đường dẫn đến thư mục <code>bin</code> của MinGW vào biến môi trường <code>PATH</code>.</li>
+<li>Khởi động lại VS Code.</li>
+</ol>
+<p><strong>Linux/macOS (g++):</strong></p>
+<ul>
+<li>g++ thường được cài đặt sẵn. Nếu chưa có, hãy cài đặt bằng trình quản lý gói của hệ điều hành (ví dụ: <code>sudo apt-get install g++</code> trên Ubuntu).</li>
+</ul>
+<p><strong>g++ flags:</strong></p>
+<ul>
+<li><code>-Wall</code>: Bật tất cả các cảnh báo.</li>
+<li><code>-Wextra</code>: Bật thêm các cảnh báo khác.</li>
+<li><code>-std=c++17</code>: Sử dụng chuẩn C++17. (Hoặc <code>-std=c++20</code> cho C++20)</li>
+<li><code>-O2</code>: Tối ưu hóa hiệu năng (level 2).</li>
+</ul>
+<h3 id="43-debugging-setup-launchjson-configuration">4.3. Debugging setup: launch.json configuration</h3>
+<ol>
+<li>Mở VS Code, tạo một file C++ (ví dụ: <code>main.cpp</code>).</li>
+<li>Nhấn F5 để bắt đầu debug. VS Code sẽ hỏi bạn chọn môi trường debug. Chọn "C++ (GDB/LLDB)".</li>
+<li>VS Code sẽ tạo file <code>launch.json</code> trong thư mục <code>.vscode</code>.</li>
+<li>Chỉnh sửa <code>launch.json</code> để cấu hình debugger:</li>
+</ol>
+<pre><code class="language-json">{
+  &quot;version&quot;: &quot;0.2.0&quot;,
+  &quot;configurations&quot;: [
+    {
+      &quot;name&quot;: &quot;C++ Launch&quot;,
+      &quot;type&quot;: &quot;cppdbg&quot;,
+      &quot;request&quot;: &quot;launch&quot;,
+      &quot;program&quot;: &quot;${workspaceFolder}/${fileBasenameNoExtension}.exe&quot;,
+      &quot;args&quot;: [],
+      &quot;stopAtEntry&quot;: false,
+      &quot;cwd&quot;: &quot;${workspaceFolder}&quot;,
+      &quot;environment&quot;: [],
+      &quot;externalConsole&quot;: false,
+      &quot;MIMode&quot;: &quot;gdb&quot;,
+      &quot;miDebuggerPath&quot;: &quot;gdb.exe&quot;, // Đường dẫn đến gdb (ví dụ: C:/mingw/bin/gdb.exe)
+      &quot;setupCommands&quot;: [
+        {
+          &quot;description&quot;: &quot;Enable pretty-printing for gdb&quot;,
+          &quot;text&quot;: &quot;-enable-pretty-printing&quot;,
+          &quot;ignoreFailures&quot;: true
+        }
+      ],
+      &quot;preLaunchTask&quot;: &quot;C/C++: g++.exe build active file&quot;
+    }
+  ]
+}</code></pre>
+<h3 id="44-terminal-compilation">4.4. Terminal compilation</h3>
+<pre><code class="language-bash">g++ -o program main.cpp -Wall -Wextra -std=c++17 -O2
+./program</code></pre>
+<ul>
+<li><code>g++</code>: Trình biên dịch C++.</li>
+<li><code>-o program</code>: Chỉ định tên của file thực thi là <code>program</code>.</li>
+<li><code>main.cpp</code>: File mã nguồn C++.</li>
+<li><code>-Wall -Wextra -std=c++17 -O2</code>: Các flags biên dịch.</li>
+<li><code>./program</code>: Chạy file thực thi.</li>
+</ul>
+<h2 id="-5-bài-tập-thực-hành">🏋️ 5. BÀI TẬP THỰC HÀNH</h2>
+<h3 id="51-level-1-beginner">5.1. Level 1 (Beginner)</h3>
+<ol>
+<li><strong>Hello World 1:</strong> In ra màn hình dòng chữ "Hello, C++!".</li>
+</ol>
+<ul>
+<li><strong>Input:</strong> Không có.</li>
+<li><strong>Output:</strong> <code>Hello, C++!</code></li>
+</ul>
+<ol>
+<li><strong>Hello World 2:</strong> Nhập tên của bạn từ bàn phím và in ra "Hello, [tên của bạn]!".</li>
+</ol>
+<ul>
+<li><strong>Input:</strong> Tên của bạn (ví dụ: John)</li>
+<li><strong>Output:</strong> <code>Hello, John!</code></li>
+</ul>
+<ol>
+<li><strong>Simple I/O 1:</strong> Nhập một số nguyên từ bàn phím và in ra số đó.</li>
+</ol>
+<ul>
+<li><strong>Input:</strong> 123</li>
+<li><strong>Output:</strong> <code>123</code></li>
+</ul>
+<ol>
+<li><strong>Simple I/O 2:</strong> Nhập hai số nguyên từ bàn phím và in ra tổng của chúng.</li>
+</ol>
+<ul>
+<li><strong>Input:</strong> 10 20</li>
+<li><strong>Output:</strong> <code>30</code></li>
+</ul>
+<ol>
+<li><strong>Simple I/O 3:</strong> Nhập một số thực từ bàn phím và in ra bình phương của số đó.</li>
+</ol>
+<ul>
+<li><strong>Input:</strong> 2.5</li>
+<li><strong>Output:</strong> <code>6.25</code></li>
+</ul>
+<h3 id="52-level-2-intermediate">5.2. Level 2 (Intermediate)</h3>
+<ol>
+<li><strong>Calculation 1:</strong> Tính diện tích hình tròn với bán kính nhập từ bàn phím.</li>
+</ol>
+<ul>
+<li><strong>Input:</strong> 5</li>
+<li><strong>Output:</strong> <code>78.54</code></li>
+</ul>
+<ol>
+<li><strong>Calculation 2:</strong> Tính chu vi và diện tích hình chữ nhật với chiều dài và chiều rộng nhập từ bàn phím.</li>
+</ol>
+<ul>
+<li><strong>Input:</strong> 4 6</li>
+<li><strong>Output:</strong> <code>Chu vi: 20, Dien tich: 24</code></li>
+</ul>
+<ol>
+<li><strong>Formatting 1:</strong> In ra số Pi (3.14159265359) với 3 chữ số thập phân.</li>
+</ol>
+<ul>
+<li><strong>Input:</strong> Không có.</li>
+<li><strong>Output:</strong> <code>3.142</code></li>
+</ul>
+<ol>
+<li><strong>Formatting 2:</strong> In ra một số nguyên với độ rộng 10 ký tự và căn phải.</li>
+</ol>
+<ul>
+<li><strong>Input:</strong> 123</li>
+<li><strong>Output:</strong> <code>       123</code></li>
+</ul>
+<ol>
+<li><strong>Formatting 3:</strong> Nhập một số tiền (USD) và in ra số tiền đó với định dạng tiền tệ (ví dụ: $1,234.56).</li>
+</ol>
+<ul>
+<li><strong>Input:</strong> 1234.56</li>
+<li><strong>Output:</strong> <code>$1234.56</code></li>
+</ul>
+<h3 id="53-level-3-advanced">5.3. Level 3 (Advanced)</h3>
+<ol>
+<li><strong>Multi-Input 1:</strong> Nhập tên, tuổi và địa chỉ của một người và in ra thông tin đó.</li>
+</ol>
+<ul>
+<li><strong>Input:</strong> John 30 123 Main St</li>
+<li><strong>Output:</strong> <code>Ten: John, Tuoi: 30, Dia chi: 123 Main St</code></li>
+</ul>
+<ol>
+<li><strong>Multi-Input 2:</strong> Nhập điểm của 3 môn học và tính điểm trung bình.</li>
+</ol>
+<ul>
+<li><strong>Input:</strong> 8 9 7</li>
+<li><strong>Output:</strong> <code>Diem trung binh: 8.00</code></li>
+</ul>
+<ol>
+<li><strong>Mini-Project 1:</strong> Viết chương trình tính lãi kép. Nhập số tiền gốc, lãi suất hàng năm và số năm. In ra số tiền sau mỗi năm.</li>
+</ol>
+<ul>
+<li><strong>Input:</strong> 1000 0.05 5</li>
+<li><strong>Output:</strong></li>
+</ul>
+<pre><code>    Nam 1: 1050.00
+    Nam 2: 1102.50
+    Nam 3: 1157.63
+    Nam 4: 1215.51
+    Nam 5: 1276.28</code></pre>
+<ol>
+<li><strong>Mini-Project 2:</strong> Viết chương trình đổi nhiệt độ từ độ C sang độ F và ngược lại.</li>
+</ol>
+<ul>
+<li><strong>Input:</strong> C 25</li>
+<li><strong>Output:</strong> <code>77.00 F</code></li>
+<li><strong>Input:</strong> F 77</li>
+<li><strong>Output:</strong> <code>25.00 C</code></li>
+</ul>
+<ol>
+<li><strong>Mini-Project 3:</strong> Viết chương trình tính chỉ số cân nặng lý tưởng. Nhập chiều cao (cm) và giới tính (M/F). Tính cân nặng lý tưởng theo công thức Broca và in ra.</li>
+</ol>
+<ul>
+<li><strong>Input:</strong> 170 M</li>
+<li><strong>Output:</strong> <code>Can nang ly tuong: 63.00 kg</code></li>
+</ul>
+<h2 id="-6-mini-project-personal-info-card-generator">👤 6. MINI PROJECT: "Personal Info Card Generator"</h2>
+<p>Viết chương trình nhập tên, tuổi, ngành học và in ra một card thông tin cá nhân được định dạng đẹp.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;iomanip&gt;
+using namespace std;
+
+int main() {
+  string name, major;
+  int age;
+
+  cout &lt;&lt; &quot;Enter your name: &quot;;
+  getline(cin, name);
+
+  cout &lt;&lt; &quot;Enter your age: &quot;;
+  cin &gt;&gt; age;
+  cin.ignore(); // Consume the newline character
+
+  cout &lt;&lt; &quot;Enter your major: &quot;;
+  getline(cin, major);
+
+  cout &lt;&lt; &quot;****************************************&quot; &lt;&lt; endl;
+  cout &lt;&lt; &quot;*          Personal Info Card          *&quot; &lt;&lt; endl;
+  cout &lt;&lt; &quot;****************************************&quot; &lt;&lt; endl;
+  cout &lt;&lt; &quot;* Name:   &quot; &lt;&lt; setw(25) &lt;&lt; left &lt;&lt; name &lt;&lt; &quot;*&quot; &lt;&lt; endl;
+  cout &lt;&lt; &quot;* Age:    &quot; &lt;&lt; setw(25) &lt;&lt; left &lt;&lt; age &lt;&lt; &quot;*&quot; &lt;&lt; endl;
+  cout &lt;&lt; &quot;* Major:  &quot; &lt;&lt; setw(25) &lt;&lt; left &lt;&lt; major &lt;&lt; &quot;*&quot; &lt;&lt; endl;
+  cout &lt;&lt; &quot;****************************************&quot; &lt;&lt; endl;
+
+  return 0;
+}</code></pre>
+<h2 id="-7-code-review-exercise">🐞 7. CODE REVIEW EXERCISE</h2>
+<p><strong>Tìm và sửa lỗi trong các đoạn code sau:</strong></p>
+<ol>
+<li><code></code><code>cpp</code></li>
+</ol>
+<p>    int main() {       cout << "Hello, world!"       return 0;     }</p>
+<pre><code>    **Lỗi:** Thiếu dấu chấm phẩy (`;`) ở cuối dòng `cout &lt;&lt; &quot;Hello, world!&quot;`.
+    **Sửa:**</code></pre>
+<p>    using namespace std; // Thêm using namespace std để sử dụng cout</p>
+<p>    int main() {       cout << "Hello, world!" << endl; // Thêm dấu chấm phẩy và endl       return 0;     }</p>
+<pre><code>
+2.  ```cpp
+    #include &lt;iostream&gt;
+    using namespace std;
+    int main() {
+      int x = 5;
+      float y = 2.0;
+      cout &lt;&lt; x / y &lt;&lt; endl;
+      return 0;
+    }</code></pre>
+<p>    <strong>Lỗi:</strong> Phép chia <code>x / y</code> thực hiện phép chia số nguyên vì <code>x</code> là số nguyên. Kết quả sẽ là 2 thay vì 2.5.     <strong>Sửa:</strong></p>
+<pre><code class="language-cpp">    #include &lt;iostream&gt;
+    using namespace std;
+    int main() {
+      int x = 5;
+      float y = 2.0;
+      cout &lt;&lt; (float)x / y &lt;&lt; endl; // Ép kiểu x sang float
+      return 0;
+    }</code></pre>
+<ol>
+<li><code></code><code>cpp</code></li>
+</ol>
+<p>    using namespace std;     int main() {       string name;       cout << "Enter your name: ";       cin >> name;       cout << "Hello, " + name << endl;       return 0;     }</p>
+<pre><code>    **Lỗi:** Sử dụng toán tử `+` để nối chuỗi trong C++ cần include thư viện string.
+    **Sửa:**</code></pre>
+<p>    using namespace std;     int main() {       string name;       cout << "Enter your name: ";       cin >> name;       cout << "Hello, " << name << endl; // Sử dụng << để nối chuỗi       return 0;     }</p>
+<pre><code>
+## 📝 8. TÓM TẮT &amp; FLASHCARDS
+
+**Flashcards:**
+
+1.  **Câu hỏi:** Ai là người tạo ra C++?
+    **Đáp án:** Bjarne Stroustrup.
+2.  **Câu hỏi:** Chức năng của `#include` là gì?
+    **Đáp án:** Bao gồm một file header vào chương trình.
+3.  **Câu hỏi:** `using namespace std;` có nghĩa là gì?
+    **Đáp án:** Sử dụng namespace `std` để tránh việc phải viết `std::` trước các đối tượng như `cout` và `cin`.
+4.  **Câu hỏi:** `cout &lt;&lt;` dùng để làm gì?
+    **Đáp án:** In ra màn hình.
+5.  **Câu hỏi:** `cin &gt;&gt;` dùng để làm gì?
+    **Đáp án:** Nhập dữ liệu từ bàn phím.
+6.  **Câu hỏi:** `endl` có tác dụng gì?
+    **Đáp án:** Xuống dòng và flush buffer.
+7.  **Câu hỏi:** Comment một dòng trong C++ như thế nào?
+    **Đáp án:** `//`
+8.  **Câu hỏi:** Comment nhiều dòng trong C++ như thế nào?
+    **Đáp án:** `/* */`
+9.  **Câu hỏi:** Quy trình biên dịch C++ gồm các bước nào?
+    **Đáp án:** Preprocessor, Compiler, Assembler, Linker.
+10. **Câu hỏi:** Các flags biên dịch quan trọng là gì?
+    **Đáp án:** `-Wall`, `-Wextra`, `-std=c++17`, `-O2`.
+11. **Câu hỏi:** `setw(n)` dùng để làm gì?
+    **Đáp án:** Đặt độ rộng của trường là `n` ký tự.
+12. **Câu hỏi:** `setprecision(n)` dùng để làm gì?
+    **Đáp án:** Đặt số chữ số thập phân là `n`.
+13. **Câu hỏi:** `fixed` dùng để làm gì?
+    **Đáp án:** Hiển thị số thực với định dạng dấu phẩy động cố định.
+14. **Câu hỏi:** `left` và `right` dùng để làm gì?
+    **Đáp án:** Căn trái và căn phải.
+15. **Câu hỏi:** Tại sao C++ lại hiệu quả hơn Python trong nhiều trường hợp?
+    **Đáp án:** C++ cho phép kiểm soát bộ nhớ và phần cứng, dẫn đến hiệu năng vượt trội.
+
+## 📚 9. TÀI LIỆU ĐỌC THÊM
+
+*   [C++ Reference](https://en.cppreference.com/w/): Tài liệu tham khảo đầy đủ về C++.
+*   [Learn C++](https://www.learncpp.com/): Một trang web tuyệt vời để học C++.
+*   [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html): Hướng dẫn về phong cách viết code C++ của Google.
+
+## 🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ
+
+### Git workflow
+
+1.  **Tạo branch:** `git checkout -b feature/new-feature`
+2.  **Commit:** `git add .`, `git commit -m &quot;Implement new feature&quot;`
+3.  **Push:** `git push origin feature/new-feature`
+4.  **Tạo Pull Request (PR):** Yêu cầu review code từ đồng nghiệp.
+5.  **Code Review:** Đồng nghiệp kiểm tra code và đưa ra nhận xét.
+6.  **Sửa lỗi:** Sửa các lỗi được chỉ ra trong code review.
+7.  **Merge:** Sau khi code được chấp nhận, merge branch vào branch chính (ví dụ: `main`).
+
+### Code review checklist
+
+*   **Naming conventions:** Tên biến, hàm, lớp phải rõ ràng và dễ hiểu.
+*   **SOLID:** Tuân thủ các nguyên tắc SOLID (Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion).
+*   **DRY:** Don&#x27;t Repeat Yourself - Tránh lặp lại code.
+*   **KISS:** Keep It Simple, Stupid - Giữ cho code đơn giản nhất có thể.
+
+### Debugging techniques
+
+*   **GDB:** GNU Debugger - Công cụ debug mạnh mẽ.
+*   **Breakpoints:** Đặt điểm dừng trong code để kiểm tra giá trị biến.
+*   **Print debugging:** Sử dụng `cout` để in ra giá trị biến.
+*   **Logging:** Ghi lại thông tin về chương trình vào file log.
+
+### Build systems
+
+*   **CMake:** Một hệ thống build cross-platform.
+*   **Makefile:** Một file chứa các lệnh để build chương trình.
+
+### IDE tips
+
+*   **VS Code:**
+    *   `Ctrl+Shift+P`: Mở command palette.
+    *   `Ctrl+K Ctrl+S`: Mở keyboard shortcuts.
+*   **CLion:**
+    *   `Ctrl+Shift+A`: Find Action.
+    *   `Ctrl+N`: Go to Class.
+
+### Coding standards
+
+*   **Google C++ Style Guide:**
+    *   Sử dụng khoảng trắng để thụt lề (2 hoặc 4 khoảng trắng).
+    *   Tên biến bắt đầu bằng chữ thường, tên lớp bắt đầu bằng chữ hoa.
+    *   Comment rõ ràng và đầy đủ.
+
+### Unit testing
+
+*   **Google Test:** Một framework unit testing phổ biến cho C++.
+
+## 📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH
+
+*   **Step-by-step tutorial với screenshots:** (Sẽ được cung cấp trong các buổi lab)
+*   **Checklist trước khi submit code:**
+    *   Code có chạy đúng không?
+    *   Code có dễ đọc không?
+    *   Code có tuân thủ coding standards không?
+    *   Code có comment đầy đủ không?
+*   **Common mistakes và cách debug:** (Sẽ được thảo luận trong các buổi lab)
+*   **Performance tips và memory optimization:** (Sẽ được đề cập trong các tuần sau)
+*   **Best practices trong production code:** (Sẽ được đề cập trong các tuần sau)
+
+## 🎯 DỰ ÁN MINI (Real-world simulation)
+
+*   **Mini Project:** Viết một chương trình quản lý danh bạ đơn giản.
+*   **Code Review Simulation:** Cho code có bug, tìm và sửa.
+*   **Pair Programming Exercise:** Mô tả scenario và yêu cầu sinh viên làm việc theo cặp để giải quyết.
+
+## ⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO
+
+*   **Level 1 (Beginner):** Hiểu concept, viết code đơn giản.
+*   **Level 2 (Intermediate):** Áp dụng vào bài toán phức tạp hơn.
+*   **Level 3 (Advanced):** Tối ưu, design patterns, production-ready code.
+
+Chúc các bạn học tốt!
+</code></pre>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="01_OOP_CPP_ROADMAP.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">OOP C++ Roadmap</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 2: Biến, Kiểu dữ liệu và Toán tử</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Roadmap - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="06_IELTS_ROADMAP.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item active" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="06_IELTS_ROADMAP.html">🇬🇧 IELTS</a> / 
+                    IELTS Roadmap
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-lộ-trình-ielts-chi-tiết-mục-tiêu-band-65-70-cuối-năm-2026"><strong>🇬🇧 LỘ TRÌNH IELTS CHI TIẾT - Mục tiêu: Band 6.5-7.0+ (Cuối năm 2026)</strong></a></li>
+  <li><a href="#-cấu-trúc-bài-thi-ielts-academic">📊 CẤU TRÚC BÀI THI IELTS ACADEMIC</a></li>
+  <li><a href="#-timeline-tổng-thể-10-tháng">🗓️ TIMELINE TỔNG THỂ (10 tháng)</a></li>
+  <li><a href="#-phase-1-foundation-tháng-3-4-8-tuần">📚 PHASE 1: FOUNDATION (Tháng 3-4, 8 tuần)</a></li>
+    <li><a href="#-mục-tiêu-phase-1">🎯 Mục tiêu Phase 1:</a></li>
+    <li><a href="#-tuần-1-2-đánh-giá-xây-dựng-nền-tảng">📖 Tuần 1-2: Đánh giá & Xây dựng nền tảng</a></li>
+    <li><a href="#-tuần-3-4-ngữ-pháp-essential-cho-ielts">📖 Tuần 3-4: Ngữ pháp Essential cho IELTS</a></li>
+    <li><a href="#-tuần-5-6-listening-foundation">📖 Tuần 5-6: Listening Foundation</a></li>
+    <li><a href="#-tuần-7-8-reading-foundation">📖 Tuần 7-8: Reading Foundation</a></li>
+  <li><a href="#-phase-2-skill-building-tháng-5-6-8-tuần">📚 PHASE 2: SKILL BUILDING (Tháng 5-6, 8 tuần)</a></li>
+    <li><a href="#-tuần-9-12-writing-task-1-task-2">📖 Tuần 9-12: Writing Task 1 & Task 2</a></li>
+    <li><a href="#-tuần-13-16-speaking-intensive">📖 Tuần 13-16: Speaking Intensive</a></li>
+  <li><a href="#-phase-3-intensive-practice-tháng-7-8-hè">📚 PHASE 3: INTENSIVE PRACTICE (Tháng 7-8, HÈ)</a></li>
+    <li><a href="#lịch-học-mùa-hè">Lịch học mùa hè:</a></li>
+    <li><a href="#tuần-17-24-luyện-đề-chuyên-sâu">Tuần 17-24: Luyện đề chuyên sâu</a></li>
+  <li><a href="#-phase-4-mock-tests-tháng-9-10">📚 PHASE 4: MOCK TESTS (Tháng 9-10)</a></li>
+    <li><a href="#tuần-25-32-mock-tests-hàng-tuần">Tuần 25-32: Mock Tests hàng tuần</a></li>
+  <li><a href="#-phase-5-final-sprint-tháng-11-12">📚 PHASE 5: FINAL SPRINT (Tháng 11-12)</a></li>
+    <li><a href="#tuần-33-36-chuẩn-bị-thi-thật">Tuần 33-36: Chuẩn bị thi thật</a></li>
+  <li><a href="#-bảng-tham-chiếu-nhanh-ielts-band-scores">📊 BẢNG THAM CHIẾU NHANH: IELTS BAND SCORES</a></li>
+  <li><a href="#-ielts-writing-topics-thường-gặp-idea-bank">📝 IELTS WRITING TOPICS THƯỜNG GẶP (Idea Bank)</a></li>
+    <li><a href="#1-education">1. Education</a></li>
+    <li><a href="#2-technology">2. Technology</a></li>
+    <li><a href="#3-environment">3. Environment</a></li>
+    <li><a href="#4-health">4. Health</a></li>
+    <li><a href="#5-society">5. Society</a></li>
+  <li><a href="#-tài-liệu-và-nguồn-học">📎 TÀI LIỆU VÀ NGUỒN HỌC</a></li>
+    <li><a href="#sách">Sách:</a></li>
+    <li><a href="#youtube">YouTube:</a></li>
+    <li><a href="#websites">Websites:</a></li>
+    <li><a href="#apps">Apps:</a></li>
+    <li><a href="#luyện-speaking">Luyện Speaking:</a></li>
+  <li><a href="#-kế-hoạch-học-ielts-hàng-ngày-trong-học-kỳ-15-2hngày">📅 KẾ HOẠCH HỌC IELTS HÀNG NGÀY (Trong học kỳ: 1.5-2h/ngày)</a></li>
+</ul>
+</div>
+
+            <h1 id="-lộ-trình-ielts-chi-tiết-mục-tiêu-band-65-70-cuối-năm-2026">🇬🇧 LỘ TRÌNH IELTS CHI TIẾT - Mục tiêu: Band 6.5-7.0+ (Cuối năm 2026)</h1>
+<blockquote><strong>Mục tiêu:</strong> Thi IELTS Academic vào tháng 11-12/2026<br><strong>Target Score:</strong> Overall 6.5-7.0<br><strong>Thời gian chuẩn bị:</strong> 10 tháng (Tháng 3 - Tháng 12/2026)<br><strong>Thời lượng học:</strong> 1.5-2 giờ/ngày (sáng sớm + tối)</blockquote>
+<hr>
+<h2 id="-cấu-trúc-bài-thi-ielts-academic">📊 CẤU TRÚC BÀI THI IELTS ACADEMIC</h2>
+<table>
+<thead>
+<tr><th>Phần</th><th>Thời gian</th><th>Nội dung</th><th>Target</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Listening</strong></td><td>30 phút + 10 phút chép đáp án</td><td>4 sections, 40 câu</td><td>7.0</td></tr>
+<tr><td><strong>Reading</strong></td><td>60 phút</td><td>3 passages, 40 câu</td><td>6.5</td></tr>
+<tr><td><strong>Writing</strong></td><td>60 phút</td><td>Task 1 (20 min) + Task 2 (40 min)</td><td>6.0-6.5</td></tr>
+<tr><td><strong>Speaking</strong></td><td>11-14 phút</td><td>Part 1 + Part 2 + Part 3</td><td>6.5</td></tr>
+</tbody>
+</table>
+<hr>
+<h2 id="-timeline-tổng-thể-10-tháng">🗓️ TIMELINE TỔNG THỂ (10 tháng)</h2>
+<pre><code>Phase 1 (Tháng 3-4):    Foundation       - Xây nền tảng, đánh giá trình độ
+Phase 2 (Tháng 5-6):    Skill Building   - Phát triển 4 kỹ năng chuyên sâu
+Phase 3 (Tháng 7-8):    Intensive        - Luyện đề chuyên sâu (hè rảnh)
+Phase 4 (Tháng 9-10):   Practice Tests   - Mock tests hàng tuần
+Phase 5 (Tháng 11-12):  Final Sprint     - Thi thật</code></pre>
+<hr>
+<h2 id="-phase-1-foundation-tháng-3-4-8-tuần">📚 PHASE 1: FOUNDATION (Tháng 3-4, 8 tuần)</h2>
+<h3 id="-mục-tiêu-phase-1">🎯 Mục tiêu Phase 1:</h3>
+<ul>
+<li>Đánh giá trình độ hiện tại (làm 1 bài mock test đầu tiên)</li>
+<li>Xây dựng từ vựng nền tảng (1000 từ Academic)</li>
+<li>Ôn lại ngữ pháp cơ bản</li>
+<li>Làm quen format đề thi IELTS</li>
+</ul>
+<hr>
+<h3 id="-tuần-1-2-đánh-giá-xây-dựng-nền-tảng">📖 Tuần 1-2: Đánh giá & Xây dựng nền tảng</h3>
+<p><strong>Ngày 1-3: Làm quen IELTS</strong></p>
+<ul>
+<li>[ ] Tìm hiểu format thi IELTS (4 kỹ năng)</li>
+<li>[ ] Làm 1 full mock test để đánh giá trình độ hiện tại</li>
+<li>[ ] Ghi nhận điểm mạnh/yếu</li>
+<li>[ ] Lập mục tiêu chi tiết cho từng kỹ năng</li>
+</ul>
+<p><strong>Ngày 4-14: Từ vựng nền tảng</strong></p>
+<ul>
+<li>[ ] Học 20 từ/ngày từ <strong>Academic Word List (AWL)</strong></li>
+<li>[ ] Phương pháp: Đọc → Nghe phát âm → Viết câu ví dụ → Review Anki</li>
+<li>[ ] Chủ đề tuần 1: Education, Technology</li>
+<li>[ ] Chủ đề tuần 2: Environment, Health</li>
+</ul>
+<p><strong>Từ vựng AWL - Nhóm 1 (50 từ đầu tiên):</strong></p>
+<pre><code>analyse (v) - phân tích          approach (n/v) - cách tiếp cận
+area (n) - khu vực               assess (v) - đánh giá
+assume (v) - giả định            authority (n) - chính quyền
+available (adj) - có sẵn         benefit (n/v) - lợi ích
+concept (n) - khái niệm          consist (v) - bao gồm
+constitute (v) - cấu thành       context (n) - bối cảnh
+contract (n) - hợp đồng          create (v) - tạo ra
+data (n) - dữ liệu               define (v) - định nghĩa
+derive (v) - bắt nguồn từ        distribute (v) - phân phối
+economy (n) - kinh tế             environment (n) - môi trường
+establish (v) - thiết lập         estimate (v/n) - ước tính
+evident (adj) - rõ ràng           export (v/n) - xuất khẩu
+factor (n) - yếu tố               finance (n) - tài chính
+formula (n) - công thức           function (n/v) - chức năng
+identify (v) - nhận dạng          income (n) - thu nhập
+indicate (v) - chỉ ra             individual (n/adj) - cá nhân
+interpret (v) - giải thích         involve (v) - liên quan
+issue (n) - vấn đề                labour (n) - lao động
+legal (adj) - hợp pháp            legislate (v) - lập pháp
+major (adj) - chính/lớn           method (n) - phương pháp
+occur (v) - xảy ra                percent (n) - phần trăm
+period (n) - giai đoạn            policy (n) - chính sách
+principle (n) - nguyên tắc         proceed (v) - tiến hành
+process (n/v) - quy trình         require (v) - yêu cầu
+research (n/v) - nghiên cứu       respond (v) - phản hồi
+role (n) - vai trò                 section (n) - phần
+significant (adj) - quan trọng    similar (adj) - tương tự
+source (n) - nguồn                 specific (adj) - cụ thể
+structure (n) - cấu trúc          theory (n) - lý thuyết
+vary (v) - thay đổi/khác nhau</code></pre>
+<hr>
+<h3 id="-tuần-3-4-ngữ-pháp-essential-cho-ielts">📖 Tuần 3-4: Ngữ pháp Essential cho IELTS</h3>
+<p><strong>Ngữ pháp cần nắm vững:</strong></p>
+<p><strong>1. Tenses (Thì) - CỰC KỲ QUAN TRỌNG:</strong></p>
+<pre><code>Present Simple:      &quot;The graph shows...&quot; / &quot;People believe...&quot;
+Present Continuous:  &quot;The number is increasing...&quot;
+Present Perfect:     &quot;Technology has changed our lives.&quot;
+Past Simple:         &quot;The figure rose dramatically in 2020.&quot;
+Past Continuous:     &quot;While temperatures were rising, ice was melting.&quot;
+Future:              &quot;It is predicted that... will increase.&quot;
+Passive Voice:       &quot;English is spoken worldwide.&quot; ⭐ IELTS yêu thích</code></pre>
+<p><strong>2. Complex Sentences:</strong></p>
+<pre><code>- Although/Despite: &quot;Although technology brings benefits, it has drawbacks.&quot;
+- While/Whereas:    &quot;While some argue..., others believe...&quot;
+- Furthermore/Moreover: &quot;Furthermore, education plays a crucial role.&quot;
+- As a result/Consequently: &quot;As a result, unemployment has risen.&quot;
+- In contrast/On the other hand: &quot;In contrast, rural areas...&quot;</code></pre>
+<p><strong>3. Conditionals:</strong></p>
+<pre><code>Type 0: &quot;If you heat water to 100°C, it boils.&quot;
+Type 1: &quot;If governments invest in education, society will benefit.&quot;
+Type 2: &quot;If I were the president, I would improve healthcare.&quot;
+Type 3: &quot;If they had acted sooner, the problem would have been solved.&quot;</code></pre>
+<p><strong>4. Relative Clauses:</strong></p>
+<pre><code>&quot;Students who study abroad gain valuable experience.&quot;
+&quot;The country, which has a population of 50 million, is highly developed.&quot;
+&quot;The reason why education is important...&quot;</code></pre>
+<p><strong>Bài tập hàng ngày:</strong></p>
+<ul>
+<li>[ ] Viết 5 câu complex mỗi ngày</li>
+<li>[ ] Sửa lỗi ngữ pháp trong bài Writing cũ</li>
+<li>[ ] Grammarly / LanguageTool để kiểm tra</li>
+</ul>
+<hr>
+<h3 id="-tuần-5-6-listening-foundation">📖 Tuần 5-6: Listening Foundation</h3>
+<p><strong>Kỹ năng cần phát triển:</strong></p>
+<p><strong>1. Nhận biết các dạng câu hỏi Listening:</strong></p>
+<ul>
+<li>Multiple choice</li>
+<li>Matching</li>
+<li>Plan/Map/Diagram labelling</li>
+<li>Form/Note/Table completion</li>
+<li>Sentence completion</li>
+<li>Short-answer questions</li>
+</ul>
+<p><strong>2. Micro-skills:</strong></p>
+<ul>
+<li>Nghe số, ngày tháng, tên riêng, địa chỉ</li>
+<li>Nghe keyword và paraphrase</li>
+<li>Nghe signpost language: "however", "on the other hand", "firstly"</li>
+<li>Phân biệt giọng: British, American, Australian</li>
+</ul>
+<p><strong>3. Chiến thuật:</strong></p>
+<ul>
+<li>Đọc câu hỏi TRƯỚC khi nghe (30 giây preview)</li>
+<li>Dự đoán loại từ cần điền</li>
+<li>Nghe distractor (đáp án sai bẫy)</li>
+<li>Kiểm tra spelling và grammar</li>
+</ul>
+<p><strong>Luyện tập hàng ngày (30 phút):</strong></p>
+<pre><code>Sáng (15 phút):
+- Nghe BBC 6 Minute English / TED Talks
+- Shadowing (nghe và nói theo)
+
+Tối (15 phút):
+- Làm 1 section Listening từ Cambridge IELTS
+- Nghe lại phần sai, ghi chép script</code></pre>
+<p><strong>Tài liệu:</strong></p>
+<ul>
+<li>Cambridge IELTS 14-18 (Listening sections)</li>
+<li>BBC Learning English (podcast)</li>
+<li>IELTS Liz YouTube channel</li>
+</ul>
+<hr>
+<h3 id="-tuần-7-8-reading-foundation">📖 Tuần 7-8: Reading Foundation</h3>
+<p><strong>Kỹ năng cần phát triển:</strong></p>
+<p><strong>1. Các dạng câu hỏi Reading:</strong></p>
+<ul>
+<li>True/False/Not Given (TFNG) - khó nhất</li>
+<li>Yes/No/Not Given (YNNG)</li>
+<li>Matching Headings</li>
+<li>Matching Information</li>
+<li>Multiple Choice</li>
+<li>Sentence Completion</li>
+<li>Summary Completion</li>
+<li>Diagram Labelling</li>
+</ul>
+<p><strong>2. Chiến thuật đọc:</strong></p>
+<ul>
+<li><strong>Skimming</strong> - Đọc lướt tìm ý chính (2-3 phút/passage)</li>
+<li><strong>Scanning</strong> - Tìm thông tin cụ thể</li>
+<li><strong>Careful reading</strong> - Đọc kỹ đoạn chứa đáp án</li>
+<li>KHÔNG cần hiểu 100% từ vựng</li>
+<li>Chú ý paraphrase (đề dùng từ khác bài đọc)</li>
+</ul>
+<p><strong>3. Quản lý thời gian:</strong></p>
+<pre><code>Passage 1: 15-17 phút (dễ nhất)
+Passage 2: 18-20 phút (trung bình)
+Passage 3: 20-22 phút (khó nhất)
+Tổng:      55-60 phút</code></pre>
+<p><strong>4. TFNG Strategy:</strong></p>
+<pre><code>TRUE:        Thông tin khớp với bài đọc
+FALSE:       Thông tin TRÁI NGƯỢC với bài đọc
+NOT GIVEN:   Thông tin KHÔNG ĐỀ CẬP trong bài đọc</code></pre>
+<p><strong>Luyện tập (30 phút/ngày):</strong></p>
+<ul>
+<li>[ ] Đọc 1 passage + trả lời câu hỏi</li>
+<li>[ ] Highlight từ vựng mới, thêm vào Anki</li>
+<li>[ ] Phân tích câu sai: tại sao chọn sai?</li>
+<li>[ ] Đọc báo tiếng Anh (The Guardian, BBC) 15 phút/ngày</li>
+</ul>
+<hr>
+<h2 id="-phase-2-skill-building-tháng-5-6-8-tuần">📚 PHASE 2: SKILL BUILDING (Tháng 5-6, 8 tuần)</h2>
+<h3 id="-tuần-9-12-writing-task-1-task-2">📖 Tuần 9-12: Writing Task 1 & Task 2</h3>
+<h4 id="-writing-task-1-minimum-150-words-20-minutes">✍️ WRITING TASK 1 (Minimum 150 words, 20 minutes)</h4>
+<p><strong>Các dạng bài Task 1:</strong></p>
+<ol>
+<li>Line graph (Biểu đồ đường)</li>
+<li>Bar chart (Biểu đồ cột)</li>
+<li>Pie chart (Biểu đồ tròn)</li>
+<li>Table (Bảng số liệu)</li>
+<li>Process diagram (Quy trình)</li>
+<li>Map (Bản đồ so sánh)</li>
+<li>Mixed charts</li>
+</ol>
+<p><strong>Cấu trúc bài Task 1:</strong></p>
+<pre><code>Paragraph 1: Introduction (Paraphrase đề bài) - 1-2 câu
+Paragraph 2: Overview (Xu hướng chính) - 2-3 câu ⭐ BẮT BUỘC
+Paragraph 3: Body 1 (Chi tiết nhóm 1) - 3-4 câu
+Paragraph 4: Body 2 (Chi tiết nhóm 2) - 3-4 câu</code></pre>
+<p><strong>Từ vựng mô tả xu hướng:</strong></p>
+<pre><code>TĂNG: increase, rise, grow, climb, surge, soar, rocket
+       gradually, steadily, sharply, dramatically, significantly
+GIẢM: decrease, decline, drop, fall, plunge, plummet
+       slightly, marginally, considerably
+ỔN ĐỊNH: remain stable, stay constant, level off, plateau, fluctuate
+ĐẠT ĐỈNH: reach a peak, hit a high of
+THẤP NHẤT: reach a low, bottom out at
+XẤP XỈ: approximately, roughly, around, about, just under/over</code></pre>
+<p><strong>Template mẫu:</strong></p>
+<pre><code>Introduction:
+&quot;The [chart type] illustrates/compares [what] in [where/when].&quot;
+
+Overview:
+&quot;Overall, it is clear that [main trend 1]. Additionally, [main trend 2].&quot;
+
+Body (số liệu):
+&quot;In [year], the figure for [X] stood at [number], before [increasing/decreasing] 
+[adverb] to [number] by [year].&quot;
+
+&quot;[X] experienced a [adjective] [increase/decrease] from [number] to [number] 
+between [year] and [year].&quot;</code></pre>
+<p><strong>Bài tập:</strong> Viết 2-3 bài Task 1 mỗi tuần, tự chấm hoặc nhờ chấm.</p>
+<hr>
+<h4 id="-writing-task-2-minimum-250-words-40-minutes">✍️ WRITING TASK 2 (Minimum 250 words, 40 minutes)</h4>
+<p><strong>Các dạng đề Task 2:</strong></p>
+<ol>
+<li><strong>Opinion (Agree/Disagree):</strong> "To what extent do you agree or disagree?"</li>
+<li><strong>Discussion:</strong> "Discuss both views and give your own opinion."</li>
+<li><strong>Advantages/Disadvantages:</strong> "Do the advantages outweigh the disadvantages?"</li>
+<li><strong>Problem/Solution:</strong> "What are the causes? What solutions can you suggest?"</li>
+<li><strong>Two-part question:</strong> "Why is this? What can be done?"</li>
+</ol>
+<p><strong>Cấu trúc bài Task 2:</strong></p>
+<pre><code>Paragraph 1: Introduction (3-4 câu)
+  - Câu 1: Paraphrase đề bài (background)
+  - Câu 2-3: Nêu quan điểm của bạn (thesis statement)
+
+Paragraph 2: Body 1 (5-7 câu)
+  - Topic sentence
+  - Explanation
+  - Example / Evidence
+  - (Link back to thesis)
+
+Paragraph 3: Body 2 (5-7 câu)
+  - Topic sentence
+  - Explanation  
+  - Example / Evidence
+
+Paragraph 4: Conclusion (2-3 câu)
+  - Tóm tắt ý chính
+  - Khẳng định lại quan điểm</code></pre>
+<p><strong>Band 7 Criteria:</strong></p>
+<pre><code>Task Response (25%):    Trả lời đúng yêu cầu đề, rõ ràng, phát triển đầy đủ
+Coherence (25%):        Mạch lạc, liên kết tốt, paragraphing rõ ràng
+Lexical Resource (25%): Từ vựng đa dạng, chính xác, ít lỗi
+Grammar (25%):          Ngữ pháp đa dạng, ít lỗi, complex sentences</code></pre>
+<p><strong>Linking Words quan trọng:</strong></p>
+<pre><code>Thêm ý:         Furthermore, Moreover, In addition, Additionally
+Đối lập:        However, Nevertheless, On the other hand, In contrast
+Nguyên nhân:    Because, Since, As, Due to, Owing to
+Kết quả:        Therefore, Consequently, As a result, Thus
+Ví dụ:          For example, For instance, Such as, To illustrate
+Kết luận:       In conclusion, To summarize, To sum up, Overall</code></pre>
+<p><strong>Bài tập:</strong> Viết 2 bài Task 2 mỗi tuần.</p>
+<hr>
+<h3 id="-tuần-13-16-speaking-intensive">📖 Tuần 13-16: Speaking Intensive</h3>
+<h4 id="-speaking-11-14-phút">🗣️ SPEAKING (11-14 phút)</h4>
+<p><strong>Part 1: Introduction & Interview (4-5 phút)</strong></p>
+<ul>
+<li>Câu hỏi về bản thân, cuộc sống hàng ngày</li>
+<li>Trả lời 2-4 câu mỗi câu hỏi</li>
+<li>Chủ đề: Home, Study/Work, Hometown, Hobbies, Food, Weather...</li>
+</ul>
+<p><strong>Mẫu trả lời Part 1:</strong></p>
+<pre><code>Q: Do you like reading?
+A: &quot;Yes, I&#x27;m quite a keen reader actually. I try to read at least half an hour 
+before bed every night. Lately, I&#x27;ve been reading a lot of science fiction novels, 
+which I find really stimulating. I think reading helps me unwind after a long day 
+of studying.&quot;</code></pre>
+<p><strong>Cấu trúc trả lời:</strong> Answer + Explain + Example/Detail</p>
+<hr>
+<p><strong>Part 2: Long Turn (3-4 phút) - Cue Card</strong></p>
+<ul>
+<li>1 phút chuẩn bị + 1-2 phút nói</li>
+<li>Brainstorm nhanh: What? When? Where? Who? How? Why?</li>
+</ul>
+<p><strong>Mẫu Cue Card:</strong></p>
+<pre><code>Describe a skill you learned that you are proud of.
+You should say:
+  - what the skill is
+  - when you learned it
+  - how you learned it
+  - and explain why you feel proud of this skill
+
+Preparation notes (1 minute):
+What: Programming (Python)
+When: 2 years ago, in university
+How: Online courses, practice daily, projects
+Why proud: Built useful apps, got internship
+
+Speaking (1-2 min):
+&quot;I&#x27;d like to talk about programming, specifically Python, which I learned about 
+two years ago when I started university. Initially, I took an online course on 
+Coursera and practiced coding every single day. What really helped was working 
+on real projects – I built a small web application that...&quot;</code></pre>
+<hr>
+<p><strong>Part 3: Discussion (4-5 phút)</strong></p>
+<ul>
+<li>Câu hỏi trừu tượng, đòi hỏi phân tích sâu</li>
+<li>So sánh, dự đoán tương lai, đưa ý kiến</li>
+</ul>
+<p><strong>Cấu trúc trả lời Part 3:</strong> Opinion + Reason + Example + Contrast</p>
+<pre><code>Q: Do you think technology has changed the way people learn?
+A: &quot;Absolutely, I think technology has revolutionized education in numerous ways. 
+For instance, online platforms like Coursera and YouTube have made quality education 
+accessible to anyone with an internet connection, regardless of their location or 
+financial situation. Having said that, I believe there are some downsides – for 
+example, students may become overly dependent on technology and lose critical 
+thinking skills. Overall though, I&#x27;d say the benefits far outweigh the drawbacks.&quot;</code></pre>
+<p><strong>Luyện tập hàng ngày (20-30 phút):</strong></p>
+<ul>
+<li>[ ] Tự nói Part 1 (ghi âm → nghe lại → sửa)</li>
+<li>[ ] Luyện Part 2 cue cards (hẹn giờ 1 phút prep + 2 phút nói)</li>
+<li>[ ] Tìm speaking partner (Cambly, HelloTalk, bạn học)</li>
+<li>[ ] Shadowing với IELTS Speaking samples (YouTube)</li>
+<li>[ ] Học 5 idioms/collocations mỗi tuần</li>
+</ul>
+<hr>
+<h2 id="-phase-3-intensive-practice-tháng-7-8-hè">📚 PHASE 3: INTENSIVE PRACTICE (Tháng 7-8, HÈ)</h2>
+<blockquote><strong>Lợi thế:</strong> Nghỉ hè, có thể tập trung 3-4 giờ/ngày cho IELTS</blockquote>
+<h3 id="lịch-học-mùa-hè">Lịch học mùa hè:</h3>
+<pre><code>7:00-8:00   Listening practice (1 full test section + review)
+8:00-9:00   Reading practice (1 passage + review)
+9:00-9:30   Vocabulary (Anki + new words)
+--- Break ---
+10:00-11:00 Writing practice (1 task + self-review)
+11:00-11:30 Speaking practice (record + listen)
+--- Afternoon free ---
+20:00-20:30 BBC/TED Talks listening
+20:30-21:00 Read English articles</code></pre>
+<h3 id="tuần-17-24-luyện-đề-chuyên-sâu">Tuần 17-24: Luyện đề chuyên sâu</h3>
+<p><strong>Listening (Mỗi tuần):</strong></p>
+<ul>
+<li>[ ] 3-4 full listening tests (Cambridge IELTS)</li>
+<li>[ ] Phân tích lỗi: nghe lại, đọc script</li>
+<li>[ ] Note-taking practice</li>
+<li>[ ] Dictation exercises (nghe chép chính tả)</li>
+</ul>
+<p><strong>Reading (Mỗi tuần):</strong></p>
+<ul>
+<li>[ ] 3 full reading tests</li>
+<li>[ ] Tập trung dạng yếu nhất (TFNG / Matching Headings)</li>
+<li>[ ] Mở rộng từ vựng Academic</li>
+<li>[ ] Speed reading practice</li>
+</ul>
+<p><strong>Writing (Mỗi tuần):</strong></p>
+<ul>
+<li>[ ] 2 Task 1 + 2 Task 2</li>
+<li>[ ] Tự chấm theo band descriptors</li>
+<li>[ ] Nhờ chấm (teacher / online services)</li>
+<li>[ ] Xây dựng idea bank cho các topics phổ biến</li>
+</ul>
+<p><strong>Speaking (Mỗi ngày):</strong></p>
+<ul>
+<li>[ ] Luyện Part 1, 2, 3 (ghi âm)</li>
+<li>[ ] Online speaking with partner 2-3 lần/tuần</li>
+<li>[ ] Pronunciation practice (connected speech, intonation)</li>
+</ul>
+<hr>
+<h2 id="-phase-4-mock-tests-tháng-9-10">📚 PHASE 4: MOCK TESTS (Tháng 9-10)</h2>
+<h3 id="tuần-25-32-mock-tests-hàng-tuần">Tuần 25-32: Mock Tests hàng tuần</h3>
+<p><strong>Lịch Mock Test:</strong></p>
+<pre><code>Thứ 7 hàng tuần: Full mock test (3 giờ)
+  - 9:00-9:30   Listening
+  - 9:30-10:30  Reading  
+  - 10:30-11:30 Writing
+  - Chiều: Speaking practice
+
+CN: Review test, phân tích lỗi, lập kế hoạch tuần sau</code></pre>
+<p><strong>Nguồn đề:</strong></p>
+<ul>
+<li>Cambridge IELTS 14-19</li>
+<li>British Council practice tests</li>
+<li>IDP IELTS practice tests</li>
+<li>IELTS Online Tests (.com)</li>
+</ul>
+<p><strong>Tracking Progress:</strong></p>
+<table>
+<thead>
+<tr><th>Tuần</th><th>Listening</th><th>Reading</th><th>Writing</th><th>Speaking</th><th>Overall</th></tr>
+</thead>
+<tbody>
+<tr><td>25</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>26</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>...</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>32</td><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody>
+</table>
+<p><strong>Phân tích lỗi:</strong></p>
+<pre><code>Mỗi mock test, ghi lại:
+1. Dạng câu sai nhiều nhất
+2. Lý do sai (không nghe rõ / không hiểu từ / hết giờ / thiếu ý tưởng)
+3. Kế hoạch cải thiện cụ thể</code></pre>
+<hr>
+<h2 id="-phase-5-final-sprint-tháng-11-12">📚 PHASE 5: FINAL SPRINT (Tháng 11-12)</h2>
+<h3 id="tuần-33-36-chuẩn-bị-thi-thật">Tuần 33-36: Chuẩn bị thi thật</h3>
+<p><strong>2 tuần trước thi:</strong></p>
+<ul>
+<li>[ ] Làm 2-3 full mock tests trong điều kiện thật</li>
+<li>[ ] Ôn lại từ vựng quan trọng</li>
+<li>[ ] Review tất cả lỗi phổ biến</li>
+<li>[ ] Chuẩn bị speaking topics phổ biến</li>
+<li>[ ] Không học thêm kiến thức mới, chỉ ôn tập</li>
+</ul>
+<p><strong>1 tuần trước thi:</strong></p>
+<ul>
+<li>[ ] 1 mock test cuối cùng</li>
+<li>[ ] Relax, ngủ đủ giấc</li>
+<li>[ ] Chuẩn bị giấy tờ, địa điểm thi</li>
+<li>[ ] Review chiến thuật làm bài</li>
+</ul>
+<p><strong>Ngày thi:</strong></p>
+<pre><code>✅ Ngủ đủ 7-8 tiếng đêm trước
+✅ Ăn sáng nhẹ
+✅ Đến sớm 30 phút
+✅ Mang passport, bút chì, eraser
+✅ Bình tĩnh, tự tin
+✅ Quản lý thời gian nghiêm ngặt</code></pre>
+<hr>
+<h2 id="-bảng-tham-chiếu-nhanh-ielts-band-scores">📊 BẢNG THAM CHIẾU NHANH: IELTS BAND SCORES</h2>
+<table>
+<thead>
+<tr><th>Band</th><th>Listening (đúng/40)</th><th>Reading (đúng/40)</th></tr>
+</thead>
+<tbody>
+<tr><td>5.0</td><td>16</td><td>15</td></tr>
+<tr><td>5.5</td><td>19</td><td>19</td></tr>
+<tr><td>6.0</td><td>23</td><td>23</td></tr>
+<tr><td>6.5</td><td>26</td><td>26</td></tr>
+<tr><td>7.0</td><td>30</td><td>30</td></tr>
+<tr><td>7.5</td><td>34</td><td>34</td></tr>
+<tr><td>8.0</td><td>36</td><td>36</td></tr>
+</tbody>
+</table>
+<hr>
+<h2 id="-ielts-writing-topics-thường-gặp-idea-bank">📝 IELTS WRITING TOPICS THƯỜNG GẶP (Idea Bank)</h2>
+<h3 id="1-education">1. Education</h3>
+<pre><code>- Online vs traditional education
+- University education: necessary or not?
+- Arts vs Sciences funding
+- Children&#x27;s education methods
+- Exams: good or bad?</code></pre>
+<h3 id="2-technology">2. Technology</h3>
+<pre><code>- Social media impact
+- AI replacing jobs
+- Privacy concerns
+- Children and technology
+- Remote work/study</code></pre>
+<h3 id="3-environment">3. Environment</h3>
+<pre><code>- Climate change solutions
+- Individual vs government responsibility
+- Renewable energy
+- Pollution in cities
+- Wildlife protection</code></pre>
+<h3 id="4-health">4. Health</h3>
+<pre><code>- Fast food and obesity
+- Mental health awareness
+- Universal healthcare
+- Exercise and lifestyle
+- Aging population</code></pre>
+<h3 id="5-society">5. Society</h3>
+<pre><code>- Gap between rich and poor
+- Crime and punishment
+- Immigration
+- Gender equality
+- Cultural traditions vs modernization</code></pre>
+<hr>
+<h2 id="-tài-liệu-và-nguồn-học">📎 TÀI LIỆU VÀ NGUỒN HỌC</h2>
+<h3 id="sách">Sách:</h3>
+<ul>
+<li>📘 <strong>Cambridge IELTS 14-19</strong> (Đề thi thật) ⭐⭐⭐⭐⭐</li>
+<li>📘 <strong>IELTS Trainer 2</strong> (Cambridge) - 6 practice tests</li>
+<li>📘 <strong>Collins Vocabulary for IELTS</strong></li>
+<li>📘 <strong>Academic Word List (AWL)</strong> - 570 từ academic</li>
+</ul>
+<h3 id="youtube">YouTube:</h3>
+<ul>
+<li>🎥 <strong>IELTS Liz</strong> - Chiến thuật tất cả kỹ năng ⭐</li>
+<li>🎥 <strong>E2 IELTS</strong> - Writing & Speaking tips</li>
+<li>🎥 <strong>IELTS Advantage</strong> - Writing band 7+</li>
+<li>🎥 <strong>Keith's English</strong> - Speaking practice</li>
+</ul>
+<h3 id="websites">Websites:</h3>
+<ul>
+<li>💻 <a href="https://www.ielts.org/">ielts.org</a> - Official IELTS</li>
+<li>💻 <a href="https://ieltsonlinetests.com/">ieltsonlinetests.com</a> - Free practice tests</li>
+<li>💻 <a href="https://writeandimprove.com/">writeandimprove.com</a> - Cambridge AI writing checker (FREE)</li>
+<li>💻 <a href="https://ielts-simon.com/">ielts-simon.com</a> - Simon's IELTS blog (former examiner)</li>
+</ul>
+<h3 id="apps">Apps:</h3>
+<ul>
+<li>📱 <strong>IELTS Prep by British Council</strong> (Free)</li>
+<li>📱 <strong>BBC Learning English</strong> (Listening)</li>
+<li>📱 <strong>Anki</strong> (Flashcards AWL)</li>
+<li>📱 <strong>Cambly</strong> (Speaking practice with native speakers)</li>
+<li>📱 <strong>Grammarly</strong> (Writing check)</li>
+</ul>
+<h3 id="luyện-speaking">Luyện Speaking:</h3>
+<ul>
+<li>💻 <a href="https://www.cambly.com/">Cambly</a> - 1-on-1 với native speaker</li>
+<li>💻 <a href="https://www.hellotalk.com/">HelloTalk</a> - Language exchange</li>
+<li>💻 IELTS Speaking Practice groups (Discord, Telegram)</li>
+</ul>
+<hr>
+<h2 id="-kế-hoạch-học-ielts-hàng-ngày-trong-học-kỳ-15-2hngày">📅 KẾ HOẠCH HỌC IELTS HÀNG NGÀY (Trong học kỳ: 1.5-2h/ngày)</h2>
+<pre><code>================================================================
+BUỔI SÁNG (6:00 - 7:00) - Trước khi đi học
+================================================================
+Thứ 2: Listening 1 section (15&#x27;) + Vocabulary Anki (15&#x27;) + Reading article (15&#x27;)
+Thứ 3: Reading 1 passage (20&#x27;) + Vocabulary (10&#x27;) + Grammar exercise (15&#x27;)
+Thứ 4: Listening 1 section (15&#x27;) + Vocabulary (15&#x27;) + Shadowing (15&#x27;)
+Thứ 5: Reading 1 passage (20&#x27;) + Vocabulary (10&#x27;) + Grammar (15&#x27;)
+Thứ 6: Listening 1 section (15&#x27;) + Vocabulary (15&#x27;) + Read BBC (15&#x27;)
+Thứ 7: Mini mock test (Listening OR Reading full)
+CN:    Review tuần + Planning
+
+================================================================
+BUỔI TỐI (20:00 - 21:30) - Sau khi học bài đại học
+================================================================
+Thứ 2: Writing Task 1 practice (30&#x27;) + Speaking Part 1 record (15&#x27;)
+Thứ 3: Writing Task 2 practice (40&#x27;) + Review (10&#x27;)
+Thứ 4: Speaking Part 2+3 practice (30&#x27;) + Pronunciation (15&#x27;)
+Thứ 5: Writing review + feedback analysis (30&#x27;) + Speaking (15&#x27;)
+Thứ 6: TED Talk / BBC Documentary (30&#x27;) + Note-taking (15&#x27;)
+Thứ 7: Full section practice + Review errors
+CN:    REST / Light review
+================================================================</code></pre>
+<hr>
+<blockquote>💡 <strong>Lời khuyên quan trọng:</strong><br>1. <strong>Consistency > Intensity</strong> - Học đều đặn 1.5h/ngày tốt hơn nhồi 8h cuối tuần<br>2. <strong>Active > Passive</strong> - Luyện tập (viết, nói) > Chỉ đọc/nghe thụ động<br>3. <strong>Review mistakes</strong> - Mỗi lỗi sai là cơ hội học. Ghi lại VÀ sửa lại.<br>4. <strong>Simulate test conditions</strong> - Mock test phải đúng thời gian, không dừng giữa chừng<br>5. <strong>Don't memorize templates</strong> - Examiner nhận ra ngay. Hiểu cấu trúc + linh hoạt.</blockquote>
+
+            <div class="nav-footer">
+    <a class="nav-btn next" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 1: IELTS Overview và Listening S...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

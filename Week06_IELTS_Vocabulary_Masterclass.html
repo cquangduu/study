@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 6: IELTS Vocabulary Masterclass - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week06_IELTS_Vocabulary_Masterclass.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item active" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="06_IELTS_ROADMAP.html">🇬🇧 IELTS</a> / 
+                    Week 6: IELTS Vocabulary Masterclass
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ielts-preparation-tuần-6"><strong>📚 IELTS Preparation - Tuần 6</strong></a></li>
+  <li><a href="#ielts-vocabulary-masterclass">IELTS Vocabulary Masterclass</a></li>
+<li><a href="#-ielts-vocabulary-masterclass-tuần-6"><strong>🎯 IELTS Vocabulary Masterclass - Tuần 6</strong></a></li>
+  <li><a href="#1-education-learning-">1. Education & Learning 📚</a></li>
+    <li><a href="#11-vocabulary-list-40-words">1.1. Vocabulary List (40+ words)</a></li>
+    <li><a href="#12-key-phrases-and-collocations">1.2. Key Phrases and Collocations</a></li>
+    <li><a href="#13-gap-fill-exercises-10">1.3. Gap-Fill Exercises (10)</a></li>
+    <li><a href="#14-essay-prompt">1.4. Essay Prompt</a></li>
+  <li><a href="#2-technology-innovation-">2. Technology & Innovation 💻</a></li>
+    <li><a href="#21-vocabulary-list-40-words">2.1. Vocabulary List (40+ words)</a></li>
+    <li><a href="#22-key-phrases-and-collocations">2.2. Key Phrases and Collocations</a></li>
+    <li><a href="#23-gap-fill-exercises-10">2.3. Gap-Fill Exercises (10)</a></li>
+    <li><a href="#24-essay-prompt">2.4. Essay Prompt</a></li>
+  <li><a href="#3-environment-nature-">3. Environment & Nature 🌿</a></li>
+    <li><a href="#31-vocabulary-list-40-words">3.1. Vocabulary List (40+ words)</a></li>
+    <li><a href="#32-key-phrases-and-collocations">3.2. Key Phrases and Collocations</a></li>
+    <li><a href="#33-gap-fill-exercises-10">3.3. Gap-Fill Exercises (10)</a></li>
+    <li><a href="#34-essay-prompt">3.4. Essay Prompt</a></li>
+  <li><a href="#4-health-wellbeing-">4. Health & Wellbeing 🩺</a></li>
+    <li><a href="#41-vocabulary-list-40-words">4.1. Vocabulary List (40+ words)</a></li>
+    <li><a href="#42-common-phrases-idioms">4.2. Common Phrases & Idioms</a></li>
+    <li><a href="#43-gap-fill-exercises-10">4.3. Gap-Fill Exercises (10)</a></li>
+    <li><a href="#44-essay-prompt">4.4. Essay Prompt</a></li>
+  <li><a href="#5-technology-">5. Technology 💻</a></li>
+    <li><a href="#51-vocabulary-list-40-words">5.1. Vocabulary List (40+ words)</a></li>
+    <li><a href="#52-common-phrases-idioms">5.2. Common Phrases & Idioms</a></li>
+    <li><a href="#53-gap-fill-exercises-10">5.3. Gap-Fill Exercises (10)</a></li>
+    <li><a href="#54-essay-prompt">5.4. Essay Prompt</a></li>
+  <li><a href="#conclusion">Conclusion</a></li>
+</ul>
+</div>
+
+            <h1 id="-ielts-preparation-tuần-6">📚 IELTS Preparation - Tuần 6</h1>
+<h2 id="ielts-vocabulary-masterclass">IELTS Vocabulary Masterclass</h2>
+<blockquote><strong>Môn:</strong> IELTS Preparation<br><strong>Giáo trình:</strong> Cambridge IELTS 14-19<br><strong>Tuần:</strong> 6<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<p>Tuyệt vời! Chúng ta sẽ bắt đầu ngay với "IELTS Vocabulary Masterclass" tuần 6, sử dụng giáo trình Cambridge IELTS 14-19. Mục tiêu là giúp bạn nắm vững từ vựng, ngữ pháp và chiến lược làm bài để đạt band điểm IELTS mong muốn. Chúng ta sẽ đi từ cơ bản đến nâng cao, mô phỏng môi trường thi thực tế và cung cấp tài liệu thực hành chi tiết.</p>
+<h1 id="-ielts-vocabulary-masterclass-tuần-6">🎯 IELTS Vocabulary Masterclass - Tuần 6</h1>
+<h2 id="1-education-learning-">1. Education & Learning 📚</h2>
+<h3 id="11-vocabulary-list-40-words">1.1. Vocabulary List (40+ words)</h3>
+<table>
+<thead>
+<tr><th>Word/Phrase</th><th>POS</th><th>IPA</th><th>Vietnamese Meaning</th><th>Example Sentence</th><th>Collocations</th><th>Synonyms</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Curriculum</strong></td><td>Noun</td><td>/kəˈrɪkjələm/</td><td>Chương trình học</td><td>The school offers a broad curriculum.</td><td>national curriculum, school curriculum</td><td>syllabus, course of study</td></tr>
+<tr><td><strong>Pedagogy</strong></td><td>Noun</td><td>/ˈpedəɡɒdʒi/</td><td>Phương pháp sư phạm</td><td>His pedagogy is based on active learning.</td><td>innovative pedagogy, effective pedagogy</td><td>teaching method, instruction</td></tr>
+<tr><td><strong>Literacy</strong></td><td>Noun</td><td>/ˈlɪtərəsi/</td><td>Khả năng đọc viết</td><td>Improving literacy rates is crucial.</td><td>basic literacy, financial literacy</td><td>reading ability, writing skills</td></tr>
+<tr><td><strong>Numeracy</strong></td><td>Noun</td><td>/ˈnjuːmərəsi/</td><td>Khả năng tính toán</td><td>Numeracy skills are essential in many jobs.</td><td>basic numeracy, strong numeracy</td><td>arithmetic skills, calculation</td></tr>
+<tr><td><strong>Higher education</strong></td><td>Noun</td><td>/ˈhaɪər edʒuˈkeɪʃn/</td><td>Giáo dục đại học</td><td>She plans to pursue higher education.</td><td>access to higher education</td><td>tertiary education, university education</td></tr>
+<tr><td><strong>Vocational training</strong></td><td>Noun</td><td>/voʊˈkeɪʃənl ˈtreɪnɪŋ/</td><td>Đào tạo nghề</td><td>Vocational training prepares students for specific jobs.</td><td>quality vocational training</td><td>apprenticeship, on-the-job training</td></tr>
+<tr><td><strong>Lifelong learning</strong></td><td>Noun</td><td>/ˈlaɪflɔŋ ˈlɜːrnɪŋ/</td><td>Học tập suốt đời</td><td>Lifelong learning is important in today's fast-changing world.</td><td>commitment to lifelong learning</td><td>continuous learning, ongoing education</td></tr>
+<tr><td><strong>Critical thinking</strong></td><td>Noun</td><td>/ˈkrɪtɪkl ˈθɪŋkɪŋ/</td><td>Tư duy phản biện</td><td>Critical thinking helps students analyze information.</td><td>develop critical thinking</td><td>analytical thinking, problem-solving</td></tr>
+<tr><td><strong>Memorization</strong></td><td>Noun</td><td>/ˌmeməraɪˈzeɪʃn/</td><td>Học thuộc lòng</td><td>Memorization is not always the best way to learn.</td><td>rote memorization</td><td>rote learning, recall</td></tr>
+<tr><td><strong>Conceptual understanding</strong></td><td>Noun</td><td>/kənˈseptʃuəl ˌʌndərˈstændɪŋ/</td><td>Hiểu biết khái niệm</td><td>Conceptual understanding is more important than memorization.</td><td>demonstrate conceptual understanding</td><td>comprehension, grasp</td></tr>
+<tr><td><strong>Assess</strong></td><td>Verb</td><td>/əˈses/</td><td>Đánh giá</td><td>Teachers assess students' progress regularly.</td><td>assess performance, assess risk</td><td>evaluate, appraise</td></tr>
+<tr><td><strong>Evaluate</strong></td><td>Verb</td><td>/ɪˈvæljueɪt/</td><td>Đánh giá</td><td>The committee will evaluate the proposals.</td><td>evaluate effectiveness, evaluate impact</td><td>assess, judge</td></tr>
+<tr><td><strong>Acquire knowledge</strong></td><td>Verb phrase</td><td>/əˈkwaɪər ˈnɒlɪdʒ/</td><td>Thu thập kiến thức</td><td>Students acquire knowledge through reading and research.</td><td></td><td>gain knowledge, learn</td></tr>
+<tr><td><strong>Disseminate knowledge</strong></td><td>Verb phrase</td><td>/dɪˈsemɪneɪt ˈnɒlɪdʒ/</td><td>Truyền bá kiến thức</td><td>Universities disseminate knowledge to the public.</td><td></td><td>spread knowledge, share information</td></tr>
+<tr><td><strong>Incorporate</strong></td><td>Verb</td><td>/ɪnˈkɔːrpəreɪt/</td><td>Kết hợp</td><td>The new curriculum incorporates technology.</td><td>incorporate feedback, incorporate changes</td><td>integrate, include</td></tr>
+<tr><td><strong>Facilitate</strong></td><td>Verb</td><td>/fəˈsɪlɪteɪt/</td><td>Tạo điều kiện</td><td>The teacher facilitates learning by providing resources.</td><td>facilitate discussion, facilitate communication</td><td>enable, assist</td></tr>
+<tr><td><strong>Foster</strong></td><td>Verb</td><td>/ˈfɒstər/</td><td>Nuôi dưỡng</td><td>The school fosters a love of learning.</td><td>foster creativity, foster collaboration</td><td>encourage, promote</td></tr>
+<tr><td><strong>Nurture</strong></td><td>Verb</td><td>/ˈnɜːrtʃər/</td><td>Chăm sóc, nuôi dưỡng</td><td>Parents nurture their children's talents.</td><td>nurture talent, nurture growth</td><td>cultivate, develop</td></tr>
+<tr><td><strong>Holistic education</strong></td><td>Noun</td><td>/hoʊˈlɪstɪk ˌedʒuˈkeɪʃn/</td><td>Giáo dục toàn diện</td><td>Holistic education focuses on the whole person.</td><td></td><td>well-rounded education</td></tr>
+<tr><td><strong>Educational resources</strong></td><td>Noun</td><td>/ˌedʒuˈkeɪʃənl rɪˈsɔːrsɪz/</td><td>Nguồn lực giáo dục</td><td>Access to educational resources is essential.</td><td></td><td>learning materials, teaching aids</td></tr>
+<tr><td><strong>Scholarship</strong></td><td>Noun</td><td>/ˈskɒlərʃɪp/</td><td>Học bổng</td><td>She received a scholarship to study abroad.</td><td>full scholarship, academic scholarship</td><td>grant, bursary</td></tr>
+<tr><td><strong>Tuition fees</strong></td><td>Noun</td><td>/tjuˈɪʃn fiːz/</td><td>Học phí</td><td>Tuition fees are increasing every year.</td><td>high tuition fees</td><td>school fees, college fees</td></tr>
+<tr><td><strong>Student loan</strong></td><td>Noun</td><td>/ˈstuːdnt loʊn/</td><td>Khoản vay sinh viên</td><td>He took out a student loan to pay for university.</td><td>repay student loan</td><td>education loan</td></tr>
+<tr><td><strong>Extracurricular activities</strong></td><td>Noun</td><td>/ˌekstrəkəˈrɪkjələr ækˈtɪvɪtiz/</td><td>Hoạt động ngoại khóa</td><td>Extracurricular activities enhance students' development.</td><td></td><td>clubs, sports, volunteering</td></tr>
+<tr><td><strong>Mentorship</strong></td><td>Noun</td><td>/ˈmentɔːrʃɪp/</td><td>Sự cố vấn</td><td>Mentorship can provide valuable guidance to students.</td><td></td><td>guidance, coaching</td></tr>
+<tr><td><strong>Internship</strong></td><td>Noun</td><td>/ˈɪntɜːrnʃɪp/</td><td>Thực tập</td><td>She completed an internship at a law firm.</td><td>paid internship, summer internship</td><td>work experience, placement</td></tr>
+<tr><td><strong>Alumni</strong></td><td>Noun</td><td>/əˈlʌmnaɪ/</td><td>Cựu sinh viên</td><td>The alumni network is a valuable resource.</td><td>alumni association</td><td>graduates, former students</td></tr>
+<tr><td><strong>Academic performance</strong></td><td>Noun</td><td>/ˌækəˈdemɪk pərˈfɔːrməns/</td><td>Kết quả học tập</td><td>His academic performance has improved.</td><td></td><td>grades, achievements</td></tr>
+<tr><td><strong>Learning environment</strong></td><td>Noun</td><td>/ˈlɜːrnɪŋ ɪnˈvaɪrənmənt/</td><td>Môi trường học tập</td><td>A positive learning environment is crucial.</td><td></td><td>classroom atmosphere</td></tr>
+<tr><td><strong>Educational reform</strong></td><td>Noun</td><td>/ˌedʒuˈkeɪʃənl rɪˈfɔːrm/</td><td>Cải cách giáo dục</td><td>Educational reform is needed to improve standards.</td><td></td><td>education overhaul</td></tr>
+<tr><td><strong>Standardized tests</strong></td><td>Noun</td><td>/ˈstændərdaɪzd tests/</td><td>Bài kiểm tra tiêu chuẩn</td><td>Standardized tests are used to assess students' knowledge.</td><td></td><td>standardized exams</td></tr>
+<tr><td><strong>Distance learning</strong></td><td>Noun</td><td>/ˈdɪstəns ˈlɜːrnɪŋ/</td><td>Học từ xa</td><td>Distance learning is becoming more popular.</td><td></td><td>online learning, e-learning</td></tr>
+<tr><td><strong>E-learning</strong></td><td>Noun</td><td>/ˈiː ˈlɜːrnɪŋ/</td><td>Học trực tuyến</td><td>E-learning provides access to education for many people.</td><td></td><td>online learning, distance learning</td></tr>
+<tr><td><strong>Blended learning</strong></td><td>Noun</td><td>/ˈblendɪd ˈlɜːrnɪŋ/</td><td>Học kết hợp</td><td>Blended learning combines online and in-person instruction.</td><td></td><td>hybrid learning</td></tr>
+<tr><td><strong>Gamification</strong></td><td>Noun</td><td>/ˌɡeɪmɪfɪˈkeɪʃn/</td><td>Trò chơi hóa</td><td>Gamification can make learning more engaging.</td><td></td><td>game-based learning</td></tr>
+<tr><td><strong>Educational technology</strong></td><td>Noun</td><td>/ˌedʒuˈkeɪʃənl tekˈnɒlədʒi/</td><td>Công nghệ giáo dục</td><td>Educational technology is transforming the classroom.</td><td></td><td>EdTech</td></tr>
+<tr><td><strong>Learning disabilities</strong></td><td>Noun</td><td>/ˈlɜːrnɪŋ dɪsəˈbɪlətiz/</td><td>Khuyết tật học tập</td><td>Students with learning disabilities need extra support.</td><td></td><td>special needs</td></tr>
+<tr><td><strong>Inclusive education</strong></td><td>Noun</td><td>/ɪnˈkluːsɪv ˌedʒuˈkeɪʃn/</td><td>Giáo dục hòa nhập</td><td>Inclusive education benefits all students.</td><td></td><td>mainstreaming</td></tr>
+<tr><td><strong>Gifted and talented</strong></td><td>Adj</td><td>/ˈɡɪftɪd ənd ˈtæləntɪd/</td><td>Năng khiếu và tài năng</td><td>Gifted and talented students need challenging programs.</td><td></td><td>high-achieving</td></tr>
+<tr><td><strong>Drop out rate</strong></td><td>Noun</td><td>/ˈdrɒp aʊt reɪt/</td><td>Tỷ lệ bỏ học</td><td>The drop out rate is a concern for educators.</td><td></td><td>attrition rate</td></tr>
+<tr><td><strong>Student engagement</strong></td><td>Noun</td><td>/ˈstuːdnt ɪnˈɡeɪdʒmənt/</td><td>Sự tham gia của học sinh</td><td>Student engagement is key to successful learning.</td><td></td><td>student involvement</td></tr>
+<tr><td><strong>Academic integrity</strong></td><td>Noun</td><td>/ˌækəˈdemɪk ɪnˈteɡrəti/</td><td>Tính liêm chính học thuật</td><td>Academic integrity is essential in higher education.</td><td></td><td>honesty, ethics</td></tr>
+<tr><td><strong>Plagiarism</strong></td><td>Noun</td><td>/ˈpleɪdʒərɪzəm/</td><td>Đạo văn</td><td>Plagiarism is a serious offense.</td><td></td><td>copying, stealing</td></tr>
+<tr><td><strong>Peer learning</strong></td><td>Noun</td><td>/pɪər ˈlɜːrnɪŋ/</td><td>Học tập đồng đẳng</td><td>Peer learning can enhance understanding.</td><td></td><td>collaborative learning</td></tr>
+<tr><td><strong>Learning outcomes</strong></td><td>Noun</td><td>/ˈlɜːrnɪŋ ˈaʊtkʌmz/</td><td>Kết quả học tập</td><td>The learning outcomes of the course are clearly defined.</td><td></td><td>learning objectives</td></tr>
+<tr><td><strong>Continuous assessment</strong></td><td>Noun</td><td>/kənˈtɪnjuəs əˈsesmənt/</td><td>Đánh giá liên tục</td><td>Continuous assessment provides ongoing feedback.</td><td></td><td>formative assessment</td></tr>
+<tr><td><strong>Summative assessment</strong></td><td>Noun</td><td>/ˈsʌmətɪv əˈsesmənt/</td><td>Đánh giá tổng kết</td><td>Summative assessment evaluates overall learning.</td><td></td><td>final assessment</td></tr>
+<tr><td><strong>Rote learning</strong></td><td>Noun</td><td>/roʊt ˈlɜːrnɪŋ/</td><td>Học vẹt</td><td>Rote learning is often ineffective.</td><td></td><td>memorization</td></tr>
+</tbody>
+</table>
+<h3 id="12-key-phrases-and-collocations">1.2. Key Phrases and Collocations</h3>
+<ul>
+<li><strong>Pursue higher education:</strong> Theo đuổi giáo dục đại học</li>
+<li><strong>Enhance learning outcomes:</strong> Nâng cao kết quả học tập</li>
+<li><strong>Foster critical thinking:</strong> Nuôi dưỡng tư duy phản biện</li>
+<li><strong>Promote lifelong learning:</strong> Thúc đẩy học tập suốt đời</li>
+<li><strong>Access to education:</strong> Tiếp cận giáo dục</li>
+<li><strong>Educational opportunities:</strong> Cơ hội giáo dục</li>
+<li><strong>Develop essential skills:</strong> Phát triển các kỹ năng thiết yếu</li>
+<li><strong>Close the achievement gap:</strong> Thu hẹp khoảng cách thành tích</li>
+<li><strong>Address educational disparities:</strong> Giải quyết sự bất bình đẳng trong giáo dục</li>
+<li><strong>Invest in education:</strong> Đầu tư vào giáo dục</li>
+</ul>
+<h3 id="13-gap-fill-exercises-10">1.3. Gap-Fill Exercises (10)</h3>
+<ol>
+<li>The new ________ aims to provide students with a well-rounded education. (curriculum)</li>
+<li>Effective ________ is crucial for student success. (pedagogy)</li>
+<li>Improving ________ rates is a priority for the government. (literacy)</li>
+<li>________ skills are essential for understanding financial information. (numeracy)</li>
+<li>She plans to ________ at a prestigious university. (pursue higher education)</li>
+<li>________ prepares students for specific careers. (vocational training)</li>
+<li>________ is important in today's rapidly changing world. (lifelong learning)</li>
+<li>________ helps students analyze and evaluate information. (critical thinking)</li>
+<li>________ is not an effective way to learn complex concepts. (memorization)</li>
+<li>The teacher aims to ________ a positive learning environment. (foster)</li>
+</ol>
+<h3 id="14-essay-prompt">1.4. Essay Prompt</h3>
+<p><strong>Topic:</strong> The role of technology in education.</p>
+<p><strong>Prompt:</strong> Discuss the advantages and disadvantages of using technology in education. To what extent do you think technology can replace traditional teaching methods? Use vocabulary from this topic to support your arguments.</p>
+<h2 id="2-technology-innovation-">2. Technology & Innovation 💻</h2>
+<h3 id="21-vocabulary-list-40-words">2.1. Vocabulary List (40+ words)</h3>
+<table>
+<thead>
+<tr><th>Word/Phrase</th><th>POS</th><th>IPA</th><th>Vietnamese Meaning</th><th>Example Sentence</th><th>Collocations</th><th>Synonyms</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Artificial intelligence (AI)</strong></td><td>Noun</td><td>/ˌɑːrtɪfɪʃəl ɪnˈtelɪdʒəns/</td><td>Trí tuệ nhân tạo</td><td>AI is transforming many industries.</td><td>AI technology, AI development</td><td>machine intelligence</td></tr>
+<tr><td><strong>Automation</strong></td><td>Noun</td><td>/ˌɔːtəˈmeɪʃn/</td><td>Tự động hóa</td><td>Automation is increasing efficiency in factories.</td><td>industrial automation, process automation</td><td>mechanization</td></tr>
+<tr><td><strong>Innovation</strong></td><td>Noun</td><td>/ˌɪnəˈveɪʃn/</td><td>Sự đổi mới</td><td>Innovation is key to economic growth.</td><td>technological innovation, product innovation</td><td>novelty, creativity</td></tr>
+<tr><td><strong>Cutting-edge</strong></td><td>Adj</td><td>/ˈkʌtɪŋ edʒ/</td><td>Tiên tiến, hiện đại</td><td>This technology is cutting-edge.</td><td>cutting-edge technology, cutting-edge research</td><td>state-of-the-art, advanced</td></tr>
+<tr><td><strong>Breakthrough</strong></td><td>Noun</td><td>/ˈbreɪkθruː/</td><td>Bước đột phá</td><td>This discovery is a major breakthrough.</td><td>scientific breakthrough, technological breakthrough</td><td>advancement, progress</td></tr>
+<tr><td><strong>Disruptive technology</strong></td><td>Noun</td><td>/dɪsˈrʌptɪv tekˈnɒlədʒi/</td><td>Công nghệ đột phá</td><td>Disruptive technology can change entire industries.</td><td></td><td>game-changing technology</td></tr>
+<tr><td><strong>Digital age</strong></td><td>Noun</td><td>/ˈdɪdʒɪtl eɪdʒ/</td><td>Kỷ nguyên số</td><td>We live in the digital age.</td><td></td><td>information age</td></tr>
+<tr><td><strong>Cybersecurity</strong></td><td>Noun</td><td>/ˈsaɪbər sɪˈkjʊərəti/</td><td>An ninh mạng</td><td>Cybersecurity is a major concern for businesses.</td><td></td><td>information security</td></tr>
+<tr><td><strong>Data privacy</strong></td><td>Noun</td><td>/ˈdeɪtə ˈpraɪvəsi/</td><td>Quyền riêng tư dữ liệu</td><td>Data privacy is increasingly important.</td><td></td><td>confidentiality</td></tr>
+<tr><td><strong>Algorithm</strong></td><td>Noun</td><td>/ˈælrɪɡərɪθəm/</td><td>Thuật toán</td><td>The algorithm determines the search results.</td><td>complex algorithm</td><td>formula, procedure</td></tr>
+<tr><td><strong>Virtual reality (VR)</strong></td><td>Noun</td><td>/ˈvɜːrtʃuəl riˈæləti/</td><td>Thực tế ảo</td><td>VR offers immersive experiences.</td><td></td><td>simulated reality</td></tr>
+<tr><td><strong>Augmented reality (AR)</strong></td><td>Noun</td><td>/ɔːɡˈmentɪd riˈæləti/</td><td>Thực tế tăng cường</td><td>AR enhances the real world with digital elements.</td><td></td><td>enhanced reality</td></tr>
+<tr><td><strong>Internet of Things (IoT)</strong></td><td>Noun</td><td>/ˈɪntərnet əv θɪŋz/</td><td>Internet vạn vật</td><td>The IoT connects everyday devices to the internet.</td><td></td><td>connected devices</td></tr>
+<tr><td><strong>Blockchain</strong></td><td>Noun</td><td>/ˈblɒktʃeɪn/</td><td>Chuỗi khối</td><td>Blockchain technology is used in cryptocurrencies.</td><td></td><td>distributed ledger</td></tr>
+<tr><td><strong>Cloud computing</strong></td><td>Noun</td><td>/ˈklaʊd kəmˈpjuːtɪŋ/</td><td>Điện toán đám mây</td><td>Cloud computing offers scalable resources.</td><td></td><td>online storage</td></tr>
+<tr><td><strong>Big data</strong></td><td>Noun</td><td>/ˈbɪɡ ˈdeɪtə/</td><td>Dữ liệu lớn</td><td>Big data analysis can reveal valuable insights.</td><td></td><td>large datasets</td></tr>
+<tr><td><strong>Nanotechnology</strong></td><td>Noun</td><td>/ˌnænəʊtekˈnɒlədʒi/</td><td>Công nghệ nano</td><td>Nanotechnology has applications in medicine and manufacturing.</td><td></td><td>nanoscale technology</td></tr>
+<tr><td><strong>3D printing</strong></td><td>Noun</td><td>/θriː diː ˈprɪntɪŋ/</td><td>In 3D</td><td>3D printing can create custom objects.</td><td></td><td>additive manufacturing</td></tr>
+<tr><td><strong>Robotics</strong></td><td>Noun</td><td>/roʊˈbɒtɪks/</td><td>Ngành robot</td><td>Robotics is advancing rapidly.</td><td></td><td>robot technology</td></tr>
+<tr><td><strong>Wireless technology</strong></td><td>Noun</td><td>/ˈwaɪərləs tekˈnɒlədʒi/</td><td>Công nghệ không dây</td><td>Wireless technology provides convenient connectivity.</td><td></td><td>Wi-Fi, Bluetooth</td></tr>
+<tr><td><strong>Digital literacy</strong></td><td>Noun</td><td>/ˈdɪdʒɪtl ˈlɪtərəsi/</td><td>Kiến thức về công nghệ số</td><td>Digital literacy is essential in the modern world.</td><td></td><td>computer skills</td></tr>
+<tr><td><strong>Tech-savvy</strong></td><td>Adj</td><td>/ˈtek ˈsævi/</td><td>Am hiểu công nghệ</td><td>Young people are often tech-savvy.</td><td></td><td>technologically adept</td></tr>
+<tr><td><strong>User-friendly</strong></td><td>Adj</td><td>/ˈjuːzər ˈfrendli/</td><td>Dễ sử dụng</td><td>The software is user-friendly.</td><td></td><td>easy to use</td></tr>
+<tr><td><strong>Innovative solution</strong></td><td>Noun</td><td>/ˈɪnəveɪtɪv səˈluːʃn/</td><td>Giải pháp sáng tạo</td><td>The company developed an innovative solution.</td><td></td><td>creative solution</td></tr>
+<tr><td><strong>Technological advancement</strong></td><td>Noun</td><td>/ˌteknəˈlɒdʒɪkl ədˈvænsmənt/</td><td>Tiến bộ công nghệ</td><td>Technological advancements are changing the world.</td><td></td><td>progress, development</td></tr>
+<tr><td><strong>Digital transformation</strong></td><td>Noun</td><td>/ˈdɪdʒɪtl trænsfərˈmeɪʃn/</td><td>Chuyển đổi số</td><td>Digital transformation is essential for businesses.</td><td></td><td>digitization</td></tr>
+<tr><td><strong>Emerging technologies</strong></td><td>Noun</td><td>/ɪˈmɜːrdʒɪŋ tekˈnɒlədʒiz/</td><td>Công nghệ mới nổi</td><td>Emerging technologies are shaping the future.</td><td></td><td>cutting-edge technologies</td></tr>
+<tr><td><strong>Cybercrime</strong></td><td>Noun</td><td>/ˈsaɪbərkraɪm/</td><td>Tội phạm mạng</td><td>Cybercrime is a growing problem.</td><td></td><td>online crime</td></tr>
+<tr><td><strong>Data breach</strong></td><td>Noun</td><td>/ˈdeɪtə briːtʃ/</td><td>Rò rỉ dữ liệu</td><td>The company suffered a data breach.</td><td></td><td>security breach</td></tr>
+<tr><td><strong>Digital divide</strong></td><td>Noun</td><td>/ˈdɪdʒɪtl dɪˈvaɪd/</td><td>Khoảng cách số</td><td>The digital divide separates those with and without access to technology.</td><td></td><td>technology gap</td></tr>
+<tr><td><strong>Tech industry</strong></td><td>Noun</td><td>/ˈtek ɪndəstri/</td><td>Ngành công nghệ</td><td>The tech industry is booming.</td><td></td><td>technology sector</td></tr>
+<tr><td><strong>Start-up</strong></td><td>Noun</td><td>/ˈstɑːrt ʌp/</td><td>Công ty khởi nghiệp</td><td>He founded a tech start-up.</td><td></td><td>new company</td></tr>
+<tr><td><strong>E-commerce</strong></td><td>Noun</td><td>/ˈiː kɒmɜːrs/</td><td>Thương mại điện tử</td><td>E-commerce is growing rapidly.</td><td></td><td>online shopping</td></tr>
+<tr><td><strong>Mobile technology</strong></td><td>Noun</td><td>/ˈmoʊbaɪl tekˈnɒlədʒi/</td><td>Công nghệ di động</td><td>Mobile technology has transformed communication.</td><td></td><td>smartphone technology</td></tr>
+<tr><td><strong>Social media</strong></td><td>Noun</td><td>/ˈsoʊʃəl ˈmiːdiə/</td><td>Mạng xã hội</td><td>Social media is used by millions of people.</td><td></td><td>online platforms</td></tr>
+<tr><td><strong>Digital marketing</strong></td><td>Noun</td><td>/ˈdɪdʒɪtl ˈmɑːrkɪtɪŋ/</td><td>Tiếp thị kỹ thuật số</td><td>Digital marketing is essential for businesses.</td><td></td><td>online marketing</td></tr>
+<tr><td><strong>Online platform</strong></td><td>Noun</td><td>/ˈɒnlaɪn ˈplætfɔːrm/</td><td>Nền tảng trực tuyến</td><td>The online platform connects buyers and sellers.</td><td></td><td>website, app</td></tr>
+<tr><td><strong>User experience (UX)</strong></td><td>Noun</td><td>/ˈjuːzər ɪkˈspɪəriəns/</td><td>Trải nghiệm người dùng</td><td>UX is important for website design.</td><td></td><td>user interface</td></tr>
+<tr><td><strong>Software development</strong></td><td>Noun</td><td>/ˈsɒftwer dɪˈveləpmənt/</td><td>Phát triển phần mềm</td><td>Software development is a growing field.</td><td></td><td>programming</td></tr>
+<tr><td><strong>Tech support</strong></td><td>Noun</td><td>/ˈtek səˈpɔːrt/</td><td>Hỗ trợ kỹ thuật</td><td>Contact tech support for assistance.</td><td></td><td>technical support</td></tr>
+<tr><td><strong>Cloud storage</strong></td><td>Noun</td><td>/ˈklaʊd ˈstɔːrɪdʒ/</td><td>Lưu trữ đám mây</td><td>Cloud storage provides convenient data access.</td><td></td><td>online storage</td></tr>
+<tr><td><strong>Data analysis</strong></td><td>Noun</td><td>/ˈdeɪtə əˈnæləsɪs/</td><td>Phân tích dữ liệu</td><td>Data analysis can reveal valuable insights.</td><td></td><td>analytics</td></tr>
+<tr><td><strong>Technological innovation</strong></td><td>Noun</td><td>/ˌteknəˈlɒdʒɪkl ɪnəˈveɪʃn/</td><td>Đổi mới công nghệ</td><td>Technological innovation drives economic growth.</td><td></td><td>advancement</td></tr>
+<tr><td><strong>Tech giant</strong></td><td>Noun</td><td>/ˈtek ˈdʒaɪənt/</td><td>Gã khổng lồ công nghệ</td><td>Tech giants dominate the industry.</td><td></td><td>major tech company</td></tr>
+</tbody>
+</table>
+<h3 id="22-key-phrases-and-collocations">2.2. Key Phrases and Collocations</h3>
+<ul>
+<li><strong>Drive innovation:</strong> Thúc đẩy đổi mới</li>
+<li><strong>Embrace technology:</strong> Đón nhận công nghệ</li>
+<li><strong>Harness the power of technology:</strong> Khai thác sức mạnh của công nghệ</li>
+<li><strong>Stay ahead of the curve:</strong> Đi trước đón đầu</li>
+<li><strong>Bridge the digital divide:</strong> Thu hẹp khoảng cách số</li>
+<li><strong>Data-driven decision making:</strong> Ra quyết định dựa trên dữ liệu</li>
+<li><strong>Transform industries:</strong> Thay đổi các ngành công nghiệp</li>
+<li><strong>Revolutionize communication:</strong> Cách mạng hóa giao tiếp</li>
+<li><strong>Keep pace with technological advancements:</strong> Theo kịp tiến bộ công nghệ</li>
+<li><strong>Mitigate cybersecurity risks:</strong> Giảm thiểu rủi ro an ninh mạng</li>
+</ul>
+<h3 id="23-gap-fill-exercises-10">2.3. Gap-Fill Exercises (10)</h3>
+<ol>
+<li>________ is rapidly changing the way we live and work. (artificial intelligence)</li>
+<li>________ is increasing efficiency in manufacturing. (automation)</li>
+<li>________ is essential for businesses to stay competitive. (innovation)</li>
+<li>This smartphone has ________ technology. (cutting-edge)</li>
+<li>The discovery of penicillin was a major ________. (breakthrough)</li>
+<li>________ can transform entire industries. (disruptive technology)</li>
+<li>We live in the ________, where technology is pervasive. (digital age)</li>
+<li>________ is crucial for protecting sensitive information. (cybersecurity)</li>
+<li>________ is a major concern for consumers. (data privacy)</li>
+<li>The search engine uses a complex ________ to rank results. (algorithm)</li>
+</ol>
+<h3 id="24-essay-prompt">2.4. Essay Prompt</h3>
+<p><strong>Topic:</strong> The impact of technology on society.</p>
+<p><strong>Prompt:</strong> Discuss the positive and negative impacts of technology on society. To what extent do you think technology is improving or harming our lives? Use vocabulary from this topic to support your arguments.</p>
+<h2 id="3-environment-nature-">3. Environment & Nature 🌿</h2>
+<h3 id="31-vocabulary-list-40-words">3.1. Vocabulary List (40+ words)</h3>
+<table>
+<thead>
+<tr><th>Word/Phrase</th><th>POS</th><th>IPA</th><th>Vietnamese Meaning</th><th>Example Sentence</th><th>Collocations</th><th>Synonyms</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Climate change</strong></td><td>Noun</td><td>/ˈklaɪmət tʃeɪndʒ/</td><td>Biến đổi khí hậu</td><td>Climate change is a global crisis.</td><td>global climate change</td><td>global warming</td></tr>
+<tr><td><strong>Global warming</strong></td><td>Noun</td><td>/ˈɡloʊbl ˈwɔːrmɪŋ/</td><td>Sự nóng lên toàn cầu</td><td>Global warming is causing rising sea levels.</td><td></td><td>climate change</td></tr>
+<tr><td><strong>Greenhouse gases</strong></td><td>Noun</td><td>/ˈɡriːnhaʊs ˈɡæsɪz/</td><td>Khí nhà kính</td><td>Greenhouse gases trap heat in the atmosphere.</td><td></td><td>emissions</td></tr>
+<tr><td><strong>Carbon footprint</strong></td><td>Noun</td><td>/ˈkɑːrbən ˈfʊtprɪnt/</td><td>Dấu chân carbon</td><td>Reduce your carbon footprint by using less energy.</td><td></td><td>environmental impact</td></tr>
+<tr><td><strong>Sustainability</strong></td><td>Noun</td><td>/səˌsteɪnəˈbɪləti/</td><td>Tính bền vững</td><td>Sustainability is essential for future generations.</td><td>environmental sustainability</td><td>eco-friendliness</td></tr>
+<tr><td><strong>Renewable energy</strong></td><td>Noun</td><td>/rɪˈnjuːəbl ˈenərdʒi/</td><td>Năng lượng tái tạo</td><td>Renewable energy sources include solar and wind power.</td><td></td><td>green energy</td></tr>
+<tr><td><strong>Solar power</strong></td><td>Noun</td><td>/ˈsoʊlər ˈpaʊər/</td><td>Năng lượng mặt trời</td><td>Solar power is a clean energy source.</td><td></td><td>photovoltaic energy</td></tr>
+<tr><td><strong>Wind energy</strong></td><td>Noun</td><td>/ˈwɪnd ˈenərdʒi/</td><td>Năng lượng gió</td><td>Wind energy is becoming more affordable.</td><td></td><td>wind power</td></tr>
+<tr><td><strong>Deforestation</strong></td><td>Noun</td><td>/diːˌfɔːrɪˈsteɪʃn/</td><td>Phá rừng</td><td>Deforestation contributes to climate change.</td><td></td><td>forest clearing</td></tr>
+<tr><td><strong>Reforestation</strong></td><td>Noun</td><td>/ˌriːfɔːrɪˈsteɪʃn/</td><td>Tái trồng rừng</td><td>Reforestation can help restore ecosystems.</td><td></td><td>afforestation</td></tr>
+<tr><td><strong>Biodiversity</strong></td><td>Noun</td><td>/ˌbaɪoʊdaɪˈvɜːrsəti/</td><td>Đa dạng sinh học</td><td>Biodiversity is essential for ecosystem health.</td><td></td><td>biological diversity</td></tr>
+<tr><td><strong>Ecosystem</strong></td><td>Noun</td><td>/ˈiːkoʊsɪstəm/</td><td>Hệ sinh thái</td><td>The ecosystem is a complex web of interactions.</td><td></td><td>environment</td></tr>
+<tr><td><strong>Endangered species</strong></td><td>Noun</td><td>/ɪnˈdeɪndʒərd ˈspiːʃiːz/</td><td>Loài có nguy cơ tuyệt chủng</td><td>Endangered species need protection.</td><td></td><td>threatened species</td></tr>
+<tr><td><strong>Conservation</strong></td><td>Noun</td><td>/ˌkɒnsərˈveɪʃn/</td><td>Bảo tồn</td><td>Conservation efforts are crucial for protecting wildlife.</td><td>wildlife conservation</td><td>preservation</td></tr>
+<tr><td><strong>Pollution</strong></td><td>Noun</td><td>/pəˈluːʃn/</td><td>Ô nhiễm</td><td>Air pollution is a major health hazard.</td><td>air pollution, water pollution</td><td>contamination</td></tr>
+<tr><td><strong>Waste management</strong></td><td>Noun</td><td>/ˈweɪst ˈmænɪdʒmənt/</td><td>Quản lý chất thải</td><td>Effective waste management is essential.</td><td></td><td>recycling</td></tr>
+<tr><td><strong>Recycling</strong></td><td>Noun</td><td>/ˌriːˈsaɪklɪŋ/</td><td>Tái chế</td><td>Recycling helps reduce waste.</td><td></td><td>waste reduction</td></tr>
+<tr><td><strong>Sustainable development</strong></td><td>Noun</td><td>/səˈsteɪnəbl dɪˈveləpmənt/</td><td>Phát triển bền vững</td><td>Sustainable development meets the needs of the present without compromising the future.</td><td></td><td>environmentally friendly development</td></tr>
+<tr><td><strong>Environmental awareness</strong></td><td>Noun</td><td>/ɪnˌvaɪrənˈmentl əˈwernəs/</td><td>Nhận thức về môi trường</td><td>Environmental awareness is increasing.</td><td></td><td>environmental consciousness</td></tr>
+<tr><td><strong>Ecological footprint</strong></td><td>Noun</td><td>/ˌiːkəˈlɒdʒɪkl ˈfʊtprɪnt/</td><td>Dấu chân sinh thái</td><td>Reduce your ecological footprint by consuming less.</td><td></td><td>environmental impact</td></tr>
+<tr><td><strong>Natural resources</strong></td><td>Noun</td><td>/ˈnætʃrəl rɪˈsɔːrsɪz/</td><td>Tài nguyên thiên nhiên</td><td>Natural resources are finite.</td><td></td><td>raw materials</td></tr>
+<tr><td><strong>Fossil fuels</strong></td><td>Noun</td><td>/ˈfɒsl fjuːəlz/</td><td>Nhiên liệu hóa thạch</td><td>Fossil fuels are a major source of pollution.</td><td></td><td>coal, oil, natural gas</td></tr>
+<tr><td><strong>Carbon emissions</strong></td><td>Noun</td><td>/ˈkɑːrbən iˈmɪʃənz/</td><td>Khí thải carbon</td><td>Reduce carbon emissions to combat climate change.</td><td></td><td>greenhouse gas emissions</td></tr>
+<tr><td><strong>Ecofriendly</strong></td><td>Adj</td><td>/ˈiːkoʊ ˈfrendli/</td><td>Thân thiện với môi trường</td><td>Ecofriendly products are better for the environment.</td><td></td><td>environmentally friendly</td></tr>
+<tr><td><strong>Green initiative</strong></td><td>Noun</td><td>/ˈɡriːn ɪˈnɪʃətɪv/</td><td>Sáng kiến xanh</td><td>The company launched a green initiative to reduce waste.</td><td></td><td>environmental program</td></tr>
+<tr><td><strong>Climate action</strong></td><td>Noun</td><td>/ˈklaɪmət ˈækʃn/</td><td>Hành động vì khí hậu</td><td>Climate action is needed to address climate change.</td><td></td><td>environmental activism</td></tr>
+<tr><td><strong>Environmental regulations</strong></td><td>Noun</td><td>/ɪnˌvaɪrənˈmentl reɡjuˈleɪʃnz/</td><td>Quy định về môi trường</td><td>Environmental regulations protect the environment.</td><td></td><td>environmental laws</td></tr>
+<tr><td><strong>Ecotourism</strong></td><td>Noun</td><td>/ˈiːkoʊtʊərɪzəm/</td><td>Du lịch sinh thái</td><td>Ecotourism supports conservation efforts.</td><td></td><td>sustainable tourism</td></tr>
+<tr><td><strong>Habitat loss</strong></td><td>Noun</td><td>/ˈhæbɪtæt lɒs/</td><td>Mất môi trường sống</td><td>Habitat loss threatens many species.</td><td></td><td>deforestation</td></tr>
+<tr><td><strong>Water scarcity</strong></td><td>Noun</td><td>/ˈwɔːtər ˈskersəti/</td><td>Khan hiếm nước</td><td>Water scarcity is a growing problem in many regions.</td><td></td><td>water shortage</td></tr>
+<tr><td><strong>Sustainable agriculture</strong></td><td>Noun</td><td>/səˈsteɪnəbl ˈæɡrɪkʌltʃər/</td><td>Nông nghiệp bền vững</td><td>Sustainable agriculture practices reduce environmental impact.</td><td></td><td>organic farming</td></tr>
+<tr><td><strong>Organic farming</strong></td><td>Noun</td><td>/ɔːrˈɡænɪk ˈfɑːrmɪŋ/</td><td>Canh tác hữu cơ</td><td>Organic farming avoids the use of pesticides.</td><td></td><td>sustainable agriculture</td></tr>
+<tr><td><strong>Renewable resources</strong></td><td>Noun</td><td>/rɪˈnjuːəbl rɪˈsɔːrsɪz/</td><td>Tài nguyên tái tạo</td><td>Renewable resources can be replenished naturally.</td><td></td><td>sustainable resources</td></tr>
+<tr><td><strong>Environmental degradation</strong></td><td>Noun</td><td>/ɪnˌvaɪrənˈmentl deɡrəˈdeɪʃn/</td><td>Suy thoái môi trường</td><td>Environmental degradation is a serious problem.</td><td></td><td>environmental damage</td></tr>
+<tr><td><strong>Carbon neutral</strong></td><td>Adj</td><td>/ˈkɑːrbən ˈnjuːtrəl/</td><td>Trung hòa carbon</td><td>The company aims to be carbon neutral by 2050.</td><td></td><td>net-zero emissions</td></tr>
+<tr><td><strong>Climate resilience</strong></td><td>Noun</td><td>/ˈklaɪmət rɪˈzɪliəns/</td><td>Khả năng phục hồi khí hậu</td><td>Climate resilience is essential for adapting to climate change.</td><td></td><td>climate adaptation</td></tr>
+<tr><td><strong>Environmental impact assessment (EIA)</strong></td><td>Noun</td><td>/ɪnˌvaɪrənˈmentl ˈɪmpækt əˈsesmənt/</td><td>Đánh giá tác động môi trường</td><td>An EIA is required for major development projects.</td><td></td><td>environmental review</td></tr>
+<tr><td><strong>Green technology</strong></td><td>Noun</td><td>/ˈɡriːn tekˈnɒlədʒi/</td><td>Công nghệ xanh</td><td>Green technology helps reduce environmental impact.</td><td></td><td>clean technology</td></tr>
+<tr><td><strong>Zero waste</strong></td><td>Noun</td><td>/ˈzɪroʊ weɪst/</td><td>Không rác thải</td><td>The zero waste movement aims to eliminate waste.</td><td></td><td>waste-free</td></tr>
+<tr><td><strong>Carbon offset</strong></td><td>Noun</td><td>/ˈkɑːrbən ˈɔːfset/</td><td>Bù đắp carbon</td><td>Buy carbon offsets to reduce your carbon footprint.</td><td></td><td>carbon credit</td></tr>
+<tr><td><strong>Environmental stewardship</strong></td><td>Noun</td><td>/ɪnˌvaɪrənˈmentl ˈstjuːərdʃɪp/</td><td>Quản lý môi trường</td><td>Environmental stewardship is our responsibility.</td><td></td><td>responsible environmental management</td></tr>
+</tbody>
+</table>
+<h3 id="32-key-phrases-and-collocations">3.2. Key Phrases and Collocations</h3>
+<ul>
+<li><strong>Combat climate change:</strong> Chống lại biến đổi khí hậu</li>
+<li><strong>Reduce carbon emissions:</strong> Giảm khí thải carbon</li>
+<li><strong>Promote sustainability:</strong> Thúc đẩy tính bền vững</li>
+<li><strong>Conserve natural resources:</strong> Bảo tồn tài nguyên thiên nhiên</li>
+<li><strong>Protect biodiversity:</strong> Bảo vệ đa dạng sinh học</li>
+<li><strong>Address environmental challenges:</strong> Giải quyết các thách thức môi trường</li>
+<li><strong>Mitigate environmental impact:</strong> Giảm thiểu tác động môi trường</li>
+<li><strong>Transition to renewable energy:</strong> Chuyển đổi sang năng lượng tái tạo</li>
+<li><strong>Raise environmental awareness:</strong> Nâng cao nhận thức về môi trường</li>
+<li><strong>Implement environmental policies:</strong> Thực hiện các chính sách môi trường</li>
+</ul>
+<h3 id="33-gap-fill-exercises-10">3.3. Gap-Fill Exercises (10)</h3>
+<ol>
+<li>________ is causing rising sea levels and extreme weather events. (climate change)</li>
+<li>________ trap heat in the atmosphere. (greenhouse gases)</li>
+<li>Reduce your ________ by using public transportation. (carbon footprint)</li>
+<li>________ is essential for ensuring a healthy planet for future generations. (sustainability)</li>
+<li>________ sources include solar, wind, and hydro power. (renewable energy)</li>
+<li>________ contributes to habitat loss and climate change. (deforestation)</li>
+<li>________ is essential for maintaining healthy ecosystems. (biodiversity)</li>
+<li>________ is a major threat to many species. (pollution)</li>
+<li>Effective ________ is crucial for reducing waste. (waste management)</li>
+<li>________ helps conserve resources and reduce pollution. (recycling)</li>
+</ol>
+<h3 id="34-essay-prompt">3.4. Essay Prompt</h3>
+<p><strong>Topic:</strong> The importance of environmental protection.</p>
+<p><strong>Prompt:</strong> Discuss the importance of protecting the environment. What are the main threats to the environment, and what actions can individuals and governments take to address these threats? Use vocabulary from this topic to support your arguments.</p>
+<h2 id="4-health-wellbeing-">4. Health & Wellbeing 🩺</h2>
+<h3 id="41-vocabulary-list-40-words">4.1. Vocabulary List (40+ words)</h3>
+<table>
+<thead>
+<tr><th>Word/Phrase</th><th>POS</th><th>IPA</th><th>Vietnamese Meaning</th><th>Example Sentence</th><th>Collocations</th><th>Synonyms</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Wellbeing</strong></td><td>Noun</td><td>/ˈwelbiːɪŋ/</td><td>Sức khỏe tinh thần và thể chất</td><td>Wellbeing is essential for a fulfilling life.</td><td>mental wellbeing, physical wellbeing</td><td>welfare, wellness</td></tr>
+<tr><td><strong>Healthcare</strong></td><td>Noun</td><td>/ˈhelθkeər/</td><td>Chăm sóc sức khỏe</td><td>Access to healthcare is a fundamental right.</td><td>public healthcare, private healthcare</td><td>medical care</td></tr>
+<tr><td><strong>Preventive medicine</strong></td><td>Noun</td><td>/prɪˈventɪv ˈmedɪsn/</td><td>Y học dự phòng</td><td>Preventive medicine focuses on preventing illnesses.</td><td></td><td>prophylaxis</td></tr>
+<tr><td><strong>Public health</strong></td><td>Noun</td><td>/ˈpʌblɪk helθ/</td><td>Sức khỏe cộng đồng</td><td>Public health initiatives aim to improve the health of the population.</td><td></td><td>community health</td></tr>
+<tr><td><strong>Mental health</strong></td><td>Noun</td><td>/ˈmentl helθ/</td><td>Sức khỏe tâm thần</td><td>Mental health is as important as physical health.</td><td></td><td>psychological wellbeing</td></tr>
+<tr><td><strong>Physical health</strong></td><td>Noun</td><td>/ˈfɪzɪkl helθ/</td><td>Sức khỏe thể chất</td><td>Regular exercise is important for physical health.</td><td></td><td>bodily health</td></tr>
+<tr><td><strong>Sedentary lifestyle</strong></td><td>Noun</td><td>/ˈsednteri ˈlaɪfstaɪl/</td><td>Lối sống ít vận động</td><td>A sedentary lifestyle can lead to health problems.</td><td></td><td>inactive lifestyle</td></tr>
+<tr><td><strong>Obesity</strong></td><td>Noun</td><td>/oʊˈbiːsəti/</td><td>Béo phì</td><td>Obesity is a growing health concern.</td><td>childhood obesity</td><td>overweight</td></tr>
+<tr><td><strong>Chronic disease</strong></td><td>Noun</td><td>/ˈkrɒnɪk dɪˈziːz/</td><td>Bệnh mãn tính</td><td>Chronic diseases include diabetes and heart disease.</td><td></td><td>long-term illness</td></tr>
+<tr><td><strong>Infectious disease</strong></td><td>Noun</td><td>/ɪnˈfekʃəs dɪˈziːz/</td><td>Bệnh truyền nhiễm</td><td>Infectious diseases can spread rapidly.</td><td></td><td>communicable disease</td></tr>
+<tr><td><strong>Vaccination</strong></td><td>Noun</td><td>/ˌvæksɪˈneɪʃn/</td><td>Tiêm chủng</td><td>Vaccination protects against infectious diseases.</td><td></td><td>immunization</td></tr>
+<tr><td><strong>Immunization</strong></td><td>Noun</td><td>/ˌɪmjunaɪˈzeɪʃn/</td><td>Tiêm chủng</td><td>Immunization is important for public health.</td><td></td><td>vaccination</td></tr>
+<tr><td><strong>Healthcare system</strong></td><td>Noun</td><td>/ˈhelθkeər ˈsɪstəm/</td><td>Hệ thống chăm sóc sức khỏe</td><td>The healthcare system needs improvement.</td><td></td><td>medical system</td></tr>
+<tr><td><strong>Medical treatment</strong></td><td>Noun</td><td>/ˈmedɪkl ˈtriːtmənt/</td><td>Điều trị y tế</td><td>Medical treatment can help cure or manage illnesses.</td><td></td><td>therapy</td></tr>
+<tr><td><strong>Pharmaceuticals</strong></td><td>Noun</td><td>/ˌfɑːrməˈsuːtɪklz/</td><td>Dược phẩm</td><td>Pharmaceuticals play a vital role in healthcare.</td><td></td><td>medications</td></tr>
+<tr><td><strong>Health insurance</strong></td><td>Noun</td><td>/ˈhelθ ɪnˈʃʊərəns/</td><td>Bảo hiểm y tế</td><td>Health insurance helps cover medical costs.</td><td></td><td>medical insurance</td></tr>
+<tr><td><strong>Healthcare access</strong></td><td>Noun</td><td>/ˈhelθkeər ˈækses/</td></tr>
+</tbody>
+</table>
+<p>...| Khả năng tiếp cận dịch vụ y tế | Healthcare access is unequal in many countries. | equal access, improve access | availability of care |</p>
+<h3 id="42-common-phrases-idioms">4.2. Common Phrases & Idioms</h3>
+<ul>
+<li><strong>A clean bill of health:</strong> Giấy chứng nhận sức khỏe tốt</li>
+<li><strong>As fit as a fiddle:</strong> Khỏe mạnh</li>
+<li><strong>Under the weather:</strong> Không khỏe</li>
+<li><strong>In good shape:</strong> Ở trong tình trạng tốt</li>
+<li><strong>Fighting fit:</strong> Hoàn toàn khỏe mạnh</li>
+</ul>
+<h3 id="43-gap-fill-exercises-10">4.3. Gap-Fill Exercises (10)</h3>
+<ol>
+<li>Regular exercise and a healthy diet are important for overall ________. (wellbeing)</li>
+<li>________ is essential for preventing the spread of diseases. (vaccination)</li>
+<li>________ can help manage chronic conditions like diabetes. (medical treatment)</li>
+<li>________ initiatives promote healthy lifestyles in communities. (public health)</li>
+<li>________ can lead to serious health problems. (obesity)</li>
+<li>________ helps cover the costs of medical care. (health insurance)</li>
+<li>________ includes access to doctors, hospitals, and medications. (healthcare)</li>
+<li>Taking care of your ________ is just as important as taking care of your body. (mental health)</li>
+<li>A ________ can increase the risk of developing various health conditions. (sedentary lifestyle)</li>
+<li>________ focuses on preventing illnesses before they occur. (preventive medicine)</li>
+</ol>
+<h3 id="44-essay-prompt">4.4. Essay Prompt</h3>
+<p><strong>Topic:</strong> The importance of maintaining a healthy lifestyle.</p>
+<p><strong>Prompt:</strong> Discuss the importance of maintaining a healthy lifestyle. What are some key factors that contribute to good health, and what are the potential consequences of neglecting one's health? Use vocabulary from this topic to support your arguments.</p>
+<h2 id="5-technology-">5. Technology 💻</h2>
+<h3 id="51-vocabulary-list-40-words">5.1. Vocabulary List (40+ words)</h3>
+<table>
+<thead>
+<tr><th>Word/Phrase</th><th>POS</th><th>IPA</th><th>Vietnamese Meaning</th><th>Example Sentence</th><th>Collocations</th><th>Synonyms</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Artificial intelligence (AI)</strong></td><td>Noun</td><td>/ˌɑːrtɪˈfɪʃl ɪnˈtelɪdʒəns/</td><td>Trí tuệ nhân tạo</td><td>AI is transforming many industries.</td><td></td><td>machine intelligence</td></tr>
+<tr><td><strong>Machine learning</strong></td><td>Noun</td><td>/məˈʃiːn ˈlɜːrnɪŋ/</td><td>Học máy</td><td>Machine learning algorithms can learn from data.</td><td></td><td></td></tr>
+<tr><td><strong>Automation</strong></td><td>Noun</td><td>/ˌɔːtəˈmeɪʃn/</td><td>Tự động hóa</td><td>Automation is increasing efficiency in factories.</td><td></td><td>mechanization</td></tr>
+<tr><td><strong>Cybersecurity</strong></td><td>Noun</td><td>/ˈsaɪbər sɪˈkjʊərəti/</td><td>An ninh mạng</td><td>Cybersecurity is essential for protecting data.</td><td></td><td>information security</td></tr>
+<tr><td><strong>Data privacy</strong></td><td>Noun</td><td>/ˈdeɪtə ˈpraɪvəsi/</td><td>Quyền riêng tư dữ liệu</td><td>Data privacy is a growing concern.</td><td></td><td>information privacy</td></tr>
+<tr><td><strong>Digital literacy</strong></td><td>Noun</td><td>/ˈdɪdʒɪtl ˈlɪtərəsi/</td><td>Năng lực số</td><td>Digital literacy is important in the modern world.</td><td></td><td>computer literacy</td></tr>
+<tr><td><strong>The Internet of Things (IoT)</strong></td><td>Noun</td><td>/ði ˈɪntərnet əv θɪŋz/</td><td>Mạng lưới vạn vật kết nối</td><td>The IoT connects devices to the internet.</td><td></td><td></td></tr>
+<tr><td><strong>Cloud computing</strong></td><td>Noun</td><td>/klaʊd kəmˈpjuːtɪŋ/</td><td>Điện toán đám mây</td><td>Cloud computing offers scalable storage and processing.</td><td></td><td></td></tr>
+<tr><td><strong>Virtual reality (VR)</strong></td><td>Noun</td><td>/ˈvɜːrtʃuəl riˈæləti/</td><td>Thực tế ảo</td><td>VR creates immersive experiences.</td><td></td><td></td></tr>
+<tr><td><strong>Augmented reality (AR)</strong></td><td>Noun</td><td>/ɔːɡˈmentɪd riˈæləti/</td><td>Thực tế tăng cường</td><td>AR overlays digital information onto the real world.</td><td></td><td></td></tr>
+<tr><td><strong>E-commerce</strong></td><td>Noun</td><td>/ˈiː kɒmɜːrs/</td><td>Thương mại điện tử</td><td>E-commerce is growing rapidly.</td><td></td><td>online shopping</td></tr>
+<tr><td><strong>Social media</strong></td><td>Noun</td><td>/ˈsoʊʃl ˈmiːdiə/</td><td>Mạng xã hội</td><td>Social media connects people around the world.</td><td></td><td></td></tr>
+<tr><td><strong>Algorithms</strong></td><td>Noun</td><td>/ˈælɡərɪðəmz/</td><td>Thuật toán</td><td>Algorithms are used in computer programming.</td><td></td><td></td></tr>
+<tr><td><strong>Software</strong></td><td>Noun</td><td>/ˈsɒftweər/</td><td>Phần mềm</td><td>Software runs on computers and mobile devices.</td><td></td><td></td></tr>
+<tr><td><strong>Hardware</strong></td><td>Noun</td><td>/ˈhɑːrdweər/</td><td>Phần cứng</td><td>Hardware includes physical components like the CPU.</td><td></td><td></td></tr>
+<tr><td><strong>Innovation</strong></td><td>Noun</td><td>/ˌɪnəˈveɪʃn/</td><td>Sự đổi mới</td><td>Innovation is driving technological progress.</td><td></td><td>creativity</td></tr>
+<tr><td><strong>Digital divide</strong></td><td>Noun</td><td>/ˈdɪdʒɪtl dɪˈvaɪd/</td><td>Khoảng cách số</td><td>The digital divide separates those with and without access to technology.</td><td></td><td></td></tr>
+<tr><td><strong>Technological advancements</strong></td><td>Noun</td><td>/ˌteknəˈlɒdʒɪkl ədˈvænsmənts/</td><td>Tiến bộ công nghệ</td><td>Technological advancements are changing our lives.</td><td></td><td></td></tr>
+<tr><td><strong>Data analysis</strong></td><td>Noun</td><td>/ˈdeɪtə əˈnæləsɪs/</td><td>Phân tích dữ liệu</td><td>Data analysis helps businesses make informed decisions.</td><td></td><td></td></tr>
+<tr><td><strong>Big data</strong></td><td>Noun</td><td>/bɪɡ ˈdeɪtə/</td><td>Dữ liệu lớn</td><td>Big data requires advanced processing techniques.</td><td></td><td></td></tr>
+<tr><td><strong>Nanotechnology</strong></td><td>Noun</td><td>/ˌnænoʊtekˈnɒlədʒi/</td><td>Công nghệ nano</td><td>Nanotechnology manipulates matter at the atomic level.</td><td></td><td></td></tr>
+<tr><td><strong>Biotechnology</strong></td><td>Noun</td><td>/ˌbaɪoʊtekˈnɒlədʒi/</td><td>Công nghệ sinh học</td><td>Biotechnology is used in medicine and agriculture.</td><td></td><td></td></tr>
+<tr><td><strong>Encryption</strong></td><td>Noun</td><td>/ɪnˈkrɪpʃn/</td><td>Mã hóa</td><td>Encryption protects data from unauthorized access.</td><td></td><td></td></tr>
+<tr><td><strong>Database</strong></td><td>Noun</td><td>/ˈdeɪtəbeɪs/</td><td>Cơ sở dữ liệu</td><td>A database stores and organizes information.</td><td></td><td></td></tr>
+<tr><td><strong>User interface (UI)</strong></td><td>Noun</td><td>/ˈjuːzər ˈɪntərfeɪs/</td><td>Giao diện người dùng</td><td>A good UI makes software easy to use.</td><td></td><td></td></tr>
+<tr><td><strong>User experience (UX)</strong></td><td>Noun</td><td>/ˈjuːzər ɪkˈspɪriəns/</td><td>Trải nghiệm người dùng</td><td>UX design focuses on creating positive user experiences.</td><td></td><td></td></tr>
+<tr><td><strong>Mobile technology</strong></td><td>Noun</td><td>/ˈmoʊbl tekˈnɒlədʒi/</td><td>Công nghệ di động</td><td>Mobile technology has transformed communication.</td><td></td><td></td></tr>
+<tr><td><strong>Online learning</strong></td><td>Noun</td><td>/ˈɒnlaɪn ˈlɜːrnɪŋ/</td><td>Học trực tuyến</td><td>Online learning provides flexible educational opportunities.</td><td></td><td></td></tr>
+<tr><td><strong>Telecommuting</strong></td><td>Noun</td><td>/ˈtelikəˌmjuːtɪŋ/</td><td>Làm việc từ xa</td><td>Telecommuting allows employees to work from home.</td><td></td><td>remote work</td></tr>
+<tr><td><strong>E-governance</strong></td><td>Noun</td><td>/iːˈɡʌvərnəns/</td><td>Chính phủ điện tử</td><td>E-governance improves government efficiency and transparency.</td><td></td><td></td></tr>
+<tr><td><strong>Digital transformation</strong></td><td>Noun</td><td>/ˈdɪdʒɪtl trænsfərˈmeɪʃn/</td><td>Chuyển đổi số</td><td>Digital transformation is essential for businesses to stay competitive.</td><td></td><td></td></tr>
+<tr><td><strong>Blockchain</strong></td><td>Noun</td><td>/ˈblɒktʃeɪn/</td><td>Chuỗi khối</td><td>Blockchain technology is used in cryptocurrencies.</td><td></td><td></td></tr>
+<tr><td><strong>Cryptocurrency</strong></td><td>Noun</td><td>/ˈkrɪptoʊkʌrənsi/</td><td>Tiền điện tử</td><td>Bitcoin is a popular cryptocurrency.</td><td></td><td></td></tr>
+<tr><td><strong>Fintech</strong></td><td>Noun</td><td>/ˈfɪntek/</td><td>Công nghệ tài chính</td><td>Fintech is transforming the financial industry.</td><td></td><td></td></tr>
+<tr><td><strong>3D printing</strong></td><td>Noun</td><td>/θriː diː ˈprɪntɪŋ/</td><td>In 3D</td><td>3D printing creates physical objects from digital designs.</td><td></td><td>additive manufacturing</td></tr>
+<tr><td><strong>Drones</strong></td><td>Noun</td><td>/droʊnz/</td><td>Máy bay không người lái</td><td>Drones are used for surveillance and delivery.</td><td></td><td>unmanned aerial vehicles</td></tr>
+<tr><td><strong>Robotics</strong></td><td>Noun</td><td>/roʊˈbɒtɪks/</td><td>Rô bốt học</td><td>Robotics is used in manufacturing and healthcare.</td><td></td><td></td></tr>
+<tr><td><strong>Wearable technology</strong></td><td>Noun</td><td>/ˈweərəbl tekˈnɒlədʒi/</td><td>Công nghệ đeo được</td><td>Wearable technology includes smartwatches and fitness trackers.</td><td></td><td></td></tr>
+<tr><td><strong>Smart cities</strong></td><td>Noun</td><td>/smɑːrt ˈsɪtiz/</td><td>Thành phố thông minh</td><td>Smart cities use technology to improve quality of life.</td><td></td><td></td></tr>
+<tr><td><strong>Quantum computing</strong></td><td>Noun</td><td>/ˈkwɒntəm kəmˈpjuːtɪŋ/</td><td>Điện toán lượng tử</td><td>Quantum computing has the potential to solve complex problems.</td><td></td><td></td></tr>
+</tbody>
+</table>
+<h3 id="52-common-phrases-idioms">5.2. Common Phrases & Idioms</h3>
+<ul>
+<li><strong>Cutting-edge technology:</strong> Công nghệ tiên tiến</li>
+<li><strong>State-of-the-art:</strong> Hiện đại nhất</li>
+<li><strong>Ahead of the curve:</strong> Đi đầu</li>
+<li><strong>Game changer:</strong> Yếu tố thay đổi cuộc chơi</li>
+<li><strong>Plug and play:</strong> Dễ sử dụng</li>
+</ul>
+<h3 id="53-gap-fill-exercises-10">5.3. Gap-Fill Exercises (10)</h3>
+<ol>
+<li>________ is used to protect sensitive information from cyber threats. (cybersecurity)</li>
+<li>________ allows for remote data storage and access. (cloud computing)</li>
+<li>________ is transforming industries like manufacturing and healthcare. (automation)</li>
+<li>________ is a growing concern due to increased data collection. (data privacy)</li>
+<li>________ connects everyday objects to the internet. (the Internet of Things)</li>
+<li>________ can create immersive and interactive experiences. (virtual reality)</li>
+<li>________ is transforming the financial industry. (fintech)</li>
+<li>________ is essential for navigating the digital world. (digital literacy)</li>
+<li>________ can be used to create prototypes and customized products. (3D printing)</li>
+<li>________ is transforming how businesses operate. (digital transformation)</li>
+</ol>
+<h3 id="54-essay-prompt">5.4. Essay Prompt</h3>
+<p><strong>Topic:</strong> The impact of technology on society.</p>
+<p><strong>Prompt:</strong> Discuss the impact of technology on society, both positive and negative. What are some of the major technological advancements of recent years, and how have they affected our lives? What are some of the potential risks and challenges associated with technology, and how can we address them? Use vocabulary from this topic to support your arguments.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>This "IELTS Vocabulary Masterclass" provides a comprehensive overview of key vocabulary topics for the IELTS exam. By mastering the vocabulary, phrases, and idioms in this guide, and by practicing the gap-fill exercises and essay prompts, you will significantly improve your ability to communicate effectively and achieve a higher score on the IELTS exam. Remember to practice regularly and actively use the new vocabulary in your speaking and writing. Good luck with your IELTS preparation!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week05_IELTS_Speaking_Complete_Guide.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 5: IELTS Speaking Complete Guide</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

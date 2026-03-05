@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 7: Xác suất và Bayesian Networks - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week07_Xác_suất_và_Bayesian_Networks.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item active" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="02_AI_BASICS_ROADMAP.html">🤖 AI Basics</a> / 
+                    Week 7: Xác suất và Bayesian Networks
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ai-basics-and-applications-tuần-7"><strong>📚 AI Basics and Applications - Tuần 7</strong></a></li>
+  <li><a href="#xác-suất-và-bayesian-networks">Xác suất và Bayesian Networks</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#tuần-7-xác-suất-và-mạng-bayesian-probability-and-bayesian-networks-"><strong>Tuần 7: Xác Suất và Mạng Bayesian (Probability and Bayesian Networks) 📊</strong></a></li>
+  <li><a href="#1-lý-thuyết-">1. LÝ THUYẾT 📚</a></li>
+    <li><a href="#11-uncertainty-in-ai-sự-không-chắc-chắn-trong-ai-">1.1. Uncertainty in AI (Sự Không Chắc Chắn trong AI) 🤔</a></li>
+    <li><a href="#12-probability-xác-suất-">1.2. Probability (Xác Suất) 🎲</a></li>
+    <li><a href="#13-bayes-theorem-định-lý-bayes-">1.3. Bayes' Theorem (Định Lý Bayes) 🧮</a></li>
+    <li><a href="#14-bayesian-networks-mạng-bayesian-">1.4. Bayesian Networks (Mạng Bayesian) 🕸️</a></li>
+    <li><a href="#15-exact-inference-suy-luận-chính-xác-">1.5. Exact Inference (Suy Luận Chính Xác) 🔍</a></li>
+    <li><a href="#16-naive-bayes-classifier-bộ-phân-loại-naive-bayes-">1.6. Naive Bayes Classifier (Bộ Phân Loại Naive Bayes) ✉️</a></li>
+    <li><a href="#17-hidden-markov-models-hmm-giới-thiệu-">1.7. Hidden Markov Models (HMM) (Giới Thiệu) 🤖</a></li>
+    <li><a href="#18-bayesian-vs-frequentist-approach-phương-pháp-bayesian-vs-frequentist-">1.8. Bayesian vs Frequentist Approach (Phương Pháp Bayesian vs Frequentist) ⚖️</a></li>
+  <li><a href="#2-code-python-">2. CODE PYTHON 💻</a></li>
+    <li><a href="#21-bayes-theorem-calculator-máy-tính-định-lý-bayes">2.1. Bayes Theorem Calculator (Máy Tính Định Lý Bayes)</a></li>
+<li><a href="#ví-dụ-bài-toán-xét-nghiệm-y-tế-ở-trên"><strong>Ví dụ: Bài toán xét nghiệm y tế ở trên</strong></a></li>
+    <li><a href="#22-naive-bayes-spam-classifier-from-scratch-bộ-phân-loại-spam-naive-bayes-tự-viết">2.2. Naive Bayes Spam Classifier from Scratch (Bộ Phân Loại Spam Naive Bayes Tự Viết)</a></li>
+<li><a href="#dữ-liệu-ví-dụ-đã-được-vector-hóa"><strong>Dữ liệu ví dụ (đã được vector hóa)</strong></a></li>
+<li><a href="#huấn-luyện-bộ-phân-loại"><strong>Huấn luyện bộ phân loại</strong></a></li>
+<li><a href="#dự-đoán"><strong>Dự đoán</strong></a></li>
+    <li><a href="#23-naive-bayes-with-sklearn-naive-bayes-với-sklearn">2.3. Naive Bayes with sklearn (Naive Bayes với sklearn)</a></li>
+<li><a href="#tạo-dữ-liệu-giả-lập"><strong>Tạo dữ liệu giả lập</strong></a></li>
+<li><a href="#chia-dữ-liệu-thành-tập-huấn-luyện-và-tập-kiểm-tra"><strong>Chia dữ liệu thành tập huấn luyện và tập kiểm tra</strong></a></li>
+<li><a href="#khởi-tạo-bộ-phân-loại-gaussian-naive-bayes"><strong>Khởi tạo bộ phân loại Gaussian Naive Bayes</strong></a></li>
+<li><a href="#huấn-luyện-mô-hình"><strong>Huấn luyện mô hình</strong></a></li>
+<li><a href="#dự-đoán-trên-tập-kiểm-tra"><strong>Dự đoán trên tập kiểm tra</strong></a></li>
+<li><a href="#đánh-giá-độ-chính-xác"><strong>Đánh giá độ chính xác</strong></a></li>
+    <li><a href="#24-bn-inference-example-ví-dụ-suy-luận-mạng-bayesian">2.4. BN Inference Example (Ví dụ Suy Luận Mạng Bayesian)</a></li>
+<li><a href="#định-nghĩa-cấu-trúc-mạng-bayesian"><strong>Định nghĩa cấu trúc mạng Bayesian</strong></a></li>
+<li><a href="#định-nghĩa-bảng-xác-suất-có-điều-kiện-cpd"><strong>Định nghĩa bảng xác suất có điều kiện (CPD)</strong></a></li>
+<li><a href="#gán-cpd-cho-mô-hình"><strong>Gán CPD cho mô hình</strong></a></li>
+<li><a href="#kiểm-tra-tính-hợp-lệ-của-mô-hình"><strong>Kiểm tra tính hợp lệ của mô hình</strong></a></li>
+<li><a href="#khởi-tạo-đối-tượng-suy-luận"><strong>Khởi tạo đối tượng suy luận</strong></a></li>
+<li><a href="#tính-xác-suất-của-wetgrass-khi-biết-cloudytrue"><strong>Tính xác suất của WetGrass khi biết Cloudy=True</strong></a></li>
+<li><a href="#tính-xác-suất-của-cloudy-khi-biết-wetgrasstrue"><strong>Tính xác suất của Cloudy khi biết WetGrass=True</strong></a></li>
+  <li><a href="#3-bài-tập-15-bài-">3. BÀI TẬP (15 bài) 📝</a></li>
+  <li><a href="#4-mini-project-email-spam-classifier-">4. MINI PROJECT: "Email Spam Classifier" 📧</a></li>
+  <li><a href="#5-industry-bayesian-methods-in-recommendation-systems-medical-diagnosis-">5. INDUSTRY: Bayesian Methods in Recommendation Systems, Medical Diagnosis 🏥</a></li>
+    <li><a href="#51-recommendation-systems-hệ-thống-gợi-ý">5.1. Recommendation Systems (Hệ Thống Gợi Ý)</a></li>
+    <li><a href="#52-medical-diagnosis-chẩn-đoán-y-tế">5.2. Medical Diagnosis (Chẩn Đoán Y Tế)</a></li>
+  <li><a href="#6-mô-phỏng-môi-trường-làm-việc-thực-tế-">6. 🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ 🏢</a></li>
+    <li><a href="#61-ml-pipeline-trong-công-ty-ai-google-ai-openai-samsung-ai-center">6.1. ML Pipeline trong Công Ty AI (Google AI, OpenAI, Samsung AI Center...)</a></li>
+    <li><a href="#62-jupyter-notebook-best-practices">6.2. Jupyter Notebook Best Practices</a></li>
+    <li><a href="#63-experiment-tracking-mlflow-weights-biases-concepts">6.3. Experiment Tracking: MLflow, Weights & Biases Concepts</a></li>
+    <li><a href="#64-data-versioning-dvc-concepts">6.4. Data Versioning: DVC Concepts</a></li>
+    <li><a href="#65-model-deployment-workflow-training-evaluation-serving">6.5. Model Deployment Workflow: training → evaluation → serving</a></li>
+    <li><a href="#66-collaboration-how-data-scientists-work-in-teams">6.6. Collaboration: How Data Scientists Work in Teams</a></li>
+    <li><a href="#67">6.7</a></li>
+    <li><a href="#67-code-style-pep8-google-style">6.7. Code Style: PEP8, Google Style</a></li>
+  <li><a href="#7-ứng-dụng-nâng-cao-và-nghiên-cứu-">7. 🚀 ỨNG DỤNG NÂNG CAO VÀ NGHIÊN CỨU 🚀</a></li>
+    <li><a href="#71-causal-inference-with-bayesian-networks">7.1. Causal Inference with Bayesian Networks</a></li>
+    <li><a href="#72-bayesian-optimization-for-hyperparameter-tuning">7.2. Bayesian Optimization for Hyperparameter Tuning</a></li>
+    <li><a href="#73-bayesian-deep-learning">7.3. Bayesian Deep Learning</a></li>
+    <li><a href="#74-advanced-topics-variational-inference-mcmc">7.4. Advanced Topics: Variational Inference, MCMC</a></li>
+  <li><a href="#8-tài-liệu-tham-khảo-">8. 📚 TÀI LIỆU THAM KHẢO 📚</a></li>
+  <li><a href="#9-kết-luận-">9. 🎉 KẾT LUẬN 🎉</a></li>
+</ul>
+</div>
+
+            <h1 id="-ai-basics-and-applications-tuần-7">📚 AI Basics and Applications - Tuần 7</h1>
+<h2 id="xác-suất-và-bayesian-networks">Xác suất và Bayesian Networks</h2>
+<blockquote><strong>Môn:</strong> AI Basics and Applications<br><strong>Giáo trình:</strong> Lecture materials provided<br><strong>Tuần:</strong> 7<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>확률</td><td>Probability</td><td>Xác suất</td><td>hwak-ryul</td></tr>
+<tr><td>사건</td><td>Event</td><td>Sự kiện</td><td>sa-geon</td></tr>
+<tr><td>표본 공간</td><td>Sample Space</td><td>Không gian mẫu</td><td>pyo-bon gong-gan</td></tr>
+<tr><td>확률 변수</td><td>Random Variable</td><td>Biến ngẫu nhiên</td><td>hwak-ryul byeon-su</td></tr>
+<tr><td>확률 분포</td><td>Probability Distribution</td><td>Phân phối xác suất</td><td>hwak-ryul bun-po</td></tr>
+<tr><td>조건부 확률</td><td>Conditional Probability</td><td>Xác suất có điều kiện</td><td>jo-geon-bu hwak-ryul</td></tr>
+<tr><td>베이즈 정리</td><td>Bayes' Theorem</td><td>Định lý Bayes</td><td>be-i-jeu jeong-ri</td></tr>
+<tr><td>사전 확률</td><td>Prior Probability</td><td>Xác suất tiên nghiệm</td><td>sa-jeon hwak-ryul</td></tr>
+<tr><td>사후 확률</td><td>Posterior Probability</td><td>Xác suất hậu nghiệm</td><td>sa-hu hwak-ryul</td></tr>
+<tr><td>가능도</td><td>Likelihood</td><td>Khả năng правдоподобие</td><td>ga-neung-do</td></tr>
+<tr><td>베이지안 네트워크</td><td>Bayesian Network</td><td>Mạng Bayes</td><td>be-i-ji-an ne-teu-wo-keu</td></tr>
+<tr><td>노드</td><td>Node</td><td>Nút</td><td>no-deu</td></tr>
+<tr><td>엣지</td><td>Edge</td><td>Cạnh</td><td>et-ji</td></tr>
+<tr><td>방향 그래프</td><td>Directed Graph</td><td>Đồ thị có hướng</td><td>bang-hyang geu-rae-peu</td></tr>
+<tr><td>조건부 독립</td><td>Conditional Independence</td><td>Tính độc lập có điều kiện</td><td>jo-geon-bu dok-rip</td></tr>
+<tr><td>결합 확률 분포</td><td>Joint Probability Distribution</td><td>Phân phối xác suất đồng thời</td><td>gyeol-hap hwak-ryul bun-po</td></tr>
+<tr><td>주변 확률 분포</td><td>Marginal Probability Distribution</td><td>Phân phối xác suất biên</td><td>ju-byeon hwak-ryul bun-po</td></tr>
+<tr><td>추론</td><td>Inference</td><td>Suy luận</td><td>chu-ron</td></tr>
+<tr><td>학습</td><td>Learning</td><td>Học</td><td>hak-seup</td></tr>
+<tr><td>모수</td><td>Parameter</td><td>Tham số</td><td>mo-su</td></tr>
+<tr><td>모형</td><td>Model</td><td>Mô hình</td><td>mo-hyeong</td></tr>
+<tr><td>데이터</td><td>Data</td><td>Dữ liệu</td><td>de-i-teo</td></tr>
+<tr><td>관측</td><td>Observation</td><td>Quan sát</td><td>gwan-cheuk</td></tr>
+<tr><td>증거</td><td>Evidence</td><td>Bằng chứng</td><td>jeung-geo</td></tr>
+<tr><td>가정</td><td>Assumption</td><td>Giả định</td><td>ga-jeong</td></tr>
+<tr><td>분포</td><td>Distribution</td><td>Phân phối</td><td>bun-po</td></tr>
+<tr><td>변수</td><td>Variable</td><td>Biến</td><td>byeon-su</td></tr>
+<tr><td>설명하다</td><td>Explain</td><td>Giải thích</td><td>seol-myeong-ha-da</td></tr>
+<tr><td>계산하다</td><td>Calculate</td><td>Tính toán</td><td>gye-san-ha-da</td></tr>
+<tr><td>증명하다</td><td>Prove</td><td>Chứng minh</td><td>jeung-myeong-ha-da</td></tr>
+<tr><td>예시</td><td>Example</td><td>Ví dụ</td><td>ye-si</td></tr>
+<tr><td>결과</td><td>Result</td><td>Kết quả</td><td>gyeol-gwa</td></tr>
+<tr><td>분석하다</td><td>Analyze</td><td>Phân tích</td><td>bun-seok-ha-da</td></tr>
+<tr><td>평가하다</td><td>Evaluate</td><td>Đánh giá</td><td>pyeong-ga-ha-da</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>이 확률 변수의 분포는 무엇입니까? → (Phân phối của biến ngẫu nhiên này là gì?)</li>
+<li>베이즈 정리를 사용하여 사후 확률을 계산해 봅시다. → (Chúng ta hãy tính xác suất hậu nghiệm bằng cách sử dụng định lý Bayes.)</li>
+<li>이 베이지안 네트워크의 구조는 다음과 같습니다. → (Cấu trúc của mạng Bayes này như sau.)</li>
+<li>변수 X와 Y는 조건부 독립입니까? → (Biến X và Y có độc lập có điều kiện không?)</li>
+<li>결합 확률 분포를 이용하여 추론을 수행할 수 있습니다. → (Chúng ta có thể thực hiện suy luận bằng cách sử dụng phân phối xác suất đồng thời.)</li>
+<li>이 모형의 성능을 평가해 봅시다. → (Chúng ta hãy đánh giá hiệu suất của mô hình này.)</li>
+<li>다음 예시를 통해 더 자세히 설명하겠습니다. → (Tôi sẽ giải thích chi tiết hơn thông qua ví dụ sau.)</li>
+<li>이 결과는 매우 중요합니다. → (Kết quả này rất quan trọng.)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음 슬라이드를 보시겠습니다. → (Chúng ta hãy xem slide tiếp theo.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 중 베이즈 정리를 가장 잘 설명하는 것은 무엇입니까? (객관식) → (Trong những điều sau đây, điều gì mô tả đúng nhất định lý Bayes? (Trắc nghiệm))</li>
+<li>베이지안 네트워크의 장점과 단점을 설명하시오. (주관식) → (Hãy giải thích ưu điểm và nhược điểm của mạng Bayes. (Tự luận))</li>
+<li>조건부 독립의 정의를 설명하고, 예시를 들어 설명하시오. (주관식) → (Hãy giải thích định nghĩa về tính độc lập có điều kiện và đưa ra ví dụ. (Tự luận))</li>
+<li>다음 결합 확률 분포에서 P(A=true, B=false)를 계산하시오. (주관식) → (Từ phân phối xác suất đồng thời sau, hãy tính P(A=true, B=false). (Tự luận))</li>
+<li>다음 베이지안 네트워크에서 변수 A와 C는 조건부 독립입니까? 그 이유를 설명하시오. (주관식) → (Trong mạng Bayes sau, biến A và C có độc lập có điều kiện không? Giải thích lý do. (Tự luận))</li>
+<li>사전 확률, 가능도, 사후 확률의 의미를 설명하시오. (주관식) → (Hãy giải thích ý nghĩa của xác suất tiên nghiệm, khả năng правдоподобие và xác suất hậu nghiệm. (Tự luận))</li>
+<li>다음 확률 변수의 확률 분포를 구하시오. (주관식) → (Hãy tìm phân phối xác suất của biến ngẫu nhiên sau. (Tự luận))</li>
+<li>베이즈 정리를 이용하여 다음 문제를 해결하시오. (주관식) → (Hãy giải quyết bài toán sau bằng cách sử dụng định lý Bayes. (Tự luận))</li>
+<li>다음 중 확률의 공리에 해당하지 않는 것은? (객관식) → (Điều nào sau đây không phải là tiên đề của xác suất? (Trắc nghiệm))</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li>베이즈 정리는 사전 확률과 가능도를 이용하여 사후 확률을 계산하는 데 사용됩니다. 이는 불확실성 하에서 의사 결정을 내리는 데 유용합니다.</li>
+</ol>
+<p>    → (Định lý Bayes được sử dụng để tính xác suất hậu nghiệm bằng cách sử dụng xác suất tiên nghiệm và khả năng правдоподобие. Nó hữu ích trong việc đưa ra quyết định trong điều kiện không chắc chắn.)</p>
+<ol>
+<li>베이지안 네트워크는 변수 간의 확률적 의존성을 그래프 형태로 표현합니다. 각 노드는 변수를 나타내고, 엣지는 변수 간의 의존성을 나타냅니다.</li>
+</ol>
+<p>    → (Mạng Bayes biểu diễn sự phụ thuộc xác suất giữa các biến dưới dạng đồ thị. Mỗi nút đại diện cho một biến và các cạnh đại diện cho sự phụ thuộc giữa các biến.)</p>
+<ol>
+<li>조건부 독립은 두 변수가 다른 변수가 주어졌을 때 독립적인 경우를 의미합니다. 이는 베이지안 네트워크의 구조를 단순화하는 데 도움이 됩니다.</li>
+</ol>
+<p>    → (Tính độc lập có điều kiện có nghĩa là hai biến độc lập khi một biến khác được cho. Điều này giúp đơn giản hóa cấu trúc của mạng Bayes.)</p>
+<ol>
+<li>결합 확률 분포는 여러 변수의 모든 가능한 값에 대한 확률을 나타냅니다. 이를 통해 변수 간의 관계를 분석하고 추론을 수행할 수 있습니다.</li>
+</ol>
+<p>    → (Phân phối xác suất đồng thời biểu diễn xác suất cho tất cả các giá trị có thể có của nhiều biến. Điều này cho phép phân tích mối quan hệ giữa các biến và thực hiện suy luận.)</p>
+<ol>
+<li>이번 강의에서는 확률, 베이즈 정리, 베이지안 네트워크의 기본 개념을 배우고, 이를 활용하여 실제 문제를 해결하는 방법을 살펴볼 것입니다.</li>
+</ol>
+<p>    → (Trong bài giảng này, chúng ta sẽ học các khái niệm cơ bản về xác suất, định lý Bayes và mạng Bayes, đồng thời xem xét cách sử dụng chúng để giải quyết các vấn đề thực tế.)</p>
+<hr>
+<h1 id="tuần-7-xác-suất-và-mạng-bayesian-probability-and-bayesian-networks-">Tuần 7: Xác Suất và Mạng Bayesian (Probability and Bayesian Networks) 📊</h1>
+<p>Chào mừng các bạn đến với tuần thứ 7 của môn "AI Basics and Applications"! Tuần này, chúng ta sẽ khám phá một chủ đề vô cùng quan trọng trong AI: <strong>Xác suất và Mạng Bayesian (Probability and Bayesian Networks)</strong>. Xác suất là nền tảng để xử lý sự không chắc chắn, một yếu tố phổ biến trong thế giới thực và do đó, trong các bài toán AI. Mạng Bayesian, một công cụ mạnh mẽ dựa trên xác suất, cho phép chúng ta mô hình hóa các mối quan hệ phức tạp giữa các biến và thực hiện suy luận.</p>
+<h2 id="1-lý-thuyết-">1. LÝ THUYẾT 📚</h2>
+<h3 id="11-uncertainty-in-ai-sự-không-chắc-chắn-trong-ai-">1.1. Uncertainty in AI (Sự Không Chắc Chắn trong AI) 🤔</h3>
+<p>Trong thế giới thực, thông tin thường không đầy đủ, không chính xác hoặc mâu thuẫn. AI phải đối mặt với sự không chắc chắn này. Các nguồn gốc của sự không chắc chắn bao gồm:</p>
+<ul>
+<li><strong>Thiếu thông tin:</strong> Chúng ta không biết tất cả mọi thứ.</li>
+<li><strong>Thông tin không chính xác:</strong> Dữ liệu bị nhiễu hoặc sai sót.</li>
+<li><strong>Độ phức tạp:</strong> Thế giới quá phức tạp để mô hình hóa hoàn hảo.</li>
+<li><strong>Tính ngẫu nhiên:</strong> Một số sự kiện là ngẫu nhiên.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Dự báo thời tiết. Chúng ta không thể biết chính xác thời tiết ngày mai sẽ như thế nào, mà chỉ có thể dự đoán với một mức độ xác suất nhất định.</p>
+<h3 id="12-probability-xác-suất-">1.2. Probability (Xác Suất) 🎲</h3>
+<p>Xác suất là một cách để định lượng sự không chắc chắn. Nó được biểu diễn bằng một số thực trong khoảng \[0, 1], với 0 biểu thị một sự kiện không thể xảy ra và 1 biểu thị một sự kiện chắc chắn xảy ra.</p>
+<ul>
+<li><strong>Joint Probability (Xác Suất Đồng Thời):</strong> Xác suất của nhiều sự kiện xảy ra đồng thời. Ví dụ: P(A, B) là xác suất cả A và B xảy ra.</li>
+<li><strong>Conditional Probability (Xác Suất Có Điều Kiện):</strong> Xác suất của một sự kiện xảy ra khi biết một sự kiện khác đã xảy ra. Ví dụ: P(A|B) là xác suất của A xảy ra khi biết B đã xảy ra.</li>
+<li><strong>Marginalization (Loại Bỏ Biến):</strong> Tính xác suất của một biến bằng cách tổng hợp xác suất của nó với tất cả các giá trị có thể của các biến khác. Ví dụ: P(A) = Σ P(A, B) với tất cả các giá trị của B.</li>
+<li><strong>Chain Rule (Quy Tắc Chuỗi):</strong> Biểu diễn xác suất đồng thời dưới dạng tích của xác suất có điều kiện. Ví dụ: P(A, B) = P(A|B) <em> P(B) = P(B|A) </em> P(A). Mở rộng cho nhiều biến: P(A, B, C) = P(A|B, C) <em> P(B|C) </em> P(C).</li>
+<li><strong>Independence (Tính Độc Lập):</strong> Hai biến A và B độc lập nếu P(A|B) = P(A) hoặc P(B|A) = P(B) hoặc P(A, B) = P(A) * P(B).</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><strong>Joint Probability:</strong> P(Trời mưa, Mang ô) - Xác suất trời mưa và bạn mang ô.</li>
+<li><strong>Conditional Probability:</strong> P(Trời mưa | Mang ô) - Xác suất trời mưa nếu bạn mang ô.</li>
+<li><strong>Marginalization:</strong> Giả sử bạn có dữ liệu về thời tiết (mưa/không mưa) và việc mọi người mang ô (có/không). Bạn muốn biết xác suất trời mưa. Bạn cần tính P(Mưa) = P(Mưa, Có ô) + P(Mưa, Không ô).</li>
+<li><strong>Chain Rule:</strong> P(Trời mưa, Mang ô) = P(Trời mưa | Mang ô) * P(Mang ô).</li>
+<li><strong>Independence:</strong> Nếu việc bạn mang ô không phụ thuộc vào việc trời mưa hay không, thì P(Trời mưa | Mang ô) = P(Trời mưa).</li>
+</ul>
+<h3 id="13-bayes-theorem-định-lý-bayes-">1.3. Bayes' Theorem (Định Lý Bayes) 🧮</h3>
+<p>Định lý Bayes là một công cụ quan trọng để cập nhật niềm tin của chúng ta khi có bằng chứng mới. Nó được biểu diễn như sau:</p>
+<pre><code>P(A|B) = [P(B|A) * P(A)] / P(B)</code></pre>
+<p>Trong đó:</p>
+<ul>
+<li>P(A|B): Posterior probability (xác suất hậu nghiệm) - Xác suất của A sau khi quan sát B.</li>
+<li>P(B|A): Likelihood (hợp lý) - Xác suất quan sát B nếu A là đúng.</li>
+<li>P(A): Prior probability (xác suất tiên nghiệm) - Xác suất của A trước khi quan sát B.</li>
+<li>P(B): Evidence (bằng chứng) - Xác suất quan sát B.</li>
+</ul>
+<p><strong>Derivation (Chứng minh):</strong></p>
+<p>Bắt đầu từ quy tắc chuỗi:</p>
+<p>P(A, B) = P(A|B) <em> P(B) = P(B|A) </em> P(A)</p>
+<p>Suy ra:</p>
+<p>P(A|B) = [P(B|A) * P(A)] / P(B)</p>
+<p><strong>Multiple Forms (Các Dạng Khác Nhau):</strong></p>
+<p>P(A|B) ∝ P(B|A) * P(A)  (bỏ qua P(B) nếu chỉ quan tâm đến tỉ lệ)</p>
+<p><strong>Ví dụ:</strong></p>
+<p>Giả sử bạn có một xét nghiệm y tế để phát hiện một bệnh hiếm gặp.</p>
+<ul>
+<li>P(Bệnh) = 0.01 (1% dân số mắc bệnh)</li>
+<li>P(Dương tính | Bệnh) = 0.95 (Xét nghiệm dương tính 95% khi có bệnh)</li>
+<li>P(Dương tính | Không bệnh) = 0.05 (Xét nghiệm dương tính 5% khi không có bệnh - false positive)</li>
+</ul>
+<p>Nếu xét nghiệm của bạn dương tính, xác suất bạn thực sự mắc bệnh là bao nhiêu?</p>
+<p>P(Bệnh | Dương tính) = [P(Dương tính | Bệnh) * P(Bệnh)] / P(Dương tính)</p>
+<p>Để tính P(Dương tính), ta dùng marginalization:</p>
+<p>P(Dương tính) = P(Dương tính | Bệnh) <em> P(Bệnh) + P(Dương tính | Không bệnh) </em> P(Không bệnh) = (0.95 <em> 0.01) + (0.05 </em> 0.99) = 0.059</p>
+<p>Vậy,</p>
+<p>P(Bệnh | Dương tính) = (0.95 * 0.01) / 0.059 ≈ 0.161</p>
+<p>Ngay cả khi xét nghiệm dương tính, chỉ có khoảng 16.1% khả năng bạn thực sự mắc bệnh. Điều này là do bệnh rất hiếm và xét nghiệm có một tỉ lệ false positive.</p>
+<h3 id="14-bayesian-networks-mạng-bayesian-">1.4. Bayesian Networks (Mạng Bayesian) 🕸️</h3>
+<p>Mạng Bayesian là một mô hình đồ thị xác suất (probabilistic graphical model) biểu diễn các mối quan hệ phụ thuộc giữa các biến.</p>
+<ul>
+<li><strong>DAG Structure (Cấu Trúc Đồ Thị Có Hướng Không Chu Trình):</strong> Mạng Bayesian là một đồ thị có hướng không chu trình (Directed Acyclic Graph - DAG), trong đó các nút đại diện cho các biến và các cạnh đại diện cho các mối quan hệ phụ thuộc.</li>
+<li><strong>CPT (Conditional Probability Table - Bảng Xác Suất Có Điều Kiện):</strong> Mỗi nút có một bảng xác suất có điều kiện (CPT) biểu diễn xác suất của nút đó dựa trên giá trị của các nút cha (parent nodes) của nó.</li>
+<li><strong>d-separation (d-phân ly):</strong> Một phương pháp để xác định xem hai biến có độc lập có điều kiện hay không trong một mạng Bayesian. Nếu hai nút X và Y được d-phân ly bởi một tập hợp các nút Z, thì X và Y độc lập có điều kiện cho Z.</li>
+<li><strong>Markov Blanket (Vùng Markov):</strong> Tập hợp các nút cha, nút con và nút cha của nút con của một nút X. Cho X, Markov Blanket của X chứa tất cả thông tin cần thiết để dự đoán hành vi của X. X độc lập với phần còn lại của mạng khi biết Markov Blanket của nó.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p>Xét một mạng Bayesian đơn giản với ba biến:</p>
+<ul>
+<li>A: Trời mưa</li>
+<li>B: Đường ướt</li>
+<li>C: Xe bị trượt</li>
+</ul>
+<p>Giả sử:</p>
+<ul>
+<li>Trời mưa (A) gây ra đường ướt (B).</li>
+<li>Đường ướt (B) gây ra xe bị trượt (C).</li>
+</ul>
+<p>Mạng Bayesian sẽ có cấu trúc: A -> B -> C.</p>
+<p>CPT cho mỗi nút:</p>
+<ul>
+<li>P(A): Xác suất trời mưa (ví dụ: P(A=True) = 0.3)</li>
+<li>P(B|A): Xác suất đường ướt khi biết trời mưa (ví dụ: P(B=True | A=True) = 0.8, P(B=True | A=False) = 0.1)</li>
+<li>P(C|B): Xác suất xe bị trượt khi biết đường ướt (ví dụ: P(C=True | B=True) = 0.7, P(C=True | B=False) = 0.05)</li>
+</ul>
+<p><strong>d-separation:</strong> A và C không độc lập, nhưng A và C độc lập có điều kiện khi biết B (đường ướt).</p>
+<p><strong>Markov Blanket:</strong> Markov Blanket của B (đường ướt) là A (trời mưa) và C (xe bị trượt).</p>
+<h3 id="15-exact-inference-suy-luận-chính-xác-">1.5. Exact Inference (Suy Luận Chính Xác) 🔍</h3>
+<ul>
+<li><strong>Enumeration (Liệt Kê):</strong> Tính xác suất bằng cách liệt kê tất cả các trường hợp có thể và tính tổng xác suất của chúng. Phương pháp này có thể tốn kém về mặt tính toán đối với các mạng lớn.</li>
+<li><strong>Variable Elimination (Loại Bỏ Biến):</strong> Một thuật toán hiệu quả hơn để suy luận chính xác bằng cách loại bỏ các biến không liên quan một cách có hệ thống.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p>Trong mạng Bayesian A -> B -> C ở trên, giả sử bạn muốn tính P(C=True).</p>
+<ul>
+<li><strong>Enumeration:</strong> Bạn cần tính tổng P(C=True, A, B) cho tất cả các giá trị có thể của A và B:</li>
+</ul>
+<p>    P(C=True) = P(C=True, A=True, B=True) + P(C=True, A=True, B=False) + P(C=True, A=False, B=True) + P(C=True, A=False, B=False)     = P(C=True | B=True) <em> P(B=True | A=True) </em> P(A=True) + ...</p>
+<ul>
+<li><strong>Variable Elimination:</strong> Bạn có thể loại bỏ biến A trước:</li>
+</ul>
+<p>    P(B) = Σ P(B | A) <em> P(A)  (tổng hợp trên tất cả các giá trị của A)     Sau đó, tính P(C) = Σ P(C | B) </em> P(B)  (tổng hợp trên tất cả các giá trị của B)</p>
+<h3 id="16-naive-bayes-classifier-bộ-phân-loại-naive-bayes-">1.6. Naive Bayes Classifier (Bộ Phân Loại Naive Bayes) ✉️</h3>
+<p>Naive Bayes là một thuật toán phân loại đơn giản dựa trên định lý Bayes với giả định "naive" (ngây thơ) rằng các đặc trưng (features) là độc lập có điều kiện với nhau khi biết nhãn (class label).</p>
+<ul>
+<li><strong>Assumptions (Giả Định):</strong> Các đặc trưng độc lập có điều kiện. Đây là một giả định mạnh mẽ và thường không đúng trong thực tế, nhưng Naive Bayes vẫn hoạt động tốt trong nhiều trường hợp.</li>
+<li><strong>Math (Công Thức):</strong></li>
+</ul>
+<p>    P(Class | Features) ∝ P(Class) * ∏ P(Feature_i | Class)</p>
+<p>    Trong đó:</p>
+<ul>
+<li>P(Class | Features): Xác suất của lớp (class) khi biết các đặc trưng (features).</li>
+<li>P(Class): Xác suất tiên nghiệm của lớp.</li>
+<li>P(Feature_i | Class): Xác suất của đặc trưng thứ i khi biết lớp.</li>
+<li><strong>Laplace Smoothing (Làm Mịn Laplace):</strong> Một kỹ thuật để tránh xác suất bằng 0 khi một đặc trưng không xuất hiện trong dữ liệu huấn luyện cho một lớp nhất định. Thêm một giá trị nhỏ (thường là 1) vào số lượng (numerator) và mẫu số (denominator) khi tính xác suất.</li>
+</ul>
+<p>    P(Feature_i | Class) = (count(Feature_i, Class) + 1) / (count(Class) + num_features)</p>
+<p><strong>Ví dụ:</strong> Phân loại email spam.</p>
+<ul>
+<li><strong>Features:</strong> Các từ trong email (ví dụ: "free", "money", "urgent").</li>
+<li><strong>Classes:</strong> Spam hoặc Không spam.</li>
+</ul>
+<p>Giả sử bạn có một email mới chứa các từ "free" và "money". Bạn muốn phân loại email này là spam hay không spam.</p>
+<p>Bạn cần tính:</p>
+<ul>
+<li>P(Spam | "free", "money") ∝ P(Spam) <em> P("free" | Spam) </em> P("money" | Spam)</li>
+<li>P(Không spam | "free", "money") ∝ P(Không spam) <em> P("free" | Không spam) </em> P("money" | Không spam)</li>
+</ul>
+<p>Sau đó, bạn chọn lớp có xác suất cao hơn.</p>
+<p><strong>Lưu ý:</strong> Giả định độc lập có điều kiện có nghĩa là chúng ta giả định rằng sự xuất hiện của từ "free" không ảnh hưởng đến sự xuất hiện của từ "money" khi biết email là spam (hoặc không spam).</p>
+<h3 id="17-hidden-markov-models-hmm-giới-thiệu-">1.7. Hidden Markov Models (HMM) (Giới Thiệu) 🤖</h3>
+<p>Hidden Markov Models (HMM) là một mô hình thống kê để mô tả một hệ thống được cho là một quá trình Markov với các trạng thái ẩn.</p>
+<ul>
+<li><strong>States (Trạng Thái):</strong> Các trạng thái ẩn của hệ thống (ví dụ: trạng thái thời tiết: mưa, nắng).</li>
+<li><strong>Transitions (Chuyển Đổi):</strong> Xác suất chuyển đổi giữa các trạng thái (ví dụ: xác suất chuyển từ trạng thái "mưa" sang trạng thái "nắng").</li>
+<li><strong>Observations (Quan Sát):</strong> Các quan sát mà chúng ta có thể thấy, liên quan đến các trạng thái ẩn (ví dụ: số lượng kem được bán ra, liên quan đến trạng thái thời tiết).</li>
+</ul>
+<p><strong>Ví dụ:</strong> Dự đoán thời tiết dựa trên số lượng kem được bán ra.</p>
+<ul>
+<li><strong>States:</strong> Trạng thái thời tiết (mưa, nắng).</li>
+<li><strong>Transitions:</strong> Xác suất chuyển từ trạng thái mưa sang nắng, từ nắng sang mưa.</li>
+<li><strong>Observations:</strong> Số lượng kem được bán ra mỗi ngày.</li>
+</ul>
+<p>HMM có thể được sử dụng để dự đoán chuỗi trạng thái ẩn có khả năng nhất dựa trên chuỗi quan sát.</p>
+<h3 id="18-bayesian-vs-frequentist-approach-phương-pháp-bayesian-vs-frequentist-">1.8. Bayesian vs Frequentist Approach (Phương Pháp Bayesian vs Frequentist) ⚖️</h3>
+<p>Đây là hai cách tiếp cận khác nhau để suy luận thống kê:</p>
+<table>
+<thead>
+<tr><th>Tính năng</th><th>Bayesian</th><th>Frequentist</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Quan điểm</strong></td><td>Xác suất là độ tin cậy vào một giả thuyết.</td><td>Xác suất là tần suất của một sự kiện trong một số lượng lớn các thử nghiệm.</td></tr>
+<tr><td><strong>Tham số</strong></td><td>Được coi là các biến ngẫu nhiên với phân phối xác suất (prior).</td><td>Được coi là các giá trị cố định, chưa biết.</td></tr>
+<tr><td><strong>Kết quả</strong></td><td>Phân phối hậu nghiệm (posterior) của các tham số.</td><td>Ước tính điểm (point estimate) và khoảng tin cậy (confidence interval) của các tham số.</td></tr>
+<tr><td><strong>Ứng dụng</strong></td><td>Khi có thông tin tiên nghiệm (prior information) hoặc cần định lượng sự không chắc chắn.</td><td>Khi không có thông tin tiên nghiệm hoặc cần kiểm định giả thuyết.</td></tr>
+</tbody>
+</table>
+<p><strong>Ví dụ:</strong> Ước tính xác suất một đồng xu là công bằng.</p>
+<ul>
+<li><strong>Bayesian:</strong> Bạn có thể bắt đầu với một prior rằng đồng xu có thể không công bằng (ví dụ: phân phối Beta). Sau đó, bạn lật đồng xu nhiều lần và cập nhật prior của bạn dựa trên kết quả quan sát được.</li>
+<li><strong>Frequentist:</strong> Bạn lật đồng xu nhiều lần và tính tỉ lệ số lần xuất hiện mặt ngửa. Khoảng tin cậy có thể được sử dụng để định lượng sự không chắc chắn trong ước tính của bạn.</li>
+</ul>
+<h2 id="2-code-python-">2. CODE PYTHON 💻</h2>
+<h3 id="21-bayes-theorem-calculator-máy-tính-định-lý-bayes">2.1. Bayes Theorem Calculator (Máy Tính Định Lý Bayes)</h3>
+<pre><code class="language-python">def bayes_theorem(prior_A, prob_B_given_A, prob_B_given_not_A):
+  &quot;&quot;&quot;
+  Tính P(A|B) sử dụng định lý Bayes.
+
+  Args:
+    prior_A: P(A) - Xác suất tiên nghiệm của A.
+    prob_B_given_A: P(B|A) - Xác suất của B khi biết A.
+    prob_B_given_not_A: P(B|~A) - Xác suất của B khi biết không A.
+
+  Returns:
+    P(A|B) - Xác suất hậu nghiệm của A khi biết B.
+  &quot;&quot;&quot;
+
+  prob_not_A = 1 - prior_A
+  prob_B = prob_B_given_A * prior_A + prob_B_given_not_A * prob_not_A
+  prob_A_given_B = (prob_B_given_A * prior_A) / prob_B
+  return prob_A_given_B
+
+# Ví dụ: Bài toán xét nghiệm y tế ở trên
+prior_disease = 0.01  # P(Bệnh)
+prob_positive_given_disease = 0.95  # P(Dương tính | Bệnh)
+prob_positive_given_no_disease = 0.05  # P(Dương tính | Không bệnh)
+
+prob_disease_given_positive = bayes_theorem(prior_disease, prob_positive_given_disease, prob_positive_given_no_disease)
+
+print(f&quot;Xác suất mắc bệnh khi xét nghiệm dương tính: {prob_disease_given_positive:.4f}&quot;)</code></pre>
+<h3 id="22-naive-bayes-spam-classifier-from-scratch-bộ-phân-loại-spam-naive-bayes-tự-viết">2.2. Naive Bayes Spam Classifier from Scratch (Bộ Phân Loại Spam Naive Bayes Tự Viết)</h3>
+<pre><code class="language-python">import numpy as np
+from collections import Counter
+
+class NaiveBayes:
+    def __init__(self):
+        self.priors = None  # Xác suất tiên nghiệm của mỗi lớp
+        self.likelihoods = None  # Xác suất có điều kiện P(word | class)
+
+    def fit(self, X, y):
+        &quot;&quot;&quot;
+        Huấn luyện bộ phân loại Naive Bayes.
+
+        Args:
+          X: Mảng 2D các đặc trưng (từ) của mỗi email.
+          y: Mảng 1D các nhãn (spam hoặc không spam).
+        &quot;&quot;&quot;
+        n_samples, n_features = X.shape
+        self.classes = np.unique(y)  # Xác định các lớp duy nhất
+        n_classes = len(self.classes)
+
+        # Tính xác suất tiên nghiệm cho mỗi lớp
+        self.priors = np.zeros(n_classes)
+        for idx, c in enumerate(self.classes):
+            self.priors[idx] = np.sum(y == c) / n_samples
+
+        # Tính xác suất có điều kiện P(word | class)
+        self.likelihoods = np.zeros((n_classes, n_features))
+        for idx, c in enumerate(self.classes):
+            X_c = X[y == c]  # Chọn các email thuộc lớp c
+            # Tính tần suất xuất hiện của mỗi từ trong lớp c
+            word_counts = np.sum(X_c, axis=0) + 1 # Laplace smoothing
+            self.likelihoods[idx, :] = word_counts / (np.sum(word_counts) + n_features)
+
+
+    def predict(self, X):
+        &quot;&quot;&quot;
+        Dự đoán nhãn cho các mẫu mới.
+
+        Args:
+          X: Mảng 2D các đặc trưng của các mẫu mới.
+
+        Returns:
+          Mảng 1D các nhãn dự đoán.
+        &quot;&quot;&quot;
+        y_pred = [self._predict(x) for x in X]
+        return np.array(y_pred)
+
+    def _predict(self, x):
+        &quot;&quot;&quot;
+        Dự đoán nhãn cho một mẫu duy nhất.
+
+        Args:
+          x: Mảng 1D các đặc trưng của mẫu.
+
+        Returns:
+          Nhãn dự đoán.
+        &quot;&quot;&quot;
+        posteriors = []
+        for idx, c in enumerate(self.classes):
+            prior = np.log(self.priors[idx]) # Sử dụng log để tránh underflow
+            likelihood = np.sum(np.log(self.likelihoods[idx, :]) * x)
+            posterior = prior + likelihood
+            posteriors.append(posterior)
+
+        return self.classes[np.argmax(posteriors)]
+
+
+# Dữ liệu ví dụ (đã được vector hóa)
+X = np.array([
+    [1, 1, 0, 0, 0, 0],  # &quot;free money&quot;
+    [0, 1, 1, 0, 0, 0],  # &quot;money offer&quot;
+    [0, 0, 0, 1, 1, 0],  # &quot;learn python&quot;
+    [0, 0, 0, 0, 1, 1]   # &quot;python course&quot;
+])
+y = np.array([1, 1, 0, 0])  # 1: spam, 0: không spam
+
+# Huấn luyện bộ phân loại
+model = NaiveBayes()
+model.fit(X, y)
+
+# Dự đoán
+X_test = np.array([[1, 0, 0, 0, 0, 0]])  # &quot;free&quot;
+prediction = model.predict(X_test)
+print(f&quot;Dự đoán cho &#x27;free&#x27;: {prediction}&quot;)</code></pre>
+<h3 id="23-naive-bayes-with-sklearn-naive-bayes-với-sklearn">2.3. Naive Bayes with sklearn (Naive Bayes với sklearn)</h3>
+<pre><code class="language-python">from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import accuracy_score
+from sklearn.datasets import make_classification
+
+# Tạo dữ liệu giả lập
+X, y = make_classification(n_samples=100, n_features=10, n_informative=5, n_redundant=0, random_state=42)
+
+# Chia dữ liệu thành tập huấn luyện và tập kiểm tra
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Khởi tạo bộ phân loại Gaussian Naive Bayes
+model = GaussianNB()
+
+# Huấn luyện mô hình
+model.fit(X_train, y_train)
+
+# Dự đoán trên tập kiểm tra
+y_pred = model.predict(X_test)
+
+# Đánh giá độ chính xác
+accuracy = accuracy_score(y_test, y_pred)
+print(f&quot;Độ chính xác: {accuracy:.4f}&quot;)</code></pre>
+<h3 id="24-bn-inference-example-ví-dụ-suy-luận-mạng-bayesian">2.4. BN Inference Example (Ví dụ Suy Luận Mạng Bayesian)</h3>
+<pre><code class="language-python">from pgmpy.models import BayesianNetwork
+from pgmpy.factors.discrete import TabularCPD
+from pgmpy.inference import VariableElimination
+
+# Định nghĩa cấu trúc mạng Bayesian
+model = BayesianNetwork([(&#x27;Cloudy&#x27;, &#x27;Sprinkler&#x27;), (&#x27;Cloudy&#x27;, &#x27;Rain&#x27;), (&#x27;Sprinkler&#x27;, &#x27;WetGrass&#x27;), (&#x27;Rain&#x27;, &#x27;WetGrass&#x27;)])
+
+# Định nghĩa bảng xác suất có điều kiện (CPD)
+cpd_cloudy = TabularCPD(variable=&#x27;Cloudy&#x27;, variable_card=2, values=[[0.5], [0.5]])
+cpd_sprinkler = TabularCPD(variable=&#x27;Sprinkler&#x27;, variable_card=2, values=[[0.1, 0.5], [0.9, 0.5]], evidence=[&#x27;Cloudy&#x27;], evidence_card=[2])
+cpd_rain = TabularCPD(variable=&#x27;Rain&#x27;, variable_card=2, values=[[0.8, 0.2], [0.2, 0.8]], evidence=[&#x27;Cloudy&#x27;], evidence_card=[2])
+cpd_wetgrass = TabularCPD(variable=&#x27;WetGrass&#x27;, variable_card=2, values=[[0.99, 0.9, 0.9, 0.01], [0.01, 0.1, 0.1, 0.99]], evidence=[&#x27;Sprinkler&#x27;, &#x27;Rain&#x27;], evidence_card=[2, 2])
+
+# Gán CPD cho mô hình
+model.add_cpds(cpd_cloudy, cpd_sprinkler, cpd_rain, cpd_wetgrass)
+
+# Kiểm tra tính hợp lệ của mô hình
+model.check_model()
+
+# Khởi tạo đối tượng suy luận
+inference = VariableElimination(model)
+
+# Tính xác suất của WetGrass khi biết Cloudy=True
+result = inference.query(variables=[&#x27;WetGrass&#x27;], evidence={&#x27;Cloudy&#x27;: 1})
+print(result)
+
+# Tính xác suất của Cloudy khi biết WetGrass=True
+result = inference.query(variables=[&#x27;Cloudy&#x27;], evidence={&#x27;WetGrass&#x27;: 1})
+print(result)</code></pre>
+<h2 id="3-bài-tập-15-bài-">3. BÀI TẬP (15 bài) 📝</h2>
+<p><strong>Level 1 (Beginner):</strong></p>
+<ol>
+<li>Tính P(A|B) khi P(A) = 0.4, P(B|A) = 0.8, P(B|~A) = 0.3.</li>
+<li>Viết hàm Python tính xác suất đồng thời P(A, B) khi biết P(A) và P(B|A).</li>
+<li>Giải thích ý nghĩa của d-separation trong mạng Bayesian.</li>
+<li>Tìm Markov Blanket của một nút trong một mạng Bayesian đơn giản.</li>
+<li>Tính xác suất hậu nghiệm bằng tay cho một ví dụ Naive Bayes đơn giản.</li>
+</ol>
+<p><strong>Level 2 (Intermediate):</strong></p>
+<ol>
+<li>Cài đặt bộ phân loại Naive Bayes cho dữ liệu số (ví dụ: chiều cao, cân nặng) sử dụng phân phối Gaussian.</li>
+<li>Sử dụng sklearn để xây dựng bộ phân loại Naive Bayes cho một tập dữ liệu thực tế (ví dụ: Iris dataset).</li>
+<li>Xây dựng một mạng Bayesian đơn giản với 4-5 biến và thực hiện suy luận bằng tay.</li>
+<li>Tìm hiểu và trình bày về một ứng dụng của HMM trong lĩnh vực bạn quan tâm.</li>
+<li>So sánh ưu và nhược điểm của phương pháp Bayesian và Frequentist.</li>
+</ol>
+<p><strong>Level 3 (Advanced):</strong></p>
+<ol>
+<li>Implement thuật toán Variable Elimination để suy luận trong mạng Bayesian.</li>
+<li>Nghiên cứu và trình bày về một phương pháp làm mịn (smoothing) khác ngoài Laplace smoothing.</li>
+<li>Xây dựng một bộ phân loại spam từ đầu với các kỹ thuật tiền xử lý văn bản (text preprocessing) nâng cao (ví dụ: stemming, lemmatization).</li>
+<li>Tìm hiểu và trình bày về một biến thể của Naive Bayes (ví dụ: Complement Naive Bayes).</li>
+<li>Đọc một bài báo khoa học về ứng dụng của mạng Bayesian trong một lĩnh vực cụ thể và tóm tắt các kết quả chính.</li>
+</ol>
+<h2 id="4-mini-project-email-spam-classifier-">4. MINI PROJECT: "Email Spam Classifier" 📧</h2>
+<p><strong>Mô tả:</strong> Xây dựng một bộ phân loại email spam sử dụng Naive Bayes.</p>
+<p><strong>Dataset:</strong> Sử dụng một tập dữ liệu email spam công khai (ví dụ: SpamAssassin Public Corpus).</p>
+<p><strong>Các bước:</strong></p>
+<ol>
+<li><strong>Thu thập và tiền xử lý dữ liệu:</strong></li>
+</ol>
+<ul>
+<li>Tải xuống và giải nén tập dữ liệu.</li>
+<li>Loại bỏ các ký tự đặc biệt, chuyển đổi về chữ thường.</li>
+<li>Tách từ (tokenization).</li>
+<li>Loại bỏ stop words (các từ phổ biến như "the", "a", "is").</li>
+<li>Stemming/Lemmatization (tùy chọn).</li>
+</ul>
+<ol>
+<li><strong>Vector hóa dữ liệu:</strong></li>
+</ol>
+<ul>
+<li>Sử dụng CountVectorizer hoặc TfidfVectorizer để chuyển đổi văn bản thành ma trận đặc trưng.</li>
+</ul>
+<ol>
+<li><strong>Huấn luyện mô hình Naive Bayes:</strong></li>
+</ol>
+<ul>
+<li>Sử dụng GaussianNB hoặc MultinomialNB từ sklearn.</li>
+</ul>
+<ol>
+<li><strong>Đánh giá mô hình:</strong></li>
+</ol>
+<ul>
+<li>Chia dữ liệu thành tập huấn luyện và tập kiểm tra.</li>
+<li>Tính độ chính xác, precision, recall, F1-score.</li>
+<li>Sử dụng cross-validation để đánh giá mô hình một cách khách quan hơn.</li>
+</ul>
+<ol>
+<li><strong>Tinh chỉnh mô hình:</strong></li>
+</ol>
+<ul>
+<li>Thử nghiệm với các tham số khác nhau của vectorizer và bộ phân loại.</li>
+<li>Áp dụng các kỹ thuật làm mịn (smoothing) khác nhau.</li>
+</ul>
+<ol>
+<li><strong>Viết báo cáo:</strong></li>
+</ol>
+<ul>
+<li>Mô tả các bước thực hiện, kết quả và phân tích.</li>
+</ul>
+<p><strong>Kaggle competition simulation:</strong> Tìm một cuộc thi Kaggle liên quan đến phân loại văn bản (ví dụ: phân loại tin tức, phân loại cảm xúc) và sử dụng kiến thức đã học để tham gia.</p>
+<p><strong>Paper reading exercise:</strong> Đọc một bài báo khoa học về các phương pháp phân loại spam nâng cao và tóm tắt các ý chính.</p>
+<h2 id="5-industry-bayesian-methods-in-recommendation-systems-medical-diagnosis-">5. INDUSTRY: Bayesian Methods in Recommendation Systems, Medical Diagnosis 🏥</h2>
+<h3 id="51-recommendation-systems-hệ-thống-gợi-ý">5.1. Recommendation Systems (Hệ Thống Gợi Ý)</h3>
+<p>Các phương pháp Bayesian được sử dụng trong hệ thống gợi ý để:</p>
+<ul>
+<li><strong>Mô hình hóa sự không chắc chắn:</strong> Dự đoán sở thích của người dùng dựa trên dữ liệu hạn chế.</li>
+<li><strong>Kết hợp thông tin tiên nghiệm:</strong> Sử dụng thông tin về người dùng và sản phẩm để cải thiện dự đoán.</li>
+<li><strong>Personalized recommendations:</strong> Gợi ý các sản phẩm phù hợp với từng người dùng cụ thể.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Bayesian Personalized Ranking (BPR) là một thuật toán phổ biến sử dụng phương pháp Bayesian để học các mối quan hệ ưu tiên giữa các sản phẩm cho từng người dùng.</p>
+<h3 id="52-medical-diagnosis-chẩn-đoán-y-tế">5.2. Medical Diagnosis (Chẩn Đoán Y Tế)</h3>
+<p>Định lý Bayes được sử dụng rộng rãi trong chẩn đoán y tế để:</p>
+<ul>
+<li><strong>Tính xác suất mắc bệnh:</strong> Dựa trên các triệu chứng và kết quả xét nghiệm.</li>
+<li><strong>Đánh giá độ tin cậy của xét nghiệm:</strong> Tính xác suất một xét nghiệm dương tính là đúng (positive predictive value) và một xét nghiệm âm tính là đúng (negative predictive value).</li>
+<li><strong>Hỗ trợ quyết định lâm sàng:</strong> Giúp bác sĩ đưa ra quyết định điều trị tốt nhất cho bệnh nhân.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Sử dụng mạng Bayesian để mô hình hóa các mối quan hệ giữa các triệu chứng, bệnh tật và kết quả xét nghiệm để hỗ trợ chẩn đoán bệnh tim mạch.</p>
+<h2 id="6-mô-phỏng-môi-trường-làm-việc-thực-tế-">6. 🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ 🏢</h2>
+<h3 id="61-ml-pipeline-trong-công-ty-ai-google-ai-openai-samsung-ai-center">6.1. ML Pipeline trong Công Ty AI (Google AI, OpenAI, Samsung AI Center...)</h3>
+<p>Quy trình Machine Learning (ML) trong các công ty AI lớn thường bao gồm các bước sau:</p>
+<ol>
+<li><strong>Data Collection (Thu thập dữ liệu):</strong> Thu thập dữ liệu từ nhiều nguồn khác nhau.</li>
+<li><strong>Data Preprocessing (Tiền xử lý dữ liệu):</strong> Làm sạch, chuyển đổi và chuẩn bị dữ liệu.</li>
+<li><strong>Feature Engineering (Thiết kế đặc trưng):</strong> Chọn lọc hoặc tạo ra các đặc trưng phù hợp.</li>
+<li><strong>Model Selection (Chọn mô hình):</strong> Chọn mô hình phù hợp với bài toán.</li>
+<li><strong>Model Training (Huấn luyện mô hình):</strong> Huấn luyện mô hình trên dữ liệu huấn luyện.</li>
+<li><strong>Model Evaluation (Đánh giá mô hình):</strong> Đánh giá hiệu suất của mô hình trên dữ liệu kiểm tra.</li>
+<li><strong>Hyperparameter Tuning (Điều chỉnh siêu tham số):</strong> Tối ưu hóa các siêu tham số của mô hình.</li>
+<li><strong>Model Deployment (Triển khai mô hình):</strong> Triển khai mô hình vào sản xuất.</li>
+<li><strong>Monitoring (Giám sát):</strong> Giám sát hiệu suất của mô hình trong quá trình hoạt động.</li>
+<li><strong>Retraining (Tái huấn luyện):</strong> Tái huấn luyện mô hình định kỳ để duy trì hiệu suất.</li>
+</ol>
+<h3 id="62-jupyter-notebook-best-practices">6.2. Jupyter Notebook Best Practices</h3>
+<ul>
+<li><strong>Chia notebook thành các cell nhỏ:</strong> Mỗi cell nên thực hiện một tác vụ cụ thể.</li>
+<li><strong>Sử dụng Markdown cell để giải thích code:</strong> Giải thích rõ ràng mục đích của từng đoạn code.</li>
+<li><strong>Sử dụng comments trong code:</strong> Giải thích các dòng code phức tạp.</li>
+<li><strong>Sử dụng tên biến có ý nghĩa:</strong> Giúp code dễ đọc và dễ hiểu hơn.</li>
+<li><strong>Sử dụng các hàm để tái sử dụng code:</strong> Tránh lặp lại code.</li>
+<li><strong>Sử dụng version control (ví dụ: Git) để quản lý thay đổi:</strong> Giúp bạn theo dõi các thay đổi và dễ dàng quay lại các phiên bản trước đó.</li>
+</ul>
+<h3 id="63-experiment-tracking-mlflow-weights-biases-concepts">6.3. Experiment Tracking: MLflow, Weights & Biases Concepts</h3>
+<ul>
+<li><strong>MLflow:</strong> Một nền tảng mã nguồn mở để quản lý vòng đời ML, bao gồm theo dõi các thí nghiệm, đóng gói mã và triển khai mô hình.</li>
+<li><strong>Weights & Biases (W&B):</strong> Một nền tảng thương mại để theo dõi và trực quan hóa các thí nghiệm ML, giúp bạn hiểu rõ hơn về mô hình của mình và tìm ra các siêu tham số tốt nhất.</li>
+</ul>
+<p><strong>Concepts:</strong></p>
+<ul>
+<li><strong>Metrics:</strong> Các chỉ số đánh giá hiệu suất của mô hình (ví dụ: accuracy, loss).</li>
+<li><strong>Parameters:</strong> Các siêu tham số của mô hình (ví dụ: learning rate, batch size).</li>
+<li><strong>Artifacts:</strong> Các tệp dữ liệu, mô hình hoặc kết quả trung gian.</li>
+<li><strong>Reproducibility:</strong> Khả năng tái tạo lại các kết quả thí nghiệm.</li>
+</ul>
+<h3 id="64-data-versioning-dvc-concepts">6.4. Data Versioning: DVC Concepts</h3>
+<ul>
+<li><strong>DVC (Data Version Control):</strong> Một công cụ mã nguồn mở để quản lý phiên bản dữ liệu và mô hình ML.</li>
+</ul>
+<p><strong>Concepts:</strong></p>
+<ul>
+<li><strong>Data dependencies:</strong> Các tệp dữ liệu mà mô hình phụ thuộc vào.</li>
+<li><strong>Pipelines:</strong> Các quy trình xử lý dữ liệu và huấn luyện mô hình.</li>
+<li><strong>Reproducibility:</strong> Khả năng tái tạo lại các kết quả thí nghiệm với dữ liệu và mã nguồn cụ thể.</li>
+</ul>
+<h3 id="65-model-deployment-workflow-training-evaluation-serving">6.5. Model Deployment Workflow: training → evaluation → serving</h3>
+<ol>
+<li><strong>Training:</strong> Huấn luyện mô hình trên dữ liệu huấn luyện.</li>
+<li><strong>Evaluation:</strong> Đánh giá hiệu suất của mô hình trên dữ liệu kiểm tra.</li>
+<li><strong>Serving:</strong> Triển khai mô hình để phục vụ các yêu cầu dự đoán.</li>
+</ol>
+<p><strong>Các bước trong serving:</strong></p>
+<ul>
+<li><strong>Packaging:</strong> Đóng gói mô hình và các phụ thuộc cần thiết.</li>
+<li><strong>Deployment:</strong> Triển khai mô hình lên một nền tảng serving (ví dụ: AWS SageMaker, Google Cloud AI Platform).</li>
+<li><strong>Monitoring:</strong> Giám sát hiệu suất của mô hình trong quá trình hoạt động.</li>
+</ul>
+<h3 id="66-collaboration-how-data-scientists-work-in-teams">6.6. Collaboration: How Data Scientists Work in Teams</h3>
+<ul>
+<li><strong>Version control (Git):</strong> Sử dụng Git để quản lý mã nguồn và cộng tác với các thành viên khác trong nhóm.</li>
+<li><strong>Code review:</strong> Yêu cầu các thành viên khác trong nhóm xem xét code của bạn trước khi commit.</li>
+<li><strong>Documentation:</strong> Viết tài liệu rõ ràng về code và quy trình làm việc.</li>
+<li><strong>Communication:</strong> Giao tiếp hiệu quả với các thành viên khác trong nhóm.</li>
+<li><strong>Shared resources:</strong> Sử dụng các tài nguyên chung (ví dụ: server, database) để chia sẻ dữ liệu và kết quả.</li>
+</ul>
+<h3 id="67">6.7</h3>
+<h3 id="67-code-style-pep8-google-style">6.7. Code Style: PEP8, Google Style</h3>
+<ul>
+<li><strong>PEP8:</strong> Hướng dẫn về phong cách viết code Python.</li>
+<li><strong>Google Style:</strong> Hướng dẫn về phong cách viết code Python do Google phát triển.</li>
+</ul>
+<p><strong>Các quy tắc chung:</strong></p>
+<ul>
+<li>Sử dụng thụt lề bằng 4 khoảng trắng.</li>
+<li>Giới hạn độ dài dòng thành 79 ký tự.</li>
+<li>Sử dụng tên biến và hàm có ý nghĩa.</li>
+<li>Viết comments để giải thích code.</li>
+<li>Sử dụng khoảng trắng xung quanh các toán tử.</li>
+</ul>
+<h2 id="7-ứng-dụng-nâng-cao-và-nghiên-cứu-">7. 🚀 ỨNG DỤNG NÂNG CAO VÀ NGHIÊN CỨU 🚀</h2>
+<h3 id="71-causal-inference-with-bayesian-networks">7.1. Causal Inference with Bayesian Networks</h3>
+<p>Bayesian Networks có thể được sử dụng để suy luận nhân quả (causal inference).  Tuy nhiên, cần cẩn trọng vì Bayesian Networks chỉ thể hiện sự phụ thuộc xác suất, không nhất thiết là quan hệ nhân quả. Để suy luận nhân quả, cần sử dụng các phương pháp như:</p>
+<ul>
+<li><strong>Do-calculus:</strong> Một tập hợp các quy tắc để tính toán ảnh hưởng của việc can thiệp (intervention) vào một biến.</li>
+<li><strong>Causal Discovery Algorithms:</strong> Các thuật toán để khám phá cấu trúc nhân quả từ dữ liệu. Ví dụ: PC algorithm, GES algorithm.</li>
+</ul>
+<h3 id="72-bayesian-optimization-for-hyperparameter-tuning">7.2. Bayesian Optimization for Hyperparameter Tuning</h3>
+<p>Bayesian Optimization là một phương pháp hiệu quả để tìm kiếm các siêu tham số tốt nhất cho mô hình ML. Nó sử dụng một surrogate model (thường là Gaussian Process) để ước lượng hàm mục tiêu và một acquisition function để chọn các điểm tiếp theo để đánh giá.</p>
+<h3 id="73-bayesian-deep-learning">7.3. Bayesian Deep Learning</h3>
+<p>Bayesian Deep Learning kết hợp các ưu điểm của Bayesian methods và Deep Learning. Thay vì học một bộ trọng số cố định, Bayesian Deep Learning học một phân phối xác suất trên các trọng số. Điều này cho phép mô hình ước lượng độ không chắc chắn và đưa ra các dự đoán chính xác hơn.</p>
+<h3 id="74-advanced-topics-variational-inference-mcmc">7.4. Advanced Topics: Variational Inference, MCMC</h3>
+<ul>
+<li><strong>Variational Inference:</strong> Một phương pháp xấp xỉ để tính toán phân phối posterior trong các mô hình Bayesian phức tạp.</li>
+<li><strong>Markov Chain Monte Carlo (MCMC):</strong> Một tập hợp các thuật toán để lấy mẫu từ phân phối posterior. Ví dụ: Metropolis-Hastings algorithm, Gibbs sampling.</li>
+</ul>
+<h2 id="8-tài-liệu-tham-khảo-">8. 📚 TÀI LIỆU THAM KHẢO 📚</h2>
+<ul>
+<li><strong>Books:</strong></li>
+<li>"Pattern Recognition and Machine Learning" by Christopher Bishop</li>
+<li>"Bayesian Reasoning and Machine Learning" by David Barber</li>
+<li>"Probabilistic Graphical Models: Principles and Techniques" by Daphne Koller and Nir Friedman</li>
+<li><strong>Online Courses:</strong></li>
+<li>Coursera: "Probabilistic Graphical Models" by Daphne Koller</li>
+<li>edX: "Bayesian Statistics" by MIT</li>
+<li><strong>Research Papers:</strong> Tìm kiếm trên Google Scholar, arXiv.org.</li>
+</ul>
+<h2 id="9-kết-luận-">9. 🎉 KẾT LUẬN 🎉</h2>
+<p>Chúc mừng bạn đã hoàn thành tài liệu học tập chi tiết về "Xác suất và Bayesian Networks"!  Hy vọng rằng tài liệu này đã cung cấp cho bạn một nền tảng vững chắc để hiểu và áp dụng các khái niệm và kỹ thuật liên quan đến xác suất và Bayesian Networks.  Hãy tiếp tục khám phá và thực hành để nâng cao kiến thức và kỹ năng của bạn trong lĩnh vực này. Chúc bạn thành công!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week06_Knowledge_Representation_và_Logic.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 6: Knowledge Representation và L...</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 8: CSP - Constraint Satisfaction...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

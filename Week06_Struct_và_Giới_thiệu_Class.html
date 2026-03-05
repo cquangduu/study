@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 6: Struct và Giới thiệu Class - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week06_Struct_và_Giới_thiệu_Class.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item active" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="01_OOP_CPP_ROADMAP.html">💻 OOP C++</a> / 
+                    Week 6: Struct và Giới thiệu Class
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-object-oriented-programming-c-tuần-6"><strong>📚 Object-Oriented Programming (C++) - Tuần 6</strong></a></li>
+  <li><a href="#struct-và-giới-thiệu-class">Struct và Giới thiệu Class</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#-tuần-6-struct-và-giới-thiệu-class-bước-vào-oop"><strong>📚 Tuần 6: Struct và Giới thiệu Class - Bước vào OOP</strong></a></li>
+  <li><a href="#-1-lý-thuyết">💡 1. LÝ THUYẾT</a></li>
+    <li><a href="#-11-struct-trong-c-so-với-c">🧱 1.1. Struct trong C++ (so với C)</a></li>
+    <li><a href="#-12-procedural-vs-oop-mindset-real-world-modeling">🧠 1.2. Procedural vs OOP Mindset (Real-World Modeling)</a></li>
+    <li><a href="#-13-4-pillars-of-oop-encapsulation-inheritance-polymorphism-abstraction">🔑 1.3. 4 Pillars of OOP: Encapsulation, Inheritance, Polymorphism, Abstraction</a></li>
+    <li><a href="#-14-class-syntax-members-methods-access-modifiers-publicprivateprotected">⚙️ 1.4. Class Syntax: Members, Methods, Access Modifiers (public/private/protected)</a></li>
+    <li><a href="#-15-this-pointer">📍 1.5. `this` Pointer</a></li>
+    <li><a href="#-16-method-definition-inside-vs-outside-class-">🖋️ 1.6. Method Definition Inside vs Outside Class (::)</a></li>
+    <li><a href="#-17-object-creation-stack-vs-heap-new">📦 1.7. Object Creation: Stack vs Heap (new)</a></li>
+    <li><a href="#-18-gettersetter-pattern-encapsulation">🔒 1.8. Getter/Setter Pattern (Encapsulation)</a></li>
+    <li><a href="#-19-struct-vs-class-default-access-difference">⚖️ 1.9. Struct vs Class (Default Access Difference)</a></li>
+    <li><a href="#-110-uml-class-diagram-basics">📊 1.10. UML Class Diagram Basics</a></li>
+  <li><a href="#-2-code-mẫu">💻 2. CODE MẪU</a></li>
+    <li><a href="#-21-struct-point-student-date">📍 2.1. struct Point, Student, Date</a></li>
+    <li><a href="#-22-class-bankaccount-complete-with-deposit-withdraw-getbalance">🏦 2.2. class BankAccount (complete with deposit, withdraw, getBalance)</a></li>
+    <li><a href="#-23-class-rectangle-area-perimeter-resize">📐 2.3. class Rectangle (area, perimeter, resize)</a></li>
+    <li><a href="#-24-class-studentmanager-array-of-objects">🧑‍🎓 2.4. class StudentManager (array of objects)</a></li>
+    <li><a href="#-25-uml-diagram-code-implementation">🔄 2.5. UML diagram → Code implementation</a></li>
+  <li><a href="#-3-bài-tập">📝 3. BÀI TẬP</a></li>
+    <li><a href="#-mini-project-library-management-system-v1">📚 MINI PROJECT: "Library Management System v1"</a></li>
+  <li><a href="#-4-industry-class-design-principles-uml-in-software-engineering">🏢 4. INDUSTRY: Class Design Principles, UML in Software Engineering</a></li>
+    <li><a href="#-class-design-principles">✨ Class Design Principles</a></li>
+    <li><a href="#-uml-in-software-engineering">📐 UML in Software Engineering</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</a></li>
+    <li><a href="#-quy-trình-phát-triển-phần-mềm-tại-công-ty-tech-samsung-naver-google">🧑‍💻 Quy trình phát triển phần mềm tại công ty tech (Samsung, Naver, Google...)</a></li>
+    <li><a href="#-git-workflow-cách-commit-branch-review-code">🌿 Git Workflow: Cách commit, branch, review code</a></li>
+    <li><a href="#-code-review-checklist-naming-conventions-solid-dry-kiss">✅ Code Review Checklist: Naming conventions, SOLID, DRY, KISS</a></li>
+    <li><a href="#-debugging-techniques-gdb-breakpoints-print-debugging-logging">🐞 Debugging Techniques: GDB, breakpoints, print debugging, logging</a></li>
+    <li><a href="#-build-systems-cmake-cơ-bản-makefile">🛠️ Build Systems: CMake cơ bản, Makefile</a></li>
+    <li><a href="#-ide-tips-vs-code-clion-shortcuts-extensions">💡 IDE Tips: VS Code / CLion shortcuts, extensions</a></li>
+    <li><a href="#-coding-standards-google-c-style-guide-highlights">✍️ Coding Standards: Google C++ Style Guide highlights</a></li>
+    <li><a href="#-unit-testing-google-test-framework-giới-thiệu">🧪 Unit Testing: Google Test framework giới thiệu</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</a></li>
+    <li><a href="#-step-by-step-tutorial-với-screenshots-mô-tả-text">📝 Step-by-step tutorial với screenshots (mô tả text)</a></li>
+    <li><a href="#-checklist-trước-khi-submit-code">✅ Checklist trước khi submit code</a></li>
+    <li><a href="#-common-mistakes-và-cách-debug">❌ Common Mistakes và cách debug</a></li>
+    <li><a href="#-performance-tips-và-memory-optimization">🚀 Performance Tips và memory optimization</a></li>
+    <li><a href="#-best-practices-trong-production-code">✨ Best practices trong production code</a></li>
+  <li><a href="#-dự-án-mini-real-world-simulation">🎯 DỰ ÁN MINI (Real-world simulation)</a></li>
+    <li><a href="#-mỗi-tuần-có-1-mini-project-liên-quan-đến-bài-học">🎲 Mỗi tuần có 1 mini project liên quan đến bài học</a></li>
+    <li><a href="#-code-review-simulation-cho-code-có-bug-tìm-và-sửa">🐛 Code review simulation: cho code có bug, tìm và sửa</a></li>
+    <li><a href="#-pair-programming-exercise-mô-tả-scenario">🤝 Pair programming exercise: mô tả scenario</a></li>
+  <li><a href="#-từ-cơ-bản-đến-nâng-cao">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO</a></li>
+    <li><a href="#-level-1-beginner-hiểu-concept-viết-code-đơn-giản">👶 Level 1 (Beginner): Hiểu concept, viết code đơn giản</a></li>
+    <li><a href="#-level-2-intermediate-áp-dụng-vào-bài-toán-phức-tạp-hơn">🧑‍🎓 Level 2 (Intermediate): Áp dụng vào bài toán phức tạp hơn</a></li>
+    <li><a href="#-level-3-advanced-tối-ưu-design-patterns-production-ready-code">🧙 Level 3 (Advanced): Tối ưu, design patterns, production-ready code</a></li>
+</ul>
+</div>
+
+            <h1 id="-object-oriented-programming-c-tuần-6">📚 Object-Oriented Programming (C++) - Tuần 6</h1>
+<h2 id="struct-và-giới-thiệu-class">Struct và Giới thiệu Class</h2>
+<blockquote><strong>Môn:</strong> Object-Oriented Programming (C++)<br><strong>Giáo trình:</strong> 명품 C++ Programming - Saengneung, 2025<br><strong>Tuần:</strong> 6<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>구조체</td><td>Structure</td><td>Cấu trúc</td><td>gu-jo-che</td></tr>
+<tr><td>클래스</td><td>Class</td><td>Lớp</td><td>keul-lae-seu</td></tr>
+<tr><td>객체 지향 프로그래밍</td><td>Object-Oriented Programming (OOP)</td><td>Lập trình hướng đối tượng</td><td>gaek-che ji-hyang peu-ro-geu-rae-ming</td></tr>
+<tr><td>접근 지정자</td><td>Access Specifier</td><td>Chỉ định truy cập</td><td>jeop-geun ji-jeong-ja</td></tr>
+<tr><td>공개 접근 지정자</td><td>Public Access Specifier</td><td>Chỉ định truy cập công khai (public)</td><td>gong-gae jeop-geun ji-jeong-ja</td></tr>
+<tr><td>비공개 접근 지정자</td><td>Private Access Specifier</td><td>Chỉ định truy cập riêng tư (private)</td><td>bi-gong-gae jeop-geun ji-jeong-ja</td></tr>
+<tr><td>보호 접근 지정자</td><td>Protected Access Specifier</td><td>Chỉ định truy cập bảo vệ (protected)</td><td>bo-ho jeop-geun ji-jeong-ja</td></tr>
+<tr><td>멤버 변수</td><td>Member Variable</td><td>Biến thành viên</td><td>mem-beo byeon-su</td></tr>
+<tr><td>멤버 함수</td><td>Member Function</td><td>Hàm thành viên</td><td>mem-beo ham-su</td></tr>
+<tr><td>캡슐화</td><td>Encapsulation</td><td>Đóng gói</td><td>kaep-syul-hwa</td></tr>
+<tr><td>정보 은닉</td><td>Information Hiding</td><td>Ẩn thông tin</td><td>jeong-bo eun-nik</td></tr>
+<tr><td>상속</td><td>Inheritance</td><td>Kế thừa</td><td>sang-sok</td></tr>
+<tr><td>다형성</td><td>Polymorphism</td><td>Đa hình</td><td>da-hyeong-seong</td></tr>
+<tr><td>추상화</td><td>Abstraction</td><td>Trừu tượng hóa</td><td>chu-sang-hwa</td></tr>
+<tr><td>객체</td><td>Object</td><td>Đối tượng</td><td>gaek-che</td></tr>
+<tr><td>인스턴스</td><td>Instance</td><td>Thể hiện</td><td>in-seu-tan-seu</td></tr>
+<tr><td>속성</td><td>Attribute</td><td>Thuộc tính</td><td>sok-seong</td></tr>
+<tr><td>메소드</td><td>Method</td><td>Phương thức</td><td>me-seo-deu</td></tr>
+<tr><td>생성자</td><td>Constructor</td><td>Hàm tạo</td><td>saeng-seong-ja</td></tr>
+<tr><td>소멸자</td><td>Destructor</td><td>Hàm hủy</td><td>so-myeol-ja</td></tr>
+<tr><td>포인터</td><td>Pointer</td><td>Con trỏ</td><td>po-in-teo</td></tr>
+<tr><td>참조</td><td>Reference</td><td>Tham chiếu</td><td>cham-jo</td></tr>
+<tr><td>변수</td><td>Variable</td><td>Biến</td><td>byeon-su</td></tr>
+<tr><td>함수</td><td>Function</td><td>Hàm</td><td>ham-su</td></tr>
+<tr><td>자료형</td><td>Data Type</td><td>Kiểu dữ liệu</td><td>ja-ryo-hyeong</td></tr>
+<tr><td>연산자</td><td>Operator</td><td>Toán tử</td><td>yeon-san-ja</td></tr>
+<tr><td>코드</td><td>Code</td><td>Mã</td><td>ko-deu</td></tr>
+<tr><td>예제</td><td>Example</td><td>Ví dụ</td><td>ye-je</td></tr>
+<tr><td>설명</td><td>Explanation</td><td>Giải thích</td><td>seol-myeong</td></tr>
+<tr><td>중요</td><td>Important</td><td>Quan trọng</td><td>jung-yo</td></tr>
+<tr><td>주의</td><td>Caution</td><td>Chú ý</td><td>ju-ui</td></tr>
+<tr><td>질문</td><td>Question</td><td>Câu hỏi</td><td>jil-mun</td></tr>
+<tr><td>결과</td><td>Result</td><td>Kết quả</td><td>gyeol-gwa</td></tr>
+<tr><td>출력</td><td>Output</td><td>Đầu ra</td><td>chul-lyeok</td></tr>
+<tr><td>입력</td><td>Input</td><td>Đầu vào</td><td>im-nyeok</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>구조체는 사용자 정의 자료형입니다. → (Cấu trúc là kiểu dữ liệu do người dùng định nghĩa.)</li>
+<li>클래스는 객체를 생성하기 위한 틀입니다. → (Lớp là khuôn mẫu để tạo ra đối tượng.)</li>
+<li>접근 지정자는 멤버의 접근 권한을 제어합니다. → (Chỉ định truy cập kiểm soát quyền truy cập của thành viên.)</li>
+<li>캡슐화는 데이터와 코드를 하나로 묶는 것입니다. → (Đóng gói là việc gom dữ liệu và code lại thành một.)</li>
+<li>정보 은닉은 내부 구현을 숨기는 것입니다. → (Ẩn thông tin là việc giấu đi cách hiện thực bên trong.)</li>
+<li>이 예제를 통해 캡슐화를 이해해 봅시다. → (Hãy cùng tìm hiểu về đóng gói thông qua ví dụ này.)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음 슬라이드를 보시겠습니다. → (Chúng ta hãy xem slide tiếp theo.)</li>
+<li>이 부분은 시험에 나올 수 있습니다. → (Phần này có thể xuất hiện trong bài thi.)</li>
+<li>코드를 실행해 보세요. → (Hãy chạy thử code.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 코드의 출력 결과를 쓰시오. → (Hãy viết kết quả output của đoạn code sau.)</li>
+<li>클래스와 구조체의 차이점을 설명하시오. → (Hãy giải thích sự khác biệt giữa lớp và cấu trúc.)</li>
+<li>접근 지정자의 종류와 각각의 역할을 설명하시오. → (Hãy giải thích các loại chỉ định truy cập và vai trò của từng loại.)</li>
+<li>캡슐화의 장점을 설명하시오. → (Hãy giải thích ưu điểm của đóng gói.)</li>
+<li>정보 은닉이 왜 중요한가? → (Tại sao ẩn thông tin lại quan trọng?)</li>
+<li>다음 중 객체 지향 프로그래밍의 특징이 아닌 것은? (Trắc nghiệm) → (Trong những điều sau, điều nào không phải là đặc điểm của lập trình hướng đối tượng?)</li>
+<li>다음 코드를 보고 에러가 발생하는 부분을 찾고 수정하시오. → (Hãy tìm và sửa lỗi trong đoạn code sau.)</li>
+<li>주어진 요구사항을 만족하는 클래스를 설계하시오. → (Hãy thiết kế một lớp đáp ứng các yêu cầu đã cho.)</li>
+<li>멤버 변수와 멤버 함수의 관계를 설명하시오. → (Hãy giải thích mối quan hệ giữa biến thành viên và hàm thành viên.)</li>
+<li>생성자와 소멸자의 역할을 설명하시오. → (Hãy giải thích vai trò của hàm tạo và hàm hủy.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li>구조체는 관련된 데이터들을 묶어서 하나의 자료형으로 표현하는 방법입니다. 예를 들어, 학생의 이름, 학번, 성적 등을 하나의 구조체로 묶을 수 있습니다.</li>
+</ol>
+<p>    → (Cấu trúc là một phương pháp để gom các dữ liệu liên quan lại và biểu diễn chúng như một kiểu dữ liệu. Ví dụ, tên, mã số sinh viên, điểm số của sinh viên có thể được gom lại thành một cấu trúc.)</p>
+<ol>
+<li>클래스는 데이터와 그 데이터를 처리하는 함수를 묶어 놓은 것입니다. 클래스를 이용하여 객체를 생성하고, 객체를 통해 데이터를 조작할 수 있습니다.</li>
+</ol>
+<p>    → (Lớp là một tập hợp của dữ liệu và các hàm xử lý dữ liệu đó. Có thể tạo ra đối tượng bằng cách sử dụng lớp, và có thể thao tác dữ liệu thông qua đối tượng.)</p>
+<ol>
+<li>접근 지정자는 클래스 멤버에 대한 접근 권한을 설정합니다. <code>public</code> 멤버는 어디서든 접근 가능하고, <code>private</code> 멤버는 클래스 내부에서만 접근 가능합니다.</li>
+</ol>
+<p>    → (Chỉ định truy cập thiết lập quyền truy cập cho các thành viên của lớp. Thành viên <code>public</code> có thể truy cập từ bất cứ đâu, và thành viên <code>private</code> chỉ có thể truy cập từ bên trong lớp.)</p>
+<ol>
+<li>캡슐화는 데이터와 코드를 하나로 묶고 외부로부터 보호하는 것입니다. 이를 통해 데이터의 무결성을 유지하고 코드의 재사용성을 높일 수 있습니다.</li>
+</ol>
+<p>    → (Đóng gói là việc gom dữ liệu và code lại thành một và bảo vệ chúng khỏi bên ngoài. Thông qua đó, có thể duy trì tính toàn vẹn của dữ liệu và tăng tính tái sử dụng của code.)</p>
+<ol>
+<li>정보 은닉은 객체의 내부 구현을 숨기고 외부에는 필요한 인터페이스만 제공하는 것입니다. 이는 코드의 복잡성을 줄이고 유지보수를 용이하게 합니다.</li>
+</ol>
+<p>    → (Ẩn thông tin là việc giấu đi cách hiện thực bên trong của đối tượng và chỉ cung cấp giao diện cần thiết ra bên ngoài. Điều này giúp giảm độ phức tạp của code và làm cho việc bảo trì dễ dàng hơn.)</p>
+<hr>
+<h1 id="-tuần-6-struct-và-giới-thiệu-class-bước-vào-oop">📚 Tuần 6: Struct và Giới thiệu Class - Bước vào OOP</h1>
+<p>Chào mừng các bạn đến với tuần 6 của môn Lập trình hướng đối tượng (OOP) với C++! Tuần này, chúng ta sẽ khám phá <strong>struct</strong> và <strong>class</strong>, hai khái niệm nền tảng cho lập trình hướng đối tượng. Chúng ta sẽ đi từ những kiến thức cơ bản nhất đến những ứng dụng thực tế, mô phỏng môi trường làm việc tại các công ty công nghệ hàng đầu.</p>
+<h2 id="-1-lý-thuyết">💡 1. LÝ THUYẾT</h2>
+<h3 id="-11-struct-trong-c-so-với-c">🧱 1.1. Struct trong C++ (so với C)</h3>
+<p>Trong C, <code>struct</code> được sử dụng để nhóm các biến có kiểu dữ liệu khác nhau thành một kiểu dữ liệu mới. Ví dụ:</p>
+<pre><code class="language-c">// Trong C
+typedef struct {
+    int x;
+    int y;
+} Point;
+
+int main() {
+    Point p;
+    p.x = 10;
+    p.y = 20;
+    return 0;
+}</code></pre>
+<p>Trong C++, <code>struct</code> được mở rộng, cho phép bao gồm <strong>member functions</strong> (hàm thành viên). Đây là điểm khác biệt lớn so với C, và là bước đệm quan trọng để hiểu về class.</p>
+<pre><code class="language-cpp">// Trong C++
+struct Point {
+    int x;
+    int y;
+
+    void print() {
+        std::cout &lt;&lt; &quot;Point(&quot; &lt;&lt; x &lt;&lt; &quot;, &quot; &lt;&lt; y &lt;&lt; &quot;)&quot; &lt;&lt; std::endl;
+    }
+};
+
+int main() {
+    Point p;
+    p.x = 10;
+    p.y = 20;
+    p.print(); // Gọi hàm thành viên
+    return 0;
+}</code></pre>
+<p><strong>Lưu ý:</strong> Trong C++, <code>struct</code> có thể có hàm thành viên, nhưng mặc định các thành viên (biến và hàm) là <code>public</code>.</p>
+<h3 id="-12-procedural-vs-oop-mindset-real-world-modeling">🧠 1.2. Procedural vs OOP Mindset (Real-World Modeling)</h3>
+<p><strong>Procedural Programming (Lập trình thủ tục):</strong> Tập trung vào việc thực hiện các bước (procedures) để giải quyết vấn đề. Dữ liệu và các hàm xử lý dữ liệu tách biệt. Ví dụ:</p>
+<pre><code class="language-c">// Procedural
+int width = 10;
+int height = 20;
+
+int calculateArea(int w, int h) {
+    return w * h;
+}
+
+int main() {
+    int area = calculateArea(width, height);
+    printf(&quot;Area: %d\n&quot;, area);
+    return 0;
+}</code></pre>
+<p><strong>OOP (Lập trình hướng đối tượng):</strong> Tập trung vào việc tạo ra các đối tượng (objects) đại diện cho các thực thể trong thế giới thực. Dữ liệu (attributes) và các hành vi (methods) được đóng gói (encapsulated) bên trong đối tượng. Ví dụ:</p>
+<pre><code class="language-cpp">// OOP
+class Rectangle {
+public:
+    int width;
+    int height;
+
+    int calculateArea() {
+        return width * height;
+    }
+};
+
+int main() {
+    Rectangle rect;
+    rect.width = 10;
+    rect.height = 20;
+    int area = rect.calculateArea();
+    std::cout &lt;&lt; &quot;Area: &quot; &lt;&lt; area &lt;&lt; std::endl;
+    return 0;
+}</code></pre>
+<p><strong>Real-World Modeling (Mô hình hóa thế giới thực):</strong> OOP cho phép chúng ta mô hình hóa các đối tượng trong thế giới thực một cách tự nhiên hơn. Ví dụ, một chiếc xe hơi có các thuộc tính như màu sắc, nhãn hiệu, và các hành vi như tăng tốc, phanh. OOP giúp chúng ta tổ chức code một cách trực quan và dễ bảo trì hơn.</p>
+<h3 id="-13-4-pillars-of-oop-encapsulation-inheritance-polymorphism-abstraction">🔑 1.3. 4 Pillars of OOP: Encapsulation, Inheritance, Polymorphism, Abstraction</h3>
+<p>Bốn trụ cột của OOP là:</p>
+<ul>
+<li><strong>Encapsulation (Đóng gói):</strong> Ẩn dữ liệu bên trong đối tượng và chỉ cho phép truy cập thông qua các phương thức (getters/setters). Điều này giúp bảo vệ dữ liệu và kiểm soát cách dữ liệu được sử dụng.</li>
+<li><strong>Inheritance (Kế thừa):</strong> Cho phép một lớp (class) kế thừa các thuộc tính và phương thức từ một lớp khác. Điều này giúp tái sử dụng code và xây dựng các hệ thống phân cấp lớp.</li>
+<li><strong>Polymorphism (Đa hình):</strong> Cho phép các đối tượng thuộc các lớp khác nhau được xử lý theo cùng một cách. Ví dụ, một hàm có thể nhận vào một đối tượng thuộc lớp cha hoặc một đối tượng thuộc lớp con.</li>
+<li><strong>Abstraction (Trừu tượng):</strong> Ẩn các chi tiết phức tạp của một đối tượng và chỉ hiển thị các thông tin cần thiết. Điều này giúp đơn giản hóa việc sử dụng đối tượng và giảm sự phức tạp của hệ thống.</li>
+</ul>
+<h3 id="-14-class-syntax-members-methods-access-modifiers-publicprivateprotected">⚙️ 1.4. Class Syntax: Members, Methods, Access Modifiers (public/private/protected)</h3>
+<pre><code class="language-cpp">class ClassName {
+private:
+    // Các thành viên private (chỉ có thể truy cập từ bên trong class)
+    int privateVariable;
+
+protected:
+    // Các thành viên protected (có thể truy cập từ bên trong class và các lớp con)
+    int protectedVariable;
+
+public:
+    // Các thành viên public (có thể truy cập từ bất kỳ đâu)
+    int publicVariable;
+
+    // Constructor (Hàm khởi tạo)
+    ClassName();
+
+    // Destructor (Hàm hủy)
+    ~ClassName();
+
+    // Các phương thức (hàm thành viên)
+    void publicMethod();
+};</code></pre>
+<ul>
+<li><strong>Members:</strong> Biến và hằng số bên trong class.</li>
+<li><strong>Methods:</strong> Hàm bên trong class, định nghĩa hành vi của object.</li>
+<li><strong>Access Modifiers:</strong></li>
+<li><code>public</code>:  Truy cập từ bất kỳ đâu.</li>
+<li><code>private</code>: Chỉ truy cập từ bên trong class.</li>
+<li><code>protected</code>: Truy cập từ bên trong class và các lớp con.</li>
+</ul>
+<h3 id="-15-this-pointer">📍 1.5. <code>this</code> Pointer</h3>
+<p><code>this</code> là một con trỏ ngầm định trỏ đến đối tượng hiện tại mà phương thức đang được gọi. Nó được sử dụng để truy cập các thành viên của đối tượng hiện tại.</p>
+<pre><code class="language-cpp">class Rectangle {
+private:
+    int width;
+    int height;
+
+public:
+    Rectangle(int width, int height) {
+        this-&gt;width = width;
+        this-&gt;height = height;
+    }
+
+    int calculateArea() {
+        return this-&gt;width * this-&gt;height;
+    }
+};</code></pre>
+<h3 id="-16-method-definition-inside-vs-outside-class-">🖋️ 1.6. Method Definition Inside vs Outside Class (::)</h3>
+<p><strong>Định nghĩa bên trong class:</strong></p>
+<pre><code class="language-cpp">class Rectangle {
+public:
+    int calculateArea() {
+        return width * height;
+    }
+private:
+    int width;
+    int height;
+};</code></pre>
+<p><strong>Định nghĩa bên ngoài class:</strong></p>
+<pre><code class="language-cpp">class Rectangle {
+public:
+    int calculateArea();
+private:
+    int width;
+    int height;
+};
+
+int Rectangle::calculateArea() {
+    return width * height;
+}</code></pre>
+<p>Khi định nghĩa method bên ngoài class, ta sử dụng toán tử <code>::</code> (scope resolution operator) để chỉ rõ method này thuộc về class nào.</p>
+<h3 id="-17-object-creation-stack-vs-heap-new">📦 1.7. Object Creation: Stack vs Heap (new)</h3>
+<p><strong>Stack:</strong></p>
+<ul>
+<li>Đối tượng được tạo tự động khi biến được khai báo.</li>
+<li>Thời gian sống của đối tượng bị giới hạn trong phạm vi của biến.</li>
+<li>Nhanh hơn so với heap.</li>
+</ul>
+<pre><code class="language-cpp">int main() {
+    Rectangle rect; // Tạo đối tượng trên stack
+    rect.width = 10;
+    rect.height = 20;
+    return 0;
+}</code></pre>
+<p><strong>Heap:</strong></p>
+<ul>
+<li>Đối tượng được tạo bằng toán tử <code>new</code>.</li>
+<li>Thời gian sống của đối tượng không bị giới hạn trong phạm vi của biến.</li>
+<li>Cần giải phóng bộ nhớ bằng toán tử <code>delete</code> khi không còn sử dụng đối tượng.</li>
+</ul>
+<pre><code class="language-cpp">int main() {
+    Rectangle* rect = new Rectangle(); // Tạo đối tượng trên heap
+    rect-&gt;width = 10;
+    rect-&gt;height = 20;
+    delete rect; // Giải phóng bộ nhớ
+    return 0;
+}</code></pre>
+<p><strong>Lưu ý quan trọng:</strong>  Quên <code>delete</code> sau khi <code>new</code> sẽ gây ra memory leak (rò rỉ bộ nhớ).</p>
+<h3 id="-18-gettersetter-pattern-encapsulation">🔒 1.8. Getter/Setter Pattern (Encapsulation)</h3>
+<p>Getter và Setter là các phương thức được sử dụng để truy cập và sửa đổi các thành viên private của một class. Điều này giúp kiểm soát cách dữ liệu được truy cập và đảm bảo tính nhất quán của dữ liệu.</p>
+<pre><code class="language-cpp">class Rectangle {
+private:
+    int width;
+    int height;
+
+public:
+    int getWidth() {
+        return width;
+    }
+
+    void setWidth(int width) {
+        if (width &gt; 0) {
+            this-&gt;width = width;
+        }
+    }
+
+    int getHeight() {
+        return height;
+    }
+
+    void setHeight(int height) {
+        if (height &gt; 0) {
+            this-&gt;height = height;
+        }
+    }
+};</code></pre>
+<h3 id="-19-struct-vs-class-default-access-difference">⚖️ 1.9. Struct vs Class (Default Access Difference)</h3>
+<p>Điểm khác biệt chính giữa <code>struct</code> và <code>class</code> là <strong>default access specifier</strong>.</p>
+<ul>
+<li><code>struct</code>: Mặc định là <code>public</code>.</li>
+<li><code>class</code>: Mặc định là <code>private</code>.</li>
+</ul>
+<pre><code class="language-cpp">struct MyStruct {
+    int x; // Mặc định public
+};
+
+class MyClass {
+    int y; // Mặc định private
+};</code></pre>
+<h3 id="-110-uml-class-diagram-basics">📊 1.10. UML Class Diagram Basics</h3>
+<p>UML (Unified Modeling Language) là một ngôn ngữ mô hình hóa trực quan được sử dụng để mô tả các hệ thống phần mềm. Class diagram là một loại sơ đồ UML được sử dụng để mô tả cấu trúc của các lớp và mối quan hệ giữa chúng.</p>
+<p>Một class diagram bao gồm:</p>
+<ul>
+<li><strong>Tên lớp:</strong> Tên của lớp.</li>
+<li><strong>Thuộc tính (Attributes):</strong> Các biến thành viên của lớp, bao gồm tên, kiểu dữ liệu và access modifier.</li>
+<li><strong>Phương thức (Methods):</strong> Các hàm thành viên của lớp, bao gồm tên, tham số và kiểu trả về.</li>
+</ul>
+<p>Ví dụ:</p>
+<pre><code>+---------------------+
+|     Rectangle       |
++---------------------+
+| - width: int       |
+| - height: int      |
++---------------------+
+| + calculateArea(): int|
+| + resize(w, h): void|
++---------------------+</code></pre>
+<ul>
+<li><code>-</code>: private</li>
+<li><code>+</code>: public</li>
+</ul>
+<h2 id="-2-code-mẫu">💻 2. CODE MẪU</h2>
+<h3 id="-21-struct-point-student-date">📍 2.1. struct Point, Student, Date</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+struct Point {
+    int x;
+    int y;
+
+    void print() {
+        std::cout &lt;&lt; &quot;Point(&quot; &lt;&lt; x &lt;&lt; &quot;, &quot; &lt;&lt; y &lt;&lt; &quot;)&quot; &lt;&lt; std::endl;
+    }
+};
+
+struct Student {
+    std::string name;
+    int id;
+    float gpa;
+
+    void print() {
+        std::cout &lt;&lt; &quot;Name: &quot; &lt;&lt; name &lt;&lt; &quot;, ID: &quot; &lt;&lt; id &lt;&lt; &quot;, GPA: &quot; &lt;&lt; gpa &lt;&lt; std::endl;
+    }
+};
+
+struct Date {
+    int day;
+    int month;
+    int year;
+
+    void print() {
+        std::cout &lt;&lt; day &lt;&lt; &quot;/&quot; &lt;&lt; month &lt;&lt; &quot;/&quot; &lt;&lt; year &lt;&lt; std::endl;
+    }
+};
+
+int main() {
+    Point p = {10, 20};
+    p.print();
+
+    Student s = {&quot;Alice&quot;, 123, 3.8};
+    s.print();
+
+    Date d = {1, 1, 2023};
+    d.print();
+
+    return 0;
+}</code></pre>
+<h3 id="-22-class-bankaccount-complete-with-deposit-withdraw-getbalance">🏦 2.2. class BankAccount (complete with deposit, withdraw, getBalance)</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class BankAccount {
+private:
+    std::string accountNumber;
+    std::string accountHolder;
+    double balance;
+
+public:
+    BankAccount(std::string accountNumber, std::string accountHolder, double initialBalance) {
+        this-&gt;accountNumber = accountNumber;
+        this-&gt;accountHolder = accountHolder;
+        this-&gt;balance = initialBalance;
+    }
+
+    void deposit(double amount) {
+        if (amount &gt; 0) {
+            balance += amount;
+            std::cout &lt;&lt; &quot;Deposited &quot; &lt;&lt; amount &lt;&lt; &quot;. New balance: &quot; &lt;&lt; balance &lt;&lt; std::endl;
+        } else {
+            std::cout &lt;&lt; &quot;Invalid deposit amount.&quot; &lt;&lt; std::endl;
+        }
+    }
+
+    void withdraw(double amount) {
+        if (amount &gt; 0 &amp;&amp; amount &lt;= balance) {
+            balance -= amount;
+            std::cout &lt;&lt; &quot;Withdrawn &quot; &lt;&lt; amount &lt;&lt; &quot;. New balance: &quot; &lt;&lt; balance &lt;&lt; std::endl;
+        } else {
+            std::cout &lt;&lt; &quot;Insufficient funds or invalid withdrawal amount.&quot; &lt;&lt; std::endl;
+        }
+    }
+
+    double getBalance() {
+        return balance;
+    }
+
+    void printAccountInfo() {
+        std::cout &lt;&lt; &quot;Account Number: &quot; &lt;&lt; accountNumber &lt;&lt; std::endl;
+        std::cout &lt;&lt; &quot;Account Holder: &quot; &lt;&lt; accountHolder &lt;&lt; std::endl;
+        std::cout &lt;&lt; &quot;Balance: &quot; &lt;&lt; balance &lt;&lt; std::endl;
+    }
+};
+
+int main() {
+    BankAccount account(&quot;123456789&quot;, &quot;Bob&quot;, 1000);
+    account.printAccountInfo();
+    account.deposit(500);
+    account.withdraw(200);
+    account.withdraw(2000); // Insufficient funds
+    std::cout &lt;&lt; &quot;Current Balance: &quot; &lt;&lt; account.getBalance() &lt;&lt; std::endl;
+    return 0;
+}</code></pre>
+<h3 id="-23-class-rectangle-area-perimeter-resize">📐 2.3. class Rectangle (area, perimeter, resize)</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+class Rectangle {
+private:
+    int width;
+    int height;
+
+public:
+    Rectangle(int width, int height) {
+        this-&gt;width = width;
+        this-&gt;height = height;
+    }
+
+    int calculateArea() {
+        return width * height;
+    }
+
+    int calculatePerimeter() {
+        return 2 * (width + height);
+    }
+
+    void resize(int newWidth, int newHeight) {
+        if (newWidth &gt; 0 &amp;&amp; newHeight &gt; 0) {
+            width = newWidth;
+            height = newHeight;
+            std::cout &lt;&lt; &quot;Resized to width: &quot; &lt;&lt; width &lt;&lt; &quot;, height: &quot; &lt;&lt; height &lt;&lt; std::endl;
+        } else {
+            std::cout &lt;&lt; &quot;Invalid dimensions for resizing.&quot; &lt;&lt; std::endl;
+        }
+    }
+};
+
+int main() {
+    Rectangle rect(10, 20);
+    std::cout &lt;&lt; &quot;Area: &quot; &lt;&lt; rect.calculateArea() &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Perimeter: &quot; &lt;&lt; rect.calculatePerimeter() &lt;&lt; std::endl;
+    rect.resize(15, 25);
+    std::cout &lt;&lt; &quot;Area: &quot; &lt;&lt; rect.calculateArea() &lt;&lt; std::endl; // Recalculate area after resize
+    return 0;
+}</code></pre>
+<h3 id="-24-class-studentmanager-array-of-objects">🧑‍🎓 2.4. class StudentManager (array of objects)</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class Student {
+public:
+    std::string name;
+    int id;
+    float gpa;
+
+    void print() {
+        std::cout &lt;&lt; &quot;Name: &quot; &lt;&lt; name &lt;&lt; &quot;, ID: &quot; &lt;&lt; id &lt;&lt; &quot;, GPA: &quot; &lt;&lt; gpa &lt;&lt; std::endl;
+    }
+};
+
+class StudentManager {
+private:
+    Student students[100];
+    int numStudents;
+
+public:
+    StudentManager() {
+        numStudents = 0;
+    }
+
+    void addStudent(std::string name, int id, float gpa) {
+        if (numStudents &lt; 100) {
+            students[numStudents].name = name;
+            students[numStudents].id = id;
+            students[numStudents].gpa = gpa;
+            numStudents++;
+            std::cout &lt;&lt; &quot;Student added successfully.&quot; &lt;&lt; std::endl;
+        } else {
+            std::cout &lt;&lt; &quot;Student list is full.&quot; &lt;&lt; std::endl;
+        }
+    }
+
+    void printAllStudents() {
+        for (int i = 0; i &lt; numStudents; i++) {
+            students[i].print();
+        }
+    }
+};
+
+int main() {
+    StudentManager manager;
+    manager.addStudent(&quot;Alice&quot;, 123, 3.8);
+    manager.addStudent(&quot;Bob&quot;, 456, 3.5);
+    manager.printAllStudents();
+    return 0;
+}</code></pre>
+<h3 id="-25-uml-diagram-code-implementation">🔄 2.5. UML diagram → Code implementation</h3>
+<p><strong>UML Diagram:</strong></p>
+<pre><code>+---------------------+
+|      Circle         |
++---------------------+
+| - radius: double    |
++---------------------+
+| + Circle(r: double) |
+| + getArea(): double|
+| + getRadius(): double|
+| + setRadius(r: double): void|
++---------------------+</code></pre>
+<p><strong>Code Implementation:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;cmath&gt; // For M_PI (pi)
+
+class Circle {
+private:
+    double radius;
+
+public:
+    Circle(double r) {
+        radius = r;
+    }
+
+    double getArea() {
+        return M_PI * radius * radius;
+    }
+
+    double getRadius() {
+        return radius;
+    }
+
+    void setRadius(double r) {
+        if (r &gt; 0) {
+            radius = r;
+        } else {
+            std::cout &lt;&lt; &quot;Invalid radius.&quot; &lt;&lt; std::endl;
+        }
+    }
+};
+
+int main() {
+    Circle c(5);
+    std::cout &lt;&lt; &quot;Area: &quot; &lt;&lt; c.getArea() &lt;&lt; std::endl;
+    c.setRadius(10);
+    std::cout &lt;&lt; &quot;New Area: &quot; &lt;&lt; c.getArea() &lt;&lt; std::endl;
+    return 0;
+}</code></pre>
+<h2 id="-3-bài-tập">📝 3. BÀI TẬP</h2>
+<ol>
+<li><strong>Point Class:</strong> Tạo một class <code>Point</code> với các thuộc tính <code>x</code> và <code>y</code> (kiểu <code>double</code>). Thêm các phương thức để tính khoảng cách từ điểm đó đến gốc tọa độ và đến một điểm khác.</li>
+<li><strong>Rectangle Class:</strong> Mở rộng class <code>Rectangle</code> đã có. Thêm phương thức kiểm tra xem hình chữ nhật đó có phải là hình vuông hay không.</li>
+<li><strong>Employee Class:</strong> Tạo một class <code>Employee</code> với các thuộc tính như <code>name</code>, <code>id</code>, và <code>salary</code>. Thêm các phương thức để tăng lương và hiển thị thông tin nhân viên.</li>
+<li><strong>Car Class:</strong> Tạo một class <code>Car</code> với các thuộc tính như <code>make</code>, <code>model</code>, <code>year</code>, và <code>color</code>. Thêm các phương thức để khởi động xe, tắt máy, và tăng tốc.</li>
+<li><strong>Book Class:</strong> Tạo một class <code>Book</code> với các thuộc tính như <code>title</code>, <code>author</code>, <code>isbn</code>. Thêm các phương thức để hiển thị thông tin sách.</li>
+<li><strong>Circle Class:</strong> Tạo một class <code>Circle</code> với thuộc tính <code>radius</code>. Thêm các phương thức để tính diện tích và chu vi.</li>
+<li><strong>Student Class:</strong> Tạo một class <code>Student</code> với các thuộc tính như <code>name</code>, <code>id</code>, và <code>grades</code> (một mảng các số). Thêm các phương thức để tính điểm trung bình và xếp loại học lực.</li>
+<li><strong>BankAccount Class:</strong> Mở rộng class <code>BankAccount</code> đã có. Thêm phí giao dịch cho mỗi lần rút tiền.</li>
+<li><strong>Date Class:</strong> Tạo một class <code>Date</code> với các thuộc tính như <code>day</code>, <code>month</code>, và <code>year</code>. Thêm các phương thức để kiểm tra xem năm đó có phải là năm nhuận hay không.</li>
+<li><strong>Time Class:</strong> Tạo một class <code>Time</code> với các thuộc tính như <code>hour</code>, <code>minute</code>, và <code>second</code>. Thêm các phương thức để cộng hai đối tượng <code>Time</code>.</li>
+<li><strong>Address Class:</strong> Tạo một class <code>Address</code> với các thuộc tính như <code>street</code>, <code>city</code>, <code>state</code>, và <code>zipCode</code>.</li>
+<li><strong>Complex Number Class:</strong> Tạo một class <code>ComplexNumber</code> để biểu diễn số phức. Thêm các phương thức để cộng, trừ, nhân, và chia hai số phức.</li>
+</ol>
+<h3 id="-mini-project-library-management-system-v1">📚 MINI PROJECT: "Library Management System v1"</h3>
+<p>Xây dựng một hệ thống quản lý thư viện đơn giản.</p>
+<p><strong>Các class cần thiết:</strong></p>
+<ul>
+<li><code>Book</code>:  <code>title</code>, <code>author</code>, <code>isbn</code>, <code>isBorrowed</code> (boolean).</li>
+<li><code>Member</code>: <code>name</code>, <code>memberID</code>.</li>
+<li><code>Library</code>: Chứa một danh sách các <code>Book</code> và <code>Member</code>. Có các phương thức để thêm sách, thêm thành viên, mượn sách, trả sách, và tìm kiếm sách.</li>
+</ul>
+<p><strong>Yêu cầu:</strong></p>
+<ul>
+<li>Sử dụng mảng hoặc <code>std::vector</code> để lưu trữ danh sách sách và thành viên.</li>
+<li>Xây dựng menu điều khiển cho phép người dùng thực hiện các thao tác trên.</li>
+</ul>
+<h2 id="-4-industry-class-design-principles-uml-in-software-engineering">🏢 4. INDUSTRY: Class Design Principles, UML in Software Engineering</h2>
+<h3 id="-class-design-principles">✨ Class Design Principles</h3>
+<ul>
+<li><strong>SOLID Principles:</strong></li>
+<li><strong>Single Responsibility Principle (SRP):</strong> Mỗi class chỉ nên có một trách nhiệm duy nhất.</li>
+<li><strong>Open/Closed Principle (OCP):</strong> Class nên mở rộng được nhưng không nên sửa đổi.</li>
+<li><strong>Liskov Substitution Principle (LSP):</strong> Các class con có thể thay thế class cha mà không làm ảnh hưởng đến tính đúng đắn của chương trình.</li>
+<li><strong>Interface Segregation Principle (ISP):</strong> Client không nên bị buộc phải phụ thuộc vào các method mà nó không sử dụng.</li>
+<li><strong>Dependency Inversion Principle (DIP):</strong> Các module cấp cao không nên phụ thuộc vào các module cấp thấp. Cả hai nên phụ thuộc vào abstraction.</li>
+<li><strong>DRY (Don't Repeat Yourself):</strong> Tránh lặp lại code. Sử dụng các hàm hoặc class để tái sử dụng code.</li>
+<li><strong>KISS (Keep It Simple, Stupid):</strong> Giữ code đơn giản và dễ hiểu.</li>
+<li><strong>YAGNI (You Ain't Gonna Need It):</strong> Không thêm chức năng cho đến khi thực sự cần thiết.</li>
+</ul>
+<h3 id="-uml-in-software-engineering">📐 UML in Software Engineering</h3>
+<p>UML được sử dụng rộng rãi trong quá trình phát triển phần mềm để:</p>
+<ul>
+<li><strong>Mô hình hóa hệ thống:</strong> Giúp hiểu rõ yêu cầu và thiết kế hệ thống.</li>
+<li><strong>Giao tiếp:</strong> Giúp các thành viên trong nhóm hiểu nhau hơn.</li>
+<li><strong>Tài liệu hóa:</strong> Cung cấp tài liệu tham khảo cho việc bảo trì và phát triển hệ thống.</li>
+</ul>
+<p>Ngoài class diagram, UML còn có nhiều loại sơ đồ khác như:</p>
+<ul>
+<li><strong>Use Case Diagram:</strong> Mô tả các tương tác giữa người dùng và hệ thống.</li>
+<li><strong>Sequence Diagram:</strong> Mô tả trình tự các tương tác giữa các đối tượng.</li>
+<li><strong>Activity Diagram:</strong> Mô tả luồng điều khiển của một hoạt động.</li>
+</ul>
+<h2 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</h2>
+<h3 id="-quy-trình-phát-triển-phần-mềm-tại-công-ty-tech-samsung-naver-google">🧑‍💻 Quy trình phát triển phần mềm tại công ty tech (Samsung, Naver, Google...)</h3>
+<ol>
+<li><strong>Requirement Gathering:</strong> Thu thập yêu cầu từ khách hàng hoặc người dùng.</li>
+<li><strong>Design:</strong> Thiết kế hệ thống dựa trên các yêu cầu đã thu thập. Sử dụng UML để mô hình hóa hệ thống.</li>
+<li><strong>Implementation:</strong> Viết code dựa trên thiết kế.</li>
+<li><strong>Testing:</strong> Kiểm tra code để đảm bảo tính đúng đắn và hiệu năng.</li>
+<li><strong>Deployment:</strong> Triển khai hệ thống lên môi trường sản xuất.</li>
+<li><strong>Maintenance:</strong> Bảo trì và cập nhật hệ thống.</li>
+</ol>
+<h3 id="-git-workflow-cách-commit-branch-review-code">🌿 Git Workflow: Cách commit, branch, review code</h3>
+<ul>
+<li><strong>Branching:</strong> Tạo branch mới cho mỗi feature hoặc bug fix.</li>
+<li><strong>Commiting:</strong> Commit code thường xuyên với message rõ ràng.</li>
+<li><strong>Pull Request (PR):</strong> Gửi PR để review code trước khi merge vào branch chính.</li>
+<li><strong>Code Review:</strong> Review code của người khác và đưa ra nhận xét.</li>
+<li><strong>Merging:</strong> Merge PR vào branch chính sau khi đã được review và chấp nhận.</li>
+</ul>
+<h3 id="-code-review-checklist-naming-conventions-solid-dry-kiss">✅ Code Review Checklist: Naming conventions, SOLID, DRY, KISS</h3>
+<ul>
+<li><strong>Naming Conventions:</strong> Sử dụng tên biến, hàm, class dễ hiểu và tuân theo quy tắc đặt tên.</li>
+<li><strong>SOLID Principles:</strong> Đảm bảo code tuân thủ các nguyên tắc SOLID.</li>
+<li><strong>DRY:</strong> Tránh lặp lại code.</li>
+<li><strong>KISS:</strong> Giữ code đơn giản và dễ hiểu.</li>
+<li><strong>Code Style:</strong> Tuân theo code style của dự án (ví dụ: Google C++ Style Guide).</li>
+<li><strong>Error Handling:</strong> Xử lý lỗi một cách cẩn thận.</li>
+<li><strong>Testing:</strong> Viết unit test để kiểm tra code.</li>
+</ul>
+<h3 id="-debugging-techniques-gdb-breakpoints-print-debugging-logging">🐞 Debugging Techniques: GDB, breakpoints, print debugging, logging</h3>
+<ul>
+<li><strong>GDB (GNU Debugger):</strong> Công cụ debug mạnh mẽ cho C++.</li>
+<li><strong>Breakpoints:</strong> Đặt breakpoints để tạm dừng chương trình tại một vị trí cụ thể.</li>
+<li><strong>Print Debugging:</strong> Sử dụng <code>std::cout</code> để in ra giá trị của biến hoặc thông tin khác.</li>
+<li><strong>Logging:</strong> Sử dụng thư viện logging để ghi lại thông tin về hoạt động của chương trình.</li>
+</ul>
+<h3 id="-build-systems-cmake-cơ-bản-makefile">🛠️ Build Systems: CMake cơ bản, Makefile</h3>
+<ul>
+<li><strong>CMake:</strong> Hệ thống build cross-platform.</li>
+<li><strong>Makefile:</strong> Hệ thống build đơn giản hơn, thường được sử dụng cho các dự án nhỏ.</li>
+</ul>
+<h3 id="-ide-tips-vs-code-clion-shortcuts-extensions">💡 IDE Tips: VS Code / CLion shortcuts, extensions</h3>
+<ul>
+<li><strong>VS Code:</strong></li>
+<li>Shortcuts: Ctrl+Shift+P (Command Palette), Ctrl+K Ctrl+S (Keyboard Shortcuts).</li>
+<li>Extensions: C/C++ extension, CMake Tools.</li>
+<li><strong>CLion:</strong></li>
+<li>Refactoring tools, code completion, debugging.</li>
+</ul>
+<h3 id="-coding-standards-google-c-style-guide-highlights">✍️ Coding Standards: Google C++ Style Guide highlights</h3>
+<ul>
+<li><strong>Naming:</strong> Use descriptive names.</li>
+<li><strong>Comments:</strong> Write clear and concise comments.</li>
+<li><strong>Formatting:</strong> Use consistent indentation and spacing.</li>
+<li><strong>Headers:</strong> Include necessary headers.</li>
+<li><strong>Error Handling:</strong> Handle errors gracefully.</li>
+</ul>
+<h3 id="-unit-testing-google-test-framework-giới-thiệu">🧪 Unit Testing: Google Test framework giới thiệu</h3>
+<ul>
+<li><strong>Google Test:</strong> Framework unit testing phổ biến cho C++.</li>
+<li><strong>Assertions:</strong> Sử dụng assertions để kiểm tra kết quả của code.</li>
+<li><strong>Test Cases:</strong> Viết test cases cho từng chức năng của code.</li>
+</ul>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</h2>
+<h3 id="-step-by-step-tutorial-với-screenshots-mô-tả-text">📝 Step-by-step tutorial với screenshots (mô tả text)</h3>
+<p>(Do giới hạn về định dạng, không thể cung cấp screenshots trực tiếp ở đây. Tuy nhiên, các bước có thể được mô tả chi tiết bằng text.)</p>
+<p>Ví dụ: Sử dụng VS Code để tạo một project C++ đơn giản.</p>
+<ol>
+<li><strong>Cài đặt VS Code:</strong> Tải và cài đặt VS Code từ trang chủ.</li>
+<li><strong>Cài đặt C/C++ extension:</strong> Mở VS Code, vào Extensions (Ctrl+Shift+X) và tìm kiếm "C/C++" và cài đặt extension của Microsoft.</li>
+<li><strong>Cài đặt trình biên dịch:</strong> Cài đặt g++ (GNU Compiler Collection) hoặc clang. Trên Ubuntu: <code>sudo apt-get update &amp;&amp; sudo apt-get install g++</code>.</li>
+<li><strong>Tạo project:</strong> Tạo một thư mục mới cho project của bạn.</li>
+<li>**Tạo file <code>main.cpp</code>:** Tạo một file <code>main.cpp</code> trong thư mục project và viết code C++.</li>
+<li><strong>Cấu hình build task:</strong> Nhấn Ctrl+Shift+P và chọn "Tasks: Configure Build Task". Chọn "C/C++: g++ build active file" (hoặc clang).</li>
+<li><strong>Build project:</strong> Nhấn Ctrl+Shift+B để build project.</li>
+<li><strong>Chạy chương trình:</strong> Mở terminal và chạy file thực thi (ví dụ: <code>./main</code>).</li>
+</ol>
+<h3 id="-checklist-trước-khi-submit-code">✅ Checklist trước khi submit code</h3>
+<ul>
+<li>Code compile không có lỗi hoặc cảnh báo.</li>
+<li>Code tuân thủ coding style của dự án.</li>
+<li>Code có đầy đủ comments.</li>
+<li>Code có unit tests.</li>
+<li>Code hoạt động đúng như mong đợi.</li>
+<li>Code không có memory leaks.</li>
+</ul>
+<h3 id="-common-mistakes-và-cách-debug">❌ Common Mistakes và cách debug</h3>
+<ul>
+<li><strong>Memory Leaks:</strong> Quên <code>delete</code> sau khi <code>new</code>. Sử dụng các công cụ như Valgrind để phát hiện memory leaks.</li>
+<li><strong>Segmentation Fault:</strong> Truy cập vào vùng nhớ không hợp lệ. Sử dụng GDB để debug.</li>
+<li><strong>Logic Errors:</strong> Lỗi trong logic của code. Sử dụng print debugging hoặc GDB để tìm ra lỗi.</li>
+<li><strong>Uninitialized Variables:</strong> Sử dụng biến chưa được khởi tạo. Luôn khởi tạo biến trước khi sử dụng.</li>
+</ul>
+<h3 id="-performance-tips-và-memory-optimization">🚀 Performance Tips và memory optimization</h3>
+<ul>
+<li><strong>Avoid unnecessary copies:</strong> Sử dụng references hoặc pointers thay vì copy objects.</li>
+<li><strong>Use efficient data structures:</strong> Chọn data structures phù hợp với yêu cầu của bài toán.</li>
+<li><strong>Optimize loops:</strong> Giảm số lượng phép tính trong vòng lặp.</li>
+<li><strong>Use compiler optimizations:</strong> Sử dụng các flag tối ưu của trình biên dịch (ví dụ: <code>-O2</code>).</li>
+<li><strong>Memory pooling:</strong> Sử dụng memory pooling để giảm số lần cấp phát và giải phóng bộ nhớ.</li>
+</ul>
+<h3 id="-best-practices-trong-production-code">✨ Best practices trong production code</h3>
+<ul>
+<li><strong>Error Handling:</strong> Xử lý lỗi một cách cẩn thận. Sử dụng exceptions hoặc error codes.</li>
+<li><strong>Logging:</strong> Ghi lại thông tin về hoạt động của chương trình.</li>
+<li><strong>Security:</strong> Chú ý đến các vấn đề bảo mật.</li>
+<li><strong>Scalability:</strong> Thiết kế hệ thống có khả năng mở rộng.</li>
+<li><strong>Maintainability:</strong> Viết code dễ bảo trì.</li>
+</ul>
+<h2 id="-dự-án-mini-real-world-simulation">🎯 DỰ ÁN MINI (Real-world simulation)</h2>
+<h3 id="-mỗi-tuần-có-1-mini-project-liên-quan-đến-bài-học">🎲 Mỗi tuần có 1 mini project liên quan đến bài học</h3>
+<p>Tuần này, mini project là "Library Management System v1" (đã mô tả ở trên).</p>
+<h3 id="-code-review-simulation-cho-code-có-bug-tìm-và-sửa">🐛 Code review simulation: cho code có bug, tìm và sửa</h3>
+<p>(Ví dụ)</p>
+<p><strong>Code có bug:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class Rectangle {
+private:
+    int width;
+    int height;
+
+public:
+    Rectangle(int width, int height) {
+        this-&gt;width = width;
+        this-&gt;height = height;
+    }
+
+    int calculateArea() {
+        return width * height;
+    }
+
+    // Bug: Không kiểm tra giá trị âm
+    void setWidth(int w) {
+        width = w;
+    }
+};
+
+int main() {
+    Rectangle rect(10, 20);
+    std::cout &lt;&lt; &quot;Area: &quot; &lt;&lt; rect.calculateArea() &lt;&lt; std::endl;
+    rect.setWidth(-5); // Đặt width thành giá trị âm
+    std::cout &lt;&lt; &quot;Area: &quot; &lt;&lt; rect.calculateArea() &lt;&lt; std::endl; // Kết quả sai
+    return 0;
+}</code></pre>
+<p><strong>Sửa bug:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class Rectangle {
+private:
+    int width;
+    int height;
+
+public:
+    Rectangle(int width, int height) {
+        this-&gt;width = width;
+        this-&gt;height = height;
+    }
+
+    int calculateArea() {
+        return width * height;
+    }
+
+    void setWidth(int w) {
+        if (w &gt; 0) {
+            width = w;
+        } else {
+            std::cout &lt;&lt; &quot;Invalid width.&quot; &lt;&lt; std::endl;
+        }
+    }
+};
+
+int main() {
+    Rectangle rect(10, 20);
+    std::cout &lt;&lt; &quot;Area: &quot; &lt;&lt; rect.calculateArea() &lt;&lt; std::endl;
+    rect.setWidth(-5); // Đặt width thành giá trị âm
+    std::cout &lt;&lt; &quot;Area: &quot; &lt;&lt; rect.calculateArea() &lt;&lt; std::endl; // Kết quả không thay đổi
+    return 0;
+}</code></pre>
+<h3 id="-pair-programming-exercise-mô-tả-scenario">🤝 Pair programming exercise: mô tả scenario</h3>
+<p><strong>Scenario:</strong> Hai người cùng làm việc trên class <code>BankAccount</code>. Một người viết các phương thức <code>deposit</code> và <code>withdraw</code>. Người còn lại viết các phương thức <code>getBalance</code> và <code>printAccountInfo</code>. Sau đó, cả hai người cùng nhau viết unit tests cho class <code>BankAccount</code>.</p>
+<h2 id="-từ-cơ-bản-đến-nâng-cao">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO</h2>
+<h3 id="-level-1-beginner-hiểu-concept-viết-code-đơn-giản">👶 Level 1 (Beginner): Hiểu concept, viết code đơn giản</h3>
+<ul>
+<li>Hiểu sự khác biệt giữa <code>struct</code> và <code>class</code>.</li>
+<li>Viết các class đơn giản với các thuộc tính và phương thức cơ bản.</li>
+<li>Sử dụng getters và setters để truy cập các thuộc tính private.</li>
+<li>Tạo objects trên stack và heap.</li>
+</ul>
+<h3 id="-level-2-intermediate-áp-dụng-vào-bài-toán-phức-tạp-hơn">🧑‍🎓 Level 2 (Intermediate): Áp dụng vào bài toán phức tạp hơn</h3>
+<ul>
+<li>Áp dụng các nguyên tắc SOLID trong thiết kế class.</li>
+<li>Sử dụng UML để mô hình hóa hệ thống.</li>
+<li>Viết unit tests để kiểm tra code.</li>
+<li>Sử dụng các công cụ debug để tìm và sửa lỗi.</li>
+</ul>
+<h3 id="-level-3-advanced-tối-ưu-design-patterns-production-ready-code">🧙 Level 3 (Advanced): Tối ưu, design patterns, production-ready code</h3>
+<ul>
+<li>Tối ưu hiệu năng và bộ nhớ của code.</li>
+<li>Sử dụng design patterns để giải quyết các vấn đề phức tạp.</li>
+<li>Viết code production-ready với đầy đủ error handling, logging, và security.</li>
+<li>Sử dụng build systems như CMake hoặc Makefile.</li>
+</ul>
+<p>Chúc các bạn học tốt và hẹn gặp lại ở tuần sau!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 5: Mảng, Con trỏ và Chuỗi</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 7: Constructor, Destructor và Ob...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

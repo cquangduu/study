@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 9: Đa hình (Polymorphism) và Virtual Functions - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item active" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="01_OOP_CPP_ROADMAP.html">💻 OOP C++</a> / 
+                    Week 9: Đa hình (Polymorphism) và Virtual Functions
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-object-oriented-programming-c-tuần-9"><strong>📚 Object-Oriented Programming (C++) - Tuần 9</strong></a></li>
+  <li><a href="#đa-hình-polymorphism-và-virtual-functions">Đa hình (Polymorphism) và Virtual Functions</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+  <li><a href="#tuần-9-đa-hình-polymorphism-và-virtual-functions-trong-c-">Tuần 9: Đa hình (Polymorphism) và Virtual Functions trong C++ 🚀</a></li>
+    <li><a href="#1-lý-thuyết-về-đa-hình-polymorphism-">1. Lý thuyết về Đa hình (Polymorphism) 📚</a></li>
+    <li><a href="#2-code-mẫu-18-ví-dụ-">2. Code Mẫu (18+ Ví Dụ) 💻</a></li>
+    <li><a href="#3-bài-tập-12-bài-mini-project-drawing-application-">3. Bài Tập (12 Bài) + Mini Project: "Drawing Application" 📝</a></li>
+    <li><a href="#4-industry-interface-design-dependency-injection-solid-principles-preview-">4. Industry: Interface Design, Dependency Injection, SOLID Principles Preview 🏢</a></li>
+    <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 Mô phỏng Môi Trường Làm Việc Thực Tế</a></li>
+    <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 Tài Liệu Hướng Dẫn Thực Hành</a></li>
+    <li><a href="#-tài-liệu-tham-khảo-thêm">📚 Tài Liệu Tham Khảo Thêm</a></li>
+    <li><a href="#-kết-luận">🏁 Kết Luận</a></li>
+</ul>
+</div>
+
+            <h1 id="-object-oriented-programming-c-tuần-9">📚 Object-Oriented Programming (C++) - Tuần 9</h1>
+<h2 id="đa-hình-polymorphism-và-virtual-functions">Đa hình (Polymorphism) và Virtual Functions</h2>
+<blockquote><strong>Môn:</strong> Object-Oriented Programming (C++)<br><strong>Giáo trình:</strong> 명품 C++ Programming - Saengneung, 2025<br><strong>Tuần:</strong> 9<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>객체지향 프로그래밍</td><td>Object-Oriented Programming (OOP)</td><td>Lập trình hướng đối tượng</td><td>gaekcheji-hyang peurogeuraeming</td></tr>
+<tr><td>다형성</td><td>Polymorphism</td><td>Tính đa hình</td><td>dahyeongseong</td></tr>
+<tr><td>가상 함수</td><td>Virtual Function</td><td>Hàm ảo</td><td>gaseong hamsu</td></tr>
+<tr><td>순수 가상 함수</td><td>Pure Virtual Function</td><td>Hàm ảo thuần túy</td><td>sunsu gaseong hamsu</td></tr>
+<tr><td>추상 클래스</td><td>Abstract Class</td><td>Lớp trừu tượng</td><td>chusang keullaeseu</td></tr>
+<tr><td>동적 바인딩</td><td>Dynamic Binding</td><td>Liên kết động</td><td>dongjeok bainding</td></tr>
+<tr><td>정적 바인딩</td><td>Static Binding</td><td>Liên kết tĩnh</td><td>jeongjeok bainding</td></tr>
+<tr><td>vtable (가상 함수 테이블)</td><td>Virtual Function Table</td><td>Bảng hàm ảo</td><td>beiteibeul (gaseong hamsu teibeul)</td></tr>
+<tr><td>상속</td><td>Inheritance</td><td>Kế thừa</td><td>sangsok</td></tr>
+<tr><td>클래스</td><td>Class</td><td>Lớp</td><td>keullaeseu</td></tr>
+<tr><td>객체</td><td>Object</td><td>Đối tượng</td><td>gaekche</td></tr>
+<tr><td>멤버 함수</td><td>Member Function</td><td>Hàm thành viên</td><td>membeo hamsu</td></tr>
+<tr><td>멤버 변수</td><td>Member Variable</td><td>Biến thành viên</td><td>membeo byeonsu</td></tr>
+<tr><td>포인터</td><td>Pointer</td><td>Con trỏ</td><td>pointeo</td></tr>
+<tr><td>참조</td><td>Reference</td><td>Tham chiếu</td><td>chamjo</td></tr>
+<tr><td>오버라이딩</td><td>Overriding</td><td>Ghi đè</td><td>obeoraiding</td></tr>
+<tr><td>오버로딩</td><td>Overloading</td><td>Nạp chồng</td><td>oberoding</td></tr>
+<tr><td>인터페이스</td><td>Interface</td><td>Giao diện</td><td>inteopeiseu</td></tr>
+<tr><td>구현</td><td>Implementation</td><td>Triển khai</td><td>guhyeon</td></tr>
+<tr><td>추상화</td><td>Abstraction</td><td>Trừu tượng hóa</td><td>chusanghwa</td></tr>
+<tr><td>캡슐화</td><td>Encapsulation</td><td>Đóng gói</td><td>kaepsyulhwa</td></tr>
+<tr><td>정보 은닉</td><td>Information Hiding</td><td>Ẩn thông tin</td><td>jeongbo eunnik</td></tr>
+<tr><td>접근 제어</td><td>Access Control</td><td>Kiểm soát truy cập</td><td>jeopgeun jeoeo</td></tr>
+<tr><td>public</td><td>Public</td><td>Công khai</td><td>peobeullik</td></tr>
+<tr><td>private</td><td>Private</td><td>Riêng tư</td><td>peuraibeit</td></tr>
+<tr><td>protected</td><td>Protected</td><td>Được bảo vệ</td><td>peurotekteud</td></tr>
+<tr><td>컴파일</td><td>Compile</td><td>Biên dịch</td><td>keompail</td></tr>
+<tr><td>런타임</td><td>Runtime</td><td>Thời gian chạy</td><td>reontaim</td></tr>
+<tr><td>예제</td><td>Example</td><td>Ví dụ</td><td>yeje</td></tr>
+<tr><td>설명</td><td>Explanation</td><td>Giải thích</td><td>seolmyeong</td></tr>
+<tr><td>코드</td><td>Code</td><td>Mã</td><td>kodeu</td></tr>
+<tr><td>결과</td><td>Result</td><td>Kết quả</td><td>gyeolgwah</td></tr>
+<tr><td>질문</td><td>Question</td><td>Câu hỏi</td><td>jilmune</td></tr>
+<tr><td>답</td><td>Answer</td><td>Câu trả lời</td><td>dap</td></tr>
+<tr><td>중요</td><td>Important</td><td>Quan trọng</td><td>jungyo</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>다형성은 객체지향 프로그래밍의 핵심 개념 중 하나입니다. → (Tính đa hình là một trong những khái niệm cốt lõi của lập trình hướng đối tượng.)</li>
+<li>가상 함수를 사용하면 동적 바인딩이 가능합니다. → (Sử dụng hàm ảo cho phép liên kết động.)</li>
+<li>순수 가상 함수는 반드시 파생 클래스에서 구현해야 합니다. → (Hàm ảo thuần túy phải được triển khai trong lớp con.)</li>
+<li>추상 클래스는 객체를 생성할 수 없습니다. → (Không thể tạo đối tượng từ lớp trừu tượng.)</li>
+<li>vtable은 가상 함수의 주소를 저장하는 테이블입니다. → (vtable là một bảng lưu trữ địa chỉ của các hàm ảo.)</li>
+<li>이 코드를 컴파일하고 실행해 보세요. → (Hãy biên dịch và chạy đoạn code này.)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음 예제를 통해 더 자세히 알아보겠습니다. → (Chúng ta sẽ tìm hiểu chi tiết hơn thông qua ví dụ sau.)</li>
+<li>이 부분은 시험에 나올 수 있습니다. → (Phần này có thể xuất hiện trong bài thi.)</li>
+<li>오늘 수업은 여기까지입니다. → (Buổi học hôm nay đến đây là kết thúc.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 중 다형성에 대한 설명으로 옳지 않은 것은? (객관식) → (Điều nào sau đây không đúng về tính đa hình? (Trắc nghiệm))</li>
+<li>가상 함수와 일반 함수의 차이점을 설명하시오. (주관식) → (Hãy giải thích sự khác biệt giữa hàm ảo và hàm thông thường. (Tự luận))</li>
+<li>순수 가상 함수를 사용하는 이유를 설명하시오. (주관식) → (Hãy giải thích lý do sử dụng hàm ảo thuần túy. (Tự luận))</li>
+<li>추상 클래스의 특징을 3가지 이상 쓰시오. (주관식) → (Hãy viết ít nhất 3 đặc điểm của lớp trừu tượng. (Tự luận))</li>
+<li>동적 바인딩과 정적 바인딩의 차이점을 비교 설명하시오. (주관식) → (Hãy so sánh và giải thích sự khác biệt giữa liên kết động và liên kết tĩnh. (Tự luận))</li>
+<li>다음 코드의 출력 결과를 쓰시오. (주관식) → (Hãy viết kết quả output của đoạn code sau. (Tự luận))</li>
+<li>vtable의 역할에 대해 설명하시오. (주관식) → (Hãy giải thích vai trò của vtable. (Tự luận))</li>
+<li>다음 코드에서 다형성이 어떻게 구현되는지 설명하시오. (주관식) → (Hãy giải thích tính đa hình được triển khai như thế nào trong đoạn code sau. (Tự luận))</li>
+<li>다음 중 추상 클래스로 선언해야 하는 경우는? (객관식) → (Trường hợp nào sau đây cần khai báo là lớp trừu tượng? (Trắc nghiệm))</li>
+<li>가상 함수를 사용하지 않으면 어떤 문제가 발생할 수 있습니까? (주관식) → (Nếu không sử dụng hàm ảo, vấn đề gì có thể xảy ra? (Tự luận))</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ul>
+<li><strong>다형성은 하나의 인터페이스를 사용하여 여러 형태의 객체를 처리할 수 있게 해줍니다. 이를 통해 코드의 유연성과 재사용성을 높일 수 있습니다.</strong> (Tính đa hình cho phép xử lý nhiều loại đối tượng bằng một giao diện duy nhất. Điều này giúp tăng tính linh hoạt và khả năng tái sử dụng của code.)</li>
+<li><strong>가상 함수는 파생 클래스에서 재정의될 수 있는 함수입니다. 이를 통해 런타임에 적절한 함수가 호출되도록 할 수 있습니다.</strong> (Hàm ảo là hàm có thể được định nghĩa lại trong lớp con. Điều này cho phép gọi hàm thích hợp tại thời điểm chạy.)</li>
+<li><strong>순수 가상 함수는 구현이 없는 가상 함수이며, 추상 클래스에서 선언됩니다. 추상 클래스를 상속받는 클래스는 반드시 순수 가상 함수를 구현해야 합니다.</strong> (Hàm ảo thuần túy là hàm ảo không có triển khai và được khai báo trong lớp trừu tượng. Lớp kế thừa lớp trừu tượng phải triển khai hàm ảo thuần túy.)</li>
+<li><strong>동적 바인딩은 런타임에 호출될 함수를 결정하는 과정입니다. 가상 함수를 사용하면 동적 바인딩이 발생합니다.</strong> (Liên kết động là quá trình quyết định hàm nào sẽ được gọi tại thời điểm chạy. Liên kết động xảy ra khi sử dụng hàm ảo.)</li>
+<li><strong>vtable은 각 클래스의 가상 함수 주소를 저장하는 테이블입니다. 객체가 생성될 때 vtable에 대한 포인터가 객체 내부에 저장됩니다.</strong> (vtable là một bảng lưu trữ địa chỉ của các hàm ảo của mỗi lớp. Khi một đối tượng được tạo, một con trỏ đến vtable được lưu trữ bên trong đối tượng.)</li>
+</ul>
+<hr>
+<h2 id="tuần-9-đa-hình-polymorphism-và-virtual-functions-trong-c-">Tuần 9: Đa hình (Polymorphism) và Virtual Functions trong C++ 🚀</h2>
+<p>Chào mừng các bạn đến với tuần học thứ 9 của môn Lập trình Hướng đối tượng (C++)! Tuần này, chúng ta sẽ khám phá một trong những khái niệm mạnh mẽ nhất của OOP: <strong>Đa hình (Polymorphism)</strong>. Đa hình cho phép chúng ta xử lý các đối tượng thuộc các lớp khác nhau một cách thống nhất, mang lại sự linh hoạt và khả năng mở rộng tuyệt vời cho chương trình.</p>
+<h3 id="1-lý-thuyết-về-đa-hình-polymorphism-">1. Lý thuyết về Đa hình (Polymorphism) 📚</h3>
+<p>Đa hình (Polymorphism) nghĩa là "nhiều hình dạng". Trong OOP, nó cho phép một đối tượng hoặc tham chiếu có thể tham chiếu đến các đối tượng thuộc các lớp khác nhau.  Có hai loại đa hình chính:</p>
+<ul>
+<li><strong>Đa hình tại thời điểm biên dịch (Compile-time Polymorphism):</strong> Được giải quyết trong quá trình biên dịch.</li>
+<li><strong>Đa hình tại thời điểm chạy (Runtime Polymorphism):</strong> Được giải quyết trong quá trình chạy chương trình.</li>
+</ul>
+<h4 id="11-đa-hình-tại-thời-điểm-biên-dịch-compile-time-polymorphism">1.1. Đa hình tại thời điểm biên dịch (Compile-time Polymorphism)</h4>
+<p>Compile-time polymorphism, còn được gọi là <em>static polymorphism</em> hoặc <em>early binding</em>, xảy ra khi trình biên dịch biết chính xác hàm nào sẽ được gọi tại thời điểm biên dịch.  C++ hỗ trợ hai hình thức chính của compile-time polymorphism:</p>
+<ul>
+<li><strong>Nạp chồng hàm (Function Overloading):</strong> Định nghĩa nhiều hàm có cùng tên nhưng khác nhau về số lượng, kiểu dữ liệu của tham số.</li>
+<li><strong>Nạp chồng toán tử (Operator Overloading):</strong> Định nghĩa lại ý nghĩa của các toán tử cho các kiểu dữ liệu do người dùng định nghĩa.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+// Function Overloading
+int add(int a, int b) {
+  return a + b;
+}
+
+double add(double a, double b) {
+  return a + b;
+}
+
+// Operator Overloading
+class Vector2D {
+public:
+  double x, y;
+
+  Vector2D(double x = 0, double y = 0) : x(x), y(y) {}
+
+  Vector2D operator+(const Vector2D&amp; other) const {
+    return Vector2D(x + other.x, y + other.y);
+  }
+
+  friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; os, const Vector2D&amp; vec) {
+    os &lt;&lt; &quot;(&quot; &lt;&lt; vec.x &lt;&lt; &quot;, &quot; &lt;&lt; vec.y &lt;&lt; &quot;)&quot;;
+    return os;
+  }
+};
+
+int main() {
+  std::cout &lt;&lt; &quot;add(2, 3) = &quot; &lt;&lt; add(2, 3) &lt;&lt; std::endl;        // Calls int add(int, int)
+  std::cout &lt;&lt; &quot;add(2.5, 3.5) = &quot; &lt;&lt; add(2.5, 3.5) &lt;&lt; std::endl;  // Calls double add(double, double)
+
+  Vector2D v1(1, 2);
+  Vector2D v2(3, 4);
+  Vector2D v3 = v1 + v2;  // Operator Overloading
+  std::cout &lt;&lt; &quot;v1 + v2 = &quot; &lt;&lt; v3 &lt;&lt; std::endl;
+
+  return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><strong>Function Overloading:</strong> Hàm <code>add</code> được nạp chồng để có thể xử lý cả số nguyên và số thực. Trình biên dịch sẽ chọn phiên bản hàm phù hợp dựa trên kiểu dữ liệu của các đối số.</li>
+<li><strong>Operator Overloading:</strong> Toán tử <code>+</code> được nạp chồng cho lớp <code>Vector2D</code> để có thể cộng hai vector lại với nhau.</li>
+</ul>
+<h4 id="12-đa-hình-tại-thời-điểm-chạy-runtime-polymorphism">1.2. Đa hình tại thời điểm chạy (Runtime Polymorphism)</h4>
+<p>Runtime polymorphism, còn được gọi là <em>dynamic polymorphism</em> hoặc <em>late binding</em>, xảy ra khi hàm được gọi được xác định trong quá trình chạy chương trình, dựa trên kiểu thực tế của đối tượng.  C++ hỗ trợ runtime polymorphism thông qua <strong>virtual functions</strong>.</p>
+<h5 id="121-virtual-functions">1.2.1. Virtual Functions</h5>
+<p>Một virtual function là một hàm thành viên được khai báo với từ khóa <code>virtual</code> trong lớp cơ sở.  Khi một hàm virtual được gọi thông qua một con trỏ hoặc tham chiếu đến lớp cơ sở, chương trình sẽ xác định hàm nào sẽ được gọi dựa trên kiểu thực tế của đối tượng được trỏ tới hoặc tham chiếu đến, chứ không phải kiểu của con trỏ hoặc tham chiếu.</p>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+class Shape {
+public:
+  virtual void draw() {
+    std::cout &lt;&lt; &quot;Drawing a Shape&quot; &lt;&lt; std::endl;
+  }
+  virtual double area() { return 0.0; } //Added to demonstrate covariant return types
+};
+
+class Circle : public Shape {
+public:
+  void draw() override {  // override (C++11)
+    std::cout &lt;&lt; &quot;Drawing a Circle&quot; &lt;&lt; std::endl;
+  }
+  double area() override { return 3.14; }
+};
+
+class Square : public Shape {
+public:
+  void draw() override {  // override (C++11)
+    std::cout &lt;&lt; &quot;Drawing a Square&quot; &lt;&lt; std::endl;
+  }
+  double area() override { return 1.0; }
+};
+
+int main() {
+  Shape* shape1 = new Circle();
+  Shape* shape2 = new Square();
+
+  shape1-&gt;draw();  // Output: Drawing a Circle
+  shape2-&gt;draw();  // Output: Drawing a Square
+
+  delete shape1;
+  delete shape2;
+  return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li>Hàm <code>draw()</code> được khai báo là <code>virtual</code> trong lớp <code>Shape</code>.</li>
+<li>Các lớp <code>Circle</code> và <code>Square</code> ghi đè (override) hàm <code>draw()</code> để cung cấp các triển khai cụ thể cho từng hình dạng.</li>
+<li>Khi <code>shape1-&gt;draw()</code> được gọi, chương trình sẽ xác định rằng <code>shape1</code> thực sự trỏ đến một đối tượng <code>Circle</code>, và do đó gọi hàm <code>draw()</code> của lớp <code>Circle</code>. Tương tự cho <code>shape2</code>.</li>
+</ul>
+<h5 id="122-vtablevptr-mechanism">1.2.2. vtable/vptr Mechanism</h5>
+<p>Để hỗ trợ virtual functions, C++ sử dụng một cơ chế gọi là <strong>vtable (virtual table)</strong> và <strong>vptr (virtual pointer)</strong>.</p>
+<ul>
+<li><strong>vtable:</strong> Là một bảng chứa các con trỏ đến các virtual functions của một lớp. Mỗi lớp có ít nhất một virtual function sẽ có một vtable.</li>
+<li><strong>vptr:</strong> Là một con trỏ ẩn được thêm vào mỗi đối tượng của một lớp có virtual functions. vptr trỏ đến vtable của lớp đó.</li>
+</ul>
+<p><strong>Diagram:</strong></p>
+<pre><code>Object of Derived Class
++---------------------+
+| vptr              | --&gt;  vtable of Derived Class
+| (Other members)      |      +-----------------------+
++---------------------+      | Address of Derived::virtualFunction1() |
+                               +-----------------------+
+                               | Address of Derived::virtualFunction2() |
+                               +-----------------------+
+                               | Address of Derived::virtualFunction3() |
+                               +-----------------------+
+
+Object of Base Class
++---------------------+
+| vptr              | --&gt;  vtable of Base Class
+| (Other members)      |      +-----------------------+
++---------------------+      | Address of Base::virtualFunction1() |
+                               +-----------------------+
+                               | Address of Base::virtualFunction2() |
+                               +-----------------------+
+                               | Address of Base::virtualFunction3() |
+                               +-----------------------+</code></pre>
+<p>Khi một virtual function được gọi thông qua một con trỏ hoặc tham chiếu, chương trình sẽ:</p>
+<ol>
+<li>Truy cập vptr của đối tượng.</li>
+<li>Sử dụng vptr để tìm vtable của lớp thực tế của đối tượng.</li>
+<li>Tìm địa chỉ của hàm virtual cần gọi trong vtable.</li>
+<li>Gọi hàm tại địa chỉ đó.</li>
+</ol>
+<h5 id="123-virtual-override-c11-final-c11">1.2.3. <code>virtual</code>, <code>override</code> (C++11), <code>final</code> (C++11)</h5>
+<ul>
+<li>**<code>virtual</code>:** Khai báo một hàm là virtual, cho phép ghi đè trong các lớp con.</li>
+<li>**<code>override</code> (C++11):** Chỉ định rằng một hàm trong lớp con dự định ghi đè một hàm virtual từ lớp cha. Nếu không có hàm virtual nào trong lớp cha có cùng signature, trình biên dịch sẽ báo lỗi.  Giúp tránh lỗi chính tả và đảm bảo rằng bạn thực sự đang ghi đè một hàm virtual.</li>
+<li>**<code>final</code> (C++11):** Ngăn chặn một hàm virtual được ghi đè thêm trong các lớp con.  Cũng có thể được sử dụng để ngăn chặn một lớp kế thừa từ một lớp khác.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">class Base {
+public:
+  virtual void foo() { std::cout &lt;&lt; &quot;Base::foo()&quot; &lt;&lt; std::endl; }
+  virtual void bar() final { std::cout &lt;&lt; &quot;Base::bar()&quot; &lt;&lt; std::endl; }
+};
+
+class Derived : public Base {
+public:
+  void foo() override { std::cout &lt;&lt; &quot;Derived::foo()&quot; &lt;&lt; std::endl; }
+  // void bar() override { } // Error: bar() is final
+};</code></pre>
+<h5 id="124-pure-virtual-functions-0-abstract-classes">1.2.4. Pure Virtual Functions (= 0), Abstract Classes</h5>
+<ul>
+<li><strong>Pure Virtual Function:</strong> Là một hàm virtual không có định nghĩa trong lớp cơ sở.  Được khai báo bằng cách gán <code>= 0</code> cho hàm.</li>
+</ul>
+<pre><code class="language-cpp">    virtual void draw() = 0; // Pure virtual function</code></pre>
+<ul>
+<li><strong>Abstract Class:</strong> Là một lớp chứa ít nhất một pure virtual function.  Không thể tạo đối tượng trực tiếp từ abstract class.  Abstract class được sử dụng như một blueprint cho các lớp con.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">class Shape {
+public:
+  virtual void draw() = 0;  // Pure virtual function
+  virtual double area() = 0; // Pure virtual function
+};
+
+class Circle : public Shape {
+public:
+  void draw() override {
+    std::cout &lt;&lt; &quot;Drawing a Circle&quot; &lt;&lt; std::endl;
+  }
+  double area() override { return 3.14; }
+};
+
+int main() {
+  // Shape* shape = new Shape(); // Error: Cannot create object of abstract class
+  Shape* shape = new Circle(); // OK
+  shape-&gt;draw();
+  return 0;
+}</code></pre>
+<h5 id="125-abstract-class-vs-interface-pattern-in-c">1.2.5. Abstract Class vs Interface Pattern in C++</h5>
+<ul>
+<li><strong>Abstract Class:</strong> Có thể chứa cả pure virtual functions và các hàm có định nghĩa. Có thể có các biến thành viên. Thường đại diện cho một khái niệm chung, có thể có một số hành vi mặc định.</li>
+<li><strong>Interface Pattern:</strong> Trong C++, một interface thường được mô phỏng bằng một abstract class chỉ chứa pure virtual functions (và có thể một virtual destructor). Không có biến thành viên.  Định nghĩa một hợp đồng mà các lớp triển khai phải tuân theo.</li>
+</ul>
+<p><strong>Sự khác biệt chính:</strong></p>
+<table>
+<thead>
+<tr><th>Tính chất</th><th>Abstract Class</th><th>Interface (trong C++)</th></tr>
+</thead>
+<tbody>
+<tr><td>Hàm</td><td>Có thể có cả pure virtual và hàm có định nghĩa</td><td>Chỉ có pure virtual functions (và virtual destructor)</td></tr>
+<tr><td>Biến thành viên</td><td>Có thể có biến thành viên</td><td>Không có biến thành viên</td></tr>
+<tr><td>Mục đích sử dụng</td><td>Biểu diễn khái niệm chung, có hành vi mặc định</td><td>Định nghĩa một hợp đồng, đảm bảo tính nhất quán</td></tr>
+</tbody>
+</table>
+<h5 id="126-virtual-destructor-memory-leak-without-it-demo">1.2.6. Virtual Destructor (Memory Leak Without It - Demo)</h5>
+<p>Nếu một lớp có bất kỳ virtual functions nào, bạn nên khai báo destructor của nó là virtual.  Điều này đảm bảo rằng destructor của lớp con được gọi khi một đối tượng của lớp con bị xóa thông qua một con trỏ đến lớp cha.</p>
+<p><strong>Ví dụ (Memory Leak):</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+class Base {
+public:
+  Base() { std::cout &lt;&lt; &quot;Base constructor&quot; &lt;&lt; std::endl; }
+  ~Base() { std::cout &lt;&lt; &quot;Base destructor&quot; &lt;&lt; std::endl; }
+};
+
+class Derived : public Base {
+public:
+  Derived() {
+    std::cout &lt;&lt; &quot;Derived constructor&quot; &lt;&lt; std::endl;
+    data = new int[10]; // Allocate memory
+  }
+  ~Derived() {
+    std::cout &lt;&lt; &quot;Derived destructor&quot; &lt;&lt; std::endl;
+    delete[] data; // Deallocate memory
+  }
+
+private:
+  int* data;
+};
+
+int main() {
+  Base* base = new Derived();
+  delete base; // Only Base destructor is called -&gt; memory leak!
+  return 0;
+}</code></pre>
+<p><strong>Ví dụ (Virtual Destructor - Fixed):</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+class Base {
+public:
+  Base() { std::cout &lt;&lt; &quot;Base constructor&quot; &lt;&lt; std::endl; }
+  virtual ~Base() { std::cout &lt;&lt; &quot;Base destructor&quot; &lt;&lt; std::endl; } // Virtual destructor
+};
+
+class Derived : public Base {
+public:
+  Derived() {
+    std::cout &lt;&lt; &quot;Derived constructor&quot; &lt;&lt; std::endl;
+    data = new int[10]; // Allocate memory
+  }
+  ~Derived() {
+    std::cout &lt;&lt; &quot;Derived destructor&quot; &lt;&lt; std::endl;
+    delete[] data; // Deallocate memory
+  }
+
+private:
+  int* data;
+};
+
+int main() {
+  Base* base = new Derived();
+  delete base; // Both Base and Derived destructors are called
+  return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li>Trong ví dụ đầu tiên, khi <code>delete base</code> được gọi, chỉ destructor của lớp <code>Base</code> được gọi, dẫn đến memory leak vì bộ nhớ được cấp phát trong lớp <code>Derived</code> không được giải phóng.</li>
+<li>Trong ví dụ thứ hai, destructor của lớp <code>Base</code> được khai báo là <code>virtual</code>. Điều này đảm bảo rằng destructor của lớp <code>Derived</code> cũng được gọi khi <code>delete base</code> được gọi, ngăn chặn memory leak.</li>
+</ul>
+<h4 id="13-operator-overloading-chi-tiết">1.3. Operator Overloading Chi Tiết</h4>
+<p>C++ cho phép bạn định nghĩa lại ý nghĩa của hầu hết các toán tử cho các kiểu dữ liệu do người dùng định nghĩa (classes). Điều này giúp bạn viết code tự nhiên và dễ đọc hơn.</p>
+<p><strong>Các toán tử có thể nạp chồng:</strong></p>
+<p><code>+, -, *, /, ==, !=, &lt;, &gt;, &lt;&lt;, &gt;&gt;, [], (), ++, --, =</code></p>
+<p><strong>Ví dụ (Operator Overloading):</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+class Fraction {
+private:
+  int numerator;
+  int denominator;
+
+public:
+  Fraction(int num = 0, int den = 1) : numerator(num), denominator(den) {}
+
+  // Overload + operator
+  Fraction operator+(const Fraction&amp; other) const {
+    int newNum = numerator * other.denominator + other.numerator * denominator;
+    int newDen = denominator * other.denominator;
+    return Fraction(newNum, newDen);
+  }
+
+  // Overload == operator
+  bool operator==(const Fraction&amp; other) const {
+    return (numerator * other.denominator) == (other.numerator * denominator);
+  }
+
+  // Overload &lt;&lt; operator (friend function)
+  friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; os, const Fraction&amp; frac) {
+    os &lt;&lt; frac.numerator &lt;&lt; &quot;/&quot; &lt;&lt; frac.denominator;
+    return os;
+  }
+};
+
+int main() {
+  Fraction f1(1, 2);
+  Fraction f2(1, 4);
+
+  Fraction f3 = f1 + f2; // Using overloaded + operator
+  std::cout &lt;&lt; &quot;f1 + f2 = &quot; &lt;&lt; f3 &lt;&lt; std::endl;
+
+  if (f1 == Fraction(2, 4)) { // Using overloaded == operator
+    std::cout &lt;&lt; &quot;f1 is equal to 2/4&quot; &lt;&lt; std::endl;
+  }
+
+  return 0;
+}</code></pre>
+<h4 id="14-member-vs-friend-operators">1.4. Member vs Friend Operators</h4>
+<ul>
+<li><strong>Member Operator:</strong> Được định nghĩa bên trong lớp. Toán hạng bên trái của toán tử phải là một đối tượng của lớp đó.</li>
+<li><strong>Friend Operator:</strong> Được định nghĩa bên ngoài lớp. Có thể truy cập các thành viên private của lớp. Thường được sử dụng cho các toán tử như <code>&lt;&lt;</code> và <code>&gt;&gt;</code> để thao tác với luồng I/O.</li>
+</ul>
+<p><strong>Quy tắc chung:</strong></p>
+<ul>
+<li>Sử dụng member operators khi toán hạng bên trái phải là một đối tượng của lớp.</li>
+<li>Sử dụng friend operators khi bạn cần truy cập các thành viên private của lớp hoặc khi toán hạng bên trái không phải là một đối tượng của lớp.</li>
+</ul>
+<h4 id="15-conversion-operators-explicit-conversion">1.5. Conversion Operators, Explicit Conversion</h4>
+<ul>
+<li><strong>Conversion Operator:</strong> Cho phép bạn chuyển đổi một đối tượng của một lớp sang một kiểu dữ liệu khác.  Được định nghĩa bằng cách sử dụng cú pháp <code>operator type()</code>.</li>
+<li>**<code>explicit</code> Keyword:** Ngăn chặn việc chuyển đổi kiểu ngầm định.  Buộc người dùng phải sử dụng chuyển đổi kiểu tường minh (explicit cast).</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+class Fraction {
+private:
+  int numerator;
+  int denominator;
+
+public:
+  Fraction(int num = 0, int den = 1) : numerator(num), denominator(den) {}
+
+  // Conversion operator to double
+  explicit operator double() const {
+    return static_cast&lt;double&gt;(numerator) / denominator;
+  }
+};
+
+int main() {
+  Fraction f(1, 2);
+  // double d = f; // Error: explicit conversion operator
+  double d = static_cast&lt;double&gt;(f); // Explicit conversion
+  std::cout &lt;&lt; &quot;d = &quot; &lt;&lt; d &lt;&lt; std::endl;
+  return 0;
+}</code></pre>
+<h4 id="16-covariant-return-types">1.6. Covariant Return Types</h4>
+<p>Covariant return types cho phép một hàm virtual trong lớp con trả về một con trỏ hoặc tham chiếu đến một lớp con của lớp mà hàm virtual trong lớp cha trả về.</p>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+class Animal {
+public:
+  virtual Animal* clone() {
+    std::cout &lt;&lt; &quot;Animal clone&quot; &lt;&lt; std::endl;
+    return new Animal(*this);
+  }
+};
+
+class Dog : public Animal {
+public:
+  Dog* clone() override { // Covariant return type
+    std::cout &lt;&lt; &quot;Dog clone&quot; &lt;&lt; std::endl;
+    return new Dog(*this);
+  }
+};
+
+int main() {
+  Animal* animal = new Animal();
+  Animal* clonedAnimal = animal-&gt;clone();
+
+  Dog* dog = new Dog();
+  Animal* clonedDog = dog-&gt;clone(); // Returns a Dog* but is assigned to Animal*
+
+  delete animal;
+  delete clonedAnimal;
+  delete dog;
+  delete clonedDog;
+
+  return 0;
+}</code></pre>
+<h3 id="2-code-mẫu-18-ví-dụ-">2. Code Mẫu (18+ Ví Dụ) 💻</h3>
+<h4 id="21-shape-hierarchy-with-virtual-draw-area">2.1. Shape Hierarchy with Virtual <code>draw()</code>, <code>area()</code></h4>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;cmath&gt; // For M_PI
+
+class Shape {
+public:
+    virtual void draw() {
+        std::cout &lt;&lt; &quot;Drawing a generic shape.&quot; &lt;&lt; std::endl;
+    }
+    virtual double area() = 0; // Pure virtual function
+
+    virtual ~Shape() {} // Virtual destructor
+};
+
+class Circle : public Shape {
+private:
+    double radius;
+public:
+    Circle(double r) : radius(r) {}
+    void draw() override {
+        std::cout &lt;&lt; &quot;Drawing a circle with radius &quot; &lt;&lt; radius &lt;&lt; &quot;.&quot; &lt;&lt; std::endl;
+    }
+    double area() override {
+        return M_PI * radius * radius;
+    }
+};
+
+class Rectangle : public Shape {
+private:
+    double width;
+    double height;
+public:
+    Rectangle(double w, double h) : width(w), height(h) {}
+    void draw() override {
+        std::cout &lt;&lt; &quot;Drawing a rectangle with width &quot; &lt;&lt; width &lt;&lt; &quot; and height &quot; &lt;&lt; height &lt;&lt; &quot;.&quot; &lt;&lt; std::endl;
+    }
+    double area() override {
+        return width * height;
+    }
+};
+
+int main() {
+    Shape* shapes[2];
+    shapes[0] = new Circle(5.0);
+    shapes[1] = new Rectangle(4.0, 6.0);
+
+    for (int i = 0; i &lt; 2; ++i) {
+        shapes[i]-&gt;draw();
+        std::cout &lt;&lt; &quot;Area: &quot; &lt;&lt; shapes[i]-&gt;area() &lt;&lt; std::endl;
+        delete shapes[i];
+    }
+
+    return 0;
+}</code></pre>
+<h4 id="22-operator-overloading-vector2d-fraction-matrix">2.2. Operator Overloading: <code>Vector2D</code>, <code>Fraction</code>, <code>Matrix</code></h4>
+<p>Đã trình bày ở phần 1.3.</p>
+<h4 id="23-abstract-class-drawable-serializable">2.3. Abstract Class: <code>Drawable</code>, <code>Serializable</code></h4>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class Drawable {
+public:
+    virtual void draw() = 0;
+    virtual ~Drawable() {}
+};
+
+class Serializable {
+public:
+    virtual std::string serialize() = 0;
+    virtual void deserialize(const std::string&amp; data) = 0;
+    virtual ~Serializable() {}
+};
+
+class MyObject : public Drawable, public Serializable {
+private:
+    int value;
+    std::string name;
+public:
+    MyObject(int v, const std::string&amp; n) : value(v), name(n) {}
+
+    void draw() override {
+        std::cout &lt;&lt; &quot;Drawing MyObject with name: &quot; &lt;&lt; name &lt;&lt; &quot; and value: &quot; &lt;&lt; value &lt;&lt; std::endl;
+    }
+
+    std::string serialize() override {
+        return std::to_string(value) + &quot;,&quot; + name;
+    }
+
+    void deserialize(const std::string&amp; data) override {
+        size_t pos = data.find(&#x27;,&#x27;);
+        if (pos != std::string::npos) {
+            value = std::stoi(data.substr(0, pos));
+            name = data.substr(pos + 1);
+        }
+    }
+};
+
+int main() {
+    MyObject obj(10, &quot;Example&quot;);
+    obj.draw();
+
+    std::string serializedData = obj.serialize();
+    std::cout &lt;&lt; &quot;Serialized data: &quot; &lt;&lt; serializedData &lt;&lt; std::endl;
+
+    MyObject obj2(0, &quot;&quot;);
+    obj2.deserialize(serializedData);
+    obj2.draw();
+
+    return 0;
+}</code></pre>
+<h4 id="24-virtual-destructor-leak-demo">2.4. Virtual Destructor Leak Demo</h4>
+<p>Đã trình bày ở phần 1.2.6.</p>
+<h4 id="25-factory-pattern-with-polymorphism">2.5. Factory Pattern with Polymorphism</h4>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+// Forward declaration
+class Product;
+
+// Abstract Factory Class
+class Factory {
+public:
+    virtual Product* createProduct(const std::string&amp; type) = 0;
+    virtual ~Factory() {}
+};
+
+// Abstract Product Class
+class Product {
+public:
+    virtual void display() = 0;
+    virtual ~Product() {}
+};
+
+// Concrete Product A
+class ConcreteProductA : public Product {
+public:
+    void display() override {
+        std::cout &lt;&lt; &quot;Concrete Product A&quot; &lt;&lt; std::endl;
+    }
+};
+
+// Concrete Product B
+class ConcreteProductB : public Product {
+public:
+    void display() override {
+        std::cout &lt;&lt; &quot;Concrete Product B&quot; &lt;&lt; std::endl;
+    }
+};
+
+// Concrete Factory
+class ConcreteFactory : public Factory {
+public:
+    Product* createProduct(const std::string&amp; type) override {
+        if (type == &quot;A&quot;) {
+            return new ConcreteProductA();
+        } else if (type == &quot;B&quot;) {
+            return new ConcreteProductB();
+        } else {
+            return nullptr; // or throw an exception
+        }
+    }
+};
+
+int main() {
+    Factory* factory = new ConcreteFactory();
+    Product* productA = factory-&gt;createProduct(&quot;A&quot;);
+    Product* productB = factory-&gt;createProduct(&quot;B&quot;);
+
+    if (productA) {
+        productA-&gt;display();
+        delete productA;
+    }
+
+    if (productB) {
+        productB-&gt;display();
+        delete productB;
+    }
+
+    delete factory;
+
+    return 0;
+}</code></pre>
+<h3 id="3-bài-tập-12-bài-mini-project-drawing-application-">3. Bài Tập (12 Bài) + Mini Project: "Drawing Application" 📝</h3>
+<p><strong>Bài tập (Beginner):</strong></p>
+<ol>
+<li>Tạo một lớp cơ sở <code>Animal</code> với một hàm virtual <code>makeSound()</code>. Tạo các lớp con <code>Dog</code>, <code>Cat</code>, và <code>Cow</code> ghi đè hàm <code>makeSound()</code> để in ra tiếng kêu của từng con vật.</li>
+<li>Tạo một lớp abstract <code>Vehicle</code> với các hàm pure virtual <code>startEngine()</code> và <code>stopEngine()</code>. Tạo các lớp con <code>Car</code> và <code>Motorcycle</code> triển khai các hàm này.</li>
+<li>Nạp chồng toán tử <code>+</code> cho lớp <code>ComplexNumber</code> để cộng hai số phức.</li>
+<li>Nạp chồng toán tử <code>&lt;&lt;</code> cho lớp <code>Point</code> để in ra tọa độ của một điểm.</li>
+<li>Giải thích sự khác biệt giữa abstract class và interface trong C++.</li>
+</ol>
+<p><strong>Bài tập (Intermediate):</strong></p>
+<ol>
+<li>Xây dựng một hệ thống tính diện tích cho các hình học khác nhau (tam giác, hình vuông, hình tròn) sử dụng đa hình.</li>
+<li>Tạo một lớp <code>Employee</code> và các lớp con <code>Manager</code>, <code>Developer</code>, <code>SalesPerson</code>. Sử dụng virtual functions để tính lương cho từng loại nhân viên.</li>
+<li>Nạp chồng toán tử <code>[]</code> cho lớp <code>Array</code> để truy cập các phần tử của mảng.</li>
+<li>Nạp chồng toán tử <code>++</code> (prefix và postfix) cho một lớp <code>Counter</code>.</li>
+<li>Sử dụng covariant return types để tạo một hệ thống cloning cho các đối tượng.</li>
+</ol>
+<p><strong>Bài tập (Advanced):</strong></p>
+<ol>
+<li>Tìm hiểu và trình bày về Dependency Injection và cách nó liên quan đến đa hình.</li>
+<li>Nghiên cứu và áp dụng một trong các nguyên tắc SOLID (ví dụ: Liskov Substitution Principle) vào một bài toán thực tế.</li>
+</ol>
+<p><strong>Mini Project: "Drawing Application" (Polymorphic Shapes)</strong></p>
+<p>Xây dựng một ứng dụng vẽ đơn giản cho phép người dùng tạo và vẽ các hình dạng khác nhau (hình tròn, hình vuông, tam giác).</p>
+<ul>
+<li>Sử dụng một lớp cơ sở <code>Shape</code> với một hàm virtual <code>draw()</code>.</li>
+<li>Tạo các lớp con cho mỗi hình dạng, ghi đè hàm <code>draw()</code> để vẽ hình dạng đó.</li>
+<li>Sử dụng một vector hoặc list để lưu trữ các hình dạng.</li>
+<li>Cho phép người dùng thêm, xóa và vẽ các hình dạng.</li>
+</ul>
+<h3 id="4-industry-interface-design-dependency-injection-solid-principles-preview-">4. Industry: Interface Design, Dependency Injection, SOLID Principles Preview 🏢</h3>
+<h4 id="41-interface-design">4.1. Interface Design</h4>
+<p>Đa hình đóng vai trò quan trọng trong thiết kế interface. Việc sử dụng abstract classes và interfaces giúp định nghĩa các hợp đồng mà các lớp phải tuân theo, đảm bảo tính nhất quán và khả năng thay thế của các thành phần trong hệ thống.</p>
+<p><strong>Ví dụ:</strong> Trong một hệ thống xử lý thanh toán, bạn có thể định nghĩa một interface <code>PaymentGateway</code> với các hàm <code>processPayment()</code> và <code>refundPayment()</code>. Các lớp như <code>PaypalPaymentGateway</code>, <code>StripePaymentGateway</code> sẽ triển khai interface này, đảm bảo rằng tất cả các cổng thanh toán đều cung cấp các chức năng cơ bản giống nhau.</p>
+<h4 id="42-dependency-injection">4.2. Dependency Injection</h4>
+<p>Dependency Injection (DI) là một kỹ thuật thiết kế phần mềm cho phép bạn giảm sự phụ thuộc giữa các lớp.  Thay vì một lớp tự tạo các đối tượng mà nó cần (hard dependency), các đối tượng này được "inject" vào lớp từ bên ngoài.  Đa hình cho phép bạn sử dụng interfaces hoặc abstract classes để định nghĩa các dependency, giúp bạn dễ dàng thay thế các implementation khác nhau.</p>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+class Logger {
+public:
+  virtual void log(const std::string&amp; message) = 0;
+  virtual ~Logger() {}
+};
+
+class ConsoleLogger : public Logger {
+public:
+  void log(const std::string&amp; message) override {
+    std::cout &lt;&lt; &quot;Console: &quot; &lt;&lt; message &lt;&lt; std::endl;
+  }
+};
+
+class FileLogger : public Logger {
+public:
+  void log(const std::string&amp; message) override {
+    // Write message to file
+    std::cout &lt;&lt; &quot;File: &quot; &lt;&lt; message &lt;&lt; std::endl; // Placeholder
+  }
+};
+
+class Application {
+private:
+  Logger* logger; // Dependency injected through constructor
+
+public:
+  Application(Logger* logger) : logger(logger) {}
+
+  void run() {
+    logger-&gt;log(&quot;Application started&quot;);
+    // ...
+    logger-&gt;log(&quot;Application finished&quot;);
+  }
+};
+
+int main() {
+  Logger* consoleLogger = new ConsoleLogger();
+  Application app(consoleLogger); // Inject ConsoleLogger
+
+  app.run();
+
+  delete consoleLogger;
+  return 0;
+}</code></pre>
+<h4 id="43-solid-principles-preview">4.3. SOLID Principles Preview</h4>
+<p>SOLID là một tập hợp các nguyên tắc thiết kế hướng đối tượng giúp bạn viết code dễ bảo trì, mở rộng và tái sử dụng. Đa hình đóng vai trò quan trọng trong việc áp dụng các nguyên tắc SOLID, đặc biệt là:</p>
+<ul>
+<li><strong>Liskov Substitution Principle (LSP):</strong> Các lớp con phải có thể thay thế các lớp cha của chúng mà không làm thay đổi tính đúng đắn của chương trình. Đa hình đảm bảo rằng bạn có thể sử dụng các đối tượng của các lớp con một cách nhất quán thông qua interface của lớp cha.</li>
+<li><strong>Open/Closed Principle (OCP):</strong> Các lớp nên mở để mở rộng, nhưng đóng để sửa đổi. Đa hình cho phép bạn thêm các chức năng mới bằng cách tạo các lớp con mới, mà không cần sửa đổi code hiện có.</li>
+</ul>
+<h3 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 Mô phỏng Môi Trường Làm Việc Thực Tế</h3>
+<h4 id="44-git-workflow-cách-commit-branch-review-code">4.4. Git Workflow: Cách Commit, Branch, Review Code</h4>
+<p>Tại các công ty công nghệ lớn như Samsung, Naver, Google, việc sử dụng Git là bắt buộc. Dưới đây là quy trình làm việc cơ bản:</p>
+<ol>
+<li><strong>Tạo Branch:</strong> Tạo một branch mới cho mỗi feature hoặc bug fix. <code>git checkout -b feature/new-feature</code></li>
+<li><strong>Commit:</strong> Commit thường xuyên với message rõ ràng, mô tả thay đổi. <code>git commit -m &quot;Implement new feature&quot;</code></li>
+<li><strong>Push:</strong> Push branch lên remote repository. <code>git push origin feature/new-feature</code></li>
+<li><strong>Pull Request (PR):</strong> Tạo pull request để merge branch vào branch chính (ví dụ: <code>main</code> hoặc <code>develop</code>).</li>
+<li><strong>Code Review:</strong> Các thành viên khác trong team review code, đưa ra nhận xét và góp ý.</li>
+<li><strong>Merge:</strong> Sau khi code được approved, merge PR vào branch chính. <code>git merge feature/new-feature</code></li>
+</ol>
+<h4 id="45-code-review-checklist-naming-conventions-solid-dry-kiss">4.5. Code Review Checklist: Naming Conventions, SOLID, DRY, KISS</h4>
+<p>Khi review code, hãy chú ý đến các yếu tố sau:</p>
+<ul>
+<li><strong>Naming Conventions:</strong> Tên biến, hàm, lớp phải rõ ràng, dễ hiểu và tuân theo quy ước chung của dự án (ví dụ: camelCase cho biến, PascalCase cho lớp).</li>
+<li><strong>SOLID:</strong> Code có tuân thủ các nguyên tắc SOLID không?</li>
+<li><strong>DRY (Don't Repeat Yourself):</strong> Tránh lặp lại code. Thay vào đó, hãy sử dụng hàm hoặc lớp để tái sử dụng code.</li>
+<li><strong>KISS (Keep It Simple, Stupid):</strong> Code nên đơn giản và dễ hiểu nhất có thể. Tránh các giải pháp phức tạp không cần thiết.</li>
+</ul>
+<h4 id="46-debugging-techniques-gdb-breakpoints-print-debugging-logging">4.6. Debugging Techniques: GDB, Breakpoints, Print Debugging, Logging</h4>
+<ul>
+<li><strong>GDB (GNU Debugger):</strong> Công cụ debug mạnh mẽ cho C++. Cho phép bạn chạy chương trình từng bước, xem giá trị biến, và theo dõi stack.</li>
+<li><strong>Breakpoints:</strong> Đặt breakpoints trong code để dừng chương trình tại một vị trí cụ thể.</li>
+<li><strong>Print Debugging:</strong> Sử dụng <code>std::cout</code> để in ra giá trị biến và thông tin khác trong quá trình chạy.</li>
+<li><strong>Logging:</strong> Sử dụng thư viện logging để ghi lại thông tin về hoạt động của chương trình vào file.</li>
+</ul>
+<h4 id="47-build-systems-cmake-cơ-bản-makefile">4.7. Build Systems: CMake Cơ Bản, Makefile</h4>
+<ul>
+<li><strong>CMake:</strong> Hệ thống build cross-platform. Sử dụng file <code>CMakeLists.txt</code> để mô tả cách build project.</li>
+<li><strong>Makefile:</strong> Hệ thống build dựa trên các quy tắc được định nghĩa trong file <code>Makefile</code>.</li>
+</ul>
+<h4 id="48-ide-tips-vs-code-clion-shortcuts-extensions">4.8. IDE Tips: VS Code / CLion Shortcuts, Extensions</h4>
+<ul>
+<li><strong>VS Code:</strong></li>
+<li><code>Ctrl+Shift+P</code>: Mở Command Palette</li>
+<li><code>Ctrl+B</code>: Toggle Sidebar</li>
+<li><code>Ctrl+Shift+F</code>: Tìm kiếm toàn bộ project</li>
+<li>C++ extensions: C/C++, C++ Intellisense</li>
+<li><strong>CLion:</strong></li>
+<li><code>Ctrl+N</code>: Tìm kiếm class, file, symbol</li>
+<li><code>Shift+Shift</code>: Tìm kiếm mọi thứ</li>
+<li><code>Ctrl+Shift+A</code>: Tìm kiếm action</li>
+<li>Debugging tools: Breakpoints, Step Over, Step Into</li>
+</ul>
+<h4 id="49-coding-standards-google-c-style-guide-highlights">4.9. Coding Standards: Google C++ Style Guide Highlights</h4>
+<ul>
+<li><strong>Headers:</strong> Bao gồm các header cần thiết, sử dụng <code>#include</code> theo thứ tự chuẩn.</li>
+<li><strong>Naming:</strong> Sử dụng naming conventions rõ ràng và nhất quán.</li>
+<li><strong>Comments:</strong> Viết comments để giải thích code phức tạp.</li>
+<li><strong>Formatting:</strong> Sử dụng formatting tools để đảm bảo code được định dạng nhất quán.</li>
+</ul>
+<h4 id="410-unit-testing-google-test-framework-giới-thiệu">4.10. Unit Testing: Google Test Framework Giới Thiệu</h4>
+<p>Unit testing là quá trình kiểm tra từng đơn vị (unit) code một cách độc lập. Google Test là một framework unit testing phổ biến cho C++.</p>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">#include &quot;gtest/gtest.h&quot;
+
+int add(int a, int b) {
+  return a + b;
+}
+
+TEST(AddTest, PositiveNumbers) {
+  ASSERT_EQ(5, add(2, 3));
+}
+
+TEST(AddTest, NegativeNumbers) {
+  ASSERT_EQ(-5, add(-2, -3));
+}
+
+int main(int argc, char **argv) {
+  ::testing::InitGoogleTest(&amp;argc, argv);
+  return RUN_ALL_TESTS();
+}</code></pre>
+<h3 id="-tài-liệu-hướng-dẫn-thực-hành">📋 Tài Liệu Hướng Dẫn Thực Hành</h3>
+<h4 id="51-step-by-step-tutorial-với-screenshots-mô-tả-text">5.1. Step-by-Step Tutorial với Screenshots (Mô tả Text)</h4>
+<ul>
+<li><strong>Bước 1:</strong> Cài đặt VS Code/CLion và các extension cần thiết.</li>
+<li>Mô tả chi tiết các bước cài đặt và cấu hình.</li>
+<li><strong>Bước 2:</strong> Tạo một project C++ mới.</li>
+<li>Hướng dẫn cách tạo project bằng CMake.</li>
+<li><strong>Bước 3:</strong> Viết code theo các ví dụ đã trình bày.</li>
+<li>Chụp screenshots từng bước để minh họa.</li>
+<li><strong>Bước 4:</strong> Build và chạy chương trình.</li>
+<li>Hướng dẫn cách build bằng CMake và chạy chương trình trong VS Code/CLion.</li>
+<li><strong>Bước 5:</strong> Debug chương trình.</li>
+<li>Hướng dẫn cách sử dụng GDB và breakpoints để debug.</li>
+</ul>
+<h4 id="52-checklist-trước-khi-submit-code">5.2. Checklist Trước Khi Submit Code</h4>
+<ul>
+<li>Code có compile được không?</li>
+<li>Code có tuân thủ naming conventions không?</li>
+<li>Code có comments đầy đủ không?</li>
+<li>Code có unit tests không?</li>
+<li>Code có chạy đúng như mong đợi không?</li>
+<li>Code có memory leaks không?</li>
+</ul>
+<h4 id="53-common-mistakes-và-cách-debug">5.3. Common Mistakes và Cách Debug</h4>
+<ul>
+<li><strong>Memory Leaks:</strong> Sử dụng Valgrind để phát hiện memory leaks.</li>
+<li><strong>Segmentation Faults:</strong> Sử dụng GDB để xác định vị trí gây ra segmentation fault.</li>
+<li><strong>Logic Errors:</strong> Sử dụng breakpoints và print debugging để theo dõi giá trị biến và luồng thực thi.</li>
+</ul>
+<h4 id="54-performance-tips-và-memory-optimization">5.4. Performance Tips và Memory Optimization</h4>
+<ul>
+<li><strong>Avoid unnecessary copying:</strong> Sử dụng references và pointers thay vì copy đối tượng.</li>
+<li><strong>Use move semantics:</strong> Sử dụng <code>std::move</code> để chuyển quyền sở hữu</li>
+</ul>
+<p>của đối tượng thay vì copy. Điều này đặc biệt hữu ích khi làm việc với các đối tượng lớn.</p>
+<ul>
+<li>**Use <code>emplace_back</code> instead of <code>push_back</code>:** <code>emplace_back</code> xây dựng đối tượng trực tiếp trong container, tránh việc tạo một đối tượng tạm thời và sau đó copy nó vào container.</li>
+<li><strong>Profile your code:</strong> Sử dụng các công cụ profiling để xác định các bottleneck về hiệu suất và tập trung tối ưu hóa vào những phần đó.</li>
+</ul>
+<h3 id="-tài-liệu-tham-khảo-thêm">📚 Tài Liệu Tham Khảo Thêm</h3>
+<ul>
+<li><strong>Effective C++ by Scott Meyers:</strong> Một cuốn sách kinh điển về lập trình C++ hiệu quả.</li>
+<li><strong>More Effective C++ by Scott Meyers:</strong> Phần tiếp theo của "Effective C++", bao gồm nhiều lời khuyên và kỹ thuật nâng cao.</li>
+<li><strong>C++ Primer by Lippman, Lajoie, Moo:</strong> Một cuốn sách toàn diện về ngôn ngữ C++.</li>
+<li><strong>CppReference:</strong> Trang web tài liệu C++ trực tuyến.</li>
+</ul>
+<h3 id="-kết-luận">🏁 Kết Luận</h3>
+<p>Chúc mừng bạn đã hoàn thành tài liệu học tập chi tiết về đa hình và virtual functions trong C++! Hy vọng rằng bạn đã nắm vững các khái niệm cơ bản và nâng cao, cũng như các kỹ thuật thực hành để áp dụng chúng vào các dự án thực tế. Hãy tiếp tục luyện tập và khám phá thêm nhiều điều thú vị trong thế giới lập trình C++! Đừng ngần ngại thử sức mình với những bài toán và dự án phức tạp hơn để nâng cao kỹ năng của bạn.  Hẹn gặp lại bạn ở những chủ đề C++ nâng cao khác!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week08_Kế_thừa_(Inheritance).html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 8: Kế thừa (Inheritance)</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week10_Templates_và_Generic_Programming.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 10: Templates và Generic Program...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

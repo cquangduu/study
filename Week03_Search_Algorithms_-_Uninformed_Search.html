@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 3: Search Algorithms - Uninformed Search - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week03_Search_Algorithms_-_Uninformed_Search.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item active" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="02_AI_BASICS_ROADMAP.html">🤖 AI Basics</a> / 
+                    Week 3: Search Algorithms - Uninformed Search
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ai-basics-and-applications-tuần-3"><strong>📚 AI Basics and Applications - Tuần 3</strong></a></li>
+  <li><a href="#search-algorithms-uninformed-search">Search Algorithms - Uninformed Search</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#-tuần-3-uninformed-search-algorithms"><strong>🤖 Tuần 3: Uninformed Search Algorithms</strong></a></li>
+  <li><a href="#1-lý-thuyết">1. 📚 Lý thuyết</a></li>
+    <li><a href="#11-problem-formulation-xây-dựng-bài-toán">1.1. 🧩 Problem Formulation (Xây dựng bài toán)</a></li>
+    <li><a href="#12-search-tree-vs-search-graph-cây-tìm-kiếm-vs-đồ-thị-tìm-kiếm">1.2. 🌳 Search Tree vs. Search Graph (Cây tìm kiếm vs. Đồ thị tìm kiếm)</a></li>
+    <li><a href="#13-breadth-first-search-bfs">1.3. 🌊 Breadth-First Search (BFS)</a></li>
+    <li><a href="#14-depth-first-search-dfs">1.4. 🌊 Depth-First Search (DFS)</a></li>
+    <li><a href="#15-uniform-cost-search-ucs">1.5. 💰 Uniform Cost Search (UCS)</a></li>
+    <li><a href="#16-depth-limited-search-dls">1.6. 🚧 Depth-Limited Search (DLS)</a></li>
+    <li><a href="#17-iterative-deepening-search-ids">1.7. 🔄 Iterative Deepening Search (IDS)</a></li>
+    <li><a href="#18-bidirectional-search-tìm-kiếm-hai-chiều">1.8. ↔️ Bidirectional Search (Tìm kiếm hai chiều)</a></li>
+    <li><a href="#19-comparison-table-bảng-so-sánh">1.9. 📊 Comparison Table (Bảng so sánh)</a></li>
+    <li><a href="#110-graph-search-vs-tree-search-visited-set">1.10. 🌳 Graph Search vs. Tree Search (Visited set)</a></li>
+  <li><a href="#2-code-python">2. 💻 Code Python</a></li>
+    <li><a href="#21-general-search-framework-abstract">2.1. 🧱 General Search Framework (Abstract)</a></li>
+    <li><a href="#22-bfs-dfs-ucs-for-maze-solving-with-ascii-visualization">2.2. 🐍 BFS, DFS, UCS for Maze Solving (with ASCII visualization)</a></li>
+<li><a href="#example-usage"><strong>Example usage</strong></a></li>
+<li><a href="#solve-with-bfs"><strong>Solve with BFS</strong></a></li>
+<li><a href="#solve-with-dfs"><strong>Solve with DFS</strong></a></li>
+<li><a href="#solve-with-ucs"><strong>Solve with UCS</strong></a></li>
+    <li><a href="#23-8-puzzle-solver-with-state-tracking">2.3. 🧩 8-Puzzle Solver with State Tracking</a></li>
+<li><a href="#example-usage"><strong>Example usage</strong></a></li>
+<li><a href="#example-usage"><strong>Example usage</strong></a></li>
+<li><a href="#solve-with-bfs"><strong>Solve with BFS</strong></a></li>
+<li><a href="#solve-with-dfs"><strong>Solve with DFS</strong></a></li>
+<li><a href="#solve-with-ucs"><strong>Solve with UCS</strong></a></li>
+    <li><a href="#phân-tích-kết-quả">Phân tích kết quả</a></li>
+    <li><a href="#tổng-kết">Tổng kết</a></li>
+</ul>
+</div>
+
+            <h1 id="-ai-basics-and-applications-tuần-3">📚 AI Basics and Applications - Tuần 3</h1>
+<h2 id="search-algorithms-uninformed-search">Search Algorithms - Uninformed Search</h2>
+<blockquote><strong>Môn:</strong> AI Basics and Applications<br><strong>Giáo trình:</strong> Lecture materials provided<br><strong>Tuần:</strong> 3<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>탐색 알고리즘</td><td>Search Algorithm</td><td>Thuật toán tìm kiếm</td><td>탐색 알고리즘 (tamsak allgorijeum)</td></tr>
+<tr><td>비정보 탐색</td><td>Uninformed Search</td><td>Tìm kiếm không thông tin</td><td>비정보 탐색 (bijeongbo tamsak)</td></tr>
+<tr><td>정보 탐색</td><td>Informed Search</td><td>Tìm kiếm có thông tin</td><td>정보 탐색 (jeongbo tamsak)</td></tr>
+<tr><td>너비 우선 탐색 (BFS)</td><td>Breadth-First Search (BFS)</td><td>Tìm kiếm theo chiều rộng (BFS)</td><td>너비 우선 탐색 (neobi useon tamsak)</td></tr>
+<tr><td>깊이 우선 탐색 (DFS)</td><td>Depth-First Search (DFS)</td><td>Tìm kiếm theo chiều sâu (DFS)</td><td>깊이 우선 탐색 (gipi useon tamsak)</td></tr>
+<tr><td>균일 비용 탐색</td><td>Uniform Cost Search</td><td>Tìm kiếm chi phí đồng nhất</td><td>균일 비용 탐색 (gyunil biyong tamsak)</td></tr>
+<tr><td>반복 깊이 탐색</td><td>Iterative Deepening Search</td><td>Tìm kiếm sâu dần lặp</td><td>반복 깊이 탐색 (banbok gipi tamsak)</td></tr>
+<tr><td>상태 공간</td><td>State Space</td><td>Không gian trạng thái</td><td>상태 공간 (sangtae gonggan)</td></tr>
+<tr><td>초기 상태</td><td>Initial State</td><td>Trạng thái ban đầu</td><td>초기 상태 (chogi sangtae)</td></tr>
+<tr><td>목표 상태</td><td>Goal State</td><td>Trạng thái mục tiêu</td><td>목표 상태 (mokpyo sangtae)</td></tr>
+<tr><td>연산자</td><td>Operator</td><td>Toán tử</td><td>연산자 (yeonsanja)</td></tr>
+<tr><td>노드</td><td>Node</td><td>Nút</td><td>노드 (nodeu)</td></tr>
+<tr><td>간선</td><td>Edge</td><td>Cạnh</td><td>간선 (ganseon)</td></tr>
+<tr><td>그래프</td><td>Graph</td><td>Đồ thị</td><td>그래프 (geuraepeu)</td></tr>
+<tr><td>트리</td><td>Tree</td><td>Cây</td><td>트리 (teuri)</td></tr>
+<tr><td>큐</td><td>Queue</td><td>Hàng đợi</td><td>큐 (kyu)</td></tr>
+<tr><td>스택</td><td>Stack</td><td>Ngăn xếp</td><td>스택 (seutaek)</td></tr>
+<tr><td>확장</td><td>Expansion</td><td>Mở rộng</td><td>확장 (hwakjang)</td></tr>
+<tr><td>비용</td><td>Cost</td><td>Chi phí</td><td>비용 (biyong)</td></tr>
+<tr><td>최적</td><td>Optimal</td><td>Tối ưu</td><td>최적 (choejeok)</td></tr>
+<tr><td>완전성</td><td>Completeness</td><td>Tính đầy đủ</td><td>완전성 (wanjeonseong)</td></tr>
+<tr><td>시간 복잡도</td><td>Time Complexity</td><td>Độ phức tạp thời gian</td><td>시간 복잡도 (sigan bokjapdo)</td></tr>
+<tr><td>공간 복잡도</td><td>Space Complexity</td><td>Độ phức tạp không gian</td><td>공간 복잡도 (gonggan bokjapdo)</td></tr>
+<tr><td>휴리스틱</td><td>Heuristic</td><td>Heuristic</td><td>휴리스틱 (hyuriseutik)</td></tr>
+<tr><td>평가 함수</td><td>Evaluation Function</td><td>Hàm đánh giá</td><td>평가 함수 (pyeongga hamsu)</td></tr>
+<tr><td>탐색 트리</td><td>Search Tree</td><td>Cây tìm kiếm</td><td>탐색 트리 (tamsak teuri)</td></tr>
+<tr><td>방문</td><td>Visit</td><td>Thăm/Viếng</td><td>방문 (bangmun)</td></tr>
+<tr><td>우선순위 큐</td><td>Priority Queue</td><td>Hàng đợi ưu tiên</td><td>우선순위 큐 (useonsunwi kyu)</td></tr>
+<tr><td>깊이 제한</td><td>Depth Limit</td><td>Giới hạn độ sâu</td><td>깊이 제한 (gipi jehan)</td></tr>
+<tr><td>되추적</td><td>Backtracking</td><td>Quay lui</td><td>되추적 (doechujeok)</td></tr>
+<tr><td>반복</td><td>Iteration</td><td>Lặp</td><td>반복 (banbok)</td></tr>
+<tr><td>효율성</td><td>Efficiency</td><td>Tính hiệu quả</td><td>효율성 (hyoyulseong)</td></tr>
+<tr><td>구현</td><td>Implementation</td><td>Triển khai</td><td>구현 (guhyeon)</td></tr>
+<tr><td>분석</td><td>Analysis</td><td>Phân tích</td><td>분석 (bunseok)</td></tr>
+<tr><td>비교</td><td>Comparison</td><td>So sánh</td><td>비교 (bigyo)</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>이 알고리즘은 너비 우선 탐색을 사용합니다. → (Thuật toán này sử dụng tìm kiếm theo chiều rộng.)</li>
+<li>다음으로, 깊이 우선 탐색에 대해 알아보겠습니다. → (Tiếp theo, chúng ta sẽ tìm hiểu về tìm kiếm theo chiều sâu.)</li>
+<li>이 문제에 가장 적합한 탐색 방법은 무엇일까요? → (Phương pháp tìm kiếm nào phù hợp nhất cho vấn đề này?)</li>
+<li>균일 비용 탐색은 비용이 낮은 경로를 찾는 데 유용합니다. → (Tìm kiếm chi phí đồng nhất hữu ích trong việc tìm kiếm đường dẫn có chi phí thấp.)</li>
+<li>반복 깊이 탐색은 메모리 사용량을 줄일 수 있습니다. → (Tìm kiếm sâu dần lặp có thể giảm mức sử dụng bộ nhớ.)</li>
+<li>이 상태 공간은 어떻게 표현할 수 있을까요? → (Không gian trạng thái này có thể được biểu diễn như thế nào?)</li>
+<li>시간 복잡도를 줄이는 것이 중요합니다. → (Giảm độ phức tạp thời gian là rất quan trọng.)</li>
+<li>이 코드를 실행하면 어떤 결과가 나올까요? → (Nếu chạy đoạn code này thì kết quả sẽ như thế nào?)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음 슬라이드를 보겠습니다. → (Chúng ta hãy xem slide tiếp theo.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 중 비정보 탐색 알고리즘이 아닌 것은 무엇입니까? (선택지: BFS, DFS, A<em>, 균일 비용 탐색) → (Trong những thuật toán sau, thuật toán nào không phải là thuật toán tìm kiếm không thông tin? (Lựa chọn: BFS, DFS, A</em>, Tìm kiếm chi phí đồng nhất))</li>
+<li>BFS와 DFS의 차이점을 설명하시오. → (Hãy giải thích sự khác biệt giữa BFS và DFS.)</li>
+<li>균일 비용 탐색의 장단점을 설명하시오. → (Hãy giải thích ưu và nhược điểm của tìm kiếm chi phí đồng nhất.)</li>
+<li>반복 깊이 탐색이 BFS보다 메모리 효율적인 이유는 무엇입니까? → (Tại sao tìm kiếm sâu dần lặp lại hiệu quả bộ nhớ hơn BFS?)</li>
+<li>다음 그래프에서 A에서 G까지의 최단 경로를 BFS를 사용하여 찾으시오. → (Trong đồ thị sau, hãy tìm đường đi ngắn nhất từ A đến G bằng cách sử dụng BFS.)</li>
+<li>다음 코드를 보고, 시간 복잡도를 분석하시오. → (Xem đoạn code sau và phân tích độ phức tạp thời gian.)</li>
+<li>휴리스틱 함수의 역할은 무엇이며, 좋은 휴리스틱 함수의 조건은 무엇입니까? → (Vai trò của hàm heuristic là gì và điều kiện của một hàm heuristic tốt là gì?)</li>
+<li>A<em> 알고리즘의 작동 방식을 설명하고, 예시를 들어 설명하시오. → (Hãy giải thích cách thức hoạt động của thuật toán A</em> và giải thích bằng ví dụ.)</li>
+<li>다음 탐색 알고리즘의 완전성(completeness) 여부를 판단하고, 그 이유를 설명하시오. (BFS, DFS, 균일 비용 탐색, 반복 깊이 탐색) → (Hãy đánh giá tính đầy đủ (completeness) của các thuật toán tìm kiếm sau và giải thích lý do. (BFS, DFS, Tìm kiếm chi phí đồng nhất, Tìm kiếm sâu dần lặp))</li>
+<li>탐색 알고리즘을 선택할 때 고려해야 할 요소들을 설명하시오. → (Hãy giải thích các yếu tố cần xem xét khi chọn thuật toán tìm kiếm.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li>"탐색 알고리즘은 문제 해결을 위한 체계적인 방법입니다. 상태 공간에서 목표 상태를 찾는 것이 목표입니다." → (Thuật toán tìm kiếm là một phương pháp có hệ thống để giải quyết vấn đề. Mục tiêu là tìm trạng thái mục tiêu trong không gian trạng thái.)</li>
+<li>"BFS는 큐를 사용하여 노드를 방문하는 순서를 결정합니다. 레벨 순서대로 탐색을 진행합니다." → (BFS sử dụng hàng đợi để xác định thứ tự truy cập các nút. Nó tiến hành tìm kiếm theo thứ tự cấp độ.)</li>
+<li>"DFS는 스택을 사용하여 깊이 우선으로 탐색합니다. 되추적을 통해 다른 경로를 탐색할 수 있습니다." → (DFS sử dụng ngăn xếp để tìm kiếm theo chiều sâu. Nó có thể khám phá các đường dẫn khác thông qua quay lui.)</li>
+<li>"균일 비용 탐색은 각 경로의 비용을 고려하여 최적의 경로를 찾습니다. 우선순위 큐를 사용합니다." → (Tìm kiếm chi phí đồng nhất xem xét chi phí của từng đường dẫn để tìm đường dẫn tối ưu. Nó sử dụng hàng đợi ưu tiên.)</li>
+<li>"반복 깊이 탐색은 깊이 제한을 점진적으로 늘려가며 DFS를 반복합니다. 메모리 효율성이 높습니다." → (Tìm kiếm sâu dần lặp lặp lại DFS bằng cách tăng dần giới hạn độ sâu. Nó có hiệu quả bộ nhớ cao.)</li>
+</ol>
+<hr>
+<p>Tuyệt vời! Hãy bắt đầu Tuần 3 với chủ đề "Uninformed Search Algorithms" (Các thuật toán tìm kiếm không thông tin). Đây là nền tảng quan trọng để hiểu các thuật toán tìm kiếm phức tạp hơn trong AI.</p>
+<h1 id="-tuần-3-uninformed-search-algorithms">🤖 Tuần 3: Uninformed Search Algorithms</h1>
+<h2 id="1-lý-thuyết">1. 📚 Lý thuyết</h2>
+<h3 id="11-problem-formulation-xây-dựng-bài-toán">1.1. 🧩 Problem Formulation (Xây dựng bài toán)</h3>
+<p>Trước khi áp dụng bất kỳ thuật toán tìm kiếm nào, chúng ta cần định nghĩa bài toán một cách rõ ràng. Điều này bao gồm:</p>
+<ul>
+<li><strong>State (Trạng thái):</strong> Mô tả một cấu hình cụ thể của bài toán. Ví dụ, trong bài toán 8-puzzle, trạng thái là vị trí của các ô số trên bàn cờ.</li>
+<li><strong>Actions (Hành động):</strong> Các thao tác có thể thực hiện để thay đổi trạng thái. Ví dụ, trong bài toán 8-puzzle, hành động là trượt một ô trống sang trái, phải, lên hoặc xuống.</li>
+<li><strong>Transition Model (Mô hình chuyển trạng thái):</strong> Mô tả trạng thái kết quả sau khi thực hiện một hành động cụ thể trong một trạng thái nhất định. Ví dụ, nếu trạng thái hiện tại là [1, 2, 3, 4, 0, 5, 6, 7, 8] và hành động là "trượt ô trống sang phải", thì trạng thái kết quả là [1, 2, 3, 4, 5, 0, 6, 7, 8].</li>
+<li><strong>Goal Test (Kiểm tra mục tiêu):</strong> Một hàm kiểm tra xem một trạng thái có phải là trạng thái mục tiêu hay không. Ví dụ, trong bài toán 8-puzzle, trạng thái mục tiêu có thể là [1, 2, 3, 4, 5, 6, 7, 8, 0].</li>
+<li><strong>Path Cost (Chi phí đường đi):</strong> Một hàm gán chi phí cho mỗi đường đi (sequence of actions) từ trạng thái ban đầu đến trạng thái mục tiêu. Chi phí này có thể là số lượng hành động, khoảng cách, thời gian, hoặc bất kỳ thước đo nào khác phù hợp với bài toán.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Bài toán tìm đường đi ngắn nhất từ thành phố A đến thành phố B.</p>
+<ul>
+<li><strong>State:</strong> Vị trí hiện tại (thành phố).</li>
+<li><strong>Actions:</strong> Di chuyển đến một thành phố lân cận.</li>
+<li><strong>Transition Model:</strong> Thay đổi vị trí hiện tại thành thành phố lân cận sau khi di chuyển.</li>
+<li><strong>Goal Test:</strong> Kiểm tra xem vị trí hiện tại có phải là thành phố B hay không.</li>
+<li><strong>Path Cost:</strong> Khoảng cách giữa các thành phố.</li>
+</ul>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Chọn biểu diễn trạng thái phù hợp có thể ảnh hưởng lớn đến hiệu quả của thuật toán tìm kiếm.</li>
+<li>Xác định rõ ràng các hành động hợp lệ trong mỗi trạng thái.</li>
+<li>Chi phí đường đi cần phản ánh mục tiêu của bài toán.</li>
+</ul>
+<h3 id="12-search-tree-vs-search-graph-cây-tìm-kiếm-vs-đồ-thị-tìm-kiếm">1.2. 🌳 Search Tree vs. Search Graph (Cây tìm kiếm vs. Đồ thị tìm kiếm)</h3>
+<ul>
+<li><strong>Search Tree (Cây tìm kiếm):</strong> Một cấu trúc cây biểu diễn không gian tìm kiếm. Mỗi nút trong cây đại diện cho một trạng thái, và các cạnh đại diện cho các hành động. Cây tìm kiếm có thể chứa các trạng thái trùng lặp.</li>
+<li><strong>Search Graph (Đồ thị tìm kiếm):</strong> Một cấu trúc đồ thị biểu diễn không gian tìm kiếm. Mỗi nút trong đồ thị đại diện cho một trạng thái, và các cạnh đại diện cho các hành động. Đồ thị tìm kiếm không chứa các trạng thái trùng lặp (hoặc chỉ chứa một lần).</li>
+</ul>
+<p><strong>Sự khác biệt quan trọng:</strong></p>
+<ul>
+<li>Cây tìm kiếm có thể phát triển vô hạn, ngay cả khi không gian trạng thái là hữu hạn (do các vòng lặp).</li>
+<li>Đồ thị tìm kiếm tránh các trạng thái trùng lặp, giúp giảm kích thước không gian tìm kiếm và tránh các vòng lặp.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Xét bài toán tìm đường đi trên một bản đồ đơn giản với các thành phố A, B, C.</p>
+<ul>
+<li><strong>Cây tìm kiếm:</strong> Có thể có các nhánh A -> B -> A -> B -> ... (vòng lặp).</li>
+<li><strong>Đồ thị tìm kiếm:</strong> Chỉ chứa mỗi thành phố một lần.</li>
+</ul>
+<p><strong>Ứng dụng thực tế:</strong></p>
+<ul>
+<li>Đồ thị tìm kiếm thường được sử dụng trong các bài toán tìm đường đi, lập kế hoạch, và các bài toán có không gian trạng thái lớn.</li>
+</ul>
+<h3 id="13-breadth-first-search-bfs">1.3. 🌊 Breadth-First Search (BFS)</h3>
+<ul>
+<li><strong>Algorithm (Thuật toán):</strong> BFS duyệt các nút trong cây/đồ thị theo chiều rộng. Bắt đầu từ nút gốc, BFS duyệt tất cả các nút ở mức hiện tại trước khi chuyển sang mức tiếp theo.</li>
+<li><strong>Pseudocode:</strong></li>
+</ul>
+<pre><code>BFS(problem):
+  1. Khởi tạo một hàng đợi queue chứa trạng thái ban đầu.
+  2. Khởi tạo một tập visited để theo dõi các trạng thái đã duyệt (cho graph search).
+  3. Thêm trạng thái ban đầu vào tập visited.
+  4. Lặp cho đến khi queue rỗng:
+    a. Lấy trạng thái đầu tiên từ queue (node).
+    b. Nếu node là trạng thái mục tiêu: trả về đường đi từ trạng thái ban đầu đến node.
+    c. Với mỗi hành động khả thi từ node:
+      i. Tạo trạng thái con (child) bằng cách áp dụng hành động.
+      ii. Nếu child chưa được duyệt (không có trong visited):
+        A. Thêm child vào queue.
+        B. Thêm child vào visited.
+  5. Trả về &quot;không tìm thấy giải pháp&quot;.</code></pre>
+<ul>
+<li><strong>Completeness (Tính đầy đủ):</strong> BFS là đầy đủ nếu có một giải pháp, BFS sẽ tìm thấy nó.</li>
+<li><strong>Optimality (Tính tối ưu):</strong> BFS là tối ưu nếu chi phí đường đi là như nhau cho tất cả các hành động (ví dụ: mỗi hành động có chi phí là 1).</li>
+<li><strong>Time Complexity (Độ phức tạp thời gian):</strong> O(b^d), trong đó b là hệ số phân nhánh (branching factor) và d là độ sâu của giải pháp.</li>
+<li><strong>Space Complexity (Độ phức tạp không gian):</strong> O(b^d), do BFS cần lưu trữ tất cả các nút ở mức hiện tại trong hàng đợi.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Tìm đường đi từ A đến G trong đồ thị sau:</p>
+<pre><code>    A
+   / \
+  B   C
+ / \   \
+D   E   F
+     \
+      G</code></pre>
+<p>BFS sẽ duyệt các nút theo thứ tự: A, B, C, D, E, F, G.</p>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Trace thuật toán BFS trên đồ thị trên để tìm đường đi từ A đến G.</li>
+<li>BFS có phải là thuật toán tối ưu trong trường hợp chi phí mỗi cạnh khác nhau không? Giải thích.</li>
+</ol>
+<p><strong>Ứng dụng thực tế:</strong></p>
+<ul>
+<li>Tìm đường đi ngắn nhất trong các trò chơi điện tử (nếu chi phí mỗi bước đi là như nhau).</li>
+<li>Tìm kiếm trên mạng xã hội (ví dụ: tìm bạn bè của bạn bè).</li>
+</ul>
+<h3 id="14-depth-first-search-dfs">1.4. 🌊 Depth-First Search (DFS)</h3>
+<ul>
+<li><strong>Algorithm (Thuật toán):</strong> DFS duyệt các nút trong cây/đồ thị theo chiều sâu. Bắt đầu từ nút gốc, DFS duyệt theo một nhánh cho đến khi đến một nút lá (nút không có con), sau đó quay lui (backtrack) để duyệt các nhánh khác.</li>
+<li><strong>Variants (Các biến thể):</strong></li>
+<li><strong>Standard DFS:</strong> Triển khai đơn giản nhất.</li>
+<li><strong>Recursive DFS:</strong> Sử dụng đệ quy để duyệt cây.</li>
+<li><strong>Iterative DFS:</strong> Sử dụng stack để duyệt cây.</li>
+<li><strong>Time Complexity (Độ phức tạp thời gian):</strong> O(b^m), trong đó b là hệ số phân nhánh và m là độ sâu tối đa của cây/đồ thị. Trong trường hợp xấu nhất, DFS có thể duyệt toàn bộ cây/đồ thị.</li>
+<li><strong>Space Complexity (Độ phức tạp không gian):</strong> O(bm), do DFS chỉ cần lưu trữ các nút trên đường đi hiện tại.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Tìm đường đi từ A đến G trong đồ thị ở trên sử dụng DFS. DFS có thể duyệt các nút theo thứ tự: A, B, D, E, G (nếu luôn chọn nhánh bên trái trước).</p>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Trace thuật toán DFS trên đồ thị trên để tìm đường đi từ A đến G.</li>
+<li>DFS có phải là thuật toán đầy đủ không? Giải thích.</li>
+<li>DFS có phải là thuật toán tối ưu không? Giải thích.</li>
+</ol>
+<p><strong>Ứng dụng thực tế:</strong></p>
+<ul>
+<li>Tìm kiếm trong mê cung.</li>
+<li>Kiểm tra tính liên thông của một đồ thị.</li>
+</ul>
+<h3 id="15-uniform-cost-search-ucs">1.5. 💰 Uniform Cost Search (UCS)</h3>
+<ul>
+<li><strong>Algorithm (Thuật toán):</strong> UCS là một thuật toán tìm kiếm sử dụng chi phí đường đi để ưu tiên các nút. UCS mở rộng nút có chi phí đường đi thấp nhất từ trạng thái ban đầu đến nút đó.</li>
+<li><strong>Priority Queue (Hàng đợi ưu tiên):</strong> UCS sử dụng một hàng đợi ưu tiên để lưu trữ các nút cần duyệt. Các nút được sắp xếp theo chi phí đường đi.</li>
+<li><strong>Dijkstra Relation (Quan hệ Dijkstra):</strong> UCS có liên quan chặt chẽ đến thuật toán Dijkstra tìm đường đi ngắn nhất trong đồ thị có trọng số không âm.</li>
+<li><strong>Completeness (Tính đầy đủ):</strong> UCS là đầy đủ nếu chi phí mỗi hành động lớn hơn 0.</li>
+<li><strong>Optimality (Tính tối ưu):</strong> UCS là tối ưu nếu chi phí mỗi hành động lớn hơn 0.</li>
+<li><strong>Time Complexity (Độ phức tạp thời gian):</strong> Tùy thuộc vào việc triển khai hàng đợi ưu tiên. Với hàng đợi ưu tiên sử dụng heap, độ phức tạp là O(B^(C/ε)), trong đó C là chi phí của giải pháp tối ưu, ε là chi phí hành động nhỏ nhất, và B là số nút có f(n) <= C.</li>
+<li><strong>Space Complexity (Độ phức tạp không gian):</strong> O(B^(C/ε)).</li>
+</ul>
+<p><strong>Ví dụ:</strong> Tìm đường đi ngắn nhất từ A đến G trong đồ thị sau, với chi phí trên mỗi cạnh:</p>
+<pre><code>    A(0)
+   / \
+  B(2) C(3)
+ / \   \
+D(5) E(4) F(7)
+     \
+      G(8)</code></pre>
+<p>UCS sẽ duyệt các nút theo thứ tự: A, B, C, E, D, G.</p>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Trace thuật toán UCS trên đồ thị trên để tìm đường đi ngắn nhất từ A đến G.</li>
+<li>So sánh UCS với BFS và DFS. Khi nào nên sử dụng UCS?</li>
+</ol>
+<p><strong>Ứng dụng thực tế:</strong></p>
+<ul>
+<li>Tìm đường đi ngắn nhất trong hệ thống định vị GPS.</li>
+<li>Lập kế hoạch sản xuất với chi phí tối thiểu.</li>
+</ul>
+<h3 id="16-depth-limited-search-dls">1.6. 🚧 Depth-Limited Search (DLS)</h3>
+<ul>
+<li><strong>Algorithm (Thuật toán):</strong> DLS là một biến thể của DFS, trong đó giới hạn độ sâu tối đa mà thuật toán có thể duyệt. Nếu không tìm thấy giải pháp trong giới hạn độ sâu, thuật toán sẽ trả về "không tìm thấy giải pháp".</li>
+<li><strong>Completeness (Tính đầy đủ):</strong> DLS không đầy đủ nếu giới hạn độ sâu nhỏ hơn độ sâu của giải pháp.</li>
+<li><strong>Optimality (Tính tối ưu):</strong> DLS không tối ưu.</li>
+<li><strong>Time Complexity (Độ phức tạp thời gian):</strong> O(b^l), trong đó b là hệ số phân nhánh và l là giới hạn độ sâu.</li>
+<li><strong>Space Complexity (Độ phức tạp không gian):</strong> O(bl).</li>
+</ul>
+<p><strong>Ví dụ:</strong> Tìm đường đi từ A đến G trong đồ thị ở trên với giới hạn độ sâu là 2. DLS sẽ duyệt các nút A, B, D và A, C, F, nhưng không tìm thấy G.</p>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Trace thuật toán DLS trên đồ thị trên để tìm đường đi từ A đến G với giới hạn độ sâu là 3.</li>
+<li>Khi nào nên sử dụng DLS?</li>
+</ol>
+<p><strong>Ứng dụng thực tế:</strong></p>
+<ul>
+<li>Tìm kiếm tài liệu trên web với giới hạn số lượng trang được duyệt.</li>
+</ul>
+<h3 id="17-iterative-deepening-search-ids">1.7. 🔄 Iterative Deepening Search (IDS)</h3>
+<ul>
+<li><strong>Algorithm (Thuật toán):</strong> IDS là một thuật toán tìm kiếm lặp đi lặp lại DLS với giới hạn độ sâu tăng dần. Bắt đầu với giới hạn độ sâu là 0, sau đó tăng dần giới hạn độ sâu cho đến khi tìm thấy giải pháp.</li>
+<li><strong>Completeness (Tính đầy đủ):</strong> IDS là đầy đủ nếu có một giải pháp.</li>
+<li><strong>Optimality (Tính tối ưu):</strong> IDS là tối ưu nếu chi phí mỗi hành động là như nhau.</li>
+<li><strong>Time Complexity (Độ phức tạp thời gian):</strong> O(b^d), tương tự như BFS, nhưng với một hệ số nhân nhỏ hơn.</li>
+<li><strong>Space Complexity (Độ phức tạp không gian):</strong> O(bd), tương tự như DFS.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Tìm đường đi từ A đến G trong đồ thị ở trên sử dụng IDS. IDS sẽ lặp lại DLS với giới hạn độ sâu là 0, 1, 2, ... cho đến khi tìm thấy G.</p>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Trace thuật toán IDS trên đồ thị trên để tìm đường đi từ A đến G.</li>
+<li>So sánh IDS với BFS và DFS. Khi nào nên sử dụng IDS?</li>
+</ol>
+<p><strong>Ứng dụng thực tế:</strong></p>
+<ul>
+<li>Kết hợp ưu điểm của BFS (đầy đủ và tối ưu) và DFS (tiết kiệm không gian).</li>
+</ul>
+<h3 id="18-bidirectional-search-tìm-kiếm-hai-chiều">1.8. ↔️ Bidirectional Search (Tìm kiếm hai chiều)</h3>
+<ul>
+<li><strong>Algorithm (Thuật toán):</strong> Bidirectional Search tìm kiếm đồng thời từ trạng thái ban đầu và trạng thái mục tiêu, và dừng lại khi hai tìm kiếm gặp nhau.</li>
+<li><strong>Completeness (Tính đầy đủ):</strong> Bidirectional Search là đầy đủ nếu cả hai tìm kiếm đều là đầy đủ.</li>
+<li><strong>Optimality (Tính tối ưu):</strong> Bidirectional Search là tối ưu nếu cả hai tìm kiếm đều là tối ưu và chi phí mỗi hành động là như nhau.</li>
+<li><strong>Time Complexity (Độ phức tạp thời gian):</strong> O(b^(d/2)), trong đó b là hệ số phân nhánh và d là độ sâu của giải pháp.</li>
+<li><strong>Space Complexity (Độ phức tạp không gian):</strong> O(b^(d/2)).</li>
+</ul>
+<p><strong>Ví dụ:</strong> Tìm đường đi từ A đến G trong đồ thị ở trên sử dụng Bidirectional Search. Một tìm kiếm bắt đầu từ A, và một tìm kiếm bắt đầu từ G. Hai tìm kiếm có thể gặp nhau tại một nút trung gian, ví dụ: E.</p>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Trace thuật toán Bidirectional Search trên đồ thị trên để tìm đường đi từ A đến G.</li>
+<li>Khi nào nên sử dụng Bidirectional Search?</li>
+</ol>
+<p><strong>Ứng dụng thực tế:</strong></p>
+<ul>
+<li>Tìm đường đi trong bản đồ lớn, nơi cả điểm bắt đầu và điểm kết thúc đều đã biết.</li>
+</ul>
+<h3 id="19-comparison-table-bảng-so-sánh">1.9. 📊 Comparison Table (Bảng so sánh)</h3>
+<table>
+<thead>
+<tr><th>Thuật toán</th><th>Completeness</th><th>Optimality</th><th>Time Complexity</th><th>Space Complexity</th></tr>
+</thead>
+<tbody>
+<tr><td>BFS</td><td>Có</td><td>Có (nếu chi phí đều)</td><td>O(b^d)</td><td>O(b^d)</td></tr>
+<tr><td>DFS</td><td>Không</td><td>Không</td><td>O(b^m)</td><td>O(bm)</td></tr>
+<tr><td>UCS</td><td>Có</td><td>Có (nếu chi phí > 0)</td><td>O(B^(C/ε))</td><td>O(B^(C/ε))</td></tr>
+<tr><td>DLS</td><td>Không</td><td>Không</td><td>O(b^l)</td><td>O(bl)</td></tr>
+<tr><td>IDS</td><td>Có</td><td>Có (nếu chi phí đều)</td><td>O(b^d)</td><td>O(bd)</td></tr>
+<tr><td>Bidirectional</td><td>Có</td><td>Có (nếu chi phí đều)</td><td>O(b^(d/2))</td><td>O(b^(d/2))</td></tr>
+</tbody>
+</table>
+<ul>
+<li>b: Hệ số phân nhánh</li>
+<li>d: Độ sâu của giải pháp</li>
+<li>m: Độ sâu tối đa của cây/đồ thị</li>
+<li>l: Giới hạn độ sâu</li>
+<li>C: Chi phí của giải pháp tối ưu</li>
+<li>ε: Chi phí hành động nhỏ nhất</li>
+<li>B: Số nút có f(n) <= C</li>
+</ul>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>BFS tốt cho các bài toán có không gian trạng thái nhỏ và chi phí mỗi hành động là như nhau.</li>
+<li>DFS tốt cho các bài toán có không gian trạng thái lớn nhưng có thể tìm thấy giải pháp nhanh chóng.</li>
+<li>UCS tốt cho các bài toán có chi phí hành động khác nhau.</li>
+<li>IDS tốt cho các bài toán kết hợp ưu điểm của BFS và DFS.</li>
+<li>Bidirectional Search tốt cho các bài toán tìm đường đi trong bản đồ lớn.</li>
+</ul>
+<h3 id="110-graph-search-vs-tree-search-visited-set">1.10. 🌳 Graph Search vs. Tree Search (Visited set)</h3>
+<p>Sự khác biệt chính giữa Graph Search và Tree Search nằm ở việc Graph Search sử dụng một tập <code>visited</code> (hoặc <code>explored</code>) để theo dõi các trạng thái đã được duyệt, trong khi Tree Search không làm như vậy.</p>
+<ul>
+<li><strong>Tree Search:</strong> Có thể duyệt lại các trạng thái đã duyệt, dẫn đến các vòng lặp và lãng phí tài nguyên.</li>
+<li><strong>Graph Search:</strong> Tránh duyệt lại các trạng thái đã duyệt, giúp giảm kích thước không gian tìm kiếm và tránh các vòng lặp.</li>
+</ul>
+<p><strong>Khi nào nên sử dụng Graph Search?</strong></p>
+<ul>
+<li>Khi không gian trạng thái có khả năng chứa các vòng lặp.</li>
+<li>Khi muốn đảm bảo rằng thuật toán sẽ không bị mắc kẹt trong các vòng lặp.</li>
+</ul>
+<h2 id="2-code-python">2. 💻 Code Python</h2>
+<h3 id="21-general-search-framework-abstract">2.1. 🧱 General Search Framework (Abstract)</h3>
+<pre><code class="language-python">class Node:
+    def __init__(self, state, parent=None, action=None, path_cost=0):
+        self.state = state
+        self.parent = parent
+        self.action = action
+        self.path_cost = path_cost
+
+    def __repr__(self):
+        return f&quot;&lt;Node {self.state}&gt;&quot;
+
+    def path(self):
+        &quot;&quot;&quot;Tạo danh sách các nút từ gốc đến nút này.&quot;&quot;&quot;
+        node, path_back = self, []
+        while node:
+            path_back.append(node)
+            node = node.parent
+        return list(reversed(path_back))
+
+    def solution(self):
+        &quot;&quot;&quot;Trả về danh sách các hành động từ gốc đến nút này.&quot;&quot;&quot;
+        return [node.action for node in self.path()[1:]]
+
+class Problem:
+    def __init__(self, initial, goal=None):
+        self.initial = initial
+        self.goal = goal
+
+    def actions(self, state):
+        &quot;&quot;&quot;Trả về danh sách các hành động khả thi trong trạng thái này.&quot;&quot;&quot;
+        raise NotImplementedError
+
+    def result(self, state, action):
+        &quot;&quot;&quot;Trả về trạng thái kết quả sau khi thực hiện hành động trong trạng thái này.&quot;&quot;&quot;
+        raise NotImplementedError
+
+    def goal_test(self, state):
+        &quot;&quot;&quot;Kiểm tra xem trạng thái có phải là trạng thái mục tiêu hay không.&quot;&quot;&quot;
+        return state == self.goal
+
+    def path_cost(self, cost_so_far, state1, action, state2):
+        &quot;&quot;&quot;Trả về chi phí đường đi từ state1 đến state2 bằng cách thực hiện action.&quot;&quot;&quot;
+        return cost_so_far + 1
+
+def graph_search(problem, frontier):
+    &quot;&quot;&quot;Tìm kiếm thông qua các trạng thái bằng cách mở rộng trạng thái ít tốn kém nhất
+    trong frontier.  Sử dụng một tập visited để tránh lặp lại trạng thái.&quot;&quot;&quot;
+    frontier.append(Node(problem.initial))
+    visited = {problem.initial}
+    while frontier:
+        node = frontier.pop()
+        if problem.goal_test(node.state):
+            return node
+        for action in problem.actions(node.state):
+            child_state = problem.result(node.state, action)
+            child_node = Node(child_state, node, action,
+                               node.path_cost + problem.path_cost(node.path_cost, node.state, action, child_state))
+            if child_state not in visited:
+                visited.add(child_state)
+                frontier.append(child_node)
+    return None # Không tìm thấy giải pháp</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><code>Node</code>: Lớp đại diện cho một nút trong cây/đồ thị tìm kiếm.</li>
+<li><code>Problem</code>: Lớp trừu tượng đại diện cho một bài toán tìm kiếm.</li>
+<li><code>graph_search</code>: Hàm triển khai thuật toán tìm kiếm đồ thị tổng quát.  Nó nhận một <code>Problem</code> và một <code>frontier</code> (cấu trúc dữ liệu để lưu trữ các nút cần duyệt) làm đối số.</li>
+</ul>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Sử dụng lớp <code>Node</code> để lưu trữ thông tin về trạng thái, nút cha, hành động và chi phí đường đi.</li>
+<li>Sử dụng lớp <code>Problem</code> để định nghĩa bài toán một cách trừu tượng.</li>
+<li>Hàm <code>graph_search</code> có thể được sử dụng để triển khai các thuật toán tìm kiếm khác nhau bằng cách thay đổi <code>frontier</code>.</li>
+</ul>
+<h3 id="22-bfs-dfs-ucs-for-maze-solving-with-ascii-visualization">2.2. 🐍 BFS, DFS, UCS for Maze Solving (with ASCII visualization)</h3>
+<pre><code class="language-python">class MazeProblem(Problem):
+    def __init__(self, initial, goal, maze):
+        super().__init__(initial, goal)
+        self.maze = maze
+        self.height = len(maze)
+        self.width = len(maze[0])
+
+    def actions(self, state):
+        row, col = state
+        possible_actions = []
+        if row &gt; 0 and self.maze[row-1][col] != &#x27;#&#x27;:
+            possible_actions.append(&#x27;up&#x27;)
+        if row &lt; self.height - 1 and self.maze[row+1][col] != &#x27;#&#x27;:
+            possible_actions.append(&#x27;down&#x27;)
+        if col &gt; 0 and self.maze[row][col-1] != &#x27;#&#x27;:
+            possible_actions.append(&#x27;left&#x27;)
+        if col &lt; self.width - 1 and self.maze[row][col+1] != &#x27;#&#x27;:
+            possible_actions.append(&#x27;right&#x27;)
+        return possible_actions
+
+    def result(self, state, action):
+        row, col = state
+        if action == &#x27;up&#x27;:
+            return (row-1, col)
+        elif action == &#x27;down&#x27;:
+            return (row+1, col)
+        elif action == &#x27;left&#x27;:
+            return (row, col-1)
+        elif action == &#x27;right&#x27;:
+            return (row, col+1)
+        else:
+            return state  # Invalid action
+
+    def path_cost(self, cost_so_far, state1, action, state2):
+        return cost_so_far + 1
+
+def solve_maze(maze, start, end, search_algorithm):
+    problem = MazeProblem(start, end, maze)
+    if search_algorithm == &quot;bfs&quot;:
+        from collections import deque
+        frontier = deque([Node(problem.initial)])
+        visited = {problem.initial}
+        while frontier:
+            node = frontier.popleft() #FIFO
+            if problem.goal_test(node.state):
+                return node.solution()
+            for action in problem.actions(node.state):
+                child_state = problem.result(node.state, action)
+                child_node = Node(child_state, node, action,
+                                   node.path_cost(node.path_cost, node.state, action, child_state))
+                if child_state not in visited:
+                    visited.add(child_state)
+                    frontier.append(child_node)
+        return None
+    elif search_algorithm == &quot;dfs&quot;:
+        frontier = [Node(problem.initial)] #LIFO
+        visited = {problem.initial}
+        while frontier:
+            node = frontier.pop()
+            if problem.goal_test(node.state):
+                return node.solution()
+            for action in problem.actions(node.state):
+                child_state = problem.result(node.state, action)
+                child_node = Node(child_state, node, action,
+                                   node.path_cost(node.path_cost, node.state, action, child_state))
+                if child_state not in visited:
+                    visited.add(child_state)
+                    frontier.append(child_node)
+        return None
+    elif search_algorithm == &quot;ucs&quot;:
+        import heapq
+        frontier = [(0, Node(problem.initial))] #Priority Queue
+        visited = {problem.initial}
+        while frontier:
+            (cost, node) = heapq.heappop(frontier)
+            if problem.goal_test(node.state):
+                return node.solution()
+            for action in problem.actions(node.state):
+                child_state = problem.result(node.state, action)
+                child_node = Node(child_state, node, action,
+                                   node.path_cost(node.path_cost, node.state, action, child_state))
+                if child_state not in visited:
+                    visited.add(child_state)
+                    heapq.heappush(frontier, (child_node.path_cost, child_node))
+        return None
+    else:
+        raise ValueError(&quot;Invalid search algorithm. Choose &#x27;bfs&#x27;, &#x27;dfs&#x27;, or &#x27;ucs&#x27;.&quot;)
+
+
+def visualize_maze(maze, path=None, start=None, end=None):
+    &quot;&quot;&quot;Visualize the maze with the path.&quot;&quot;&quot;
+    if path is None:
+        path = []
+    if start is None:
+        start = (0, 0)
+    if end is None:
+        end = (len(maze) - 1, len(maze[0]) - 1)
+
+    output = &quot;&quot;
+    for r in range(len(maze)):
+        for c in range(len(maze[r])):
+            if (r, c) == start:
+                output += &#x27;S&#x27;  # Start
+            elif (r, c) == end:
+                output += &#x27;E&#x27;  # End
+            elif (r, c) in path:
+                output += &#x27;.&#x27;  # Path
+            else:
+                output += maze[r][c]  # Wall or Empty Space
+        output += &quot;\n&quot;
+    return output
+
+
+# Example usage
+maze = [
+    [&#x27;#&#x27;, &#x27;#&#x27;, &#x27;#&#x27;, &#x27;#&#x27;, &#x27;#&#x27;, &#x27;#&#x27;, &#x27;#&#x27;],
+    [&#x27;#&#x27;, &#x27; &#x27;, &#x27; &#x27;, &#x27; &#x27;, &#x27; &#x27;, &#x27; &#x27;, &#x27;#&#x27;],
+    [&#x27;#&#x27;, &#x27; &#x27;, &#x27;#&#x27;, &#x27;#&#x27;, &#x27;#&#x27;, &#x27; &#x27;, &#x27;#&#x27;],
+    [&#x27;#&#x27;, &#x27; &#x27;, &#x27; &#x27;, &#x27; &#x27;, &#x27;#&#x27;, &#x27; &#x27;, &#x27;#&#x27;],
+    [&#x27;#&#x27;, &#x27;#&#x27;, &#x27;#&#x27;, &#x27; &#x27;, &#x27;#&#x27;, &#x27;#&#x27;, &#x27;#&#x27;],
+    [&#x27;#&#x27;, &#x27; &#x27;, &#x27; &#x27;, &#x27; &#x27;, &#x27; &#x27;, &#x27; &#x27;, &#x27;#&#x27;],
+    [&#x27;#&#x27;, &#x27;#&#x27;, &#x27;#&#x27;, &#x27;#&#x27;, &#x27;#&#x27;, &#x27;#&#x27;, &#x27;#&#x27;]
+]
+start = (1, 1)
+end = (5, 5)
+
+# Solve with BFS
+bfs_solution = solve_maze(maze, start, end, &quot;bfs&quot;)
+if bfs_solution:
+    bfs_path = [start]
+    current = start
+    for action in bfs_solution:
+        if action == &#x27;up&#x27;:
+            current = (current[0]-1, current[1])
+        elif action == &#x27;down&#x27;:
+            current = (current[0]+1, current[1])
+        elif action == &#x27;left&#x27;:
+            current = (current[0], current[1]-1)
+        elif action == &#x27;right&#x27;:
+            current = (current[0], current[1]+1)
+        bfs_path.append(current)
+    print(&quot;BFS Solution:&quot;)
+    print(visualize_maze(maze, bfs_path, start, end))
+else:
+    print(&quot;BFS: No solution found.&quot;)
+
+# Solve with DFS
+dfs_solution = solve_maze(maze, start, end, &quot;dfs&quot;)
+if dfs_solution:
+    dfs_path = [start]
+    current = start
+    for action in dfs_solution:
+        if action == &#x27;up&#x27;:
+            current = (current[0]-1, current[1])
+        elif action == &#x27;down&#x27;:
+            current = (current[0]+1, current[1])
+        elif action == &#x27;left&#x27;:
+            current = (current[0], current[1]-1)
+        elif action == &#x27;right&#x27;:
+            current = (current[0], current[1]+1)
+        dfs_path.append(current)
+    print(&quot;DFS Solution:&quot;)
+    print(visualize_maze(maze, dfs_path, start, end))
+else:
+    print(&quot;DFS: No solution found.&quot;)
+
+# Solve with UCS
+ucs_solution = solve_maze(maze, start, end, &quot;ucs&quot;)
+if ucs_solution:
+    ucs_path = [start]
+    current = start
+    for action in ucs_solution:
+        if action == &#x27;up&#x27;:
+            current = (current[0]-1, current[1])
+        elif action == &#x27;down&#x27;:
+            current = (current[0]+1, current[1])
+        elif action == &#x27;left&#x27;:
+            current = (current[0], current[1]-1)
+        elif action == &#x27;right&#x27;:
+            current = (current[0], current[1]+1)
+        ucs_path.append(current)
+    print(&quot;UCS Solution:&quot;)
+    print(visualize_maze(maze, ucs_path, start, end))
+else:
+    print(&quot;UCS: No solution found.&quot;)</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><code>MazeProblem</code>: Lớp kế thừa từ <code>Problem</code>, đại diện cho bài toán giải mê cung.</li>
+<li><code>solve_maze</code>: Hàm giải mê cung bằng cách sử dụng BFS, DFS hoặc UCS.</li>
+<li><code>visualize_maze</code>: Hàm trực quan hóa mê cung và đường đi tìm được.</li>
+</ul>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Sử dụng mảng 2D để biểu diễn mê cung.</li>
+<li>Sử dụng các ký tự ASCII để trực quan hóa mê cung.</li>
+<li>Triển khai BFS, DFS và UCS bằng cách sử dụng các cấu trúc dữ liệu phù hợp (hàng đợi, ngăn xếp, hàng đợi ưu tiên).</li>
+</ul>
+<h3 id="23-8-puzzle-solver-with-state-tracking">2.3. 🧩 8-Puzzle Solver with State Tracking</h3>
+<pre><code class="language-python">import time
+class EightPuzzleProblem(Problem):
+    def __init__(self, initial, goal=(1, 2, 3, 4, 5, 6, 7, 8, 0)):
+        super().__init__(initial, goal)
+
+    def actions(self, state):
+        possible_actions = []
+        index_blank = state.index(0)
+        row, col = index_blank // 3, index_blank % 3
+
+        if row &gt; 0: possible_actions.append(&#x27;up&#x27;)
+        if row &lt; 2: possible_actions.append(&#x27;down&#x27;)
+        if col &gt; 0: possible_actions.append(&#x27;left&#x27;)
+        if col &lt; 2: possible_actions.append(&#x27;right&#x27;)
+
+        return possible_actions
+
+    def result(self, state, action):
+        index_blank = state.index(0)
+        row, col = index_blank // 3, index_blank % 3
+        new_state = list(state)
+
+        if action == &#x27;up&#x27;:
+            new_index = (row - 1) * 3 + col
+        elif action == &#x27;down&#x27;:
+            new_index = (row + 1) * 3 + col
+        elif action == &#x27;left&#x27;:
+            new_index = row * 3 + (col - 1)
+        elif action == &#x27;right&#x27;:
+            new_index = row * 3 + (col + 1)
+        else:
+            return state  # Invalid action
+
+        new_state[index_blank], new_state[new_index] = new_state[new_index], new_state[index_blank]
+        return tuple(new_state)
+
+    def path_cost(self, cost_so_far, state1, action, state2):
+        return cost_so_far + 1
+
+def solve_8_puzzle(initial_state, search_algorithm):
+    problem = EightPuzzleProblem(initial_state)
+    start_time = time.time()
+    if search_algorithm == &quot;bfs&quot;:
+        from collections import deque
+        frontier = deque([Node(problem.initial)])
+        visited = {problem.initial}
+        nodes_expanded = 0
+        while frontier:
+            node = frontier.popleft()
+            nodes_expanded += 1
+            if problem.goal_test(node.state):
+                end_time = time.time()
+                return node.solution(), nodes_expanded, end_time - start_time
+            for action in problem.actions(node.state):
+                child_state = problem.result(node.state, action)
+                child_node = Node(child_state, node, action,
+                                   node.path_cost(node.path_cost, node.state, action, child_state))
+                if child_state not in visited:
+                    visited.add(child_state)
+                    frontier.append(child_node)
+        end_time = time.time()
+        return None, nodes_expanded, end_time - start_time
+    elif search_algorithm == &quot;dfs&quot;:
+        frontier = [Node(problem.initial)]
+        visited = {problem.initial}
+        nodes_expanded = 0
+        while frontier:
+            node = frontier.pop()
+            nodes_expanded += 1
+            if problem.goal_test(node.state):
+                end_time = time.time()
+                return node.solution(), nodes_expanded, end_time - start_time
+            for action in problem.actions(node.state):
+                child_state = problem.result(node.state, action)
+                child_node = Node(child_state, node, action,
+                                   node.path_cost(node.path_cost, node.state, action, child_state))
+                if child_state not in visited:
+                    visited.add(child_state)
+                    frontier.append(child_node)
+        end_time = time.time()
+        return None, nodes_expanded, end_time - start_time
+    elif search_algorithm == &quot;ucs&quot;:
+        import heapq
+        frontier = [(0, Node(problem.initial))]
+        visited = {problem.initial}
+        nodes_expanded = 0
+        while frontier:
+            (cost, node) = heapq.heappop(frontier)
+            nodes_expanded += 1
+            if problem.goal_test(node.state):
+                end_time = time.time()
+                return node.solution(), nodes_expanded, end_time - start_time
+            for action in problem.actions(node.state):
+                child_state = problem.result(node.state, action)
+                child_node = Node(child_state, node, action,
+                                   node.path_cost(node.path_cost, node.state, action, child_state))
+                if child_state not in visited:
+                    visited.add(child_state)
+                    heapq.heappush(frontier, (child_node.path_cost, child_node))
+        end_time = time.time()
+        return None, nodes_expanded, end_time - start_time
+    else:
+        raise ValueError(&quot;Invalid search algorithm. Choose &#x27;bfs&#x27;, &#x27;dfs&#x27;, or &#x27;ucs&#x27;.&quot;)
+
+# Example usage
+initial_state = (1, 2, 3, 4, 0, 5, 6, 7, 8)
+#initial_state = (2, 8, 3, 1, 6, 4, 7, 0, 5)  # More difficult initial state
+#initial_state = (5, 6, 7, 4, 0, 8, 3, 2,
+python
+# Example usage
+initial_state = (1, 2, 3, 4, 0, 5, 6, 7, 8)
+#initial_state = (2, 8, 3, 1, 6, 4, 7, 0, 5)  # More difficult initial state
+#initial_state = (5, 6, 7, 4, 0, 8, 3, 2, 1) # Even more difficult initial state. May take a long time to solve
+
+print(&quot;Solving 8-puzzle with initial state:&quot;, initial_state)
+
+# Solve with BFS
+solution_bfs, nodes_expanded_bfs, time_bfs = solve_8_puzzle(initial_state, &quot;bfs&quot;)
+print(&quot;\nBFS Results:&quot;)
+if solution_bfs:
+    print(&quot;Solution:&quot;, solution_bfs)
+    print(&quot;Number of nodes expanded:&quot;, nodes_expanded_bfs)
+    print(&quot;Time taken:&quot;, time_bfs, &quot;seconds&quot;)
+else:
+    print(&quot;No solution found.&quot;)
+    print(&quot;Number of nodes expanded:&quot;, nodes_expanded_bfs)
+    print(&quot;Time taken:&quot;, time_bfs, &quot;seconds&quot;)
+
+# Solve with DFS
+solution_dfs, nodes_expanded_dfs, time_dfs = solve_8_puzzle(initial_state, &quot;dfs&quot;)
+print(&quot;\nDFS Results:&quot;)
+if solution_dfs:
+    print(&quot;Solution:&quot;, solution_dfs)
+    print(&quot;Number of nodes expanded:&quot;, nodes_expanded_dfs)
+    print(&quot;Time taken:&quot;, time_dfs, &quot;seconds&quot;)
+else:
+    print(&quot;No solution found.&quot;)
+    print(&quot;Number of nodes expanded:&quot;, nodes_expanded_dfs)
+    print(&quot;Time taken:&quot;, time_dfs, &quot;seconds&quot;)
+
+# Solve with UCS
+solution_ucs, nodes_expanded_ucs, time_ucs = solve_8_puzzle(initial_state, &quot;ucs&quot;)
+print(&quot;\nUCS Results:&quot;)
+if solution_ucs:
+    print(&quot;Solution:&quot;, solution_ucs)
+    print(&quot;Number of nodes expanded:&quot;, nodes_expanded_ucs)
+    print(&quot;Time taken:&quot;, time_ucs, &quot;seconds&quot;)
+else:
+    print(&quot;No solution found.&quot;)
+    print(&quot;Number of nodes expanded:&quot;, nodes_expanded_ucs)
+    print(&quot;Time taken:&quot;, time_ucs, &quot;seconds&quot;)</code></pre>
+<h3 id="phân-tích-kết-quả">Phân tích kết quả</h3>
+<p>Sau khi chạy các thuật toán tìm kiếm, chúng ta có thể so sánh hiệu suất của chúng dựa trên các yếu tố sau:</p>
+<ul>
+<li><strong>Độ dài đường đi (Path Cost):</strong> Chi phí của đường đi từ trạng thái ban đầu đến trạng thái mục tiêu. Trong bài toán 8-puzzle, với mỗi bước đi có chi phí là 1, độ dài đường đi chính là số lượng các bước di chuyển.</li>
+<li><strong>Số lượng nút được mở rộng (Nodes Expanded):</strong> Tổng số nút được lấy ra khỏi <code>frontier</code> để kiểm tra và mở rộng. Số lượng nút được mở rộng càng ít thì thuật toán càng hiệu quả.</li>
+<li><strong>Thời gian thực hiện (Execution Time):</strong> Thời gian cần thiết để thuật toán tìm ra giải pháp.</li>
+</ul>
+<p>Thông thường, BFS đảm bảo tìm được nghiệm tối ưu (đường đi ngắn nhất) nếu nghiệm tồn tại, nhưng có thể tốn nhiều bộ nhớ và thời gian hơn DFS. DFS có thể tìm ra nghiệm nhanh hơn nhưng không đảm bảo tính tối ưu và có nguy cơ đi vào nhánh vô hạn. UCS đảm bảo tìm được đường đi ngắn nhất, nhưng có thể tốn nhiều thời gian hơn BFS do việc quản lý priority queue.</p>
+<h3 id="tổng-kết">Tổng kết</h3>
+<p>Trong bài học này, chúng ta đã tìm hiểu về các thuật toán tìm kiếm không có thông tin (Uninformed Search Algorithms), bao gồm BFS, DFS và UCS. Chúng ta đã cài đặt các thuật toán này để giải bài toán 8-puzzle và so sánh hiệu suất của chúng. Việc lựa chọn thuật toán nào phù hợp nhất phụ thuộc vào đặc điểm cụ thể của bài toán và yêu cầu về tính tối ưu của nghiệm. Hy vọng bài học này cung cấp cho bạn một nền tảng vững chắc để tiếp tục khám phá các thuật toán tìm kiếm phức tạp hơn.</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week02_Intelligent_Agents.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 2: Intelligent Agents</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week04_Informed_Search_-_A_và_Heuristics.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 4: Informed Search - A và Heuris...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

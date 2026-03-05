@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 5: Mảng, Con trỏ và Chuỗi - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week05_Mảng,_Con_trỏ_và_Chuỗi.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item active" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="01_OOP_CPP_ROADMAP.html">💻 OOP C++</a> / 
+                    Week 5: Mảng, Con trỏ và Chuỗi
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-object-oriented-programming-c-tuần-5"><strong>📚 Object-Oriented Programming (C++) - Tuần 5</strong></a></li>
+  <li><a href="#mảng-con-trỏ-và-chuỗi">Mảng, Con trỏ và Chuỗi</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#-tuần-5-mảng-con-trỏ-và-chuỗi-trong-c"><strong>👨‍🏫 Tuần 5: Mảng, Con trỏ và Chuỗi trong C++</strong></a></li>
+  <li><a href="#-1-lý-thuyết">📚 1. LÝ THUYẾT</a></li>
+    <li><a href="#-1d-array-mảng-một-chiều">🔢 1D Array (Mảng một chiều)</a></li>
+    <li><a href="#-2d-array-mảng-hai-chiều-ma-trận">🧮 2D Array (Mảng hai chiều - Ma trận)</a></li>
+    <li><a href="#-stdarray-c11-và-stdvector-preview">✨ `std::array` (C++11) và `std::vector` (Preview)</a></li>
+    <li><a href="#-pointers-con-trỏ">📍 POINTERS (Con trỏ)</a></li>
+    <li><a href="#-pointer-arithmetic-số-học-con-trỏ">➕➖ Pointer Arithmetic (Số học con trỏ)</a></li>
+    <li><a href="#-pointer-và-array-relationship-mối-quan-hệ-giữa-con-trỏ-và-mảng">🔗 Pointer và Array relationship (Mối quan hệ giữa Con trỏ và Mảng)</a></li>
+    <li><a href="#-dynamic-memory-bộ-nhớ-động">💾 Dynamic Memory (Bộ nhớ động)</a></li>
+    <li><a href="#-memory-issues-các-vấn-đề-về-bộ-nhớ">⚠️ Memory Issues (Các vấn đề về bộ nhớ)</a></li>
+    <li><a href="#-c-string-char-vs-stdstring">🔡 C-string (`char[]`) vs `std::string`</a></li>
+    <li><a href="#-string-operations-các-thao-tác-trên-chuỗi">🧵 String Operations (Các thao tác trên chuỗi)</a></li>
+  <li><a href="#-2-code-mẫu">💻 2. CODE MẪU</a></li>
+    <li><a href="#-sorting-algorithms-thuật-toán-sắp-xếp">🔄 Sorting Algorithms (Thuật toán sắp xếp)</a></li>
+    <li><a href="#-binary-search">🔍 Binary Search</a></li>
+    <li><a href="#-dynamic-2d-array-allocation">🎭 Dynamic 2D Array Allocation</a></li>
+    <li><a href="#-string-processing">🔤 String Processing</a></li>
+    <li><a href="#-memory-leak-detection-demo-valgrind-concept">🕵️ Memory Leak Detection Demo (Valgrind Concept)</a></li>
+  <li><a href="#-3-bài-tập">📝 3. BÀI TẬP</a></li>
+    <li><a href="#-mini-project-contact-book">📱 MINI PROJECT: "Contact Book"</a></li>
+  <li><a href="#-4-industry">🏢 4. INDUSTRY</a></li>
+    <li><a href="#-memory-safety">🛡️ Memory Safety</a></li>
+    <li><a href="#-raii-preview">💡 RAII Preview</a></li>
+    <li><a href="#-why-use-stdvector-instead-of-raw-arrays">🚀 Why use `std::vector` instead of raw arrays</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</a></li>
+    <li><a href="#-mô-phỏng-quy-trình-phát-triển-phần-mềm-tại-công-ty-tech">🧑‍💻 Mô phỏng quy trình phát triển phần mềm tại công ty tech</a></li>
+    <li><a href="#-git-workflow">🌳 Git workflow</a></li>
+    <li><a href="#-code-review-checklist">✅ Code review checklist</a></li>
+    <li><a href="#-debugging-techniques">🐞 Debugging techniques</a></li>
+    <li><a href="#-build-systems">🛠️ Build systems</a></li>
+    <li><a href="#-ide-tips">💡 IDE tips</a></li>
+    <li><a href="#-coding-standards">📏 Coding standards</a></li>
+    <li><a href="#-unit-testing">🧪 Unit testing</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</a></li>
+  <li><a href="#-dự-án-mini-real-world-simulation">🎯 DỰ ÁN MINI (Real-world simulation)</a></li>
+    <li><a href="#-code-review-simulation">💻 Code review simulation</a></li>
+  <li><a href="#-tài-liệu-tham-khảo">📚 TÀI LIỆU THAM KHẢO</a></li>
+  <li><a href="#-kết-luận">📝 KẾT LUẬN</a></li>
+</ul>
+</div>
+
+            <h1 id="-object-oriented-programming-c-tuần-5">📚 Object-Oriented Programming (C++) - Tuần 5</h1>
+<h2 id="mảng-con-trỏ-và-chuỗi">Mảng, Con trỏ và Chuỗi</h2>
+<blockquote><strong>Môn:</strong> Object-Oriented Programming (C++)<br><strong>Giáo trình:</strong> 명품 C++ Programming - Saengneung, 2025<br><strong>Tuần:</strong> 5<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>배열</td><td>Array</td><td>Mảng</td><td>배-열 (bae-yeol)</td></tr>
+<tr><td>인덱스</td><td>Index</td><td>Chỉ số</td><td>인-덱-스 (in-dek-seu)</td></tr>
+<tr><td>요소</td><td>Element</td><td>Phần tử</td><td>요-소 (yo-so)</td></tr>
+<tr><td>포인터</td><td>Pointer</td><td>Con trỏ</td><td>포-인-터 (po-in-teo)</td></tr>
+<tr><td>주소</td><td>Address</td><td>Địa chỉ</td><td>주-소 (ju-so)</td></tr>
+<tr><td>역참조</td><td>Dereference</td><td>Giải tham chiếu</td><td>역-참-조 (yeok-cham-jo)</td></tr>
+<tr><td>동적 메모리 할당</td><td>Dynamic Memory Allocation</td><td>Cấp phát bộ nhớ động</td><td>동-적 메-모-리 할-당 (dong-jeok me-mo-ri hal-dang)</td></tr>
+<tr><td>정적 메모리 할당</td><td>Static Memory Allocation</td><td>Cấp phát bộ nhớ tĩnh</td><td>정-적 메-모-리 할-당 (jeong-jeok me-mo-ri hal-dang)</td></tr>
+<tr><td>메모리 누수</td><td>Memory Leak</td><td>Rò rỉ bộ nhớ</td><td>메-모-리 누-수 (me-mo-ri nu-su)</td></tr>
+<tr><td>해제</td><td>Deallocation</td><td>Giải phóng</td><td>해-제 (hae-je)</td></tr>
+<tr><td>C-스트링</td><td>C-string</td><td>Chuỗi C</td><td>씨-스-트링 (ssi-seu-teu-ring)</td></tr>
+<tr><td>널 문자</td><td>Null Character</td><td>Ký tự Null</td><td>널 문-자 (neol mun-ja)</td></tr>
+<tr><td>std::string</td><td>std::string</td><td>Lớp string trong C++</td><td>에스-티-디 스-트링 (e-seu-ti-di seu-teu-ring)</td></tr>
+<tr><td>문자열</td><td>String</td><td>Chuỗi</td><td>문-자-열 (mun-ja-yeol)</td></tr>
+<tr><td>포인터 산술</td><td>Pointer Arithmetic</td><td>Số học con trỏ</td><td>포-인-터 산-술 (po-in-teo san-sul)</td></tr>
+<tr><td>증감 연산자</td><td>Increment/Decrement Operator</td><td>Toán tử tăng/giảm</td><td>증-감 연-산-자 (jeung-gam yeon-san-ja)</td></tr>
+<tr><td>자료형</td><td>Data Type</td><td>Kiểu dữ liệu</td><td>자-료-형 (ja-ryo-hyeong)</td></tr>
+<tr><td>변수</td><td>Variable</td><td>Biến</td><td>변-수 (byeon-su)</td></tr>
+<tr><td>함수</td><td>Function</td><td>Hàm</td><td>함-수 (ham-su)</td></tr>
+<tr><td>매개변수</td><td>Parameter</td><td>Tham số</td><td>매-개-변-수 (mae-gae-byeon-su)</td></tr>
+<tr><td>반환값</td><td>Return Value</td><td>Giá trị trả về</td><td>반-환-값 (ban-hwan-gap)</td></tr>
+<tr><td>컴파일</td><td>Compile</td><td>Biên dịch</td><td>컴-파-일 (keom-pa-il)</td></tr>
+<tr><td>실행</td><td>Execute</td><td>Thực thi</td><td>실-행 (sil-haeng)</td></tr>
+<tr><td>디버깅</td><td>Debugging</td><td>Gỡ lỗi</td><td>디-버-깅 (di-beo-ging)</td></tr>
+<tr><td>할당</td><td>Allocation</td><td>Cấp phát</td><td>할-당 (hal-dang)</td></tr>
+<tr><td>초기화</td><td>Initialization</td><td>Khởi tạo</td><td>초-기-화 (cho-gi-hwa)</td></tr>
+<tr><td>선언</td><td>Declaration</td><td>Khai báo</td><td>선-언 (seon-eon)</td></tr>
+<tr><td>정의</td><td>Definition</td><td>Định nghĩa</td><td>정-의 (jeong-ui)</td></tr>
+<tr><td>참조</td><td>Reference</td><td>Tham chiếu</td><td>참-조 (cham-jo)</td></tr>
+<tr><td>상수</td><td>Constant</td><td>Hằng số</td><td>상-수 (sang-su)</td></tr>
+<tr><td>조건문</td><td>Conditional Statement</td><td>Câu lệnh điều kiện</td><td>조-건-문 (jo-geon-mun)</td></tr>
+<tr><td>반복문</td><td>Loop Statement</td><td>Vòng lặp</td><td>반-복-문 (ban-bok-mun)</td></tr>
+<tr><td>예외 처리</td><td>Exception Handling</td><td>Xử lý ngoại lệ</td><td>예-외 처-리 (ye-oe cheo-ri)</td></tr>
+<tr><td>객체</td><td>Object</td><td>Đối tượng</td><td>객-체 (gaek-che)</td></tr>
+<tr><td>클래스</td><td>Class</td><td>Lớp</td><td>클-래-스 (keul-rae-seu)</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>배열은 같은 자료형의 요소들을 연속적으로 저장합니다. → (Mảng lưu trữ các phần tử có cùng kiểu dữ liệu một cách liên tục.)</li>
+<li>포인터는 메모리 주소를 저장하는 변수입니다. → (Con trỏ là biến lưu trữ địa chỉ bộ nhớ.)</li>
+<li>동적 메모리 할당을 사용하면 프로그램 실행 중에 메모리를 할당할 수 있습니다. → (Sử dụng cấp phát bộ nhớ động cho phép bạn cấp phát bộ nhớ trong khi chương trình đang chạy.)</li>
+<li>메모리 누수를 방지하기 위해 할당된 메모리를 해제하는 것이 중요합니다. → (Điều quan trọng là giải phóng bộ nhớ đã cấp phát để ngăn ngừa rò rỉ bộ nhớ.)</li>
+<li>C-스트링은 널 문자로 끝나는 문자 배열입니다. → (Chuỗi C là một mảng các ký tự kết thúc bằng ký tự null.)</li>
+<li>std::string은 C++에서 문자열을 다루기 위한 클래스입니다. → (std::string là một lớp để xử lý chuỗi trong C++.)</li>
+<li>포인터 산술을 사용하여 배열의 요소에 접근할 수 있습니다. → (Bạn có thể sử dụng số học con trỏ để truy cập các phần tử của một mảng.)</li>
+<li>이 코드는 컴파일 에러가 발생합니다. → (Đoạn code này sẽ gây ra lỗi biên dịch.)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음 주에 시험이 있습니다. → (Tuần sau có bài kiểm tra.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 코드의 출력 결과를 쓰시오. → (Hãy viết kết quả output của đoạn code sau.)</li>
+<li>포인터의 개념에 대해 설명하시오. → (Hãy giải thích khái niệm về con trỏ.)</li>
+<li>동적 메모리 할당과 정적 메모리 할당의 차이점을 설명하시오. → (Hãy giải thích sự khác biệt giữa cấp phát bộ nhớ động và cấp phát bộ nhớ tĩnh.)</li>
+<li>메모리 누수란 무엇이며, 어떻게 방지할 수 있습니까? → (Rò rỉ bộ nhớ là gì và làm thế nào để ngăn chặn nó?)</li>
+<li>C-스트링과 std::string의 차이점을 설명하시오. → (Hãy giải thích sự khác biệt giữa chuỗi C và std::string.)</li>
+<li>포인터 산술을 사용하여 배열의 세 번째 요소에 접근하는 코드를 작성하시오. → (Hãy viết code sử dụng số học con trỏ để truy cập phần tử thứ ba của một mảng.)</li>
+<li>다음 중 동적 메모리 할당에 사용되는 키워드는 무엇입니까? (1) <code>static</code> (2) <code>const</code> (3) <code>new</code> (4) <code>delete</code> → (Từ khóa nào sau đây được sử dụng để cấp phát bộ nhớ động? (1) <code>static</code> (2) <code>const</code> (3) <code>new</code> (4) <code>delete</code>)</li>
+<li>다음 코드에서 메모리 누수가 발생하는 부분을 찾고 수정하시오. → (Tìm và sửa phần gây ra rò rỉ bộ nhớ trong đoạn code sau.)</li>
+<li>다음 코드를 실행했을 때 발생하는 오류를 설명하시오. → (Hãy giải thích lỗi xảy ra khi chạy đoạn code sau.)</li>
+<li>다음 중 포인터 변수를 선언하는 올바른 방법은 무엇입니까? (1) <code>int x;</code> (2) <code>int* x;</code> (3) <code>*int x;</code> (4) <code>int &amp;x;</code> → (Cách nào sau đây là cách đúng để khai báo một biến con trỏ? (1) <code>int x;</code> (2) <code>int* x;</code> (3) <code>*int x;</code> (4) <code>int &amp;x;</code>)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li>배열은 동일한 타입의 데이터 요소들을 메모리 상에 연속적으로 저장하는 자료구조입니다. 각 요소는 인덱스를 통해 접근할 수 있습니다. 인덱스는 0부터 시작합니다.</li>
+</ol>
+<p>    → (Mảng là một cấu trúc dữ liệu lưu trữ các phần tử dữ liệu cùng kiểu một cách liên tục trong bộ nhớ. Mỗi phần tử có thể được truy cập thông qua một chỉ số. Chỉ số bắt đầu từ 0.)</p>
+<ol>
+<li>포인터는 변수의 메모리 주소를 저장하는 변수입니다. 포인터를 사용하여 변수에 직접 접근하거나 수정할 수 있습니다. 역참조 연산자(*)를 사용하여 포인터가 가리키는 메모리 위치의 값을 얻을 수 있습니다.</li>
+</ol>
+<p>    → (Con trỏ là một biến lưu trữ địa chỉ bộ nhớ của một biến. Bạn có thể sử dụng con trỏ để truy cập hoặc sửa đổi trực tiếp một biến. Toán tử giải tham chiếu (*) có thể được sử dụng để lấy giá trị tại vị trí bộ nhớ mà con trỏ trỏ tới.)</p>
+<ol>
+<li>동적 메모리 할당은 프로그램 실행 중에 필요한 메모리 공간을 할당하는 것입니다. <code>new</code> 연산자를 사용하여 메모리를 할당하고, <code>delete</code> 연산자를 사용하여 할당된 메모리를 해제해야 합니다. 메모리 누수를 방지하기 위해 해제는 필수적입니다.</li>
+</ol>
+<p>    → (Cấp phát bộ nhớ động là việc cấp phát không gian bộ nhớ cần thiết trong khi chương trình đang chạy. Sử dụng toán tử <code>new</code> để cấp phát bộ nhớ và toán tử <code>delete</code> để giải phóng bộ nhớ đã cấp phát. Giải phóng là bắt buộc để ngăn ngừa rò rỉ bộ nhớ.)</p>
+<ol>
+<li>C-스트링은 널 문자('\0')로 끝나는 문자 배열입니다. C++에서는 std::string 클래스를 사용하여 문자열을 더 편리하게 다룰 수 있습니다. std::string은 메모리 관리 및 다양한 문자열 연산을 자동으로 처리합니다.</li>
+</ol>
+<p>    → (Chuỗi C là một mảng các ký tự kết thúc bằng ký tự null ('\0'). Trong C++, bạn có thể sử dụng lớp std::string để xử lý chuỗi thuận tiện hơn. std::string tự động xử lý việc quản lý bộ nhớ và các thao tác chuỗi khác nhau.)</p>
+<ol>
+<li>포인터 산술은 포인터에 정수를 더하거나 빼서 메모리 주소를 변경하는 것입니다. 이를 통해 배열의 요소에 순차적으로 접근할 수 있습니다. 하지만 포인터 산술을 사용할 때는 메모리 범위를 벗어나지 않도록 주의해야 합니다.</li>
+</ol>
+<p>    → (Số học con trỏ là việc thay đổi địa chỉ bộ nhớ bằng cách cộng hoặc trừ một số nguyên vào con trỏ. Điều này cho phép bạn truy cập tuần tự các phần tử của một mảng. Tuy nhiên, bạn phải cẩn thận để không vượt quá phạm vi bộ nhớ khi sử dụng số học con trỏ.)</p>
+<hr>
+<h1 id="-tuần-5-mảng-con-trỏ-và-chuỗi-trong-c">👨‍🏫 Tuần 5: Mảng, Con trỏ và Chuỗi trong C++</h1>
+<p>Chào mừng các bạn đến với tuần thứ 5 của môn học Lập trình hướng đối tượng (OOP) với C++! Trong tuần này, chúng ta sẽ khám phá ba khái niệm nền tảng nhưng vô cùng quan trọng: mảng, con trỏ và chuỗi. Đây là những công cụ mạnh mẽ, nhưng cũng tiềm ẩn nhiều cạm bẫy nếu không được sử dụng cẩn thận. Chúng ta sẽ đi từ lý thuyết cơ bản đến các ứng dụng thực tế, đồng thời mô phỏng môi trường làm việc chuyên nghiệp để các bạn làm quen với quy trình phát triển phần mềm hiện đại.</p>
+<h2 id="-1-lý-thuyết">📚 1. LÝ THUYẾT</h2>
+<h3 id="-1d-array-mảng-một-chiều">🔢 1D Array (Mảng một chiều)</h3>
+<ul>
+<li><strong>Định nghĩa:</strong> Một mảng là một tập hợp các phần tử có cùng kiểu dữ liệu, được lưu trữ liên tiếp trong bộ nhớ.</li>
+<li><strong>Khai báo:</strong> <code>data_type array_name[array_size];</code></li>
+<li><code>data_type</code>: Kiểu dữ liệu của các phần tử (ví dụ: <code>int</code>, <code>float</code>, <code>char</code>).</li>
+<li><code>array_name</code>: Tên của mảng.</li>
+<li><code>array_size</code>: Số lượng phần tử trong mảng (phải là một hằng số).</li>
+<li><strong>Khởi tạo:</strong></li>
+<li><code>int numbers[5] = {1, 2, 3, 4, 5};</code> (Khởi tạo đầy đủ)</li>
+<li><code>int numbers[5] = {1, 2};</code> (Các phần tử còn lại sẽ được khởi tạo bằng 0)</li>
+<li><code>int numbers[] = {1, 2, 3, 4, 5};</code> (Kích thước mảng được suy luận từ số lượng phần tử khởi tạo)</li>
+<li><strong>Truy cập:</strong> Sử dụng chỉ số (index) để truy cập các phần tử trong mảng (chỉ số bắt đầu từ 0). Ví dụ: <code>numbers[0]</code> trả về phần tử đầu tiên.</li>
+<li><strong>Duyệt mảng:</strong> Sử dụng vòng lặp <code>for</code> để duyệt qua tất cả các phần tử.</li>
+</ul>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+int main() {
+    int numbers[5] = {10, 20, 30, 40, 50};
+
+    // Duyệt mảng và in ra từng phần tử
+    for (int i = 0; i &lt; 5; ++i) {
+        std::cout &lt;&lt; &quot;numbers[&quot; &lt;&lt; i &lt;&lt; &quot;] = &quot; &lt;&lt; numbers[i] &lt;&lt; std::endl;
+    }
+
+    return 0;
+}</code></pre>
+<ul>
+<li>**<code>sizeof</code> pitfall:** Toán tử <code>sizeof</code> trả về kích thước của mảng <em>tính bằng byte</em>. Với mảng tĩnh, bạn có thể dùng <code>sizeof(array) / sizeof(array[0])</code> để tính số lượng phần tử. Tuy nhiên, khi mảng được truyền vào hàm, nó sẽ bị "decay" thành con trỏ, và <code>sizeof</code> sẽ trả về kích thước của con trỏ, không phải kích thước của mảng ban đầu.</li>
+</ul>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+void printArraySize(int arr[]) {
+    // Ở đây, arr là một con trỏ, không phải mảng
+    std::cout &lt;&lt; &quot;Size of array inside function: &quot; &lt;&lt; sizeof(arr) &lt;&lt; std::endl; // In ra kích thước của con trỏ (thường là 4 hoặc 8 byte)
+}
+
+int main() {
+    int numbers[5] = {1, 2, 3, 4, 5};
+    std::cout &lt;&lt; &quot;Size of array in main: &quot; &lt;&lt; sizeof(numbers) &lt;&lt; std::endl; // In ra 20 (5 * sizeof(int))
+    printArraySize(numbers);
+    return 0;
+}</code></pre>
+<h3 id="-2d-array-mảng-hai-chiều-ma-trận">🧮 2D Array (Mảng hai chiều - Ma trận)</h3>
+<ul>
+<li><strong>Định nghĩa:</strong> Mảng hai chiều là một mảng của các mảng. Nó thường được sử dụng để biểu diễn ma trận.</li>
+<li><strong>Khai báo:</strong> <code>data_type array_name[num_rows][num_cols];</code></li>
+<li><code>num_rows</code>: Số lượng hàng.</li>
+<li><code>num_cols</code>: Số lượng cột.</li>
+<li><strong>Khởi tạo:</strong></li>
+<li><code>int matrix[2][3] = {{1, 2, 3}, {4, 5, 6}};</code></li>
+<li><strong>Truy cập:</strong> Sử dụng hai chỉ số để truy cập các phần tử. Ví dụ: <code>matrix[0][1]</code> trả về phần tử ở hàng 0, cột 1.</li>
+<li><strong>Duyệt mảng:</strong> Sử dụng vòng lặp <code>for</code> lồng nhau để duyệt qua tất cả các phần tử.</li>
+<li><strong>Row-major order:</strong> Các phần tử được lưu trữ theo thứ tự hàng trước, cột sau.  Trong ví dụ trên, bộ nhớ sẽ lưu trữ: 1, 2, 3, 4, 5, 6.</li>
+</ul>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+int main() {
+    int matrix[2][3] = {{1, 2, 3}, {4, 5, 6}};
+
+    // Duyệt mảng và in ra từng phần tử
+    for (int i = 0; i &lt; 2; ++i) {
+        for (int j = 0; j &lt; 3; ++j) {
+            std::cout &lt;&lt; &quot;matrix[&quot; &lt;&lt; i &lt;&lt; &quot;][&quot; &lt;&lt; j &lt;&lt; &quot;] = &quot; &lt;&lt; matrix[i][j] &lt;&lt; std::endl;
+        }
+    }
+
+    return 0;
+}</code></pre>
+<h3 id="-stdarray-c11-và-stdvector-preview">✨ <code>std::array</code> (C++11) và <code>std::vector</code> (Preview)</h3>
+<ul>
+<li><code>std::array</code>: Tương tự như mảng tĩnh, nhưng cung cấp thêm các phương thức và kiểm tra an toàn hơn. Kích thước phải được xác định tại thời điểm biên dịch.</li>
+<li><code>std::vector</code>: Mảng động, có thể thay đổi kích thước trong quá trình chạy chương trình.  Chúng ta sẽ đi sâu vào <code>std::vector</code> ở các tuần sau.</li>
+</ul>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;array&gt;
+#include &lt;vector&gt;
+
+int main() {
+    // std::array
+    std::array&lt;int, 5&gt; arr = {1, 2, 3, 4, 5};
+    std::cout &lt;&lt; &quot;Size of std::array: &quot; &lt;&lt; arr.size() &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Element at index 2: &quot; &lt;&lt; arr[2] &lt;&lt; std::endl;
+
+    // std::vector (preview)
+    std::vector&lt;int&gt; vec = {10, 20, 30};
+    vec.push_back(40); // Thêm phần tử vào cuối vector
+    std::cout &lt;&lt; &quot;Size of std::vector: &quot; &lt;&lt; vec.size() &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Element at index 3: &quot; &lt;&lt; vec[3] &lt;&lt; std::endl;
+
+    return 0;
+}</code></pre>
+<h3 id="-pointers-con-trỏ">📍 POINTERS (Con trỏ)</h3>
+<ul>
+<li><strong>Định nghĩa:</strong> Một con trỏ là một biến lưu trữ địa chỉ bộ nhớ của một biến khác.</li>
+<li><strong>Khai báo:</strong> <code>data_type *pointer_name;</code></li>
+<li><code>data_type</code>: Kiểu dữ liệu của biến mà con trỏ trỏ tới.</li>
+<li><code>pointer_name</code>: Tên của con trỏ.</li>
+<li>**<code>&amp;</code> (address-of operator):** Toán tử lấy địa chỉ.  Ví dụ: <code>int *ptr = &amp;x;</code> gán địa chỉ của biến <code>x</code> cho con trỏ <code>ptr</code>.</li>
+<li>**<code>*</code> (dereference operator):** Toán tử giải tham chiếu.  Ví dụ: <code>*ptr</code> trả về giá trị của biến mà con trỏ <code>ptr</code> trỏ tới.</li>
+<li>**<code>nullptr</code> (C++11):** Con trỏ rỗng, không trỏ tới bất kỳ địa chỉ bộ nhớ hợp lệ nào.  Sử dụng <code>nullptr</code> thay vì <code>NULL</code> để an toàn hơn.</li>
+</ul>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+int main() {
+    int x = 10;
+    int *ptr = &amp;x; // ptr trỏ tới địa chỉ của x
+
+    std::cout &lt;&lt; &quot;Address of x: &quot; &lt;&lt; &amp;x &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Value of ptr: &quot; &lt;&lt; ptr &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Value of x: &quot; &lt;&lt; x &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Value pointed to by ptr: &quot; &lt;&lt; *ptr &lt;&lt; std::endl;
+
+    *ptr = 20; // Thay đổi giá trị của x thông qua con trỏ
+    std::cout &lt;&lt; &quot;New value of x: &quot; &lt;&lt; x &lt;&lt; std::endl;
+
+    int *nullPtr = nullptr;
+    // Cẩn thận khi giải tham chiếu con trỏ null
+    // std::cout &lt;&lt; *nullPtr &lt;&lt; std::endl; // Sẽ gây ra lỗi runtime
+
+    return 0;
+}</code></pre>
+<h3 id="-pointer-arithmetic-số-học-con-trỏ">➕➖ Pointer Arithmetic (Số học con trỏ)</h3>
+<ul>
+<li>**<code>p++</code>:** Tăng con trỏ lên một vị trí (tức là tăng địa chỉ bộ nhớ lên một lượng bằng <code>sizeof(data_type)</code>).</li>
+<li>**<code>p+n</code>:** Trả về địa chỉ bộ nhớ cách địa chỉ <code>p</code> một khoảng <code>n * sizeof(data_type)</code>.</li>
+<li>**<code>p-q</code>:** Trả về số lượng phần tử giữa hai địa chỉ <code>p</code> và <code>q</code>.  Kết quả là một số nguyên.</li>
+</ul>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+int main() {
+    int arr[5] = {1, 2, 3, 4, 5};
+    int *ptr = arr; // ptr trỏ tới phần tử đầu tiên của mảng
+
+    std::cout &lt;&lt; &quot;Address of arr[0]: &quot; &lt;&lt; &amp;arr[0] &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Address of arr[1]: &quot; &lt;&lt; &amp;arr[1] &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Value of ptr: &quot; &lt;&lt; ptr &lt;&lt; std::endl;
+
+    ptr++; // Tăng ptr lên một vị trí (trỏ tới arr[1])
+    std::cout &lt;&lt; &quot;Value of ptr after increment: &quot; &lt;&lt; ptr &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Value pointed to by ptr: &quot; &lt;&lt; *ptr &lt;&lt; std::endl;
+
+    std::cout &lt;&lt; &quot;arr[3] using pointer arithmetic: &quot; &lt;&lt; *(arr + 3) &lt;&lt; std::endl;
+
+    int *ptr2 = &amp;arr[4];
+    std::cout &lt;&lt; &quot;Distance between ptr2 and ptr: &quot; &lt;&lt; ptr2 - ptr &lt;&lt; std::endl;
+
+    return 0;
+}</code></pre>
+<h3 id="-pointer-và-array-relationship-mối-quan-hệ-giữa-con-trỏ-và-mảng">🔗 Pointer và Array relationship (Mối quan hệ giữa Con trỏ và Mảng)</h3>
+<ul>
+<li>Tên của một mảng (ví dụ: <code>arr</code>) có thể được sử dụng như một con trỏ trỏ tới phần tử đầu tiên của mảng.</li>
+<li><code>arr[i]</code> tương đương với <code>*(arr + i)</code>.</li>
+</ul>
+<h3 id="-dynamic-memory-bộ-nhớ-động">💾 Dynamic Memory (Bộ nhớ động)</h3>
+<ul>
+<li>**<code>new</code>:** Toán tử cấp phát bộ nhớ động trên heap.  Trả về một con trỏ tới vùng nhớ đã được cấp phát.</li>
+<li>**<code>delete</code>:** Toán tử giải phóng bộ nhớ động đã được cấp phát bằng <code>new</code>.</li>
+<li>**<code>new[]</code>:** Toán tử cấp phát một mảng động trên heap.</li>
+<li>**<code>delete[]</code>:** Toán tử giải phóng mảng động đã được cấp phát bằng <code>new[]</code>.</li>
+<li><strong>Memory layout (stack vs heap):</strong></li>
+<li><strong>Stack:</strong> Bộ nhớ được cấp phát tự động cho các biến cục bộ, tham số hàm, và địa chỉ trả về.  Kích thước giới hạn và được quản lý bởi hệ thống.</li>
+<li><strong>Heap:</strong> Bộ nhớ được cấp phát và giải phóng thủ công bởi người lập trình.  Kích thước lớn hơn stack, nhưng cần quản lý cẩn thận để tránh memory leak.</li>
+</ul>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+int main() {
+    // Cấp phát một số nguyên trên heap
+    int *ptr = new int;
+    *ptr = 10;
+    std::cout &lt;&lt; &quot;Value pointed to by ptr: &quot; &lt;&lt; *ptr &lt;&lt; std::endl;
+    delete ptr; // Giải phóng bộ nhớ
+
+    // Cấp phát một mảng các số nguyên trên heap
+    int *arr = new int[5];
+    for (int i = 0; i &lt; 5; ++i) {
+        arr[i] = i * 2;
+    }
+    for (int i = 0; i &lt; 5; ++i) {
+        std::cout &lt;&lt; &quot;arr[&quot; &lt;&lt; i &lt;&lt; &quot;] = &quot; &lt;&lt; arr[i] &lt;&lt; std::endl;
+    }
+    delete[] arr; // Giải phóng bộ nhớ
+
+    return 0;
+}</code></pre>
+<h3 id="-memory-issues-các-vấn-đề-về-bộ-nhớ">⚠️ Memory Issues (Các vấn đề về bộ nhớ)</h3>
+<ul>
+<li><strong>Memory leak:</strong> Quên giải phóng bộ nhớ đã được cấp phát bằng <code>new</code>.  Dẫn đến lãng phí bộ nhớ và có thể gây ra treo hệ thống nếu xảy ra thường xuyên.</li>
+<li><strong>Dangling pointer:</strong> Con trỏ trỏ tới một vùng nhớ đã được giải phóng.  Giải tham chiếu con trỏ dangling có thể gây ra lỗi runtime hoặc hành vi không xác định.</li>
+<li><strong>Double delete:</strong> Giải phóng cùng một vùng nhớ hai lần.  Dẫn đến lỗi runtime và có thể gây ra hỏng bộ nhớ.</li>
+<li><strong>Buffer overflow:</strong> Ghi dữ liệu vượt quá kích thước của vùng nhớ đã được cấp phát.  Có thể gây ra lỗi runtime, hành vi không xác định, hoặc lỗ hổng bảo mật.</li>
+</ul>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+int main() {
+    // Memory leak (ví dụ)
+    int *ptr = new int;
+    *ptr = 10;
+    // Quên delete ptr -&gt; memory leak
+
+    // Dangling pointer (ví dụ)
+    int *ptr2 = new int;
+    *ptr2 = 20;
+    delete ptr2;
+    // ptr2 bây giờ là dangling pointer
+    // std::cout &lt;&lt; *ptr2 &lt;&lt; std::endl; // Lỗi tiềm ẩn
+
+    // Double delete (ví dụ)
+    int *ptr3 = new int;
+    *ptr3 = 30;
+    delete ptr3;
+    // delete ptr3; // Lỗi: double free
+
+    // Buffer overflow (ví dụ)
+    char buffer[10];
+    // strcpy(buffer, &quot;This is a very long string&quot;); // Nguy cơ buffer overflow (không an toàn)
+
+    return 0;
+}</code></pre>
+<h3 id="-c-string-char-vs-stdstring">🔡 C-string (<code>char[]</code>) vs <code>std::string</code></h3>
+<ul>
+<li>**C-string (<code>char[]</code>):** Mảng các ký tự kết thúc bằng ký tự null (<code>\0</code>).</li>
+<li>Khó quản lý bộ nhớ (phải tự cấp phát và giải phóng).</li>
+<li>Dễ bị buffer overflow.</li>
+<li>Sử dụng các hàm trong thư viện <code>cstring</code> (ví dụ: <code>strcpy</code>, <code>strlen</code>, <code>strcmp</code>).</li>
+<li>**<code>std::string</code>:** Lớp chuỗi trong C++.</li>
+<li>Quản lý bộ nhớ tự động.</li>
+<li>An toàn hơn (tránh được buffer overflow).</li>
+<li>Cung cấp nhiều phương thức tiện lợi (ví dụ: <code>length</code>, <code>substr</code>, <code>find</code>, <code>append</code>, <code>compare</code>).</li>
+<li>Nên sử dụng <code>std::string</code> thay vì C-string trong hầu hết các trường hợp.</li>
+</ul>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;cstring&gt;
+
+int main() {
+    // C-string
+    char cstr[20] = &quot;Hello&quot;;
+    std::cout &lt;&lt; &quot;C-string: &quot; &lt;&lt; cstr &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Length of C-string: &quot; &lt;&lt; strlen(cstr) &lt;&lt; std::endl;
+
+    // std::string
+    std::string str = &quot;World&quot;;
+    std::cout &lt;&lt; &quot;std::string: &quot; &lt;&lt; str &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Length of std::string: &quot; &lt;&lt; str.length() &lt;&lt; std::endl;
+
+    // So sánh
+    if (std::strcmp(cstr, &quot;Hello&quot;) == 0) {
+        std::cout &lt;&lt; &quot;C-string is equal to Hello&quot; &lt;&lt; std::endl;
+    }
+    if (str == &quot;World&quot;) {
+        std::cout &lt;&lt; &quot;std::string is equal to World&quot; &lt;&lt; std::endl;
+    }
+
+    return 0;
+}</code></pre>
+<h3 id="-string-operations-các-thao-tác-trên-chuỗi">🧵 String Operations (Các thao tác trên chuỗi)</h3>
+<ul>
+<li>**<code>length()</code>:** Trả về độ dài của chuỗi.</li>
+<li>**<code>substr(pos, len)</code>:** Trả về một chuỗi con bắt đầu từ vị trí <code>pos</code> và có độ dài <code>len</code>.</li>
+<li>**<code>find(substring)</code>:** Trả về vị trí đầu tiên của chuỗi con <code>substring</code> trong chuỗi.  Trả về <code>std::string::npos</code> nếu không tìm thấy.</li>
+<li>**<code>append(string)</code>:** Thêm chuỗi <code>string</code> vào cuối chuỗi.</li>
+<li>**<code>compare(string)</code>:** So sánh chuỗi với chuỗi <code>string</code>. Trả về 0 nếu bằng nhau, một số âm nếu chuỗi nhỏ hơn, và một số dương nếu chuỗi lớn hơn.</li>
+<li>**<code>stoi(string)</code> / <code>stod(string)</code>:** Chuyển đổi chuỗi thành số nguyên / số thực.</li>
+<li>**<code>to_string(number)</code>:** Chuyển đổi số thành chuỗi.</li>
+<li>**<code>getline(istream, string)</code>:** Đọc một dòng từ luồng đầu vào <code>istream</code> vào chuỗi <code>string</code>.</li>
+<li>**<code>stringstream</code> (<code>istringstream</code>):** Cho phép xử lý chuỗi như một luồng đầu vào.</li>
+</ul>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;sstream&gt;
+
+int main() {
+    std::string str = &quot;This is a test string&quot;;
+
+    // Length
+    std::cout &lt;&lt; &quot;Length: &quot; &lt;&lt; str.length() &lt;&lt; std::endl;
+
+    // Substring
+    std::cout &lt;&lt; &quot;Substring: &quot; &lt;&lt; str.substr(5, 2) &lt;&lt; std::endl; // &quot;is&quot;
+
+    // Find
+    std::cout &lt;&lt; &quot;Find &#x27;test&#x27;: &quot; &lt;&lt; str.find(&quot;test&quot;) &lt;&lt; std::endl;
+
+    // Append
+    str.append(&quot;!&quot;);
+    std::cout &lt;&lt; &quot;Appended string: &quot; &lt;&lt; str &lt;&lt; std::endl;
+
+    // Compare
+    std::string str2 = &quot;This is a test string!&quot;;
+    if (str.compare(str2) == 0) {
+        std::cout &lt;&lt; &quot;Strings are equal&quot; &lt;&lt; std::endl;
+    }
+
+    // stoi/stod
+    std::string numStr = &quot;123&quot;;
+    int num = std::stoi(numStr);
+    std::cout &lt;&lt; &quot;Integer: &quot; &lt;&lt; num &lt;&lt; std::endl;
+
+    // to_string
+    int number = 456;
+    std::string numberStr = std::to_string(number);
+    std::cout &lt;&lt; &quot;String: &quot; &lt;&lt; numberStr &lt;&lt; std::endl;
+
+    // getline
+    std::cout &lt;&lt; &quot;Enter a line of text: &quot;;
+    std::string line;
+    std::getline(std::cin, line);
+    std::cout &lt;&lt; &quot;You entered: &quot; &lt;&lt; line &lt;&lt; std::endl;
+
+    // stringstream
+    std::string data = &quot;1 2 3 4 5&quot;;
+    std::istringstream iss(data);
+    int value;
+    while (iss &gt;&gt; value) {
+        std::cout &lt;&lt; &quot;Value: &quot; &lt;&lt; value &lt;&lt; std::endl;
+    }
+
+    return 0;
+}</code></pre>
+<h2 id="-2-code-mẫu">💻 2. CODE MẪU</h2>
+<h3 id="-sorting-algorithms-thuật-toán-sắp-xếp">🔄 Sorting Algorithms (Thuật toán sắp xếp)</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+// Bubble Sort
+void bubbleSort(std::vector&lt;int&gt;&amp; arr) {
+    int n = arr.size();
+    for (int i = 0; i &lt; n - 1; ++i) {
+        for (int j = 0; j &lt; n - i - 1; ++j) {
+            if (arr[j] &gt; arr[j + 1]) {
+                std::swap(arr[j], arr[j + 1]);
+            }
+        }
+    }
+}
+
+// Selection Sort
+void selectionSort(std::vector&lt;int&gt;&amp; arr) {
+    int n = arr.size();
+    for (int i = 0; i &lt; n - 1; ++i) {
+        int minIndex = i;
+        for (int j = i + 1; j &lt; n; ++j) {
+            if (arr[j] &lt; arr[minIndex]) {
+                minIndex = j;
+            }
+        }
+        std::swap(arr[i], arr[minIndex]);
+    }
+}
+
+// Insertion Sort
+void insertionSort(std::vector&lt;int&gt;&amp; arr) {
+    int n = arr.size();
+    for (int i = 1; i &lt; n; ++i) {
+        int key = arr[i];
+        int j = i - 1;
+        while (j &gt;= 0 &amp;&amp; arr[j] &gt; key) {
+            arr[j + 1] = arr[j];
+            j = j - 1;
+        }
+        arr[j + 1] = key;
+    }
+}
+
+// Visualization (đơn giản)
+void printArray(const std::vector&lt;int&gt;&amp; arr) {
+    for (int x : arr) {
+        std::cout &lt;&lt; x &lt;&lt; &quot; &quot;;
+    }
+    std::cout &lt;&lt; std::endl;
+}
+
+int main() {
+    std::vector&lt;int&gt; arr1 = {5, 2, 8, 1, 9};
+    std::vector&lt;int&gt; arr2 = {5, 2, 8, 1, 9};
+    std::vector&lt;int&gt; arr3 = {5, 2, 8, 1, 9};
+
+    std::cout &lt;&lt; &quot;Original array: &quot;;
+    printArray(arr1);
+
+    bubbleSort(arr1);
+    std::cout &lt;&lt; &quot;Bubble Sort: &quot;;
+    printArray(arr1);
+
+    selectionSort(arr2);
+    std::cout &lt;&lt; &quot;Selection Sort: &quot;;
+    printArray(arr2);
+
+    insertionSort(arr3);
+    std::cout &lt;&lt; &quot;Insertion Sort: &quot;;
+    printArray(arr3);
+
+    return 0;
+}</code></pre>
+<h3 id="-binary-search">🔍 Binary Search</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int binarySearch(const std::vector&lt;int&gt;&amp; arr, int target) {
+    int left = 0;
+    int right = arr.size() - 1;
+
+    while (left &lt;= right) {
+        int mid = left + (right - left) / 2; // Tránh overflow
+
+        if (arr[mid] == target) {
+            return mid; // Tìm thấy
+        } else if (arr[mid] &lt; target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return -1; // Không tìm thấy
+}
+
+int main() {
+    std::vector&lt;int&gt; arr = {2, 3, 4, 10, 40};
+    int target = 10;
+
+    int result = binarySearch(arr, target);
+
+    if (result == -1) {
+        std::cout &lt;&lt; &quot;Element is not found in array&quot;;
+    } else {
+        std::cout &lt;&lt; &quot;Element is found at index &quot; &lt;&lt; result;
+    }
+
+    return 0;
+}</code></pre>
+<h3 id="-dynamic-2d-array-allocation">🎭 Dynamic 2D Array Allocation</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+int main() {
+    int rows = 3;
+    int cols = 4;
+
+    // Cấp phát mảng 2D động
+    int **matrix = new int*[rows];
+    for (int i = 0; i &lt; rows; ++i) {
+        matrix[i] = new int[cols];
+    }
+
+    // Khởi tạo giá trị
+    for (int i = 0; i &lt; rows; ++i) {
+        for (int j = 0; j &lt; cols; ++j) {
+            matrix[i][j] = i * cols + j;
+        }
+    }
+
+    // In ra giá trị
+    for (int i = 0; i &lt; rows; ++i) {
+        for (int j = 0; j &lt; cols; ++j) {
+            std::cout &lt;&lt; matrix[i][j] &lt;&lt; &quot; &quot;;
+        }
+        std::cout &lt;&lt; std::endl;
+    }
+
+    // Giải phóng bộ nhớ
+    for (int i = 0; i &lt; rows; ++i) {
+        delete[] matrix[i];
+    }
+    delete[] matrix;
+
+    return 0;
+}</code></pre>
+<h3 id="-string-processing">🔤 String Processing</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;algorithm&gt;
+
+// Reverse string
+std::string reverseString(std::string str) {
+    std::reverse(str.begin(), str.end());
+    return str;
+}
+
+// Check if palindrome
+bool isPalindrome(std::string str) {
+    std::string reversedStr = str;
+    std::reverse(reversedStr.begin(), reversedStr.end());
+    return str == reversedStr;
+}
+
+// Word count
+int wordCount(std::string str) {
+    std::stringstream ss(str);
+    std::string word;
+    int count = 0;
+    while (ss &gt;&gt; word) {
+        count++;
+    }
+    return count;
+}
+
+// Caesar cipher
+std::string caesarCipher(std::string text, int shift) {
+    std::string result = &quot;&quot;;
+    for (char c : text) {
+        if (isalpha(c)) {
+            char base = isupper(c) ? &#x27;A&#x27; : &#x27;a&#x27;;
+            result += (char)(((c - base + shift) % 26 + 26) % 26 + base); // Đảm bảo shift dương
+        } else {
+            result += c;
+        }
+    }
+    return result;
+}
+
+int main() {
+    std::string str = &quot;hello&quot;;
+    std::cout &lt;&lt; &quot;Reversed string: &quot; &lt;&lt; reverseString(str) &lt;&lt; std::endl;
+
+    std::string palindromeStr = &quot;madam&quot;;
+    std::cout &lt;&lt; &quot;Is palindrome: &quot; &lt;&lt; isPalindrome(palindromeStr) &lt;&lt; std::endl;
+
+    std::string sentence = &quot;This is a test sentence&quot;;
+    std::cout &lt;&lt; &quot;Word count: &quot; &lt;&lt; wordCount(sentence) &lt;&lt; std::endl;
+
+    std::string plainText = &quot;ABC&quot;;
+    int shift = 3;
+    std::cout &lt;&lt; &quot;Caesar cipher: &quot; &lt;&lt; caesarCipher(plainText, shift) &lt;&lt; std::endl;
+
+    return 0;
+}</code></pre>
+<h3 id="-memory-leak-detection-demo-valgrind-concept">🕵️ Memory Leak Detection Demo (Valgrind Concept)</h3>
+<p>Trong môi trường phát triển thực tế, chúng ta sử dụng các công cụ như Valgrind để phát hiện memory leak.  Ở đây, chúng ta sẽ mô phỏng khái niệm này bằng cách sử dụng một biến đếm để theo dõi số lượng bộ nhớ đã được cấp phát và giải phóng.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+// Biến toàn cục để theo dõi bộ nhớ đã cấp phát
+size_t allocatedMemory = 0;
+
+// Hàm cấp phát bộ nhớ (mô phỏng new)
+void* allocateMemory(size_t size) {
+    void* ptr = malloc(size);
+    if (ptr != nullptr) {
+        allocatedMemory += size;
+        std::cout &lt;&lt; &quot;Allocated &quot; &lt;&lt; size &lt;&lt; &quot; bytes. Total allocated: &quot; &lt;&lt; allocatedMemory &lt;&lt; std::endl;
+    }
+    return ptr;
+}
+
+// Hàm giải phóng bộ nhớ (mô phỏng delete)
+void freeMemory(void* ptr, size_t size) {
+    if (ptr != nullptr) {
+        allocatedMemory -= size;
+        std::cout &lt;&lt; &quot;Freed &quot; &lt;&lt; size &lt;&lt; &quot; bytes. Total allocated: &quot; &lt;&lt; allocatedMemory &lt;&lt; std::endl;
+        free(ptr);
+    }
+}
+
+int main() {
+    // Cấp phát bộ nhớ bằng hàm mô phỏng
+    int* arr = (int*)allocateMemory(5 * sizeof(int));
+    if (arr != nullptr) {
+        for (int i = 0; i &lt; 5; ++i) {
+            arr[i] = i;
+        }
+
+        // Quên giải phóng bộ nhớ (memory leak)
+        // freeMemory(arr, 5 * sizeof(int));
+    }
+
+    std::cout &lt;&lt; &quot;Program finished. Total allocated memory: &quot; &lt;&lt; allocatedMemory &lt;&lt; std::endl;
+
+    return 0;
+}</code></pre>
+<p><strong>Lưu ý:</strong> Đây chỉ là một ví dụ đơn giản để minh họa khái niệm. Trong thực tế, Valgrind và các công cụ tương tự sử dụng các kỹ thuật phức tạp hơn để theo dõi bộ nhớ và phát hiện lỗi.</p>
+<h2 id="-3-bài-tập">📝 3. BÀI TẬP</h2>
+<ol>
+<li>Viết hàm tính tổng các phần tử trong một mảng số nguyên.</li>
+<li>Viết hàm tìm giá trị lớn nhất trong một mảng số thực.</li>
+<li>Viết hàm đảo ngược một mảng số nguyên (không sử dụng mảng phụ).</li>
+<li>Viết hàm kiểm tra xem một mảng có được sắp xếp tăng dần hay không.</li>
+<li>Viết hàm tìm kiếm tuyến tính một giá trị trong một mảng.</li>
+<li>Viết hàm sắp xếp một mảng số nguyên bằng thuật toán Bubble Sort.</li>
+<li>Viết hàm in ra các phần tử của một ma trận theo thứ tự hàng trước, cột sau.</li>
+<li>Viết hàm tính tổng các phần tử trên đường chéo chính của một ma trận vuông.</li>
+<li>Viết hàm nhân hai ma trận (kiểm tra tính hợp lệ của kích thước ma trận).</li>
+<li>Viết hàm đảo ngược một chuỗi (sử dụng con trỏ).</li>
+<li>Viết hàm kiểm tra xem một chuỗi có phải là palindrome hay không (sử dụng con trỏ).</li>
+<li>Viết hàm đếm số lượng nguyên âm trong một chuỗi.</li>
+<li>Viết hàm chuyển đổi một chuỗi thành chữ hoa.</li>
+<li>Viết hàm loại bỏ khoảng trắng thừa trong một chuỗi.</li>
+<li>Viết hàm tìm chuỗi con dài nhất trong một chuỗi.</li>
+</ol>
+<h3 id="-mini-project-contact-book">📱 MINI PROJECT: "Contact Book"</h3>
+<p>Xây dựng một ứng dụng quản lý danh bạ đơn giản, cho phép người dùng:</p>
+<ul>
+<li>Thêm liên hệ (tên, số điện thoại, địa chỉ email).</li>
+<li>Hiển thị danh sách liên hệ.</li>
+<li>Tìm kiếm liên hệ theo tên.</li>
+<li>Xóa liên hệ.</li>
+</ul>
+<p>Sử dụng mảng động (<code>new[]</code> và <code>delete[]</code>) để lưu trữ danh sách liên hệ. Sử dụng <code>std::string</code> để lưu trữ thông tin liên hệ.</p>
+<h2 id="-4-industry">🏢 4. INDUSTRY</h2>
+<h3 id="-memory-safety">🛡️ Memory Safety</h3>
+<p>An toàn bộ nhớ là một vấn đề quan trọng trong phát triển phần mềm, đặc biệt là với C++. Các lỗi như memory leak, dangling pointer, double delete, và buffer overflow có thể dẫn đến lỗi runtime, hành vi không xác định, và lỗ hổng bảo mật.</p>
+<h3 id="-raii-preview">💡 RAII Preview</h3>
+<p>RAII (Resource Acquisition Is Initialization) là một kỹ thuật lập trình quan trọng trong C++. Ý tưởng chính là gắn việc quản lý tài nguyên (ví dụ: bộ nhớ, file, socket) với vòng đời của một đối tượng. Khi đối tượng được tạo, tài nguyên sẽ được cấp phát. Khi đối tượng bị hủy, tài nguyên sẽ được giải phóng.  <code>std::vector</code> là một ví dụ về RAII.</p>
+<h3 id="-why-use-stdvector-instead-of-raw-arrays">🚀 Why use <code>std::vector</code> instead of raw arrays</h3>
+<ul>
+<li><strong>Quản lý bộ nhớ tự động:</strong> <code>std::vector</code> tự động cấp phát và giải phóng bộ nhớ khi cần thiết.</li>
+<li><strong>An toàn hơn:</strong> <code>std::vector</code> cung cấp các phương thức kiểm tra kích thước và truy cập phần tử, giúp tránh được buffer overflow.</li>
+<li><strong>Tiện lợi hơn:</strong> <code>std::vector</code> cung cấp nhiều phương thức tiện lợi để thao tác với mảng (ví dụ: <code>push_back</code>, <code>pop_back</code>, <code>insert</code>, <code>erase</code>).</li>
+<li><strong>RAII:</strong> Đảm bảo tài nguyên được giải phóng khi đối tượng <code>std::vector</code> bị hủy.</li>
+</ul>
+<h2 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</h2>
+<h3 id="-mô-phỏng-quy-trình-phát-triển-phần-mềm-tại-công-ty-tech">🧑‍💻 Mô phỏng quy trình phát triển phần mềm tại công ty tech</h3>
+<ol>
+<li><strong>Lập kế hoạch:</strong> Xác định yêu cầu, thiết kế kiến trúc, và phân chia công việc.</li>
+<li><strong>Coding:</strong> Viết code theo coding standards và guidelines.</li>
+<li><strong>Kiểm thử:</strong> Viết unit test để đảm bảo code hoạt động đúng.</li>
+<li><strong>Code review:</strong> Gửi code cho đồng nghiệp review để tìm lỗi và cải thiện chất lượng code.</li>
+<li><strong>Tích hợp:</strong> Tích hợp code vào codebase chính.</li>
+<li><strong>Triển khai:</strong> Triển khai phần mềm lên môi trường production.</li>
+<li><strong>Bảo trì:</strong> Sửa lỗi và thêm tính năng mới.</li>
+</ol>
+<h3 id="-git-workflow">🌳 Git workflow</h3>
+<ul>
+<li>**<code>commit</code>:** Lưu thay đổi vào repository.</li>
+<li>**<code>branch</code>:** Tạo một nhánh mới để phát triển tính năng hoặc sửa lỗi.</li>
+<li>**<code>merge</code>:** Hợp nhất các thay đổi từ một nhánh vào một nhánh khác.</li>
+<li>**<code>pull request</code>:** Gửi yêu cầu hợp nhất code từ một nhánh vào một nhánh khác.</li>
+</ul>
+<h3 id="-code-review-checklist">✅ Code review checklist</h3>
+<ul>
+<li><strong>Naming conventions:</strong> Tên biến, hàm, lớp phải rõ ràng và dễ hiểu.</li>
+<li><strong>SOLID:</strong> Tuân thủ các nguyên tắc SOLID (Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion).</li>
+<li><strong>DRY:</strong> Don't Repeat Yourself (tránh lặp lại code).</li>
+<li><strong>KISS:</strong> Keep It Simple, Stupid (giữ code đơn giản và dễ hiểu).</li>
+</ul>
+<h3 id="-debugging-techniques">🐞 Debugging techniques</h3>
+<ul>
+<li><strong>GDB:</strong> GNU Debugger (công cụ debug mạnh mẽ).</li>
+<li><strong>Breakpoints:</strong> Điểm dừng trong code để kiểm tra trạng thái chương trình.</li>
+<li><strong>Print debugging:</strong> Sử dụng <code>std::cout</code> để in ra giá trị của biến.</li>
+<li><strong>Logging:</strong> Ghi lại thông tin về hoạt động của chương trình.</li>
+</ul>
+<h3 id="-build-systems">🛠️ Build systems</h3>
+<ul>
+<li><strong>CMake:</strong> Công cụ build system đa nền tảng.</li>
+<li><strong>Makefile:</strong> File cấu hình build system truyền thống.</li>
+</ul>
+<h3 id="-ide-tips">💡 IDE tips</h3>
+<ul>
+<li><strong>VS Code / CLion shortcuts:</strong> Tìm hiểu các phím tắt để tăng tốc độ lập trình.</li>
+<li><strong>Extensions:</strong> Sử dụng các extension để cải thiện trải nghiệm lập trình.</li>
+</ul>
+<h3 id="-coding-standards">📏 Coding standards</h3>
+<ul>
+<li><strong>Google C++ Style Guide:</strong> Một trong những coding standards phổ biến nhất.</li>
+</ul>
+<h3 id="-unit-testing">🧪 Unit testing</h3>
+<ul>
+<li><strong>Google Test framework:</strong> Framework unit testing phổ biến cho C++.</li>
+</ul>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</h2>
+<ul>
+<li><strong>Step-by-step tutorial with screenshots:</strong> (Sẽ cung cấp trong buổi thực hành)</li>
+<li><strong>Checklist trước khi submit code:</strong> (Sẽ cung cấp trong buổi thực hành)</li>
+<li><strong>Common mistakes và cách debug:</strong> (Đã đề cập ở trên)</li>
+<li><strong>Performance tips và memory optimization:</strong> (Sẽ đề cập ở các tuần sau)</li>
+<li><strong>Best practices trong production code:</strong> (Đã đề cập ở trên)</li>
+</ul>
+<h2 id="-dự-án-mini-real-world-simulation">🎯 DỰ ÁN MINI (Real-world simulation)</h2>
+<ul>
+<li><strong>Mỗi tuần có 1 mini project liên quan đến bài học:</strong> (Đã đề cập ở trên - Contact Book)</li>
+<li><strong>Code review simulation:</strong> (Sẽ thực</li>
+</ul>
+<p>...hiện trong buổi thực hành)</p>
+<h3 id="-code-review-simulation">💻 Code review simulation</h3>
+<p>Trong buổi thực hành, chúng ta sẽ thực hiện một buổi code review giả lập. Bạn sẽ được giao một đoạn code (ví dụ: một phần của Contact Book) và đóng vai trò là reviewer. Bạn sẽ sử dụng checklist code review và các kiến thức đã học để tìm lỗi, đề xuất cải tiến và đánh giá chất lượng code. Sau đó, chúng ta sẽ thảo luận về các vấn đề đã tìm thấy và cách giải quyết chúng.</p>
+<p>Ví dụ, đoạn code có thể như sau:</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+struct Contact {
+  std::string name;
+  std::string email;
+};
+
+int main() {
+  Contact contacts[3];
+  contacts[0].name = &quot;Alice&quot;;
+  contacts[0].email = &quot;alice@example.com&quot;;
+  contacts[1].name = &quot;Bob&quot;;
+  contacts[1].email = &quot;bob@example.com&quot;;
+  contacts[2].name = &quot;Charlie&quot;;
+  // Lỗi: Email bị bỏ trống
+  for (int i = 0; i &lt; 3; ++i) {
+    std::cout &lt;&lt; &quot;Name: &quot; &lt;&lt; contacts[i].name &lt;&lt; &quot;, Email: &quot; &lt;&lt; contacts[i].email &lt;&lt; std::endl;
+  }
+  return 0;
+}</code></pre>
+<p>Trong ví dụ này, bạn có thể chỉ ra các vấn đề sau:</p>
+<ul>
+<li>Mảng tĩnh <code>contacts</code> có kích thước cố định. Nên sử dụng <code>std::vector</code> để linh hoạt hơn.</li>
+<li>Thiếu email cho <code>Charlie</code>.</li>
+<li>Không có cơ chế kiểm tra lỗi khi truy cập mảng (có thể dẫn đến out-of-bounds access).</li>
+<li>Không có hàm để thêm, xóa, tìm kiếm liên hệ.</li>
+</ul>
+<p>Bạn sẽ đề xuất sử dụng <code>std::vector</code>, thêm email cho <code>Charlie</code>, thêm kiểm tra lỗi, và tạo các hàm để quản lý danh sách liên hệ.</p>
+<h2 id="-tài-liệu-tham-khảo">📚 TÀI LIỆU THAM KHẢO</h2>
+<ul>
+<li><strong>C++ Primer:</strong> Một cuốn sách toàn diện về C++.</li>
+<li><strong>Effective C++:</strong> Chứa nhiều lời khuyên hữu ích về cách viết code C++ tốt.</li>
+<li><strong>More Effective C++:</strong> Phần tiếp theo của Effective C++.</li>
+<li><strong>The C++ Standard Library: A Tutorial and Reference:</strong> Tài liệu tham khảo chi tiết về thư viện chuẩn C++.</li>
+<li><strong>cppreference.com:</strong> Trang web tài liệu tham khảo trực tuyến về C++.</li>
+</ul>
+<h2 id="-kết-luận">📝 KẾT LUẬN</h2>
+<p>Trong bài học này, chúng ta đã tìm hiểu về mảng, con trỏ và chuỗi trong C++. Chúng ta đã thảo luận về các khái niệm cơ bản, cách sử dụng chúng, các vấn đề thường gặp, và các best practices. Chúng ta cũng đã xem xét cách áp dụng những kiến thức này vào một dự án thực tế và cách mô phỏng môi trường làm việc thực tế. Hy vọng rằng bài học này sẽ giúp bạn hiểu rõ hơn về mảng, con trỏ và chuỗi trong C++ và có thể sử dụng chúng một cách hiệu quả trong các dự án của mình. Chúc các bạn thành công!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week04_Hàm_(Functions)_trong_C++.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 4: Hàm (Functions) trong C++</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week06_Struct_và_Giới_thiệu_Class.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 6: Struct và Giới thiệu Class</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

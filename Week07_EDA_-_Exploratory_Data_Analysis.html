@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 7: EDA - Exploratory Data Analysis - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week07_EDA_-_Exploratory_Data_Analysis.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item active" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="04_DATA_ANALYSIS_ROADMAP.html">📊 Data Analysis</a> / 
+                    Week 7: EDA - Exploratory Data Analysis
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-fundamentals-of-data-analysis-tuần-7"><strong>📚 Fundamentals of Data Analysis - Tuần 7</strong></a></li>
+  <li><a href="#eda-exploratory-data-analysis">EDA - Exploratory Data Analysis</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</a></li>
+<li><a href="#-tuần-7-eda-khám-phá-dữ-liệu-toàn-diện"><strong>📊 Tuần 7: EDA - Khám Phá Dữ Liệu Toàn Diện</strong></a></li>
+  <li><a href="#1-lý-thuyết-eda-">1. Lý Thuyết EDA 🧠</a></li>
+    <li><a href="#11-eda-workflow-">1.1. EDA Workflow 🔄</a></li>
+    <li><a href="#12-data-quality-">1.2. Data Quality 🧹</a></li>
+    <li><a href="#13-univariate-analysis-">1.3. Univariate Analysis 📊</a></li>
+    <li><a href="#14-bivariate-analysis-">1.4. Bivariate Analysis 📈</a></li>
+    <li><a href="#15-multivariate-analysis-">1.5. Multivariate Analysis 🌐</a></li>
+    <li><a href="#16-outlier-detection-">1.6. Outlier Detection 🚨</a></li>
+    <li><a href="#17-statistical-tests-intro-">1.7. Statistical Tests (Intro) 🔬</a></li>
+    <li><a href="#18-automated-eda-">1.8. Automated EDA 🤖</a></li>
+    <li><a href="#19-eda-report-structure-">1.9. EDA Report Structure 📝</a></li>
+  <li><a href="#2-code-eda-template-examples-">2. Code: EDA Template & Examples 💻</a></li>
+<li><a href="#config"><strong>Config</strong></a></li>
+<li><a href="#example-1-titanic-dataset"><strong>Example 1: Titanic Dataset</strong></a></li>
+<li><a href="#example-2-iris-dataset"><strong>Example 2: Iris Dataset</strong></a></li>
+<li><a href="#example-3-real-dataset-replace-with-your-own-data"><strong>Example 3: Real Dataset (replace with your own data)</strong></a></li>
+<li><a href="#real_df-pdread_csvyour_datacsv"><strong>real_df = pd.read_csv('your_data.csv')</strong></a></li>
+<li><a href="#edareal_df"><strong>eda(real_df)</strong></a></li>
+  <li><a href="#3-bài-tập-10-bài-mini-project-">3. Bài Tập (10 bài) + Mini Project 📝</a></li>
+  <li><a href="#4-industry-eda-in-business-analytics-">4. Industry: EDA in Business Analytics 🏢</a></li>
+  <li><a href="#5-tài-liệu-hướng-dẫn-thực-hành-">5. Tài Liệu Hướng Dẫn Thực Hành 📚</a></li>
+  <li><a href="#6-dự-án-mini-">6. Dự Án Mini 🚀</a></li>
+  <li><a href="#7-từ-cơ-bản-đến-nâng-cao-">7. Từ Cơ Bản Đến Nâng Cao 🪜</a></li>
+</ul>
+</div>
+
+            <h1 id="-fundamentals-of-data-analysis-tuần-7">📚 Fundamentals of Data Analysis - Tuần 7</h1>
+<h2 id="eda-exploratory-data-analysis">EDA - Exploratory Data Analysis</h2>
+<blockquote><strong>Môn:</strong> Fundamentals of Data Analysis<br><strong>Giáo trình:</strong> Lecture slides via LMS<br><strong>Tuần:</strong> 7<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>데이터 분석</td><td>Data Analysis</td><td>Phân tích dữ liệu</td><td>데이터 분석 (de-i-teo bun-seok)</td></tr>
+<tr><td>탐색적 데이터 분석 (EDA)</td><td>Exploratory Data Analysis (EDA)</td><td>Phân tích dữ liệu khám phá (EDA)</td><td>탐색적 데이터 분석 (tam-saek-jeok de-i-teo bun-seok)</td></tr>
+<tr><td>기술 통계</td><td>Descriptive Statistics</td><td>Thống kê mô tả</td><td>기술 통계 (gi-sul tong-gye)</td></tr>
+<tr><td>이상치</td><td>Outlier</td><td>Giá trị ngoại lệ</td><td>이상치 (i-sang-chi)</td></tr>
+<tr><td>이상치 탐지</td><td>Outlier Detection</td><td>Phát hiện giá trị ngoại lệ</td><td>이상치 탐지 (i-sang-chi tam-ji)</td></tr>
+<tr><td>상관 분석</td><td>Correlation Analysis</td><td>Phân tích tương quan</td><td>상관 분석 (sang-gwan bun-seok)</td></tr>
+<tr><td>데이터 분포</td><td>Data Distribution</td><td>Phân phối dữ liệu</td><td>데이터 분포 (de-i-teo bun-po)</td></tr>
+<tr><td>평균</td><td>Mean/Average</td><td>Giá trị trung bình</td><td>평균 (pyeong-gyun)</td></tr>
+<tr><td>중앙값</td><td>Median</td><td>Giá trị trung vị</td><td>중앙값 (jung-ang-gap)</td></tr>
+<tr><td>최빈값</td><td>Mode</td><td>Giá trị xuất hiện nhiều nhất</td><td>최빈값 (choe-bin-gap)</td></tr>
+<tr><td>표준 편차</td><td>Standard Deviation</td><td>Độ lệch chuẩn</td><td>표준 편차 (pyo-jun pyeon-cha)</td></tr>
+<tr><td>분산</td><td>Variance</td><td>Phương sai</td><td>분산 (bun-san)</td></tr>
+<tr><td>사분위수</td><td>Quartile</td><td>Tứ phân vị</td><td>사분위수 (sa-bun-wi-su)</td></tr>
+<tr><td>히스토그램</td><td>Histogram</td><td>Biểu đồ tần suất</td><td>히스토그램 (hi-seu-to-geu-raem)</td></tr>
+<tr><td>산점도</td><td>Scatter Plot</td><td>Biểu đồ phân tán</td><td>산점도 (san-jeom-do)</td></tr>
+<tr><td>박스 플롯</td><td>Box Plot</td><td>Biểu đồ hộp</td><td>박스 플롯 (bak-seu peul-lot)</td></tr>
+<tr><td>결측치</td><td>Missing Value</td><td>Giá trị thiếu</td><td>결측치 (gyeol-cheuk-chi)</td></tr>
+<tr><td>데이터 전처리</td><td>Data Preprocessing</td><td>Tiền xử lý dữ liệu</td><td>데이터 전처리 (de-i-teo jeon-cheo-ri)</td></tr>
+<tr><td>정규 분포</td><td>Normal Distribution</td><td>Phân phối chuẩn</td><td>정규 분포 (jeong-gyu bun-po)</td></tr>
+<tr><td>왜도</td><td>Skewness</td><td>Độ lệch</td><td>왜도 (wae-do)</td></tr>
+<tr><td>첨도</td><td>Kurtosis</td><td>Độ nhọn</td><td>첨도 (cheom-do)</td></tr>
+<tr><td>변수</td><td>Variable</td><td>Biến</td><td>변수 (byeon-su)</td></tr>
+<tr><td>데이터 시각화</td><td>Data Visualization</td><td>Trực quan hóa dữ liệu</td><td>데이터 시각화 (de-i-teo si-gak-hwa)</td></tr>
+<tr><td>통계적 유의미성</td><td>Statistical Significance</td><td>Ý nghĩa thống kê</td><td>통계적 유의미성 (tong-gye-jeok yu-ui-mi-seong)</td></tr>
+<tr><td>가설 검정</td><td>Hypothesis Testing</td><td>Kiểm định giả thuyết</td><td>가설 검정 (ga-seol geom-jeong)</td></tr>
+<tr><td>데이터 세트</td><td>Data Set</td><td>Tập dữ liệu</td><td>데이터 세트 (de-i-teo se-teu)</td></tr>
+<tr><td>분석 결과</td><td>Analysis Result</td><td>Kết quả phân tích</td><td>분석 결과 (bun-seok gyeol-gwa)</td></tr>
+<tr><td>해석</td><td>Interpretation</td><td>Giải thích</td><td>해석 (hae-seok)</td></tr>
+<tr><td>자료</td><td>Data</td><td>Dữ liệu</td><td>자료 (ja-ryo)</td></tr>
+<tr><td>표본</td><td>Sample</td><td>Mẫu</td><td>표본 (pyo-bon)</td></tr>
+<tr><td>모집단</td><td>Population</td><td>Tổng thể</td><td>모집단 (mo-jip-dan)</td></tr>
+<tr><td>분포</td><td>Distribution</td><td>Phân phối</td><td>분포 (bun-po)</td></tr>
+<tr><td>시각화</td><td>Visualization</td><td>Trực quan hóa</td><td>시각화 (si-gak-hwa)</td></tr>
+<tr><td>설명하다</td><td>To Explain</td><td>Giải thích</td><td>설명하다 (seol-myeong-ha-da)</td></tr>
+<tr><td>중요하다</td><td>Important</td><td>Quan trọng</td><td>중요하다 (jung-yo-ha-da)</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</h3>
+<ul>
+<li>이 데이터 세트의 평균은 얼마입니까? → (Giá trị trung bình của tập dữ liệu này là bao nhiêu?)</li>
+<li>이상치를 어떻게 처리해야 할까요? → (Chúng ta nên xử lý các giá trị ngoại lệ như thế nào?)</li>
+<li>상관 관계가 높을수록 두 변수는 어떤 관계를 가질까요? → (Khi mối tương quan càng cao, hai biến có mối quan hệ như thế nào?)</li>
+<li>데이터 분포를 시각화하는 방법에는 어떤 것들이 있나요? → (Có những phương pháp nào để trực quan hóa phân phối dữ liệu?)</li>
+<li>이 그래프를 통해 무엇을 알 수 있습니까? → (Chúng ta có thể biết được điều gì thông qua biểu đồ này?)</li>
+<li>표준 편차가 클수록 데이터는 어떻게 분포될까요? → (Khi độ lệch chuẩn càng lớn, dữ liệu sẽ được phân phối như thế nào?)</li>
+<li>결측치를 제거하는 것이 항상 최선일까요? → (Việc loại bỏ giá trị thiếu có phải luôn là lựa chọn tốt nhất không?)</li>
+<li>이 분석 결과는 통계적으로 유의미한가요? → (Kết quả phân tích này có ý nghĩa thống kê không?)</li>
+<li>다음 주에는 가설 검정에 대해 배우겠습니다. → (Tuần sau chúng ta sẽ học về kiểm định giả thuyết.)</li>
+<li>질문 있으신 분? → (Ai có câu hỏi không?)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</h3>
+<ul>
+<li>다음 중 이상치 탐지 방법이 아닌 것은? (객관식) → (Phương pháp nào sau đây không phải là phương pháp phát hiện giá trị ngoại lệ? (Trắc nghiệm))</li>
+<li>상관 분석의 목적을 설명하시오. (주관식) → (Hãy giải thích mục đích của phân tích tương quan. (Tự luận))</li>
+<li>다음 데이터 세트의 중앙값을 구하시오. (주관식) → (Hãy tìm giá trị trung vị của tập dữ liệu sau. (Tự luận))</li>
+<li>히스토그램을 사용하여 데이터 분포를 어떻게 파악할 수 있는지 설명하시오. (주관식) → (Hãy giải thích cách sử dụng biểu đồ tần suất để hiểu phân phối dữ liệu. (Tự luận))</li>
+<li>다음 코드의 출력 결과를 쓰시오. (주관식) → (Hãy viết kết quả output của đoạn code sau. (Tự luận))</li>
+<li>왜도가 양수일 때 데이터 분포의 특징을 설명하시오. (주관식) → (Hãy giải thích đặc điểm của phân phối dữ liệu khi độ lệch dương. (Tự luận))</li>
+<li>다음 중 데이터 시각화 방법으로 적절하지 않은 것은? (객관식) → (Phương pháp nào sau đây không phù hợp để trực quan hóa dữ liệu? (Trắc nghiệm))</li>
+<li>표준 편차의 의미를 설명하고, 표준 편차가 큰 경우와 작은 경우를 비교하시오. (주관식) → (Hãy giải thích ý nghĩa của độ lệch chuẩn và so sánh trường hợp độ lệch chuẩn lớn và nhỏ. (Tự luận))</li>
+<li>결측치 처리 방법에 대해 설명하고, 각각의 장단점을 비교하시오. (주관식) → (Hãy giải thích các phương pháp xử lý giá trị thiếu và so sánh ưu nhược điểm của từng phương pháp. (Tự luận))</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</h3>
+<ul>
+<li><strong>데이터 분석의 첫 단계는 데이터를 이해하는 것입니다. 탐색적 데이터 분석(EDA)을 통해 데이터의 특징을 파악하고 시각화를 통해 인사이트를 얻을 수 있습니다.</strong> → (Bước đầu tiên của phân tích dữ liệu là hiểu dữ liệu. Thông qua phân tích dữ liệu khám phá (EDA), chúng ta có thể nắm bắt các đặc điểm của dữ liệu và thu được thông tin chi tiết thông qua trực quan hóa.)</li>
+<li><strong>이상치는 분석 결과에 큰 영향을 미칠 수 있습니다. 따라서 이상치를 탐지하고 적절하게 처리하는 것이 중요합니다.</strong> → (Giá trị ngoại lệ có thể ảnh hưởng lớn đến kết quả phân tích. Do đó, việc phát hiện và xử lý giá trị ngoại lệ một cách thích hợp là rất quan trọng.)</li>
+<li><strong>상관 분석은 변수 간의 관계를 파악하는 데 유용합니다. 하지만 상관 관계가 인과 관계를 의미하는 것은 아닙니다.</strong> → (Phân tích tương quan rất hữu ích trong việc xác định mối quan hệ giữa các biến. Tuy nhiên, mối tương quan không có nghĩa là mối quan hệ nhân quả.)</li>
+<li><strong>데이터 분포는 데이터의 특성을 나타내는 중요한 지표입니다. 정규 분포, 왜도, 첨도 등을 통해 데이터의 분포를 파악할 수 있습니다.</strong> → (Phân phối dữ liệu là một chỉ số quan trọng thể hiện đặc tính của dữ liệu. Chúng ta có thể nắm bắt phân phối dữ liệu thông qua phân phối chuẩn, độ lệch, độ nhọn, v.v.)</li>
+<li><strong>데이터 시각화는 분석 결과를 효과적으로 전달하는 데 필수적입니다. 다양한 시각화 도구를 활용하여 데이터를 이해하기 쉽게 표현할 수 있습니다.</strong> → (Trực quan hóa dữ liệu là điều cần thiết để truyền đạt kết quả phân tích một cách hiệu quả. Chúng ta có thể sử dụng nhiều công cụ trực quan hóa khác nhau để thể hiện dữ liệu một cách dễ hiểu.)</li>
+</ul>
+<hr>
+<p>Tuyệt vời! Chúng ta hãy bắt đầu ngay với bài giảng chi tiết về EDA (Exploratory Data Analysis) hoàn chỉnh.</p>
+<h1 id="-tuần-7-eda-khám-phá-dữ-liệu-toàn-diện">📊 Tuần 7: EDA - Khám Phá Dữ Liệu Toàn Diện</h1>
+<p>Chào mừng các bạn đến với tuần học thứ 7 của môn học "Fundamentals of Data Analysis". Tuần này, chúng ta sẽ đi sâu vào chủ đề "EDA - Exploratory Data Analysis hoàn chỉnh", một kỹ năng vô cùng quan trọng đối với bất kỳ nhà phân tích dữ liệu nào. EDA không chỉ là việc tạo ra các biểu đồ đẹp mắt, mà còn là quá trình hiểu rõ bản chất dữ liệu, phát hiện các vấn đề tiềm ẩn và tìm ra những insight giá trị.</p>
+<h2 id="1-lý-thuyết-eda-">1. Lý Thuyết EDA 🧠</h2>
+<h3 id="11-eda-workflow-">1.1. EDA Workflow 🔄</h3>
+<p>EDA là một quá trình lặp đi lặp lại, không có một công thức cứng nhắc nào. Tuy nhiên, một workflow điển hình có thể bao gồm các bước sau:</p>
+<ul>
+<li><strong>Data Overview (Tổng quan dữ liệu):</strong></li>
+<li>Mục tiêu: Hiểu cấu trúc, kích thước, các cột và kiểu dữ liệu của dataset.</li>
+<li>Công cụ: <code>head()</code>, <code>tail()</code>, <code>info()</code>, <code>describe()</code>.</li>
+<li><strong>Data Quality (Chất lượng dữ liệu):</strong></li>
+<li>Mục tiêu: Xác định và xử lý các vấn đề như missing values, duplicates, inconsistencies.</li>
+<li>Công cụ: <code>isnull()</code>, <code>duplicated()</code>, <code>value_counts()</code>.</li>
+<li><strong>Univariate Analysis (Phân tích đơn biến):</strong></li>
+<li>Mục tiêu: Khám phá phân phối của từng biến riêng lẻ.</li>
+<li>Công cụ:</li>
+<li>Numeric: <code>histogram</code>, <code>kde</code>, <code>boxplot</code>, <code>describe()</code>.</li>
+<li>Categorical: <code>countplot</code>, <code>pie</code>, <code>value_counts()</code>.</li>
+<li><strong>Bivariate Analysis (Phân tích song biến):</strong></li>
+<li>Mục tiêu: Tìm hiểu mối quan hệ giữa hai biến.</li>
+<li>Công cụ:</li>
+<li>Numeric-Numeric: <code>scatter</code>, <code>correlation</code>.</li>
+<li>Numeric-Categorical: <code>boxplot grouped</code>.</li>
+<li>Categorical-Categorical: <code>heatmap</code>.</li>
+<li><strong>Multivariate Analysis (Phân tích đa biến):</strong></li>
+<li>Mục tiêu: Khám phá mối quan hệ giữa nhiều biến cùng lúc.</li>
+<li>Công cụ: <code>pairplot</code>, <code>correlation heatmap</code>, <code>parallel coordinates</code>.</li>
+<li><strong>Outlier Detection (Phát hiện ngoại lệ):</strong></li>
+<li>Mục tiêu: Xác định các điểm dữ liệu bất thường có thể ảnh hưởng đến kết quả phân tích.</li>
+<li>Công cụ: <code>IQR method</code>, <code>Z-score</code>, <code>Modified Z-score</code>, <code>Isolation Forest</code>.</li>
+<li><strong>Insights (Rút ra kết luận):</strong></li>
+<li>Mục tiêu: Tổng hợp các phát hiện và rút ra những kết luận có ý nghĩa.</li>
+<li><strong>Report (Báo cáo):</strong></li>
+<li>Mục tiêu: Trình bày kết quả phân tích một cách rõ ràng và dễ hiểu cho người khác.</li>
+</ul>
+<h3 id="12-data-quality-">1.2. Data Quality 🧹</h3>
+<p>Chất lượng dữ liệu là yếu tố then chốt để đảm bảo tính chính xác của các phân tích. Một số vấn đề thường gặp:</p>
+<ul>
+<li><strong>Missing Values (Giá trị thiếu):</strong></li>
+<li>Nguyên nhân: Lỗi nhập liệu, dữ liệu không có sẵn, v.v.</li>
+<li>Xử lý:</li>
+<li>Loại bỏ (nếu số lượng nhỏ).</li>
+<li>Điền giá trị (imputation): Mean, Median, Mode, hoặc các thuật toán phức tạp hơn.</li>
+<li>Công cụ: <code>isnull()</code>, <code>fillna()</code>.</li>
+<li><strong>Duplicates (Dữ liệu trùng lặp):</strong></li>
+<li>Nguyên nhân: Lỗi hệ thống, nhập liệu lặp lại.</li>
+<li>Xử lý: Loại bỏ.</li>
+<li>Công cụ: <code>duplicated()</code>, <code>drop_duplicates()</code>.</li>
+<li><strong>Inconsistencies (Dữ liệu không nhất quán):</strong></li>
+<li>Ví dụ: "USA", "United States", "US" (cùng chỉ một quốc gia).</li>
+<li>Xử lý: Chuẩn hóa dữ liệu.</li>
+<li>Công cụ: <code>replace()</code>, regular expressions.</li>
+</ul>
+<h3 id="13-univariate-analysis-">1.3. Univariate Analysis 📊</h3>
+<p>Phân tích đơn biến giúp chúng ta hiểu rõ hơn về phân phối của từng biến.</p>
+<ul>
+<li><strong>Numeric Variables (Biến số):</strong></li>
+<li><strong>Histogram:</strong> Hiển thị tần suất xuất hiện của các giá trị trong một khoảng nhất định.</li>
+<li>Ví dụ: Phân phối tuổi của hành khách trên tàu Titanic.</li>
+<li><strong>KDE (Kernel Density Estimate):</strong> Phiên bản "mượt mà" hơn của histogram, ước tính mật độ xác suất.</li>
+<li><strong>Boxplot:</strong> Hiển thị các квартили (quartiles), median, và outliers.</li>
+<li>**<code>describe()</code>:** Cung cấp các thống kê mô tả như mean, median, standard deviation, min, max, quartiles.</li>
+<li><strong>Categorical Variables (Biến phân loại):</strong></li>
+<li><strong>Countplot:</strong> Hiển thị số lượng quan sát cho mỗi category.</li>
+<li>Ví dụ: Số lượng hành khách sống sót và không sống sót trên tàu Titanic.</li>
+<li><strong>Pie Chart:</strong> Hiển thị tỷ lệ phần trăm của mỗi category.</li>
+<li>**<code>value_counts()</code>:** Cung cấp số lượng và tỷ lệ phần trăm của mỗi giá trị duy nhất.</li>
+</ul>
+<h3 id="14-bivariate-analysis-">1.4. Bivariate Analysis 📈</h3>
+<p>Phân tích song biến giúp chúng ta khám phá mối quan hệ giữa hai biến.</p>
+<ul>
+<li><strong>Numeric-Numeric:</strong></li>
+<li><strong>Scatter Plot:</strong> Hiển thị mối quan hệ giữa hai biến số.</li>
+<li>Ví dụ: Mối quan hệ giữa tuổi và giá vé trên tàu Titanic.</li>
+<li><strong>Correlation:</strong> Đo lường mức độ liên quan tuyến tính giữa hai biến.</li>
+<li>Ví dụ: Correlation giữa chiều cao và cân nặng.</li>
+<li><strong>Numeric-Categorical:</strong></li>
+<li><strong>Boxplot Grouped:</strong> Hiển thị phân phối của một biến số cho mỗi category của biến phân loại.</li>
+<li>Ví dụ: Phân phối tuổi của hành khách theo giới tính trên tàu Titanic.</li>
+<li><strong>Categorical-Categorical:</strong></li>
+<li><strong>Heatmap:</strong> Hiển thị mối quan hệ giữa hai biến phân loại thông qua tần suất hoặc tỷ lệ.</li>
+<li>Ví dụ: Mối quan hệ giữa giới tính và khả năng sống sót trên tàu Titanic.</li>
+</ul>
+<h3 id="15-multivariate-analysis-">1.5. Multivariate Analysis 🌐</h3>
+<p>Phân tích đa biến giúp chúng ta khám phá mối quan hệ giữa nhiều biến cùng lúc.</p>
+<ul>
+<li><strong>Pairplot:</strong> Hiển thị scatter plot cho tất cả các cặp biến số trong dataset.</li>
+<li><strong>Correlation Heatmap:</strong> Hiển thị ma trận tương quan giữa tất cả các biến số.</li>
+<li><strong>Parallel Coordinates:</strong> Hiển thị các giá trị của mỗi quan sát trên nhiều trục song song.</li>
+</ul>
+<h3 id="16-outlier-detection-">1.6. Outlier Detection 🚨</h3>
+<p>Outliers có thể ảnh hưởng lớn đến kết quả phân tích. Một số phương pháp phát hiện outliers:</p>
+<ul>
+<li><strong>IQR Method (Interquartile Range):</strong> Xác định outliers dựa trên khoảng giữa quartiles.</li>
+<li><strong>Z-score:</strong> Đo lường số độ lệch chuẩn mà một giá trị cách xa mean.</li>
+<li><strong>Modified Z-score:</strong> Phiên bản robust hơn của Z-score, ít bị ảnh hưởng bởi outliers.</li>
+<li><strong>Isolation Forest:</strong> Thuật toán machine learning để phát hiện outliers.</li>
+</ul>
+<h3 id="17-statistical-tests-intro-">1.7. Statistical Tests (Intro) 🔬</h3>
+<p>Các statistical tests giúp chúng ta kiểm định các giả thuyết về dữ liệu.</p>
+<ul>
+<li><strong>T-test:</strong> So sánh mean của hai nhóm.</li>
+<li><strong>Chi-square:</strong> Kiểm tra mối quan hệ giữa hai biến phân loại.</li>
+<li><strong>ANOVA:</strong> So sánh mean của nhiều nhóm.</li>
+<li><strong>Correlation Significance:</strong> Kiểm tra xem correlation giữa hai biến có ý nghĩa thống kê hay không.</li>
+</ul>
+<h3 id="18-automated-eda-">1.8. Automated EDA 🤖</h3>
+<p>Các công cụ automated EDA giúp chúng ta tiết kiệm thời gian và công sức.</p>
+<ul>
+<li><strong>ydata-profiling (pandas-profiling):</strong> Tạo báo cáo EDA chi tiết từ DataFrame.</li>
+<li><strong>sweetviz:</strong> So sánh hai datasets (ví dụ: train và test).</li>
+<li><strong>D-Tale:</strong> Giao diện người dùng để phân tích và trực quan hóa dữ liệu.</li>
+</ul>
+<h3 id="19-eda-report-structure-">1.9. EDA Report Structure 📝</h3>
+<p>Một báo cáo EDA tốt cần có cấu trúc rõ ràng và dễ hiểu.</p>
+<ul>
+<li><strong>Executive Summary:</strong> Tóm tắt các phát hiện chính.</li>
+<li><strong>Data Description:</strong> Mô tả dữ liệu, các cột và kiểu dữ liệu.</li>
+<li><strong>Key Findings:</strong> Trình bày các phát hiện quan trọng nhất.</li>
+<li><strong>Recommendations:</strong> Đề xuất các hành động dựa trên các phát hiện.</li>
+</ul>
+<h2 id="2-code-eda-template-examples-">2. Code: EDA Template & Examples 💻</h2>
+<p>Dưới đây là một EDA template có thể tái sử dụng, cùng với các ví dụ trên Titanic, Iris và một dataset thực tế.</p>
+<pre><code class="language-python">import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from scipy import stats
+from sklearn.ensemble import IsolationForest
+import ydata_profiling
+# Config
+pd.set_option(&#x27;display.max_columns&#x27;, 200)
+plt.style.use(&#x27;fivethirtyeight&#x27;)
+
+def eda(df, target=None):
+    &quot;&quot;&quot;
+    Performs Exploratory Data Analysis (EDA) on a DataFrame.
+
+    Args:
+        df (pd.DataFrame): The DataFrame to analyze.
+        target (str, optional): The name of the target variable. Defaults to None.
+    &quot;&quot;&quot;
+
+    print(&quot;📊 Data Overview:&quot;)
+    print(f&quot;Shape: {df.shape}&quot;)
+    print(df.info())
+    print(&quot;\nFirst 5 rows:&quot;)
+    print(df.head())
+
+    print(&quot;\n🔍 Data Quality:&quot;)
+    print(&quot;Missing values:&quot;)
+    print(df.isnull().sum().sort_values(ascending=False))
+    print(&quot;\nDuplicate rows:&quot;)
+    print(df.duplicated().sum())
+
+    print(&quot;\n📈 Univariate Analysis:&quot;)
+    for col in df.columns:
+        plt.figure(figsize=(8, 6))
+        plt.title(f&quot;Distribution of {col}&quot;)
+        if pd.api.types.is_numeric_dtype(df[col]):
+            sns.histplot(df[col], kde=True)
+        else:
+            sns.countplot(data=df, x=col)
+        plt.show()
+
+    if target:
+        print(&quot;\n🤝 Bivariate Analysis with Target:&quot;)
+        for col in df.columns:
+            if col != target:
+                plt.figure(figsize=(8, 6))
+                plt.title(f&quot;{col} vs {target}&quot;)
+                if pd.api.types.is_numeric_dtype(df[col]):
+                    sns.boxplot(data=df, x=target, y=col)
+                else:
+                    ct = pd.crosstab(df[col], df[target])
+                    ct.plot.bar(stacked=True)
+                plt.show()
+
+    print(&quot;\n🔥 Multivariate Analysis:&quot;)
+    if df.select_dtypes(include=np.number).shape[1] &gt; 1: # Check if there are at least 2 numeric columns
+        plt.figure(figsize=(12, 10))
+        sns.heatmap(df.corr(), annot=True, cmap=&quot;coolwarm&quot;)
+        plt.title(&quot;Correlation Heatmap&quot;)
+        plt.show()
+
+    print(&quot;\n🚨 Outlier Detection (using IQR method):&quot;)
+    for col in df.select_dtypes(include=np.number):
+        Q1 = df[col].quantile(0.25)
+        Q3 = df[col].quantile(0.75)
+        IQR = Q3 - Q1
+        lower_bound = Q1 - 1.5 * IQR
+        upper_bound = Q3 + 1.5 * IQR
+        outliers = df[(df[col] &lt; lower_bound) | (df[col] &gt; upper_bound)][col]
+        print(f&quot;Outliers in {col}: {len(outliers)}&quot;)
+
+    # Automated EDA (ydata-profiling)
+    print(&quot;\n🤖 Automated EDA (ydata-profiling):&quot;)
+    profile = ydata_profiling.ProfileReport(df, title=&quot;EDA Report&quot;)
+    profile.to_notebook_iframe() # or profile.to_file(&quot;eda_report.html&quot;)
+
+# Example 1: Titanic Dataset
+titanic_df = sns.load_dataset(&#x27;titanic&#x27;)
+eda(titanic_df, target=&#x27;survived&#x27;)
+
+# Example 2: Iris Dataset
+iris_df = sns.load_dataset(&#x27;iris&#x27;)
+eda(iris_df, target=&#x27;species&#x27;)
+
+# Example 3: Real Dataset (replace with your own data)
+# real_df = pd.read_csv(&#x27;your_data.csv&#x27;)
+# eda(real_df)</code></pre>
+<p><strong>Giải thích code:</strong></p>
+<ol>
+<li><strong>Import Libraries:</strong> Import các thư viện cần thiết.</li>
+<li>**<code>eda()</code> function:** Hàm thực hiện EDA trên DataFrame.</li>
+</ol>
+<ul>
+<li><strong>Data Overview:</strong> In ra shape, info, và 5 dòng đầu tiên.</li>
+<li><strong>Data Quality:</strong> Kiểm tra missing values và duplicate rows.</li>
+<li><strong>Univariate Analysis:</strong> Vẽ histogram/countplot cho từng cột.</li>
+<li><strong>Bivariate Analysis:</strong> Vẽ boxplot/stacked bar chart so sánh với target.</li>
+<li><strong>Multivariate Analysis:</strong> Vẽ correlation heatmap.</li>
+<li><strong>Outlier Detection:</strong> Sử dụng IQR method để phát hiện outliers.</li>
+<li><strong>Automated EDA:</strong> Sử dụng <code>ydata-profiling</code> để tạo báo cáo tự động.</li>
+</ul>
+<ol>
+<li><strong>Examples:</strong> Sử dụng hàm <code>eda()</code> trên Titanic và Iris datasets.</li>
+</ol>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Sử dụng <code>seaborn</code> cho các biểu đồ đẹp mắt hơn.</li>
+<li>Tùy chỉnh các tham số của biểu đồ để phù hợp với dữ liệu của bạn.</li>
+<li>Sử dụng các công cụ automated EDA để tiết kiệm thời gian.</li>
+<li>Luôn đặt câu hỏi "Tại sao?" khi phân tích dữ liệu.</li>
+</ul>
+<p><strong>Common Mistakes:</strong></p>
+<ul>
+<li>Bỏ qua bước Data Quality.</li>
+<li>Chọn loại biểu đồ không phù hợp.</li>
+<li>Không giải thích ý nghĩa của các biểu đồ.</li>
+<li>Không đưa ra kết luận và recommendations.</li>
+</ul>
+<h2 id="3-bài-tập-10-bài-mini-project-">3. Bài Tập (10 bài) + Mini Project 📝</h2>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Đọc dataset "diamonds" từ <code>seaborn</code> và thực hiện Data Overview.</li>
+<li>Kiểm tra và xử lý missing values trong dataset "titanic".</li>
+<li>Vẽ histogram cho cột "price" trong dataset "diamonds".</li>
+<li>Vẽ countplot cho cột "cut" trong dataset "diamonds".</li>
+<li>Vẽ scatter plot giữa "carat" và "price" trong dataset "diamonds".</li>
+<li>Vẽ boxplot so sánh "price" theo "cut" trong dataset "diamonds".</li>
+<li>Tính correlation matrix cho dataset "diamonds".</li>
+<li>Phát hiện outliers trong cột "price" của dataset "diamonds" bằng IQR method.</li>
+<li>Sử dụng <code>ydata-profiling</code> để tạo báo cáo EDA cho dataset "diamonds".</li>
+<li>Viết Executive Summary cho báo cáo EDA của dataset "diamonds".</li>
+</ol>
+<p><strong>Mini Project: Complete EDA Report</strong></p>
+<ul>
+<li>Chọn một dataset từ Kaggle (ví dụ: "House Prices - Advanced Regression Techniques").</li>
+<li>Thực hiện EDA hoàn chỉnh theo workflow đã học.</li>
+<li>Viết báo cáo EDA chi tiết, bao gồm Executive Summary, Data Description, Key Findings, và Recommendations.</li>
+<li>Nộp báo cáo và notebook code.</li>
+</ul>
+<p><strong>Mô phỏng thi cử:</strong></p>
+<ul>
+<li>Thời gian: 3 tiếng.</li>
+<li>Yêu cầu: Thực hiện EDA hoàn chỉnh trên một dataset cho trước và viết báo cáo.</li>
+<li>Đánh giá: Dựa trên tính đầy đủ, chính xác, và khả năng giải thích của báo cáo.</li>
+</ul>
+<h2 id="4-industry-eda-in-business-analytics-">4. Industry: EDA in Business Analytics 🏢</h2>
+<p>EDA là một phần không thể thiếu trong quy trình Data Analytics tại các công ty như Grab, Shopee, Tiki, VNG.</p>
+<ul>
+<li><strong>Grab:</strong> EDA để hiểu hành vi người dùng, tối ưu hóa giá cước, và phát hiện gian lận.</li>
+<li><strong>Shopee:</strong> EDA để phân tích doanh số bán hàng, hành vi mua sắm, và hiệu quả marketing.</li>
+<li><strong>Tiki:</strong> EDA để cải thiện trải nghiệm người dùng, tối ưu hóa chuỗi cung ứng, và dự đoán nhu cầu.</li>
+<li><strong>VNG:</strong> EDA để phân tích dữ liệu game, tối ưu hóa trải nghiệm người chơi, và phát hiện gian lận.</li>
+</ul>
+<p><strong>Mô phỏng môi trường làm việc:</strong></p>
+<ul>
+<li><strong>Jupyter Notebook → Dashboard workflow:</strong> Sử dụng Jupyter Notebook để phân tích dữ liệu, sau đó tạo dashboard bằng các công cụ như Tableau hoặc Power BI để trực quan hóa kết quả.</li>
+<li><strong>SQL + Python integration:</strong> Sử dụng SQL để truy vấn dữ liệu từ database, sau đó sử dụng Python để phân tích và trực quan hóa dữ liệu.</li>
+<li><strong>Business Intelligence:</strong> Biến dữ liệu thành insight, insight thành action, và action thành report.</li>
+<li><strong>Stakeholder communication:</strong> Viết báo cáo data cho non-technical audience, tập trung vào các kết luận và recommendations.</li>
+<li><strong>A/B Testing workflow:</strong> Sử dụng EDA để phân tích kết quả A/B testing và đưa ra quyết định.</li>
+<li><strong>ETL pipeline concepts:</strong> Hiểu về quy trình ETL (Extract, Transform, Load) để chuẩn bị dữ liệu cho EDA.</li>
+<li><strong>Data governance và privacy (GDPR, PDPA):</strong> Tuân thủ các quy định về bảo vệ dữ liệu cá nhân.</li>
+</ul>
+<p><strong>Ví dụ thực tế:</strong></p>
+<ul>
+<li>Một công ty e-commerce muốn tăng doanh số bán hàng. Họ sử dụng EDA để phân tích hành vi mua sắm của khách hàng, tìm ra các sản phẩm được ưa chuộng, và tối ưu hóa chiến dịch marketing.</li>
+<li>Một công ty tài chính muốn giảm thiểu rủi ro tín dụng. Họ sử dụng EDA để phân tích dữ liệu khách hàng, tìm ra các yếu tố dự đoán khả năng trả nợ, và điều chỉnh chính sách cho vay.</li>
+</ul>
+<h2 id="5-tài-liệu-hướng-dẫn-thực-hành-">5. Tài Liệu Hướng Dẫn Thực Hành 📚</h2>
+<ul>
+<li><strong>Real-world dataset analysis (Kaggle datasets):</strong> Thực hành EDA trên các dataset thực tế từ Kaggle.</li>
+<li><strong>Dashboard creation workflow:</strong> Học cách tạo dashboard bằng Tableau hoặc Power BI.</li>
+<li><strong>Report template cho data insights:</strong> Sử dụng template báo cáo để trình bày kết quả EDA một cách chuyên nghiệp.</li>
+<li><strong>Code organization: functions, modules, notebooks structure:</strong> Học cách tổ chức code một cách khoa học và dễ bảo trì.</li>
+<li><strong>Version control cho notebooks:</strong> Sử dụng Git để quản lý phiên bản của notebooks.</li>
+</ul>
+<h2 id="6-dự-án-mini-">6. Dự Án Mini 🚀</h2>
+<ul>
+<li><strong>Mỗi tuần:</strong> 1 end-to-end analysis project.</li>
+<li><strong>Business case studies:</strong></li>
+<li>E-commerce analytics: Phân tích doanh số bán hàng, hành vi mua sắm, và hiệu quả marketing.</li>
+<li>Marketing analytics: Phân tích chiến dịch quảng cáo, đo lường ROI, và tối ưu hóa target audience.</li>
+<li>Finance analytics: Phân tích dữ liệu tài chính, dự đoán xu hướng thị trường, và quản lý rủi ro.</li>
+<li><strong>Portfolio-ready projects:</strong> Tạo các dự án có thể đưa vào portfolio để chứng minh kỹ năng của bạn.</li>
+</ul>
+<h2 id="7-từ-cơ-bản-đến-nâng-cao-">7. Từ Cơ Bản Đến Nâng Cao 🪜</h2>
+<p><strong>Level 1: Beginner</strong></p>
+<ul>
+<li>Đọc data từ CSV, Excel, SQL.</li>
+<li>Tạo các biểu đồ cơ bản (histogram, countplot, scatter plot).</li>
+<li>Tính các thống kê mô tả (mean, median, standard deviation).</li>
+</ul>
+<p><strong>Level 2: Intermediate</strong></p>
+<ul>
+<li>Thực hiện EDA hoàn chỉnh theo workflow đã học.</li>
+<li>Xử lý missing values và outliers.</li>
+<li>Thực hiện feature engineering (tạo các biến mới từ các biến hiện có).</li>
+</ul>
+<p><strong>Level 3: Advanced</strong></p>
+<ul>
+<li>Xây dựng các predictive models (linear regression, logistic regression, decision trees).</li>
+<li>Đánh giá và so sánh các models.</li>
+<li>Triển khai automated pipelines (ví dụ: sử dụng Airflow).</li>
+</ul>
+<p>Chúc các bạn học tốt và áp dụng thành công các kiến thức về EDA vào công việc thực tế! Hãy nhớ rằng, EDA là một kỹ năng cần được rèn luyện thường xuyên để trở nên thành thạo. Đừng ngại thử nghiệm, khám phá và đặt câu hỏi. Chúc các bạn thành công!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week06_Seaborn_và_Advanced_Visualization.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 6: Seaborn và Advanced Visualiza...</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week08_Data_Cleaning_và_Feature_Engineering.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 8: Data Cleaning và Feature Engi...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

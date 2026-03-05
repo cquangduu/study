@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 1: Python Foundation cho Data Science - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week01_Python_Foundation_cho_Data_Science.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item active" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="04_DATA_ANALYSIS_ROADMAP.html">📊 Data Analysis</a> / 
+                    Week 1: Python Foundation cho Data Science
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-fundamentals-of-data-analysis-tuần-1"><strong>📚 Fundamentals of Data Analysis - Tuần 1</strong></a></li>
+  <li><a href="#python-foundation-cho-data-science">Python Foundation cho Data Science</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#-tuần-1-python-foundation-cho-data-science-"><strong>🐍 Tuần 1: Python Foundation cho Data Science 🐍</strong></a></li>
+  <li><a href="#1-thiết-lập-môi-trường-python-">1. Thiết lập môi trường Python 🛠️</a></li>
+  <li><a href="#2-các-kiểu-dữ-liệu-cơ-bản-">2. Các kiểu dữ liệu cơ bản 📊</a></li>
+  <li><a href="#3-cấu-trúc-dữ-liệu-">3. Cấu trúc dữ liệu 🗄️</a></li>
+<li><a href="#list"><strong>List</strong></a></li>
+<li><a href="#tuple"><strong>Tuple</strong></a></li>
+<li><a href="#my_tuple0-4-lỗi-tuple-object-does-not-support-item-assignment"><strong>my_tuple[0] = 4 # Lỗi: 'tuple' object does not support item assignment</strong></a></li>
+<li><a href="#dictionary"><strong>Dictionary</strong></a></li>
+<li><a href="#set"><strong>Set</strong></a></li>
+  <li><a href="#4-listdictset-comprehensions-">4. List/Dict/Set Comprehensions 💡</a></li>
+<li><a href="#list-comprehension"><strong>List comprehension</strong></a></li>
+<li><a href="#list-comprehension-với-điều-kiện"><strong>List comprehension với điều kiện</strong></a></li>
+<li><a href="#dict-comprehension"><strong>Dict comprehension</strong></a></li>
+<li><a href="#set-comprehension"><strong>Set comprehension</strong></a></li>
+  <li><a href="#5-hàm-functions-">5. Hàm (Functions) ⚙️</a></li>
+<li><a href="#định-nghĩa-hàm"><strong>Định nghĩa hàm</strong></a></li>
+<li><a href="#hàm-lambda"><strong>Hàm lambda</strong></a></li>
+<li><a href="#hàm-với-args"><strong>Hàm với *args</strong></a></li>
+<li><a href="#hàm-với-kwargs"><strong>Hàm với **kwargs</strong></a></li>
+<li><a href="#hàm-với-type-hints"><strong>Hàm với type hints</strong></a></li>
+  <li><a href="#6-lập-trình-hàm-functional-programming-">6. Lập trình hàm (Functional Programming) 💫</a></li>
+<li><a href="#map"><strong>Map</strong></a></li>
+<li><a href="#filter"><strong>Filter</strong></a></li>
+<li><a href="#reduce"><strong>Reduce</strong></a></li>
+<li><a href="#zip"><strong>Zip</strong></a></li>
+<li><a href="#enumerate"><strong>Enumerate</strong></a></li>
+  <li><a href="#7-file-io-">7. File I/O 📁</a></li>
+<li><a href="#ghi-file"><strong>Ghi file</strong></a></li>
+<li><a href="#đọc-file"><strong>Đọc file</strong></a></li>
+<li><a href="#đọc-file-csv"><strong>Đọc file CSV</strong></a></li>
+<li><a href="#ghi-file-csv"><strong>Ghi file CSV</strong></a></li>
+  <li><a href="#8-xử-lý-lỗi-error-handling-">8. Xử lý lỗi (Error Handling) 🐞</a></li>
+  <li><a href="#9-f-strings-string-methods-">9. F-strings, String Methods 🔤</a></li>
+  <li><a href="#10-generators-iterators-yield-">10. Generators & Iterators (Yield) ♻️</a></li>
+<li><a href="#generator-function"><strong>Generator function</strong></a></li>
+<li><a href="#sử-dụng-generator"><strong>Sử dụng generator</strong></a></li>
+<li><a href="#iterator"><strong>Iterator</strong></a></li>
+<li><a href="#printnextmy_iterator-stopiteration"><strong>print(next(my_iterator)) # StopIteration</strong></a></li>
+  <li><a href="#11-decorators-basics-">11. Decorators (Basics) 🎁</a></li>
+  <li><a href="#12-modules-packages-pip-virtual-environments-">12. Modules & Packages, Pip, Virtual Environments 📦</a></li>
+<li><a href="#import-module"><strong>Import module</strong></a></li>
+<li><a href="#install-package-using-pip"><strong>Install package using pip</strong></a></li>
+<li><a href="#pip-install-requests"><strong>pip install requests</strong></a></li>
+<li><a href="#use-virtual-environment"><strong>Use virtual environment</strong></a></li>
+<li><a href="#python-m-venv-myenv"><strong>python -m venv myenv</strong></a></li>
+<li><a href="#source-myenvbinactivate-linuxmacos"><strong>source myenv/bin/activate (Linux/macOS)</strong></a></li>
+<li><a href="#myenvscriptsactivate-windows"><strong>myenv\Scripts\activate (Windows)</strong></a></li>
+  <li><a href="#13-jupyter-notebook-tips-magic-commands-">13. Jupyter Notebook Tips & Magic Commands 🪄</a></li>
+<li><a href="#đo-thời-gian-thực-thi"><strong>Đo thời gian thực thi</strong></a></li>
+<li><a href="#hiển-thị-biểu-đồ"><strong>Hiển thị biểu đồ</strong></a></li>
+<li><a href="#chạy-lệnh-shell"><strong>Chạy lệnh shell</strong></a></li>
+  <li><a href="#14-code-mẫu-25-ví-dụ-thực-tế-data-science-">14. Code mẫu (25 ví dụ thực tế Data Science) 🚀</a></li>
+<li><a href="#data-loading"><strong>Data loading</strong></a></li>
+<li><a href="#data-cleaning"><strong>Data cleaning</strong></a></li>
+<li><a href="#web-data-fetching"><strong>Web data fetching</strong></a></li>
+  <li><a href="#15-bài-tập-15-bài-mini-project-csv-data-analyzer-">15. Bài tập (15 bài) + Mini Project: "CSV Data Analyzer" 📝</a></li>
+  <li><a href="#16-industry-jupyter-best-practices-code-organization-documentation-">16. Industry: Jupyter Best Practices, Code Organization, Documentation 🏢</a></li>
+  <li><a href="#17-môi-trường-làm-việc-thực-tế-">17. Môi trường làm việc thực tế 🏢</a></li>
+  <li><a href="#18-tài-liệu-hướng-dẫn-thực-hành-">18. Tài liệu hướng dẫn thực hành 📋</a></li>
+  <li><a href="#19-dự-án-mini-">19. Dự án mini 🎯</a></li>
+  <li><a href="#20-từ-cơ-bản-đến-nâng-cao-">20. Từ cơ bản đến nâng cao ⬆️</a></li>
+</ul>
+</div>
+
+            <h1 id="-fundamentals-of-data-analysis-tuần-1">📚 Fundamentals of Data Analysis - Tuần 1</h1>
+<h2 id="python-foundation-cho-data-science">Python Foundation cho Data Science</h2>
+<blockquote><strong>Môn:</strong> Fundamentals of Data Analysis<br><strong>Giáo trình:</strong> Lecture slides via LMS<br><strong>Tuần:</strong> 1<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>발음 (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>파이썬</td><td>Python</td><td>Python</td><td>파이썬</td></tr>
+<tr><td>기초</td><td>Basics</td><td>Cơ bản</td><td>기 초</td></tr>
+<tr><td>자료형</td><td>Data type</td><td>Kiểu dữ liệu</td><td>자 료 형</td></tr>
+<tr><td>정수</td><td>Integer</td><td>Số nguyên</td><td>정 수</td></tr>
+<tr><td>실수</td><td>Float</td><td>Số thực</td><td>실 수</td></tr>
+<tr><td>문자열</td><td>String</td><td>Chuỗi</td><td>문 자 열</td></tr>
+<tr><td>불리언</td><td>Boolean</td><td>Boolean</td><td>불 리 언</td></tr>
+<tr><td>리스트</td><td>List</td><td>Danh sách</td><td>리 스 트</td></tr>
+<tr><td>딕셔너리</td><td>Dictionary</td><td>Từ điển</td><td>딕 셔 너 리</td></tr>
+<tr><td>키</td><td>Key</td><td>Khóa</td><td>키</td></tr>
+<tr><td>값</td><td>Value</td><td>Giá trị</td><td>갑</td></tr>
+<tr><td>반복문</td><td>Loop</td><td>Vòng lặp</td><td>반 복 문</td></tr>
+<tr><td>for 문</td><td>For loop</td><td>Vòng lặp for</td><td>포 문</td></tr>
+<tr><td>while 문</td><td>While loop</td><td>Vòng lặp while</td><td>와 일 문</td></tr>
+<tr><td>조건문</td><td>Conditional statement</td><td>Câu điều kiện</td><td>조 건 문</td></tr>
+<tr><td>if 문</td><td>If statement</td><td>Câu lệnh if</td><td>이 프 문</td></tr>
+<tr><td>else 문</td><td>Else statement</td><td>Câu lệnh else</td><td>엘 스 문</td></tr>
+<tr><td>함수</td><td>Function</td><td>Hàm</td><td>함 수</td></tr>
+<tr><td>매개변수</td><td>Parameter</td><td>Tham số</td><td>매 개 변 수</td></tr>
+<tr><td>반환값</td><td>Return value</td><td>Giá trị trả về</td><td>반 환 갑</td></tr>
+<tr><td>모듈</td><td>Module</td><td>Mô-đun</td><td>모 듈</td></tr>
+<tr><td>변수</td><td>Variable</td><td>Biến</td><td>변 수</td></tr>
+<tr><td>연산자</td><td>Operator</td><td>Toán tử</td><td>연 산 자</td></tr>
+<tr><td>할당</td><td>Assignment</td><td>Gán</td><td>할 당</td></tr>
+<tr><td>출력</td><td>Output</td><td>Đầu ra</td><td>출 력</td></tr>
+<tr><td>입력</td><td>Input</td><td>Đầu vào</td><td>입 력</td></tr>
+<tr><td>주석</td><td>Comment</td><td>Chú thích</td><td>주 석</td></tr>
+<tr><td>코드</td><td>Code</td><td>Mã</td><td>코 드</td></tr>
+<tr><td>실행</td><td>Execution</td><td>Thực thi</td><td>실 행</td></tr>
+<tr><td>오류</td><td>Error</td><td>Lỗi</td><td>오 류</td></tr>
+<tr><td>디버깅</td><td>Debugging</td><td>Gỡ lỗi</td><td>디 버 깅</td></tr>
+<tr><td>인덱스</td><td>Index</td><td>Chỉ số</td><td>인 덱 스</td></tr>
+<tr><td>슬라이싱</td><td>Slicing</td><td>Cắt lát</td><td>슬 라 이 싱</td></tr>
+<tr><td>길이</td><td>Length</td><td>Độ dài</td><td>길 이</td></tr>
+<tr><td>자료 구조</td><td>Data structure</td><td>Cấu trúc dữ liệu</td><td>자 료 구 조</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>파이썬은 배우기 쉬운 프로그래밍 언어입니다. → (Python là một ngôn ngữ lập trình dễ học.)</li>
+<li>자료형을 이해하는 것이 중요합니다. → (Việc hiểu các kiểu dữ liệu là quan trọng.)</li>
+<li>리스트는 순서가 있는 자료의 모음입니다. → (List là một tập hợp các dữ liệu có thứ tự.)</li>
+<li>딕셔너리는 키-값 쌍으로 이루어져 있습니다. → (Dictionary được tạo thành từ các cặp key-value.)</li>
+<li>반복문을 사용하여 코드를 반복 실행할 수 있습니다. → (Bạn có thể sử dụng vòng lặp để thực thi code lặp đi lặp lại.)</li>
+<li>함수는 코드의 재사용성을 높여줍니다. → (Hàm giúp tăng khả năng tái sử dụng code.)</li>
+<li>모듈을 사용하면 코드를 체계적으로 관리할 수 있습니다. → (Sử dụng module giúp bạn quản lý code một cách có hệ thống.)</li>
+<li>이 코드를 실행해 보세요. → (Hãy chạy đoạn code này.)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음 시간에는 더 어려운 내용을 다루겠습니다. → (Buổi học sau chúng ta sẽ học những nội dung khó hơn.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 파이썬 코드의 출력 결과를 쓰시오. → (Hãy viết kết quả output của đoạn code Python sau.)</li>
+<li>다음 중 파이썬 자료형이 아닌 것은 무엇입니까? (정수, 실수, 문자열, 배열) → (Trong những cái sau, cái nào không phải là kiểu dữ liệu Python? (Số nguyên, số thực, chuỗi, mảng))</li>
+<li>리스트와 딕셔너리의 차이점을 설명하시오. → (Hãy giải thích sự khác biệt giữa list và dictionary.)</li>
+<li>for 문과 while 문의 사용 예시를 각각 제시하시오. → (Hãy đưa ra ví dụ sử dụng của vòng lặp for và vòng lặp while.)</li>
+<li>함수를 사용하는 이유를 설명하시오. → (Hãy giải thích lý do sử dụng hàm.)</li>
+<li>모듈을 import하는 방법을 설명하시오. → (Hãy giải thích cách import module.)</li>
+<li>다음 코드에서 오류를 찾고 수정하시오. → (Hãy tìm và sửa lỗi trong đoạn code sau.)</li>
+<li>주어진 리스트에서 최댓값을 찾는 파이썬 코드를 작성하시오. → (Hãy viết code Python để tìm giá trị lớn nhất trong list đã cho.)</li>
+<li>다음 코드를 분석하고 시간 복잡도를 설명하시오. → (Hãy phân tích đoạn code sau và giải thích độ phức tạp thời gian.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li>파이썬은 다양한 자료형을 제공합니다. 정수, 실수, 문자열 등이 있으며, 각 자료형은 고유한 특징을 가집니다. 자료형을 올바르게 사용하는 것은 효율적인 프로그래밍의 기본입니다.</li>
+</ol>
+<p>    → (Python cung cấp nhiều kiểu dữ liệu khác nhau. Có số nguyên, số thực, chuỗi, v.v., và mỗi kiểu dữ liệu có các đặc điểm riêng. Sử dụng đúng kiểu dữ liệu là cơ bản của lập trình hiệu quả.)</p>
+<ol>
+<li>리스트는 순서가 있는 요소들의 집합입니다. 리스트는 변경 가능하며, 다양한 자료형의 요소를 포함할 수 있습니다. 인덱스를 사용하여 리스트의 요소에 접근할 수 있습니다.</li>
+</ol>
+<p>    → (List là một tập hợp các phần tử có thứ tự. List có thể thay đổi và có thể chứa các phần tử thuộc nhiều kiểu dữ liệu khác nhau. Bạn có thể truy cập các phần tử của list bằng cách sử dụng chỉ số.)</p>
+<ol>
+<li>딕셔너리는 키-값 쌍으로 데이터를 저장하는 자료 구조입니다. 키는 유일해야 하며, 값을 통해 데이터에 접근할 수 있습니다. 딕셔너리는 데이터 검색에 효율적입니다.</li>
+</ol>
+<p>    → (Dictionary là một cấu trúc dữ liệu lưu trữ dữ liệu dưới dạng cặp key-value. Key phải là duy nhất và bạn có thể truy cập dữ liệu thông qua value. Dictionary rất hiệu quả trong việc tìm kiếm dữ liệu.)</p>
+<ol>
+<li>반복문은 코드 블록을 여러 번 실행하는 데 사용됩니다. for 문은 정해진 횟수만큼 반복하고, while 문은 조건이 참인 동안 반복합니다. 반복문을 효과적으로 사용하면 코드의 중복을 줄일 수 있습니다.</li>
+</ol>
+<p>    → (Vòng lặp được sử dụng để thực thi một khối code nhiều lần. Vòng lặp for lặp lại một số lần nhất định, và vòng lặp while lặp lại trong khi điều kiện là đúng. Sử dụng vòng lặp hiệu quả có thể giảm sự trùng lặp code.)</p>
+<ol>
+<li>함수는 특정 작업을 수행하는 코드 블록입니다. 함수를 사용하면 코드를 모듈화하고 재사용성을 높일 수 있습니다. 매개변수를 통해 함수에 데이터를 전달할 수 있습니다.</li>
+</ol>
+<p>    → (Hàm là một khối code thực hiện một tác vụ cụ thể. Sử dụng hàm giúp bạn mô-đun hóa code và tăng khả năng tái sử dụng. Bạn có thể truyền dữ liệu vào hàm thông qua các tham số.)</p>
+<hr>
+<p>Tuyệt vời! Chúng ta hãy bắt đầu với bài giảng đầu tiên về Python Foundation cho Data Science.</p>
+<h1 id="-tuần-1-python-foundation-cho-data-science-">🐍 Tuần 1: Python Foundation cho Data Science 🐍</h1>
+<p>Chào mừng các bạn đến với tuần đầu tiên của môn học "Fundamentals of Data Analysis"! Tuần này, chúng ta sẽ cùng nhau xây dựng nền tảng vững chắc về Python, ngôn ngữ lập trình không thể thiếu trong lĩnh vực Data Science. Mục tiêu của chúng ta là trang bị cho các bạn những kiến thức và kỹ năng cần thiết để có thể tự tin xử lý và phân tích dữ liệu.</p>
+<h2 id="1-thiết-lập-môi-trường-python-">1. Thiết lập môi trường Python 🛠️</h2>
+<p>Trước khi bắt đầu, chúng ta cần thiết lập môi trường làm việc. Có nhiều lựa chọn khác nhau, mỗi lựa chọn đều có ưu và nhược điểm riêng.</p>
+<ul>
+<li><strong>Anaconda:</strong> Phân phối Python phổ biến, đi kèm với nhiều thư viện Data Science cần thiết (numpy, pandas, scikit-learn).</li>
+<li><strong>Ưu điểm:</strong> Dễ cài đặt, đầy đủ thư viện, quản lý môi trường ảo tốt.</li>
+<li><strong>Nhược điểm:</strong> Dung lượng lớn.</li>
+<li><strong>Jupyter Notebook:</strong> Môi trường lập trình tương tác, cho phép viết code, chú thích và hiển thị kết quả trực quan.</li>
+<li><strong>Ưu điểm:</strong> Dễ sử dụng, trực quan, phù hợp cho việc khám phá dữ liệu.</li>
+<li><strong>Nhược điểm:</strong> Khó quản lý code phức tạp.</li>
+<li><strong>Google Colab:</strong> Jupyter Notebook trên nền tảng đám mây của Google.</li>
+<li><strong>Ưu điểm:</strong> Miễn phí, dễ chia sẻ, không cần cài đặt.</li>
+<li><strong>Nhược điểm:</strong> Yêu cầu kết nối internet ổn định, giới hạn tài nguyên.</li>
+<li><strong>VS Code:</strong> Trình soạn thảo code mạnh mẽ, có nhiều extension hỗ trợ Python.</li>
+<li><strong>Ưu điểm:</strong> Linh hoạt, nhiều tính năng, phù hợp cho dự án lớn.</li>
+<li><strong>Nhược điểm:</strong> Cần cấu hình ban đầu.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Cài đặt Anaconda (Beginner)</p>
+<ol>
+<li>Truy cập trang web Anaconda: <a href="https://www.anaconda.com/products/distribution">https://www.anaconda.com/products/distribution</a></li>
+<li>Tải phiên bản phù hợp với hệ điều hành của bạn.</li>
+<li>Chạy file cài đặt và làm theo hướng dẫn.</li>
+<li>Khởi động Anaconda Navigator và chọn Jupyter Notebook để bắt đầu.</li>
+</ol>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Sử dụng môi trường ảo (virtual environment) để quản lý các thư viện cho từng dự án riêng biệt. Điều này giúp tránh xung đột phiên bản và đảm bảo tính ổn định của code.</li>
+<li>Anaconda Navigator cung cấp giao diện trực quan để quản lý môi trường ảo và cài đặt thư viện.</li>
+</ul>
+<h2 id="2-các-kiểu-dữ-liệu-cơ-bản-">2. Các kiểu dữ liệu cơ bản 📊</h2>
+<p>Python có các kiểu dữ liệu cơ bản sau:</p>
+<ul>
+<li>**<code>int</code>:** Số nguyên (ví dụ: 10, -5, 0).</li>
+<li>**<code>float</code>:** Số thực (ví dụ: 3.14, -2.5, 0.0).</li>
+<li>**<code>str</code>:** Chuỗi ký tự (ví dụ: "Hello", "Python", "Data Science").</li>
+<li>**<code>bool</code>:** Giá trị logic (True hoặc False).</li>
+<li>**<code>None</code>:** Giá trị rỗng.</li>
+</ul>
+<p><strong>Ví dụ:</strong> (Beginner)</p>
+<pre><code class="language-python">x = 10          # int
+y = 3.14        # float
+name = &quot;Alice&quot;  # str
+is_valid = True # bool
+empty = None    # None
+
+print(type(x))      # &lt;class &#x27;int&#x27;&gt;
+print(type(y))      # &lt;class &#x27;float&#x27;&gt;
+print(type(name))   # &lt;class &#x27;str&#x27;&gt;
+print(type(is_valid)) # &lt;class &#x27;bool&#x27;&gt;
+print(type(empty))  # &lt;class &#x27;NoneType&#x27;&gt;</code></pre>
+<p><strong>Bài tập:</strong> (Beginner)</p>
+<ol>
+<li>Khởi tạo một biến kiểu <code>int</code> với giá trị bất kỳ.</li>
+<li>Khởi tạo một biến kiểu <code>float</code> với giá trị bất kỳ.</li>
+<li>Khởi tạo một biến kiểu <code>str</code> với giá trị bất kỳ.</li>
+<li>Khởi tạo một biến kiểu <code>bool</code> với giá trị bất kỳ.</li>
+<li>In kiểu dữ liệu của từng biến.</li>
+</ol>
+<h2 id="3-cấu-trúc-dữ-liệu-">3. Cấu trúc dữ liệu 🗄️</h2>
+<p>Python cung cấp các cấu trúc dữ liệu sau:</p>
+<ul>
+<li>**<code>list</code>:** Danh sách các phần tử, có thể thay đổi (mutable).</li>
+<li>**<code>tuple</code>:** Bộ các phần tử, không thể thay đổi (immutable).</li>
+<li>**<code>dict</code>:** Từ điển, ánh xạ giữa khóa (key) và giá trị (value).</li>
+<li>**<code>set</code>:** Tập hợp các phần tử duy nhất, không có thứ tự.</li>
+</ul>
+<p><strong>Khi nào nên sử dụng cấu trúc dữ liệu nào?</strong></p>
+<ul>
+<li>**<code>list</code>:** Khi cần một danh sách các phần tử có thể thay đổi, thêm, xóa, sửa.</li>
+<li>**<code>tuple</code>:** Khi cần một danh sách các phần tử không thay đổi, đảm bảo tính toàn vẹn dữ liệu.</li>
+<li>**<code>dict</code>:** Khi cần truy cập dữ liệu bằng khóa, ví dụ: lưu thông tin về một đối tượng.</li>
+<li>**<code>set</code>:** Khi cần kiểm tra sự tồn tại của một phần tử trong một tập hợp lớn, loại bỏ các phần tử trùng lặp.</li>
+</ul>
+<p><strong>Ví dụ:</strong> (Beginner)</p>
+<pre><code class="language-python"># List
+my_list = [1, 2, 3, &quot;apple&quot;, True]
+my_list.append(4) # Thêm phần tử vào cuối list
+print(my_list)    # [1, 2, 3, &#x27;apple&#x27;, True, 4]
+
+# Tuple
+my_tuple = (1, 2, 3)
+# my_tuple[0] = 4 # Lỗi: &#x27;tuple&#x27; object does not support item assignment
+
+# Dictionary
+my_dict = {&quot;name&quot;: &quot;Bob&quot;, &quot;age&quot;: 30, &quot;city&quot;: &quot;New York&quot;}
+print(my_dict[&quot;name&quot;]) # Bob
+
+# Set
+my_set = {1, 2, 2, 3, 3, 3} # Chỉ giữ lại các phần tử duy nhất
+print(my_set)    # {1, 2, 3}</code></pre>
+<p><strong>Bài tập:</strong> (Intermediate)</p>
+<ol>
+<li>Tạo một <code>list</code> chứa tên các loại trái cây.</li>
+<li>Tạo một <code>tuple</code> chứa tọa độ (x, y) của một điểm.</li>
+<li>Tạo một <code>dict</code> chứa thông tin về một sinh viên (tên, tuổi, mã số sinh viên).</li>
+<li>Tạo một <code>set</code> chứa các số nguyên từ 1 đến 10, loại bỏ các số chẵn.</li>
+</ol>
+<h2 id="4-listdictset-comprehensions-">4. List/Dict/Set Comprehensions 💡</h2>
+<p>List/Dict/Set comprehensions là cách viết ngắn gọn để tạo list, dict, set từ các iterable (ví dụ: list, tuple, range).</p>
+<p><strong>Ví dụ:</strong> (Intermediate)</p>
+<pre><code class="language-python"># List comprehension
+numbers = [1, 2, 3, 4, 5]
+squares = [x**2 for x in numbers] # Tính bình phương của mỗi số
+print(squares) # [1, 4, 9, 16, 25]
+
+# List comprehension với điều kiện
+even_squares = [x**2 for x in numbers if x % 2 == 0] # Bình phương các số chẵn
+print(even_squares) # [4, 16]
+
+# Dict comprehension
+names = [&quot;Alice&quot;, &quot;Bob&quot;, &quot;Charlie&quot;]
+ages = [25, 30, 35]
+name_age_dict = {name: age for name, age in zip(names, ages)} # Tạo dict từ 2 list
+print(name_age_dict) # {&#x27;Alice&#x27;: 25, &#x27;Bob&#x27;: 30, &#x27;Charlie&#x27;: 35}
+
+# Set comprehension
+numbers = [1, 2, 2, 3, 3, 3, 4, 4, 4, 4]
+unique_numbers = {x for x in numbers} # Tạo set từ list, loại bỏ trùng lặp
+print(unique_numbers) # {1, 2, 3, 4}</code></pre>
+<p><strong>Bài tập:</strong> (Intermediate)</p>
+<ol>
+<li>Sử dụng list comprehension để tạo một list chứa các số lẻ từ 1 đến 20.</li>
+<li>Sử dụng list comprehension để tạo một list chứa các chữ cái in hoa từ một chuỗi.</li>
+<li>Sử dụng dict comprehension để tạo một dict, trong đó khóa là các số từ 1 đến 5, và giá trị là bình phương của khóa.</li>
+</ol>
+<h2 id="5-hàm-functions-">5. Hàm (Functions) ⚙️</h2>
+<p>Hàm là một khối code được đặt tên, có thể tái sử dụng nhiều lần.</p>
+<ul>
+<li>**<code>def</code>:** Định nghĩa hàm.</li>
+<li>**<code>lambda</code>:** Hàm ẩn danh (anonymous function), thường được sử dụng cho các hàm đơn giản.</li>
+<li>**<code>*args</code>:** Truyền nhiều tham số vị trí (positional arguments) vào hàm.</li>
+<li>**<code>**kwargs</code>:** Truyền nhiều tham số keyword (keyword arguments) vào hàm.</li>
+<li><strong>Type hints:</strong> Gợi ý kiểu dữ liệu cho tham số và giá trị trả về của hàm (ví dụ: <code>def add(x: int, y: int) -&gt; int:</code>).</li>
+</ul>
+<p><strong>Ví dụ:</strong> (Intermediate)</p>
+<pre><code class="language-python"># Định nghĩa hàm
+def greet(name):
+  &quot;&quot;&quot;Hàm này in ra lời chào.&quot;&quot;&quot;
+  print(f&quot;Hello, {name}!&quot;)
+
+greet(&quot;Alice&quot;) # Gọi hàm
+
+# Hàm lambda
+square = lambda x: x**2
+print(square(5)) # 25
+
+# Hàm với *args
+def sum_all(*args):
+  total = 0
+  for num in args:
+    total += num
+  return total
+
+print(sum_all(1, 2, 3, 4, 5)) # 15
+
+# Hàm với **kwargs
+def describe_person(**kwargs):
+  for key, value in kwargs.items():
+    print(f&quot;{key}: {value}&quot;)
+
+describe_person(name=&quot;Bob&quot;, age=30, city=&quot;New York&quot;)
+
+# Hàm với type hints
+def add(x: int, y: int) -&gt; int:
+  return x + y
+
+print(add(2, 3)) # 5</code></pre>
+<p><strong>Bài tập:</strong> (Intermediate)</p>
+<ol>
+<li>Viết một hàm tính giai thừa của một số.</li>
+<li>Viết một hàm nhận vào một list các số và trả về tổng của các số đó.</li>
+<li>Viết một hàm nhận vào một dict và trả về một list chứa các giá trị của dict.</li>
+</ol>
+<h2 id="6-lập-trình-hàm-functional-programming-">6. Lập trình hàm (Functional Programming) 💫</h2>
+<p>Python hỗ trợ lập trình hàm với các hàm <code>map</code>, <code>filter</code>, <code>reduce</code>, <code>zip</code>, <code>enumerate</code>.</p>
+<ul>
+<li>**<code>map(function, iterable)</code>:** Áp dụng hàm cho từng phần tử của iterable.</li>
+<li>**<code>filter(function, iterable)</code>:** Lọc các phần tử của iterable dựa trên điều kiện của hàm.</li>
+<li>**<code>reduce(function, iterable)</code>:** Tính toán một giá trị duy nhất từ iterable bằng cách áp dụng hàm liên tục cho các phần tử.</li>
+<li>**<code>zip(*iterables)</code>:** Kết hợp các iterable thành một iterable các tuple.</li>
+<li>**<code>enumerate(iterable, start=0)</code>:** Trả về một iterable các tuple (index, value).</li>
+</ul>
+<p><strong>Ví dụ:</strong> (Intermediate)</p>
+<pre><code class="language-python"># Map
+numbers = [1, 2, 3, 4, 5]
+squares = list(map(lambda x: x**2, numbers)) # Tính bình phương
+print(squares) # [1, 4, 9, 16, 25]
+
+# Filter
+even_numbers = list(filter(lambda x: x % 2 == 0, numbers)) # Lọc số chẵn
+print(even_numbers) # [2, 4]
+
+# Reduce
+from functools import reduce
+product = reduce(lambda x, y: x * y, numbers) # Tính tích
+print(product) # 120
+
+# Zip
+names = [&quot;Alice&quot;, &quot;Bob&quot;, &quot;Charlie&quot;]
+ages = [25, 30, 35]
+zipped = zip(names, ages)
+print(list(zipped)) # [(&#x27;Alice&#x27;, 25), (&#x27;Bob&#x27;, 30), (&#x27;Charlie&#x27;, 35)]
+
+# Enumerate
+for index, name in enumerate(names):
+  print(f&quot;Index: {index}, Name: {name}&quot;)</code></pre>
+<p><strong>Bài tập:</strong> (Advanced)</p>
+<ol>
+<li>Sử dụng <code>map</code> để chuyển đổi một list các chuỗi thành list các số nguyên.</li>
+<li>Sử dụng <code>filter</code> để lọc các chuỗi có độ dài lớn hơn 5 từ một list các chuỗi.</li>
+<li>Sử dụng <code>reduce</code> để tìm giá trị lớn nhất trong một list các số.</li>
+</ol>
+<h2 id="7-file-io-">7. File I/O 📁</h2>
+<p>Python cho phép đọc và ghi dữ liệu từ file.</p>
+<ul>
+<li>**<code>open(filename, mode)</code>:** Mở file.</li>
+<li>**<code>read()</code>:** Đọc toàn bộ nội dung file.</li>
+<li>**<code>write(string)</code>:** Ghi chuỗi vào file.</li>
+<li>**<code>CSV (csv module)</code>:** Đọc và ghi file CSV.</li>
+</ul>
+<p><strong>Ví dụ:</strong> (Intermediate)</p>
+<pre><code class="language-python"># Ghi file
+with open(&quot;my_file.txt&quot;, &quot;w&quot;) as f:
+  f.write(&quot;Hello, world!\n&quot;)
+  f.write(&quot;This is a new line.&quot;)
+
+# Đọc file
+with open(&quot;my_file.txt&quot;, &quot;r&quot;) as f:
+  content = f.read()
+  print(content)
+
+# Đọc file CSV
+import csv
+
+with open(&quot;data.csv&quot;, &quot;r&quot;) as f:
+  reader = csv.reader(f)
+  for row in reader:
+    print(row)
+
+# Ghi file CSV
+with open(&quot;output.csv&quot;, &quot;w&quot;, newline=&quot;&quot;) as f:
+  writer = csv.writer(f)
+  writer.writerow([&quot;Name&quot;, &quot;Age&quot;, &quot;City&quot;])
+  writer.writerow([&quot;Alice&quot;, &quot;25&quot;, &quot;New York&quot;])
+  writer.writerow([&quot;Bob&quot;, &quot;30&quot;, &quot;London&quot;])</code></pre>
+<p><strong>Bài tập:</strong> (Intermediate)</p>
+<ol>
+<li>Viết một chương trình đọc một file văn bản và đếm số lượng từ trong file.</li>
+<li>Viết một chương trình đọc một file CSV và tính tổng của một cột số.</li>
+<li>Viết một chương trình ghi một list các dict vào một file CSV.</li>
+</ol>
+<h2 id="8-xử-lý-lỗi-error-handling-">8. Xử lý lỗi (Error Handling) 🐞</h2>
+<p>Python sử dụng <code>try/except/finally</code> để xử lý lỗi.</p>
+<ul>
+<li>**<code>try</code>:** Khối code có thể gây ra lỗi.</li>
+<li>**<code>except</code>:** Khối code được thực thi khi có lỗi xảy ra trong khối <code>try</code>.</li>
+<li>**<code>finally</code>:** Khối code luôn được thực thi, bất kể có lỗi xảy ra hay không.</li>
+</ul>
+<p><strong>Ví dụ:</strong> (Intermediate)</p>
+<pre><code class="language-python">try:
+  num = int(input(&quot;Enter a number: &quot;))
+  result = 10 / num
+  print(f&quot;Result: {result}&quot;)
+except ValueError:
+  print(&quot;Invalid input. Please enter a number.&quot;)
+except ZeroDivisionError:
+  print(&quot;Cannot divide by zero.&quot;)
+finally:
+  print(&quot;Execution completed.&quot;)</code></pre>
+<p><strong>Bài tập:</strong> (Intermediate)</p>
+<ol>
+<li>Viết một chương trình yêu cầu người dùng nhập một số và tính căn bậc hai của số đó. Xử lý trường hợp người dùng nhập một số âm.</li>
+<li>Viết một chương trình đọc một file và in ra nội dung của file. Xử lý trường hợp file không tồn tại.</li>
+</ol>
+<h2 id="9-f-strings-string-methods-">9. F-strings, String Methods 🔤</h2>
+<ul>
+<li><strong>f-strings:</strong> Cách định dạng chuỗi mới, dễ đọc và hiệu quả hơn so với <code>%</code> và <code>.format()</code>.</li>
+<li><strong>String Methods:</strong> Python cung cấp nhiều phương thức để thao tác với chuỗi (ví dụ: <code>upper()</code>, <code>lower()</code>, <code>strip()</code>, <code>split()</code>, <code>join()</code>).</li>
+</ul>
+<p><strong>Ví dụ:</strong> (Beginner)</p>
+<pre><code class="language-python">name = &quot;Alice&quot;
+age = 25
+print(f&quot;My name is {name} and I am {age} years old.&quot;)
+
+text = &quot;   Hello, world!   &quot;
+print(text.strip()) # Loại bỏ khoảng trắng đầu và cuối
+print(text.upper()) # Chuyển thành chữ hoa
+print(text.lower()) # Chuyển thành chữ thường
+print(text.split(&quot;,&quot;)) # Chia chuỗi thành list dựa trên dấu phẩy</code></pre>
+<p><strong>Bài tập:</strong> (Beginner)</p>
+<ol>
+<li>Sử dụng f-string để in ra một câu có chứa tên và tuổi của bạn.</li>
+<li>Loại bỏ khoảng trắng thừa và chuyển đổi một chuỗi thành chữ hoa.</li>
+<li>Chia một chuỗi thành một list các từ.</li>
+</ol>
+<h2 id="10-generators-iterators-yield-">10. Generators & Iterators (Yield) ♻️</h2>
+<ul>
+<li><strong>Iterators:</strong> Đối tượng có thể lặp qua các phần tử (ví dụ: list, tuple, dict, set, string).</li>
+<li><strong>Generators:</strong> Hàm đặc biệt tạo ra một iterator bằng cách sử dụng từ khóa <code>yield</code>. Generators chỉ tạo ra giá trị khi cần thiết, giúp tiết kiệm bộ nhớ.</li>
+</ul>
+<p><strong>Ví dụ:</strong> (Advanced)</p>
+<pre><code class="language-python"># Generator function
+def fibonacci(n):
+  a, b = 0, 1
+  for _ in range(n):
+    yield a
+    a, b = b, a + b
+
+# Sử dụng generator
+for num in fibonacci(10):
+  print(num)
+
+# Iterator
+my_list = [1, 2, 3]
+my_iterator = iter(my_list)
+print(next(my_iterator)) # 1
+print(next(my_iterator)) # 2
+print(next(my_iterator)) # 3
+# print(next(my_iterator)) # StopIteration</code></pre>
+<p><strong>Bài tập:</strong> (Advanced)</p>
+<ol>
+<li>Viết một generator tạo ra các số chính phương.</li>
+<li>Viết một generator đọc từng dòng từ một file lớn, tiết kiệm bộ nhớ.</li>
+</ol>
+<h2 id="11-decorators-basics-">11. Decorators (Basics) 🎁</h2>
+<p>Decorators là một cách để sửa đổi hoặc mở rộng chức năng của một hàm mà không cần thay đổi code gốc của hàm đó.</p>
+<p><strong>Ví dụ:</strong> (Advanced)</p>
+<pre><code class="language-python">def my_decorator(func):
+  def wrapper():
+    print(&quot;Before calling the function.&quot;)
+    func()
+    print(&quot;After calling the function.&quot;)
+  return wrapper
+
+@my_decorator
+def say_hello():
+  print(&quot;Hello!&quot;)
+
+say_hello()</code></pre>
+<p><strong>Bài tập:</strong> (Advanced)</p>
+<ol>
+<li>Viết một decorator đo thời gian thực thi của một hàm.</li>
+<li>Viết một decorator in ra các tham số đầu vào của một hàm.</li>
+</ol>
+<h2 id="12-modules-packages-pip-virtual-environments-">12. Modules & Packages, Pip, Virtual Environments 📦</h2>
+<ul>
+<li><strong>Modules:</strong> File Python chứa các hàm, lớp, biến có thể được sử dụng lại trong các chương trình khác.</li>
+<li><strong>Packages:</strong> Tập hợp các modules được tổ chức thành một cấu trúc thư mục.</li>
+<li><strong>Pip:</strong> Trình quản lý gói (package manager) cho Python, dùng để cài đặt và quản lý các thư viện.</li>
+<li><strong>Virtual Environments:</strong> Môi trường ảo, giúp cô lập các thư viện cho từng dự án riêng biệt.</li>
+</ul>
+<p><strong>Ví dụ:</strong> (Beginner)</p>
+<pre><code class="language-python"># Import module
+import math
+print(math.sqrt(16))
+
+# Install package using pip
+# pip install requests
+
+# Use virtual environment
+# python -m venv myenv
+# source myenv/bin/activate (Linux/macOS)
+# myenv\Scripts\activate (Windows)</code></pre>
+<p><strong>Bài tập:</strong> (Beginner)</p>
+<ol>
+<li>Cài đặt thư viện <code>requests</code> bằng pip.</li>
+<li>Tạo một môi trường ảo và cài đặt một thư viện trong môi trường đó.</li>
+</ol>
+<h2 id="13-jupyter-notebook-tips-magic-commands-">13. Jupyter Notebook Tips & Magic Commands 🪄</h2>
+<p>Jupyter Notebook cung cấp nhiều tính năng và magic commands để giúp việc phân tích dữ liệu trở nên dễ dàng hơn.</p>
+<ul>
+<li>**<code>%timeit</code>:** Đo thời gian thực thi của một đoạn code.</li>
+<li>**<code>%matplotlib inline</code>:** Hiển thị biểu đồ trực tiếp trong notebook.</li>
+<li>**<code>!</code>:** Chạy lệnh shell trực tiếp từ notebook.</li>
+</ul>
+<p><strong>Ví dụ:</strong> (Intermediate)</p>
+<pre><code class="language-python">import numpy as np
+
+# Đo thời gian thực thi
+%timeit np.random.rand(1000)
+
+# Hiển thị biểu đồ
+import matplotlib.pyplot as plt
+%matplotlib inline
+plt.plot([1, 2, 3, 4])
+plt.ylabel(&#x27;some numbers&#x27;)
+plt.show()
+
+# Chạy lệnh shell
+!ls -l</code></pre>
+<p><strong>Bài tập:</strong> (Intermediate)</p>
+<ol>
+<li>Sử dụng <code>%timeit</code> để so sánh thời gian thực thi của hai cách khác nhau để tính tổng của một list.</li>
+<li>Sử dụng <code>%matplotlib inline</code> để vẽ một biểu đồ đơn giản.</li>
+</ol>
+<h2 id="14-code-mẫu-25-ví-dụ-thực-tế-data-science-">14. Code mẫu (25 ví dụ thực tế Data Science) 🚀</h2>
+<p>Dưới đây là một số ví dụ về cách sử dụng Python trong Data Science:</p>
+<ol>
+<li><strong>Data loading:</strong> Đọc dữ liệu từ file CSV, Excel, JSON.</li>
+<li><strong>Data cleaning:</strong> Xử lý dữ liệu bị thiếu, loại bỏ các giá trị ngoại lai.</li>
+<li><strong>Data transformation:</strong> Chuyển đổi dữ liệu sang định dạng phù hợp cho phân tích.</li>
+<li><strong>Word counter:</strong> Đếm số lượng từ trong một văn bản.</li>
+<li><strong>CSV reader/writer:</strong> Đọc và ghi file CSV.</li>
+<li><strong>JSON parser:</strong> Phân tích file JSON.</li>
+<li><strong>Web data fetching (requests basics):</strong> Lấy dữ liệu từ trang web.</li>
+</ol>
+<p><strong>Ví dụ:</strong> (Intermediate)</p>
+<pre><code class="language-python">import pandas as pd
+import requests
+import json
+
+# Data loading
+df = pd.read_csv(&quot;data.csv&quot;)
+print(df.head())
+
+# Data cleaning
+df = df.dropna() # Loại bỏ các hàng có giá trị bị thiếu
+
+# Web data fetching
+response = requests.get(&quot;https://api.github.com/users/google&quot;)
+data = json.loads(response.text)
+print(data)</code></pre>
+<h2 id="15-bài-tập-15-bài-mini-project-csv-data-analyzer-">15. Bài tập (15 bài) + Mini Project: "CSV Data Analyzer" 📝</h2>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Viết một chương trình tính trung bình, trung vị, phương sai, độ lệch chuẩn của một list các số.</li>
+<li>Viết một chương trình vẽ biểu đồ phân phối của một list các số.</li>
+<li>Viết một chương trình tìm các giá trị ngoại lai trong một list các số.</li>
+<li>Viết một chương trình chuẩn hóa dữ liệu (scaling).</li>
+<li>Viết một chương trình mã hóa dữ liệu (encoding).</li>
+<li>Viết một chương trình thực hiện feature engineering.</li>
+<li>Viết một chương trình xây dựng mô hình linear regression.</li>
+<li>Viết một chương trình đánh giá mô hình linear regression.</li>
+<li>Viết một chương trình xây dựng mô hình logistic regression.</li>
+<li>Viết một chương trình đánh giá mô hình logistic regression.</li>
+<li>Viết một chương trình xây dựng mô hình decision tree.</li>
+<li>Viết một chương trình đánh giá mô hình decision tree.</li>
+<li>Viết một chương trình xây dựng mô hình random forest.</li>
+<li>Viết một chương trình đánh giá mô hình random forest.</li>
+<li>Viết một chương trình xây dựng mô hình k-means clustering.</li>
+</ol>
+<p><strong>Mini Project: "CSV Data Analyzer"</strong></p>
+<ol>
+<li>Đọc dữ liệu từ file CSV.</li>
+<li>Làm sạch dữ liệu (xử lý giá trị bị thiếu, loại bỏ các giá trị ngoại lai).</li>
+<li>Tính toán các thống kê cơ bản (trung bình, trung vị, phương sai, độ lệch chuẩn).</li>
+<li>Vẽ biểu đồ phân phối của các cột dữ liệu.</li>
+<li>Viết một báo cáo tóm tắt về dữ liệu.</li>
+</ol>
+<h2 id="16-industry-jupyter-best-practices-code-organization-documentation-">16. Industry: Jupyter Best Practices, Code Organization, Documentation 🏢</h2>
+<ul>
+<li><strong>Jupyter Best Practices:</strong></li>
+<li>Sử dụng markdown cells để giải thích code.</li>
+<li>Chia notebook thành các section logic.</li>
+<li>Restart kernel and run all cells trước khi chia sẻ notebook.</li>
+<li><strong>Code Organization:</strong></li>
+<li>Sử dụng hàm để chia nhỏ code thành các phần nhỏ hơn.</li>
+<li>Sử dụng modules và packages để tổ chức code.</li>
+<li><strong>Documentation:</strong></li>
+<li>Viết docstrings cho hàm và lớp.</li>
+<li>Sử dụng công cụ như Sphinx để tạo tài liệu tự động.</li>
+</ul>
+<h2 id="17-môi-trường-làm-việc-thực-tế-">17. Môi trường làm việc thực tế 🏢</h2>
+<ul>
+<li><strong>Mô phỏng quy trình Data Analytics tại công ty (Grab, Shopee, Tiki, VNG...)</strong>: Thu thập dữ liệu → Xử lý dữ liệu → Phân tích dữ liệu → Trực quan hóa dữ liệu → Báo cáo kết quả.</li>
+<li><strong>Jupyter Notebook → Dashboard workflow</strong>: Sử dụng các thư viện như <code>dash</code> hoặc <code>streamlit</code> để tạo dashboard từ Jupyter Notebook.</li>
+<li><strong>SQL + Python integration</strong>: Sử dụng thư viện <code>sqlalchemy</code> hoặc <code>psycopg2</code> để kết nối với cơ sở dữ liệu SQL và thực hiện các truy vấn.</li>
+<li><strong>Business Intelligence</strong>: Từ data → insight → action → report.</li>
+<li><strong>Stakeholder communication</strong>: Viết data report cho non-technical audience.</li>
+<li><strong>A/B Testing workflow</strong>: Thiết kế, thực hiện và phân tích kết quả A/B testing.</li>
+<li><strong>ETL pipeline concepts</strong>: Extract, Transform, Load - quy trình trích xuất, biến đổi và tải dữ liệu.</li>
+<li><strong>Data governance và privacy (GDPR, PDPA)</strong>: Các quy định về bảo vệ dữ liệu cá nhân.</li>
+</ul>
+<h2 id="18-tài-liệu-hướng-dẫn-thực-hành-">18. Tài liệu hướng dẫn thực hành 📋</h2>
+<ul>
+<li><strong>Real-world dataset analysis (Kaggle datasets)</strong>: Phân tích các bộ dữ liệu thực tế từ Kaggle.</li>
+<li><strong>Dashboard creation workflow</strong>: Hướng dẫn tạo dashboard bằng <code>dash</code> hoặc <code>streamlit</code>.</li>
+<li><strong>Report template cho data insights</strong>: Mẫu báo cáo phân tích dữ liệu.</li>
+<li><strong>Code organization</strong>: functions, modules, notebooks structure.</li>
+<li><strong>Version control cho notebooks</strong>: Sử dụng Git để quản lý phiên bản notebook.</li>
+</ul>
+<h2 id="19-dự-án-mini-">19. Dự án mini 🎯</h2>
+<ul>
+<li><strong>Mỗi tuần: 1 end-to-end analysis project</strong>: Dự án phân tích dữ liệu từ đầu đến cuối.</li>
+<li><strong>Business case studies</strong>: e-commerce analytics, marketing, finance.</li>
+<li><strong>Portfolio-ready projects</strong>: Các dự án có thể đưa vào portfolio để展示 kỹ năng.</li>
+</ul>
+<h2 id="20-từ-cơ-bản-đến-nâng-cao-">20. Từ cơ bản đến nâng cao ⬆️</h2>
+<ul>
+<li><strong>Level 1: Đọc data, tạo biểu đồ cơ bản</strong>: Sử dụng <code>pandas</code> để đọc dữ liệu và <code>matplotlib</code> hoặc <code>seaborn</code> để tạo biểu đồ.</li>
+<li><strong>Level 2: EDA hoàn chỉnh, feature engineering</strong>: Thực hiện phân tích khám phá dữ liệu (EDA) và feature engineering để cải thiện hiệu suất mô hình.</li>
+<li><strong>Level 3: Advanced analytics, predictive models, automated pipelines</strong>: Xây dựng các mô hình dự đoán phức tạp và tự động hóa quy trình phân tích dữ liệu.</li>
+</ul>
+<p>Chúc các bạn học tốt!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="04_DATA_ANALYSIS_ROADMAP.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Data Analysis Roadmap</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week02_NumPy_-_Tính_toán_khoa_học.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 2: NumPy - Tính toán khoa học</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

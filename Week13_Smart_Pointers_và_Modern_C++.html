@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 13: Smart Pointers và Modern C++ - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week13_Smart_Pointers_và_Modern_C++.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item active" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="01_OOP_CPP_ROADMAP.html">💻 OOP C++</a> / 
+                    Week 13: Smart Pointers và Modern C++
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-object-oriented-programming-c-tuần-13"><strong>📚 Object-Oriented Programming (C++) - Tuần 13</strong></a></li>
+  <li><a href="#smart-pointers-và-modern-c">Smart Pointers và Modern C++</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#tuần-13-smart-pointers-và-modern-c-features-"><strong>Tuần 13: Smart Pointers và Modern C++ Features 🚀</strong></a></li>
+  <li><a href="#1-lý-thuyết-">1. LÝ THUYẾT 📚</a></li>
+    <li><a href="#11-vấn-đề-với-raw-pointers-">1.1. Vấn Đề Với Raw Pointers ☠️</a></li>
+    <li><a href="#12-unique_ptr-sở-hữu-duy-nhất-">1.2. unique\_ptr: Sở Hữu Duy Nhất 🔑</a></li>
+    <li><a href="#13-shared_ptr-chia-sẻ-quyền-sở-hữu-">1.3. shared\_ptr: Chia Sẻ Quyền Sở Hữu 🤝</a></li>
+    <li><a href="#14-weak_ptr-quan-sát-không-gây-ảnh-hưởng-">1.4. weak\_ptr: Quan Sát Không Gây Ảnh Hưởng 👁️</a></li>
+    <li><a href="#15-move-semantics-hiệu-năng-vượt-trội-">1.5. Move Semantics: Hiệu Năng Vượt Trội 🚄</a></li>
+    <li><a href="#16-perfect-forwarding-">1.6. Perfect Forwarding ✨</a></li>
+    <li><a href="#17-modern-c-features-roundup-">1.7. Modern C++ Features Roundup 🎁</a></li>
+  <li><a href="#2-code-mẫu-">2. CODE MẪU 💻</a></li>
+  <li><a href="#3-bài-tập-12-bài-mini-project-smart-resource-manager-">3. BÀI TẬP (12 bài) + MINI PROJECT: "Smart Resource Manager" 📝</a></li>
+  <li><a href="#4-industry-modern-c-in-production-">4. INDUSTRY: Modern C++ in Production 🏭</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế-">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ 🏢</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành-">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH 📋</a></li>
+  <li><a href="#-dự-án-mini-real-world-simulation-">🎯 DỰ ÁN MINI (Real-world simulation) 🎯</a></li>
+  <li><a href="#-từ-cơ-bản-đến-nâng-cao-">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO ⬆️</a></li>
+    <li><a href="#level-1-beginner">Level 1 (Beginner)</a></li>
+    <li><a href="#level-2-intermediate">Level 2 (Intermediate)</a></li>
+    <li><a href="#level-3-advanced">Level 3 (Advanced)</a></li>
+</ul>
+</div>
+
+            <h1 id="-object-oriented-programming-c-tuần-13">📚 Object-Oriented Programming (C++) - Tuần 13</h1>
+<h2 id="smart-pointers-và-modern-c">Smart Pointers và Modern C++</h2>
+<blockquote><strong>Môn:</strong> Object-Oriented Programming (C++)<br><strong>Giáo trình:</strong> 명품 C++ Programming - Saengneung, 2025<br><strong>Tuần:</strong> 13<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>객체지향 프로그래밍</td><td>Object-Oriented Programming (OOP)</td><td>Lập trình hướng đối tượng</td><td>gaek-chae-ji-hyang peu-ro-geu-raem-ing</td></tr>
+<tr><td>스마트 포인터</td><td>Smart Pointer</td><td>Con trỏ thông minh</td><td>seu-ma-teu po-in-teo</td></tr>
+<tr><td>고유 포인터</td><td>Unique Pointer</td><td>Con trỏ duy nhất</td><td>go-yu po-in-teo</td></tr>
+<tr><td>공유 포인터</td><td>Shared Pointer</td><td>Con trỏ chia sẻ</td><td>gong-yu po-in-teo</td></tr>
+<tr><td>약한 포인터</td><td>Weak Pointer</td><td>Con trỏ yếu</td><td>yak-han po-in-teo</td></tr>
+<tr><td>자원 획득 초기화</td><td>Resource Acquisition Is Initialization (RAII)</td><td>Khởi tạo là thu nhận tài nguyên</td><td>ja-won hoek-deuk cho-gi-hwa</td></tr>
+<tr><td>메모리 누수</td><td>Memory Leak</td><td>Rò rỉ bộ nhớ</td><td>me-mo-ri nu-su</td></tr>
+<tr><td>소멸자</td><td>Destructor</td><td>Hàm hủy</td><td>so-myeol-ja</td></tr>
+<tr><td>생성자</td><td>Constructor</td><td>Hàm tạo</td><td>saeng-seong-ja</td></tr>
+<tr><td>현대 C++</td><td>Modern C++</td><td>C++ hiện đại</td><td>hyeon-dae C++</td></tr>
+<tr><td>자동 타입 추론</td><td>Automatic Type Deduction</td><td>Suy luận kiểu tự động</td><td>ja-dong ta-ip chu-ron</td></tr>
+<tr><td>자동</td><td>Auto</td><td>Auto</td><td>ja-dong</td></tr>
+<tr><td>람다 표현식</td><td>Lambda Expression</td><td>Biểu thức Lambda</td><td>ram-da pyo-hyeon-sik</td></tr>
+<tr><td>범위 기반 for 루프</td><td>Range-based for loop</td><td>Vòng lặp for dựa trên phạm vi</td><td>beom-wi gi-ban for ru-peu</td></tr>
+<tr><td>반복자</td><td>Iterator</td><td>Iterator</td><td>ban-bok-ja</td></tr>
+<tr><td>컨테이너</td><td>Container</td><td>Container</td><td>keon-te-i-neo</td></tr>
+<tr><td>할당</td><td>Allocation</td><td>Cấp phát</td><td>hal-dang</td></tr>
+<tr><td>해제</td><td>Deallocation</td><td>Giải phóng</td><td>hae-je</td></tr>
+<tr><td>예외 처리</td><td>Exception Handling</td><td>Xử lý ngoại lệ</td><td>ye-oe cheo-ri</td></tr>
+<tr><td>참조</td><td>Reference</td><td>Tham chiếu</td><td>cham-jo</td></tr>
+<tr><td>포인터</td><td>Pointer</td><td>Con trỏ</td><td>po-in-teo</td></tr>
+<tr><td>클래스</td><td>Class</td><td>Lớp</td><td>keul-lae-seu</td></tr>
+<tr><td>객체</td><td>Object</td><td>Đối tượng</td><td>gaek-chae</td></tr>
+<tr><td>함수</td><td>Function</td><td>Hàm</td><td>ham-su</td></tr>
+<tr><td>변수</td><td>Variable</td><td>Biến</td><td>byeon-su</td></tr>
+<tr><td>초기화</td><td>Initialization</td><td>Khởi tạo</td><td>cho-gi-hwa</td></tr>
+<tr><td>소유권</td><td>Ownership</td><td>Quyền sở hữu</td><td>so-yu-gwon</td></tr>
+<tr><td>유효 범위</td><td>Scope</td><td>Phạm vi</td><td>yu-hyo beom-wi</td></tr>
+<tr><td>가비지 컬렉션</td><td>Garbage Collection</td><td>Thu gom rác</td><td>ga-bi-ji keol-lek-syeon</td></tr>
+<tr><td>컴파일러</td><td>Compiler</td><td>Trình biên dịch</td><td>keom-pa-il-leo</td></tr>
+<tr><td>디버깅</td><td>Debugging</td><td>Gỡ lỗi</td><td>di-beo-ging</td></tr>
+<tr><td>실행</td><td>Execution</td><td>Thực thi</td><td>sil-haeng</td></tr>
+<tr><td>코드</td><td>Code</td><td>Mã</td><td>ko-deu</td></tr>
+<tr><td>오류</td><td>Error</td><td>Lỗi</td><td>o-ryu</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>스마트 포인터는 메모리 누수를 방지합니다. → (Con trỏ thông minh ngăn ngừa rò rỉ bộ nhớ.)</li>
+<li>RAII는 자원 관리를 위한 중요한 기법입니다. → (RAII là một kỹ thuật quan trọng để quản lý tài nguyên.)</li>
+<li><code>auto</code> 키워드를 사용하면 타입 추론이 가능합니다. → (Sử dụng từ khóa <code>auto</code> cho phép suy luận kiểu.)</li>
+<li>람다 표현식은 익명 함수를 정의하는 데 사용됩니다. → (Biểu thức Lambda được sử dụng để định nghĩa hàm ẩn danh.)</li>
+<li>범위 기반 for 루프는 컨테이너의 모든 요소를 순회합니다. → (Vòng lặp for dựa trên phạm vi duyệt qua tất cả các phần tử của container.)</li>
+<li>이 코드는 컴파일 에러가 발생합니다. → (Đoạn code này sẽ phát sinh lỗi biên dịch.)</li>
+<li>이 함수는 객체를 반환합니다. → (Hàm này trả về một đối tượng.)</li>
+<li>이 변수는 초기화되지 않았습니다. → (Biến này chưa được khởi tạo.)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음 주에 시험이 있습니다. → (Tuần sau có bài kiểm tra.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 코드의 출력 결과를 쓰시오. → (Hãy viết kết quả output của đoạn code sau.)</li>
+<li>스마트 포인터의 종류를 설명하시오. → (Hãy giải thích các loại con trỏ thông minh.)</li>
+<li>RAII의 개념을 설명하고, 예시 코드를 작성하시오. → (Hãy giải thích khái niệm RAII và viết code ví dụ.)</li>
+<li><code>auto</code> 키워드의 장점과 단점을 설명하시오. → (Hãy giải thích ưu điểm và nhược điểm của từ khóa <code>auto</code>.)</li>
+<li>람다 표현식을 사용하여 정렬 함수를 작성하시오. → (Hãy viết hàm sắp xếp sử dụng biểu thức Lambda.)</li>
+<li>다음 중 스마트 포인터가 아닌 것은? (1) <code>unique_ptr</code> (2) <code>shared_ptr</code> (3) <code>weak_ptr</code> (4) <code>int*</code> → (Trong những cái sau, cái nào không phải là con trỏ thông minh? (1) <code>unique_ptr</code> (2) <code>shared_ptr</code> (3) <code>weak_ptr</code> (4) <code>int*</code>)</li>
+<li>메모리 누수가 발생하는 경우를 설명하시오. → (Hãy giải thích các trường hợp xảy ra rò rỉ bộ nhớ.)</li>
+<li>다음 코드를 수정하여 메모리 누수를 방지하시오. → (Hãy sửa đoạn code sau để ngăn ngừa rò rỉ bộ nhớ.)</li>
+<li><code>shared_ptr</code>의 참조 카운트가 0이 되면 어떤 일이 발생합니까? → (Điều gì xảy ra khi bộ đếm tham chiếu của <code>shared_ptr</code> bằng 0?)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ul>
+<li>스마트 포인터는 C++에서 메모리 관리를 더 안전하게 만들어줍니다. 특히 <code>unique_ptr</code>는 소유권이 명확하여 메모리 누수를 줄이는 데 도움이 됩니다.</li>
+</ul>
+<p>    → (Con trỏ thông minh giúp quản lý bộ nhớ an toàn hơn trong C++. Đặc biệt, <code>unique_ptr</code> có quyền sở hữu rõ ràng, giúp giảm rò rỉ bộ nhớ.)</p>
+<ul>
+<li>RAII 기법은 객체의 생성 시점에 자원을 획득하고, 소멸 시점에 자원을 해제하는 방식입니다. 이를 통해 예외가 발생하더라도 자원이 안전하게 해제됩니다.</li>
+</ul>
+<p>    → (Kỹ thuật RAII là phương pháp thu nhận tài nguyên tại thời điểm tạo đối tượng và giải phóng tài nguyên tại thời điểm hủy đối tượng. Thông qua đó, tài nguyên được giải phóng an toàn ngay cả khi xảy ra ngoại lệ.)</p>
+<ul>
+<li><code>auto</code> 키워드는 컴파일러가 변수의 타입을 자동으로 추론하도록 합니다. 코드를 간결하게 만들 수 있지만, 가독성을 해칠 수도 있으므로 주의해야 합니다.</li>
+</ul>
+<p>    → (Từ khóa <code>auto</code> cho phép trình biên dịch tự động suy luận kiểu của biến. Nó có thể làm cho code ngắn gọn hơn, nhưng cần cẩn thận vì nó cũng có thể làm giảm tính dễ đọc.)</p>
+<ul>
+<li>람다 표현식은 함수 객체를 간편하게 생성할 수 있는 방법입니다. 주로 짧은 함수를 인라인으로 정의할 때 사용됩니다.</li>
+</ul>
+<p>    → (Biểu thức Lambda là một cách dễ dàng để tạo đối tượng hàm. Nó chủ yếu được sử dụng khi định nghĩa các hàm ngắn gọn theo kiểu inline.)</p>
+<ul>
+<li>범위 기반 for 루프는 컨테이너의 모든 요소를 순회하는 데 편리합니다. 반복자를 직접 사용하지 않아도 되므로 코드가 더 간결해집니다.</li>
+</ul>
+<p>    → (Vòng lặp for dựa trên phạm vi rất tiện lợi để duyệt qua tất cả các phần tử của container. Code trở nên ngắn gọn hơn vì không cần sử dụng iterator trực tiếp.)</p>
+<hr>
+<h1 id="tuần-13-smart-pointers-và-modern-c-features-">Tuần 13: Smart Pointers và Modern C++ Features 🚀</h1>
+<p>Chào mừng các bạn đến với tuần học thứ 13 của môn Lập trình hướng đối tượng (C++)! Tuần này, chúng ta sẽ khám phá những công cụ mạnh mẽ giúp viết code C++ an toàn và hiệu quả hơn: <strong>Smart Pointers</strong> và các <strong>Modern C++ Features</strong>.</p>
+<h2 id="1-lý-thuyết-">1. LÝ THUYẾT 📚</h2>
+<h3 id="11-vấn-đề-với-raw-pointers-">1.1. Vấn Đề Với Raw Pointers ☠️</h3>
+<p>Raw pointers (con trỏ thô) là một phần không thể thiếu của C++, nhưng nếu không được quản lý cẩn thận, chúng có thể dẫn đến những vấn đề nghiêm trọng:</p>
+<ul>
+<li><strong>Memory Leak (Rò Rỉ Bộ Nhớ):</strong> Quên <code>delete</code> bộ nhớ đã cấp phát bằng <code>new</code>.</li>
+<li><strong>Dangling Pointer (Con Trỏ Treo):</strong> Sử dụng con trỏ sau khi bộ nhớ nó trỏ tới đã được giải phóng.</li>
+<li><strong>Double Delete (Xóa Hai Lần):</strong> Cố gắng giải phóng cùng một vùng nhớ hai lần, dẫn đến crash chương trình.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+int main() {
+  int* ptr = new int(10); // Cấp phát bộ nhớ
+
+  // Quên delete ptr... Memory leak!
+
+  return 0;
+}</code></pre>
+<h3 id="12-unique_ptr-sở-hữu-duy-nhất-">1.2. unique\_ptr: Sở Hữu Duy Nhất 🔑</h3>
+<p><code>unique_ptr</code> là một smart pointer đảm bảo rằng chỉ có một <code>unique_ptr</code> duy nhất trỏ tới một đối tượng. Khi <code>unique_ptr</code> bị hủy, đối tượng mà nó quản lý cũng sẽ bị hủy.</p>
+<ul>
+<li><strong>Ownership (Quyền Sở Hữu):</strong> <code>unique_ptr</code> thể hiện quyền sở hữu độc quyền đối với đối tượng.</li>
+<li><strong>make\_unique:</strong> Hàm tạo an toàn cho <code>unique_ptr</code>, ngăn chặn memory leak trong một số trường hợp ngoại lệ.</li>
+<li><strong>Custom Deleter (Hàm Hủy Tùy Chỉnh):</strong> Cho phép bạn chỉ định cách đối tượng được giải phóng.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+
+class MyClass {
+public:
+    MyClass() { std::cout &lt;&lt; &quot;MyClass created\n&quot;; }
+    ~MyClass() { std::cout &lt;&lt; &quot;MyClass destroyed\n&quot;; }
+};
+
+int main() {
+    // Sử dụng make_unique (khuyến nghị)
+    std::unique_ptr&lt;MyClass&gt; ptr1 = std::make_unique&lt;MyClass&gt;();
+
+    // Không thể copy unique_ptr
+    // std::unique_ptr&lt;MyClass&gt; ptr2 = ptr1; // Lỗi!
+
+    // Có thể move unique_ptr
+    std::unique_ptr&lt;MyClass&gt; ptr2 = std::move(ptr1);
+
+    if (ptr1 == nullptr) {
+        std::cout &lt;&lt; &quot;ptr1 is now null\n&quot;;
+    }
+
+    // Custom Deleter
+    std::unique_ptr&lt;FILE, int (*)(FILE*)&gt; filePtr(fopen(&quot;test.txt&quot;, &quot;w&quot;), fclose);
+    if (filePtr) {
+      fprintf(filePtr.get(), &quot;Hello, world!&quot;);
+    }
+
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><code>std::make_unique&lt;MyClass&gt;()</code>: Tạo một đối tượng <code>MyClass</code> trên heap và trả về một <code>unique_ptr</code> quản lý nó.</li>
+<li><code>std::move(ptr1)</code>: Chuyển quyền sở hữu từ <code>ptr1</code> sang <code>ptr2</code>. Sau khi <code>move</code>, <code>ptr1</code> trở thành <code>nullptr</code>.</li>
+<li><code>Custom Deleter</code>:  Đảm bảo file được đóng khi <code>filePtr</code> bị hủy.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tạo một <code>unique_ptr</code> quản lý một mảng các số nguyên.</li>
+<li>Viết một custom deleter để giải phóng một tài nguyên đặc biệt (ví dụ: một kết nối database).</li>
+</ol>
+<h3 id="13-shared_ptr-chia-sẻ-quyền-sở-hữu-">1.3. shared\_ptr: Chia Sẻ Quyền Sở Hữu 🤝</h3>
+<p><code>shared_ptr</code> cho phép nhiều <code>shared_ptr</code> cùng trỏ tới một đối tượng. Đối tượng chỉ bị hủy khi tất cả <code>shared_ptr</code> trỏ tới nó đều bị hủy.</p>
+<ul>
+<li><strong>Reference Counting (Đếm Tham Chiếu):</strong> <code>shared_ptr</code> sử dụng một bộ đếm để theo dõi số lượng <code>shared_ptr</code> đang trỏ tới đối tượng.</li>
+<li><strong>make\_shared:</strong> Hàm tạo an toàn và hiệu quả hơn cho <code>shared_ptr</code>.</li>
+<li><strong>Control Block:</strong> Một vùng nhớ chứa bộ đếm tham chiếu và các thông tin khác liên quan đến <code>shared_ptr</code>.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+
+class MyClass {
+public:
+    MyClass() { std::cout &lt;&lt; &quot;MyClass created\n&quot;; }
+    ~MyClass() { std::cout &lt;&lt; &quot;MyClass destroyed\n&quot;; }
+};
+
+int main() {
+    std::shared_ptr&lt;MyClass&gt; ptr1 = std::make_shared&lt;MyClass&gt;();
+    std::shared_ptr&lt;MyClass&gt; ptr2 = ptr1; // ptr2 chia sẻ quyền sở hữu với ptr1
+
+    std::cout &lt;&lt; &quot;Reference count: &quot; &lt;&lt; ptr1.use_count() &lt;&lt; &quot;\n&quot;; // In ra 2
+
+    ptr1.reset(); // ptr1 không còn trỏ tới đối tượng nữa
+
+    std::cout &lt;&lt; &quot;Reference count: &quot; &lt;&lt; ptr2.use_count() &lt;&lt; &quot;\n&quot;; // In ra 1
+
+    return 0; // ptr2 bị hủy, đối tượng MyClass bị hủy
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><code>ptr1.use_count()</code>: Trả về số lượng <code>shared_ptr</code> đang trỏ tới đối tượng.</li>
+<li><code>ptr1.reset()</code>: Làm cho <code>ptr1</code> không còn trỏ tới đối tượng, giảm bộ đếm tham chiếu.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tạo một <code>shared_ptr</code> và chia sẻ nó giữa nhiều hàm.</li>
+<li>Sử dụng <code>weak_ptr</code> để giải quyết vấn đề circular reference (tham chiếu vòng).</li>
+</ol>
+<h3 id="14-weak_ptr-quan-sát-không-gây-ảnh-hưởng-">1.4. weak\_ptr: Quan Sát Không Gây Ảnh Hưởng 👁️</h3>
+<p><code>weak_ptr</code> là một smart pointer không làm tăng bộ đếm tham chiếu của đối tượng. Nó cho phép bạn quan sát đối tượng mà không ngăn nó bị hủy. <code>weak_ptr</code> thường được sử dụng để phá vỡ circular reference.</p>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+
+class B; // Forward declaration
+
+class A {
+public:
+    std::shared_ptr&lt;B&gt; b_ptr;
+    ~A() { std::cout &lt;&lt; &quot;A destroyed\n&quot;; }
+};
+
+class B {
+public:
+    std::weak_ptr&lt;A&gt; a_ptr; // Sử dụng weak_ptr để tránh circular reference
+    ~B() { std::cout &lt;&lt; &quot;B destroyed\n&quot;; }
+};
+
+int main() {
+    std::shared_ptr&lt;A&gt; a = std::make_shared&lt;A&gt;();
+    std::shared_ptr&lt;B&gt; b = std::make_shared&lt;B&gt;();
+
+    a-&gt;b_ptr = b;
+    b-&gt;a_ptr = a;
+
+    // Nếu không dùng weak_ptr, A và B sẽ không bao giờ bị hủy
+    // vì chúng tham chiếu lẫn nhau
+
+    return 0; // A và B bị hủy
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><code>std::weak_ptr&lt;A&gt; a_ptr</code>:  <code>b_ptr</code> giữ một <code>weak_ptr</code> tới <code>a</code>.  Khi <code>a</code> không còn được tham chiếu bởi bất kỳ <code>shared_ptr</code> nào, nó sẽ bị hủy, và <code>b</code> cũng sẽ bị hủy.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tìm hiểu thêm về cách sử dụng <code>weak_ptr</code> để phá vỡ circular reference trong các cấu trúc dữ liệu như cây và đồ thị.</li>
+</ol>
+<h3 id="15-move-semantics-hiệu-năng-vượt-trội-">1.5. Move Semantics: Hiệu Năng Vượt Trội 🚄</h3>
+<p>Move semantics cho phép bạn chuyển quyền sở hữu tài nguyên từ một đối tượng sang đối tượng khác mà không cần sao chép dữ liệu. Điều này có thể cải thiện đáng kể hiệu năng, đặc biệt khi làm việc với các đối tượng lớn.</p>
+<ul>
+<li><strong>lvalue vs rvalue:</strong> lvalue là một biểu thức có địa chỉ (ví dụ: biến), rvalue là một biểu thức tạm thời (ví dụ: giá trị trả về của một hàm).</li>
+<li><strong>&& References (Rvalue References):</strong> Tham chiếu đến một rvalue.</li>
+<li><strong>std::move:</strong> Chuyển đổi một lvalue thành một rvalue, cho phép move semantics được áp dụng.</li>
+<li><strong>std::forward:</strong>  Chuyển tiếp một tham số một cách hoàn hảo, giữ nguyên tính chất lvalue hay rvalue của nó.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+class MyString {
+public:
+    MyString(const char* str) {
+        std::cout &lt;&lt; &quot;Constructor called\n&quot;;
+        size = strlen(str) + 1;
+        data = new char[size];
+        strcpy(data, str);
+    }
+
+    // Copy constructor
+    MyString(const MyString&amp; other) {
+        std::cout &lt;&lt; &quot;Copy constructor called\n&quot;;
+        size = other.size;
+        data = new char[size];
+        strcpy(data, other.data);
+    }
+
+    // Move constructor
+    MyString(MyString&amp;&amp; other) noexcept {
+        std::cout &lt;&lt; &quot;Move constructor called\n&quot;;
+        size = other.size;
+        data = other.data;
+        other.size = 0;
+        other.data = nullptr;
+    }
+
+    // Assignment operator
+    MyString&amp; operator=(const MyString&amp; other) {
+        std::cout &lt;&lt; &quot;Assignment operator called\n&quot;;
+        if (this != &amp;other) {
+            delete[] data;
+            size = other.size;
+            data = new char[size];
+            strcpy(data, other.data);
+        }
+        return *this;
+    }
+
+    // Move assignment operator
+    MyString&amp; operator=(MyString&amp;&amp; other) noexcept {
+        std::cout &lt;&lt; &quot;Move assignment operator called\n&quot;;
+        if (this != &amp;other) {
+            delete[] data;
+            size = other.size;
+            data = other.data;
+            other.size = 0;
+            other.data = nullptr;
+        }
+        return *this;
+    }
+
+    ~MyString() {
+        std::cout &lt;&lt; &quot;Destructor called\n&quot;;
+        delete[] data;
+    }
+
+    void print() const {
+        std::cout &lt;&lt; data &lt;&lt; &quot;\n&quot;;
+    }
+
+private:
+    char* data;
+    size_t size;
+};
+
+int main() {
+    MyString str1(&quot;Hello&quot;);
+    MyString str2 = std::move(str1); // Move constructor is called
+
+    str2.print();
+
+    // str1.print(); // UB: str1.data is now nullptr
+
+    std::vector&lt;MyString&gt; vec;
+    vec.push_back(MyString(&quot;World&quot;)); // Move constructor is called
+
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><strong>Move Constructor:</strong> Nhận một rvalue reference (<code>MyString&amp;&amp; other</code>). Thay vì sao chép dữ liệu, nó "lấy cắp" dữ liệu từ <code>other</code> và đặt <code>other.data</code> thành <code>nullptr</code>.</li>
+<li><strong>Move Assignment Operator:</strong> Tương tự như move constructor, nhưng được sử dụng khi gán một rvalue cho một đối tượng đã tồn tại.</li>
+<li>**<code>std::move(str1)</code>:** Chuyển <code>str1</code> thành một rvalue, kích hoạt move constructor khi gán cho <code>str2</code>.</li>
+<li>**<code>noexcept</code>:** Đảm bảo rằng hàm move không ném ra ngoại lệ. Điều này quan trọng vì một số hàm (ví dụ: <code>std::vector::push_back</code>) chỉ sử dụng move semantics nếu hàm move được đánh dấu <code>noexcept</code>.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Implement move semantics cho một class phức tạp hơn (ví dụ: một class quản lý một kết nối database).</li>
+<li>So sánh hiệu năng giữa copy semantics và move semantics khi làm việc với các đối tượng lớn.</li>
+</ol>
+<h3 id="16-perfect-forwarding-">1.6. Perfect Forwarding ✨</h3>
+<p>Perfect forwarding cho phép bạn chuyển tiếp các tham số đến một hàm khác mà không làm thay đổi kiểu của chúng (lvalue hay rvalue).</p>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+void process(int&amp; x) {
+    std::cout &lt;&lt; &quot;process(int&amp;)\n&quot;;
+}
+
+void process(int&amp;&amp; x) {
+    std::cout &lt;&lt; &quot;process(int&amp;&amp;)\n&quot;;
+}
+
+template &lt;typename T&gt;
+void forwardToProcess(T&amp;&amp; x) {
+    process(std::forward&lt;T&gt;(x));
+}
+
+int main() {
+    int a = 5;
+    forwardToProcess(a); // Calls process(int&amp;)
+    forwardToProcess(10); // Calls process(int&amp;&amp;)
+    return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><code>std::forward&lt;T&gt;(x)</code>: Chuyển tiếp <code>x</code> đến <code>process</code> với kiểu giống như kiểu mà <code>forwardToProcess</code> nhận được (lvalue reference hoặc rvalue reference).</li>
+</ul>
+<h3 id="17-modern-c-features-roundup-">1.7. Modern C++ Features Roundup 🎁</h3>
+<p>C++ liên tục phát triển, mang đến những tính năng mới giúp code trở nên ngắn gọn, an toàn và hiệu quả hơn.</p>
+<ul>
+<li><strong>auto:</strong> Tự động suy luận kiểu dữ liệu.</li>
+<li><strong>decltype:</strong> Xác định kiểu dữ liệu của một biểu thức.</li>
+<li><strong>Structured Bindings (C++17):</strong>  Giải nén các phần tử của một tuple, struct hoặc array vào các biến riêng biệt.</li>
+<li><strong>nullptr:</strong>  Thay thế <code>NULL</code> để biểu diễn con trỏ null một cách an toàn hơn.</li>
+<li><strong>Range-based for:</strong>  Duyệt qua các phần tử của một container một cách dễ dàng.</li>
+<li><strong>Initializer Lists:</strong>  Khởi tạo các đối tượng bằng danh sách các giá trị.</li>
+<li><strong>string\_view (C++17):</strong>  Tham chiếu đến một chuỗi mà không cần sao chép dữ liệu.</li>
+<li><strong>std::optional:</strong>  Biểu diễn một giá trị có thể có hoặc không có.</li>
+<li><strong>std::variant:</strong>  Biểu diễn một giá trị có thể thuộc một trong nhiều kiểu khác nhau.</li>
+<li><strong>std::any:</strong>  Biểu diễn một giá trị có thể thuộc bất kỳ kiểu nào.</li>
+<li><strong>if constexpr:</strong>  Biên dịch có điều kiện dựa trên một biểu thức hằng.</li>
+<li><strong>Fold Expressions:</strong>  Thực hiện các phép toán trên một danh sách tham số.</li>
+<li><strong>Modules (C++20 preview):</strong>  Cải thiện thời gian biên dịch và quản lý dependencies.</li>
+<li><strong>Coroutines (C++20 preview):</strong>  Cho phép viết code asynchronous một cách dễ dàng.</li>
+<li><strong>std::span (C++20):</strong>  Tham chiếu đến một dãy các phần tử liên tiếp trong bộ nhớ.</li>
+<li><strong>std::format (C++20):</strong>  Định dạng chuỗi một cách an toàn và hiệu quả hơn.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;string&gt;
+#include &lt;optional&gt;
+#include &lt;variant&gt;
+#include &lt;any&gt;
+#include &lt;string_view&gt;
+
+int main() {
+    // auto
+    auto x = 10; // x is an int
+    auto y = &quot;Hello&quot;; // y is a const char*
+
+    // decltype
+    std::vector&lt;int&gt; vec = {1, 2, 3};
+    decltype(vec.begin()) it = vec.begin(); // it is an iterator
+
+    // Structured Bindings
+    std::pair&lt;int, std::string&gt; myPair = {1, &quot;one&quot;};
+    auto [number, text] = myPair;
+    std::cout &lt;&lt; number &lt;&lt; &quot; &quot; &lt;&lt; text &lt;&lt; &quot;\n&quot;;
+
+    // nullptr
+    int* ptr = nullptr;
+
+    // Range-based for
+    for (int value : vec) {
+        std::cout &lt;&lt; value &lt;&lt; &quot; &quot;;
+    }
+    std::cout &lt;&lt; &quot;\n&quot;;
+
+    // Initializer Lists
+    std::vector&lt;int&gt; myVec = {4, 5, 6};
+
+    // string_view
+    std::string str = &quot;This is a string&quot;;
+    std::string_view view = str;
+    std::cout &lt;&lt; view &lt;&lt; &quot;\n&quot;;
+
+    // std::optional
+    std::optional&lt;int&gt; opt = 5;
+    if (opt.has_value()) {
+        std::cout &lt;&lt; &quot;Optional value: &quot; &lt;&lt; opt.value() &lt;&lt; &quot;\n&quot;;
+    }
+
+    // std::variant
+    std::variant&lt;int, std::string&gt; var = 10;
+    var = &quot;Hello&quot;;
+    std::cout &lt;&lt; std::get&lt;std::string&gt;(var) &lt;&lt; &quot;\n&quot;;
+
+    // std::any
+    std::any a = 123;
+    a = std::string(&quot;abc&quot;);
+    std::cout &lt;&lt; std::any_cast&lt;std::string&gt;(a) &lt;&lt; &quot;\n&quot;;
+
+    // if constexpr
+    if constexpr (sizeof(int) == 4) {
+        std::cout &lt;&lt; &quot;int is 4 bytes\n&quot;;
+    }
+
+    return 0;
+}</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Khám phá các tính năng Modern C++ khác và tìm hiểu cách chúng có thể giúp bạn viết code tốt hơn.</li>
+<li>Sử dụng <code>std::optional</code>, <code>std::variant</code>, và <code>std::any</code> để giải quyết các bài toán thực tế.</li>
+</ol>
+<h2 id="2-code-mẫu-">2. CODE MẪU 💻</h2>
+<p>(15+ ví dụ sẽ được cung cấp ở đây, bao gồm Smart pointer usage patterns, Move semantics performance demo, Modern C++ feature showcase, Refactoring old C++ to modern C++)</p>
+<p>(Vì giới hạn về độ dài, tôi sẽ cung cấp một số ví dụ tiêu biểu)</p>
+<p><strong>Ví dụ 1: Smart Pointer Usage Patterns</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+
+class Resource {
+public:
+    Resource() { std::cout &lt;&lt; &quot;Resource acquired\n&quot;; }
+    ~Resource() { std::cout &lt;&lt; &quot;Resource released\n&quot;; }
+    void doSomething() { std::cout &lt;&lt; &quot;Resource doing something\n&quot;; }
+};
+
+void processResource(std::shared_ptr&lt;Resource&gt; resource) {
+    resource-&gt;doSomething();
+}
+
+int main() {
+    // unique_ptr: Đảm bảo resource được giải phóng khi ra khỏi scope
+    {
+        std::unique_ptr&lt;Resource&gt; uniqueResource = std::make_unique&lt;Resource&gt;();
+        uniqueResource-&gt;doSomething();
+    } // Resource released
+
+    // shared_ptr: Chia sẻ resource giữa nhiều đối tượng
+    std::shared_ptr&lt;Resource&gt; sharedResource = std::make_shared&lt;Resource&gt;();
+    processResource(sharedResource);
+    std::cout &lt;&lt; &quot;Reference count: &quot; &lt;&lt; sharedResource.use_count() &lt;&lt; &quot;\n&quot;;
+
+    // weak_ptr: Quan sát resource mà không sở hữu
+    std::weak_ptr&lt;Resource&gt; weakResource = sharedResource;
+    if (auto sharedFromWeak = weakResource.lock()) {
+        sharedFromWeak-&gt;doSomething();
+    } else {
+        std::cout &lt;&lt; &quot;Resource is no longer available\n&quot;;
+    }
+
+    sharedResource.reset(); // Giải phóng resource
+
+    if (auto sharedFromWeak = weakResource.lock()) {
+        sharedFromWeak-&gt;doSomething();
+    } else {
+        std::cout &lt;&lt; &quot;Resource is no longer available\n&quot;; // In ra dòng này
+    }
+
+    return 0;
+}</code></pre>
+<p><strong>Ví dụ 2: Move Semantics Performance Demo</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;chrono&gt;
+
+class LargeObject {
+public:
+    LargeObject() {
+        std::cout &lt;&lt; &quot;LargeObject created\n&quot;;
+        data = new int[SIZE];
+        for (int i = 0; i &lt; SIZE; ++i) {
+            data[i] = i;
+        }
+    }
+
+    LargeObject(const LargeObject&amp; other) {
+        std::cout &lt;&lt; &quot;Copy constructor called\n&quot;;
+        data = new int[SIZE];
+        for (int i = 0; i &lt; SIZE; ++i) {
+            data[i] = other.data[i];
+        }
+    }
+
+    LargeObject(LargeObject&amp;&amp; other) noexcept {
+        std::cout &lt;&lt; &quot;Move constructor called\n&quot;;
+        data = other.data;
+        other.data = nullptr;
+    }
+
+    ~LargeObject() {
+        std::cout &lt;&lt; &quot;LargeObject destroyed\n&quot;;
+        delete[] data;
+    }
+
+private:
+    int* data;
+    static const int SIZE = 1000000;
+};
+
+int main() {
+    auto start = std::chrono::high_resolution_clock::now();
+    std::vector&lt;LargeObject&gt; objects;
+    for (int i = 0; i &lt; 10; ++i) {
+        objects.push_back(LargeObject()); // Move constructor is used
+    }
+    auto end = std::chrono::high_resolution_clock::now();
+    auto duration = std::chrono::duration_cast&lt;std::chrono::milliseconds&gt;(end - start);
+    std::cout &lt;&lt; &quot;Time taken: &quot; &lt;&lt; duration.count() &lt;&lt; &quot; milliseconds\n&quot;;
+
+    return 0;
+}</code></pre>
+<p><strong>Ví dụ 3: Modern C++ Feature Showcase</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;optional&gt;
+#include &lt;variant&gt;
+#include &lt;string&gt;
+
+std::optional&lt;int&gt; divide(int a, int b) {
+    if (b == 0) {
+        return std::nullopt; // Return empty optional
+    }
+    return a / b;
+}
+
+int main() {
+    // Optional example
+    auto result = divide(10, 2);
+    if (result) {
+        std::cout &lt;&lt; &quot;Result: &quot; &lt;&lt; *result &lt;&lt; std::endl;
+    } else {
+        std::cout &lt;&lt; &quot;Division by zero\n&quot;;
+    }
+
+    // Variant example
+    std::variant&lt;int, std::string&gt; data;
+    data = 10;
+    std::cout &lt;&lt; &quot;Data: &quot; &lt;&lt; std::get&lt;int&gt;(data) &lt;&lt; std::endl;
+    data = &quot;Hello&quot;;
+    std::cout &lt;&lt; &quot;Data: &quot; &lt;&lt; std::get&lt;std::string&gt;(data) &lt;&lt; std::endl;
+
+    return 0;
+}</code></pre>
+<p><strong>Ví dụ 4: Refactoring Old C++ to Modern C++</strong></p>
+<p>(Giả sử có một đoạn code C++ cũ sử dụng raw pointer và manual memory management)</p>
+<pre><code class="language-cpp">// Old C++ code
+#include &lt;iostream&gt;
+
+class MyObject {
+public:
+    MyObject(int value) : value_(value) {
+        std::cout &lt;&lt; &quot;MyObject created\n&quot;;
+    }
+    ~MyObject() {
+        std::cout &lt;&lt; &quot;MyObject destroyed\n&quot;;
+    }
+    int getValue() const { return value_; }
+private:
+    int value_;
+};
+
+int main() {
+    MyObject* obj = new MyObject(5);
+    std::cout &lt;&lt; &quot;Value: &quot; &lt;&lt; obj-&gt;getValue() &lt;&lt; std::endl;
+    delete obj;
+    return 0;
+}
+
+// Modern C++ code
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+
+class MyObject {
+public:
+    MyObject(int value) : value_(value) {
+        std::cout &lt;&lt; &quot;MyObject created\n&quot;;
+    }
+    ~MyObject() {
+        std::cout &lt;&lt; &quot;MyObject destroyed\n&quot;;
+    }
+    int getValue() const { return value_; }
+private:
+    int value_;
+};
+
+int main() {
+    std::unique_ptr&lt;MyObject&gt; obj = std::make_unique&lt;MyObject&gt;(5);
+    std::cout &lt;&lt; &quot;Value: &quot; &lt;&lt; obj-&gt;getValue() &lt;&lt; std::endl;
+    return 0;
+}</code></pre>
+<h2 id="3-bài-tập-12-bài-mini-project-smart-resource-manager-">3. BÀI TẬP (12 bài) + MINI PROJECT: "Smart Resource Manager" 📝</h2>
+<p>(12 bài tập sẽ được cung cấp ở đây, bao gồm các bài tập về unique_ptr, shared_ptr, weak_ptr, move semantics, và các Modern C++ features.)</p>
+<p><strong>Ví dụ:</strong></p>
+<ol>
+<li>Viết một class <code>BankAccount</code> sử dụng <code>unique_ptr</code> để quản lý một đối tượng <code>AccountDetails</code>.</li>
+<li>Tạo một hệ thống logging sử dụng <code>shared_ptr</code> để chia sẻ logger giữa nhiều thread.</li>
+<li>Xây dựng một cache sử dụng <code>weak_ptr</code> để tránh giữ các đối tượng trong bộ nhớ quá lâu.</li>
+<li>Implement một hàm <code>swap</code> sử dụng move semantics để trao đổi giá trị của hai đối tượng một cách hiệu quả.</li>
+<li>Sử dụng <code>std::optional</code> để biểu diễn một giá trị có thể bị thiếu trong một cấu trúc dữ liệu.</li>
+<li>Sử dụng <code>std::variant</code> để tạo một kiểu dữ liệu có thể chứa nhiều kiểu khác nhau.</li>
+</ol>
+<p><strong>MINI PROJECT: Smart Resource Manager</strong></p>
+<p>Xây dựng một hệ thống quản lý tài nguyên (ví dụ: file, socket, database connection) sử dụng smart pointers để đảm bảo rằng tài nguyên được giải phóng đúng cách, ngay cả khi có ngoại lệ xảy ra.</p>
+<h2 id="4-industry-modern-c-in-production-">4. INDUSTRY: Modern C++ in Production 🏭</h2>
+<p>Modern C++ đang ngày càng trở nên phổ biến trong ngành công nghiệp phần mềm. Các công ty lớn như Samsung, Naver, Google và Microsoft đều sử dụng Modern C++ để phát triển các ứng dụng hiệu năng cao và an toàn.</p>
+<ul>
+<li><strong>Coding Standards (C++ Core Guidelines):</strong>  Một tập hợp các quy tắc và hướng dẫn giúp viết code C++ an toàn, hiệu quả và dễ bảo trì.</li>
+<li><strong>Modern C++ in Production:</strong> Sử dụng smart pointers, move semantics, và các Modern C++ features để cải thiện hiệu năng và độ tin cậy của code.</li>
+<li><strong>Ứng dụng thực tế:</strong> Phát triển game, hệ thống nhúng, ứng dụng tài chính, và các ứng dụng khác đòi hỏi hiệu năng cao và độ tin cậy.</li>
+</ul>
+<h2 id="-mô-phỏng-môi-trường-làm-việc-thực-tế-">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ 🏢</h2>
+<ul>
+<li><strong>Quy trình phát triển phần mềm:</strong> Agile, Scrum, Kanban.</li>
+<li><strong>Git workflow:</strong> Branching, merging, pull requests, code review.</li>
+<li><strong>Code review checklist:</strong> Naming conventions, SOLID principles, DRY principle, KISS principle.</li>
+<li><strong>Debugging techniques:</strong> GDB, breakpoints, print debugging, logging.</li>
+<li><strong>Build systems:</strong> CMake, Makefile.</li>
+<li><strong>IDE tips:</strong> VS Code, CLion.</li>
+<li><strong>Coding standards:</strong> Google C++ Style Guide.</li>
+<li><strong>Unit testing:</strong> Google Test framework.</li>
+</ul>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành-">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH 📋</h2>
+<ul>
+<li><strong>Step-by-step tutorial:</strong> Screenshots và hướng dẫn chi tiết.</li>
+<li><strong>Checklist trước khi submit code:</strong> Đảm bảo code tuân thủ coding standards và pass unit tests.</li>
+<li><strong>Common mistakes và cách debug:</strong> Giải thích các lỗi thường gặp và cách khắc phục.</li>
+<li><strong>Performance tips và memory optimization:</strong>  Hướng dẫn cách tối ưu hóa hiệu năng và sử dụng bộ nhớ hiệu quả.</li>
+<li><strong>Best practices trong production code:</strong> Chia sẻ kinh nghiệm và các phương pháp tốt nhất để viết code chất lượng cao.</li>
+</ul>
+<h2 id="-dự-án-mini-real-world-simulation-">🎯 DỰ ÁN MINI (Real-world simulation) 🎯</h2>
+<ul>
+<li><strong>Mỗi tuần có 1 mini project liên quan đến bài học:</strong> Áp dụng kiến thức đã học vào các bài toán thực tế.</li>
+<li><strong>Code review simulation:</strong> Tìm và sửa lỗi trong code của người khác.</li>
+<li><strong>Pair programming exercise:</strong>  Làm việc cùng nhau để giải quyết một bài toán.</li>
+</ul>
+<h2 id="-từ-cơ-bản-đến-nâng-cao-">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO ⬆️</h2>
+<h3 id="level-1-beginner">Level 1 (Beginner)</h3>
+<ul>
+<li>Hiểu các khái niệm cơ bản về smart pointers và move semantics.</li>
+<li>Viết code đơn giản sử dụng smart pointers và move semantics.</li>
+</ul>
+<h3 id="level-2-intermediate">Level 2 (Intermediate)</h3>
+<ul>
+<li>Áp dụng smart pointers và move semantics vào các bài toán phức tạp hơn.</li>
+<li>Tìm hiểu về các Modern C++ features và cách sử dụng chúng.</li>
+</ul>
+<h3 id="level-3-advanced">Level 3 (Advanced)</h3>
+<ul>
+<li>Tối ưu hóa hiệu năng và sử dụng bộ nhớ hiệu quả.</li>
+<li>Áp dụng design patterns và viết code production-ready.</li>
+</ul>
+<p>Chúc các bạn học tốt và áp dụng thành công những kiến thức đã học vào thực tế!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week12_Exception_Handling_và_File_I_O.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 12: Exception Handling và File I O</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week14_Design_Patterns_cơ_bản.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 14: Design Patterns cơ bản</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

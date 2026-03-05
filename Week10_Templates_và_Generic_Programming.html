@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 10: Templates và Generic Programming - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week10_Templates_và_Generic_Programming.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item active" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="01_OOP_CPP_ROADMAP.html">💻 OOP C++</a> / 
+                    Week 10: Templates và Generic Programming
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-object-oriented-programming-c-tuần-10"><strong>📚 Object-Oriented Programming (C++) - Tuần 10</strong></a></li>
+  <li><a href="#templates-và-generic-programming">Templates và Generic Programming</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</a></li>
+<li><a href="#-tuần-10-templates-và-generic-programming"><strong>🚀 Tuần 10: Templates và Generic Programming</strong></a></li>
+  <li><a href="#1-lý-thuyết">1. LÝ THUYẾT</a></li>
+    <li><a href="#11-function-templates">1.1. Function Templates</a></li>
+    <li><a href="#12-class-templates">1.2. Class Templates</a></li>
+    <li><a href="#13-template-specialization-full-partial">1.3. Template Specialization (Full, Partial)</a></li>
+    <li><a href="#14-non-type-parameters-multiple-parameters">1.4. Non-Type Parameters, Multiple Parameters</a></li>
+    <li><a href="#15-default-template-arguments">1.5. Default Template Arguments</a></li>
+    <li><a href="#16-template-inheritance">1.6. Template + Inheritance</a></li>
+    <li><a href="#17-auto-decltype-trailing-return-types">1.7. `auto`, `decltype`, Trailing Return Types</a></li>
+    <li><a href="#18-variadic-templates-basics">1.8. Variadic Templates (Basics)</a></li>
+    <li><a href="#19-sfinae-concept-stdenable_if">1.9. SFINAE Concept, `std::enable_if`</a></li>
+    <li><a href="#110-concepts-c20-requires-clause-concept-syntax">1.10. Concepts (C++20): `requires` clause, concept syntax</a></li>
+    <li><a href="#111-template-metaprogramming-giới-thiệu">1.11. Template Metaprogramming (Giới thiệu)</a></li>
+  <li><a href="#2-code-mẫu-15-ví-dụ">2. CODE MẪU (15+ ví dụ)</a></li>
+  <li><a href="#3-bài-tập-12-bài-mini-project-generic-container-library">3. BÀI TẬP (12 bài) + MINI PROJECT: "Generic Container Library"</a></li>
+  <li><a href="#4-industry-when-to-use-templates-compilation-model-header-only-libraries">4. INDUSTRY: When to use templates, compilation model, header-only libraries</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</a></li>
+    <li><a href="#41-mô-phỏng-quy-trình-phát-triển-phần-mềm-tại-công-ty-tech-samsung-naver-google">4.1. Mô phỏng quy trình phát triển phần mềm tại công ty tech (Samsung, Naver, Google...)</a></li>
+    <li><a href="#42-git-workflow-cách-commit-branch-review-code">4.2. Git workflow: cách commit, branch, review code</a></li>
+    <li><a href="#43-code-review-checklist-naming-conventions-solid-dry-kiss">4.3. Code review checklist: naming conventions, SOLID, DRY, KISS</a></li>
+    <li><a href="#44-debugging-techniques-gdb-breakpoints-print-debugging-logging">4.4. Debugging techniques: GDB, breakpoints, print debugging, logging</a></li>
+    <li><a href="#45-build-systems-cmake-cơ-bản-makefile">4.5. Build systems: CMake cơ bản, Makefile</a></li>
+    <li><a href="#46-ide-tips-vs-code-clion-shortcuts-extensions">4.6. IDE tips: VS Code / CLion shortcuts, extensions</a></li>
+    <li><a href="#47-coding-standards-google-c-style-guide-highlights">4.7. Coding standards: Google C++ Style Guide highlights</a></li>
+    <li><a href="#48-unit-testing-google-test-framework-giới-thiệu">4.8. Unit testing: Google Test framework giới thiệu</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</a></li>
+    <li><a href="#51-step-by-step-tutorial-với-screenshots-mô-tả-text">5.1. Step-by-step tutorial với screenshots (mô tả text)</a></li>
+    <li><a href="#52-checklist-trước-khi-submit-code">5.2. Checklist trước khi submit code</a></li>
+    <li><a href="#53-common-mistakes-và-cách-debug">5.3. Common mistakes và cách debug</a></li>
+    <li><a href="#54-performance-tips-và-memory-optimization">5.4. Performance tips và memory optimization</a></li>
+    <li><a href="#55-best-practices-trong-production-code">5.5. Best practices trong production code</a></li>
+  <li><a href="#-dự-án-mini-real-world-simulation">🎯 DỰ ÁN MINI (Real-world simulation)</a></li>
+    <li><a href="#61-mỗi-tuần-có-1-mini-project-liên-quan-đến-bài-học">6.1. Mỗi tuần có 1 mini project liên quan đến bài học</a></li>
+    <li><a href="#62-code-review-simulation-cho-code-có-bug-tìm-và-sửa">6.2. Code review simulation: cho code có bug, tìm và sửa</a></li>
+    <li><a href="#63-pair-programming-exercise-mô-tả-scenario">6.3. Pair programming exercise: mô tả scenario</a></li>
+  <li><a href="#-từ-cơ-bản-đến-nâng-cao">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO</a></li>
+    <li><a href="#71-level-1-beginner-hiểu-concept-viết-code-đơn-giản">7.1. Level 1 (Beginner): Hiểu concept, viết code đơn giản</a></li>
+    <li><a href="#72-level-2-intermediate-áp-dụng-vào-bài-toán-phức-tạp-hơn">7.2. Level 2 (Intermediate): Áp dụng vào bài toán phức tạp hơn</a></li>
+    <li><a href="#73-level-3-advanced-tối-ưu-design-patterns-production-ready-code">7.3. Level 3 (Advanced): Tối ưu, design patterns, production-ready code</a></li>
+</ul>
+</div>
+
+            <h1 id="-object-oriented-programming-c-tuần-10">📚 Object-Oriented Programming (C++) - Tuần 10</h1>
+<h2 id="templates-và-generic-programming">Templates và Generic Programming</h2>
+<blockquote><strong>Môn:</strong> Object-Oriented Programming (C++)<br><strong>Giáo trình:</strong> 명품 C++ Programming - Saengneung, 2025<br><strong>Tuần:</strong> 10<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>객체지향 프로그래밍</td><td>Object-Oriented Programming (OOP)</td><td>Lập trình hướng đối tượng</td><td>gaek-chae-ji-hyang peu-ro-geu-rae-ming</td></tr>
+<tr><td>템플릿</td><td>Template</td><td>Khuôn mẫu</td><td>tem-peul-lit</td></tr>
+<tr><td>함수 템플릿</td><td>Function Template</td><td>Khuôn mẫu hàm</td><td>ham-su tem-peul-lit</td></tr>
+<tr><td>클래스 템플릿</td><td>Class Template</td><td>Khuôn mẫu lớp</td><td>keul-lae-seu tem-peul-lit</td></tr>
+<tr><td>제네릭 프로그래밍</td><td>Generic Programming</td><td>Lập trình tổng quát</td><td>je-ne-rik peu-ro-geu-rae-ming</td></tr>
+<tr><td>템플릿 특수화</td><td>Template Specialization</td><td>Chuyên biệt hóa khuôn mẫu</td><td>tem-peul-lit teuk-su-hwa</td></tr>
+<tr><td>자료형</td><td>Data Type</td><td>Kiểu dữ liệu</td><td>ja-ryo-hyeong</td></tr>
+<tr><td>매개변수</td><td>Parameter</td><td>Tham số</td><td>mae-gae-byeon-su</td></tr>
+<tr><td>인자</td><td>Argument</td><td>Đối số</td><td>in-ja</td></tr>
+<tr><td>컴파일 시간</td><td>Compile Time</td><td>Thời gian biên dịch</td><td>keom-pa-il si-gan</td></tr>
+<tr><td>런타임</td><td>Runtime</td><td>Thời gian chạy</td><td>reon-ta-im</td></tr>
+<tr><td>일반화</td><td>Generalization</td><td>Tổng quát hóa</td><td>il-ban-hwa</td></tr>
+<tr><td>추상화</td><td>Abstraction</td><td>Trừu tượng hóa</td><td>chu-sang-hwa</td></tr>
+<tr><td>코드 재사용성</td><td>Code Reusability</td><td>Khả năng tái sử dụng code</td><td>ko-deu jae-sa-yong-seong</td></tr>
+<tr><td>유연성</td><td>Flexibility</td><td>Tính linh hoạt</td><td>yu-yeon-seong</td></tr>
+<tr><td>효율성</td><td>Efficiency</td><td>Tính hiệu quả</td><td>hyo-yul-seong</td></tr>
+<tr><td>자료 구조</td><td>Data Structure</td><td>Cấu trúc dữ liệu</td><td>ja-ryo gu-jo</td></tr>
+<tr><td>알고리즘</td><td>Algorithm</td><td>Thuật toán</td><td>al-go-ri-jeum</td></tr>
+<tr><td>컨테이너</td><td>Container</td><td>Vùng chứa</td><td>keon-te-i-neo</td></tr>
+<tr><td>반복자</td><td>Iterator</td><td>Vòng lặp</td><td>ban-bok-ja</td></tr>
+<tr><td>예외 처리</td><td>Exception Handling</td><td>Xử lý ngoại lệ</td><td>ye-oe cheo-ri</td></tr>
+<tr><td>디버깅</td><td>Debugging</td><td>Gỡ lỗi</td><td>di-beo-ging</td></tr>
+<tr><td>테스트</td><td>Test</td><td>Kiểm thử</td><td>te-seu-teu</td></tr>
+<tr><td>성능</td><td>Performance</td><td>Hiệu năng</td><td>seong-neung</td></tr>
+<tr><td>최적화</td><td>Optimization</td><td>Tối ưu hóa</td><td>choe-jeok-hwa</td></tr>
+<tr><td>구현</td><td>Implementation</td><td>Triển khai</td><td>gu-hyeon</td></tr>
+<tr><td>선언</td><td>Declaration</td><td>Khai báo</td><td>seon-eon</td></tr>
+<tr><td>정의</td><td>Definition</td><td>Định nghĩa</td><td>jeong-ui</td></tr>
+<tr><td>헤더 파일</td><td>Header File</td><td>File tiêu đề</td><td>he-deo pa-il</td></tr>
+<tr><td>소스 파일</td><td>Source File</td><td>File nguồn</td><td>so-seu pa-il</td></tr>
+<tr><td>컴파일러</td><td>Compiler</td><td>Trình biên dịch</td><td>keom-pa-il-leo</td></tr>
+<tr><td>링커</td><td>Linker</td><td>Trình liên kết</td><td>ling-keo</td></tr>
+<tr><td>라이브러리</td><td>Library</td><td>Thư viện</td><td>ra-i-beu-reo-ri</td></tr>
+<tr><td>표준 라이브러리</td><td>Standard Library</td><td>Thư viện chuẩn</td><td>pyo-jun ra-i-beu-reo-ri</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</h3>
+<ul>
+<li>템플릿은 코드 재사용성을 높이는 데 유용합니다. → (Template rất hữu ích trong việc tăng khả năng tái sử dụng code.)</li>
+<li>이 함수는 템플릿을 사용하여 구현되었습니다. → (Hàm này được triển khai bằng cách sử dụng template.)</li>
+<li>클래스 템플릿은 다양한 자료형에 대해 작동할 수 있습니다. → (Class template có thể hoạt động trên nhiều kiểu dữ liệu khác nhau.)</li>
+<li>제네릭 프로그래밍은 코드의 유연성을 향상시킵니다. → (Lập trình tổng quát cải thiện tính linh hoạt của code.)</li>
+<li>템플릿 특수화를 통해 특정 자료형에 대한 최적화를 수행할 수 있습니다. → (Thông qua chuyên biệt hóa template, có thể thực hiện tối ưu hóa cho các kiểu dữ liệu cụ thể.)</li>
+<li>이 코드는 컴파일 시간에 오류를 발생시킬 수 있습니다. → (Đoạn code này có thể gây ra lỗi trong thời gian biên dịch.)</li>
+<li>런타임 성능을 개선하기 위해 최적화를 고려해야 합니다. → (Cần xem xét tối ưu hóa để cải thiện hiệu năng runtime.)</li>
+<li>이 알고리즘의 시간 복잡도는 O(n)입니다. → (Độ phức tạp thời gian của thuật toán này là O(n).)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음 시간에는 더 자세히 살펴보겠습니다. → (Chúng ta sẽ xem xét chi tiết hơn vào buổi học sau.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</h3>
+<ul>
+<li>다음 코드의 출력 결과를 쓰시오. → (Hãy viết kết quả output của đoạn code sau.)</li>
+<li>템플릿 특수화가 필요한 이유를 설명하시오. → (Hãy giải thích lý do cần chuyên biệt hóa template.)</li>
+<li>함수 템플릿과 클래스 템플릿의 차이점을 설명하시오. → (Hãy giải thích sự khác biệt giữa function template và class template.)</li>
+<li>제네릭 프로그래밍의 장점을 3가지 이상 나열하시오. → (Hãy liệt kê ít nhất 3 ưu điểm của lập trình tổng quát.)</li>
+<li>다음 중 템플릿을 사용한 코드를 고르시오. (Trắc nghiệm) → (Hãy chọn đoạn code sử dụng template trong các lựa chọn sau. (Trắc nghiệm))</li>
+<li>다음 코드에서 오류를 찾고 수정하시오. → (Hãy tìm và sửa lỗi trong đoạn code sau.)</li>
+<li>템플릿을 사용하여 스택(Stack) 클래스를 구현하시오. → (Hãy triển khai lớp Stack bằng cách sử dụng template.)</li>
+<li>다음 코드를 분석하고 시간 복잡도를 계산하시오. → (Hãy phân tích đoạn code sau và tính độ phức tạp thời gian.)</li>
+<li>템플릿 메타프로그래밍에 대해 설명하시오. → (Hãy giải thích về template metaprogramming.)</li>
+<li>템플릿을 사용하는 경우와 사용하지 않는 경우의 장단점을 비교하시오. → (Hãy so sánh ưu và nhược điểm của việc sử dụng template và không sử dụng template.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</h3>
+<ul>
+<li>템플릿은 자료형에 독립적인 코드를 작성할 수 있게 해줍니다. 이를 통해 코드 재사용성을 높이고 유지보수를 용이하게 할 수 있습니다. 템플릿은 컴파일 시간에 구체화됩니다.</li>
+</ul>
+<p>    → (Template cho phép viết code độc lập với kiểu dữ liệu. Thông qua đó, có thể tăng khả năng tái sử dụng code và làm cho việc bảo trì dễ dàng hơn. Template được cụ thể hóa trong thời gian biên dịch.)</p>
+<ul>
+<li>함수 템플릿은 다양한 자료형에 대해 동일한 작업을 수행하는 함수를 일반화하는 데 사용됩니다. 예를 들어, 정수, 실수, 문자열 등 다양한 자료형의 값을 비교하는 함수를 템플릿으로 만들 수 있습니다.</li>
+</ul>
+<p>    → (Function template được sử dụng để tổng quát hóa các hàm thực hiện cùng một tác vụ trên nhiều kiểu dữ liệu khác nhau. Ví dụ, có thể tạo một template cho hàm so sánh các giá trị của nhiều kiểu dữ liệu khác nhau như số nguyên, số thực, chuỗi.)</p>
+<ul>
+<li>클래스 템플릿은 다양한 자료형을 저장하고 관리하는 클래스를 일반화하는 데 사용됩니다. 예를 들어, 정수, 실수, 문자열 등을 저장하는 배열 클래스를 템플릿으로 만들 수 있습니다.</li>
+</ul>
+<p>    → (Class template được sử dụng để tổng quát hóa các lớp lưu trữ và quản lý nhiều kiểu dữ liệu khác nhau. Ví dụ, có thể tạo một template cho lớp mảng lưu trữ số nguyên, số thực, chuỗi, v.v.)</p>
+<ul>
+<li>템플릿 특수화는 특정 자료형에 대해 템플릿의 동작을 변경하는 데 사용됩니다. 이를 통해 특정 자료형에 대한 최적화를 수행하거나, 예외적인 경우를 처리할 수 있습니다.</li>
+</ul>
+<p>    → (Chuyên biệt hóa template được sử dụng để thay đổi hoạt động của template cho các kiểu dữ liệu cụ thể. Thông qua đó, có thể thực hiện tối ưu hóa cho các kiểu dữ liệu cụ thể hoặc xử lý các trường hợp ngoại lệ.)</p>
+<ul>
+<li>제네릭 프로그래밍은 템플릿을 사용하여 자료형에 독립적인 코드를 작성하는 프로그래밍 패러다임입니다. 제네릭 프로그래밍은 코드 재사용성, 유연성, 효율성을 높이는 데 도움이 됩니다.</li>
+</ul>
+<p>    → (Lập trình tổng quát là một mô hình lập trình sử dụng template để viết code độc lập với kiểu dữ liệu. Lập trình tổng quát giúp tăng khả năng tái sử dụng code, tính linh hoạt và hiệu quả.)</p>
+<hr>
+<p>OK. Dưới đây là nội dung chi tiết cho tuần 10, chủ đề "Templates và Generic Programming" trong môn Object-Oriented Programming (C++) dựa trên giáo trình "명품 C++ Programming - Saengneung, 2025".  Tôi sẽ cố gắng đáp ứng tất cả các yêu cầu của bạn một cách chi tiết và dễ hiểu nhất.</p>
+<h1 id="-tuần-10-templates-và-generic-programming">🚀 Tuần 10: Templates và Generic Programming</h1>
+<h2 id="1-lý-thuyết">1. LÝ THUYẾT</h2>
+<h3 id="11-function-templates">1.1. Function Templates</h3>
+<ul>
+<li><strong>Syntax:</strong> Function templates cho phép bạn viết một hàm hoạt động với nhiều kiểu dữ liệu khác nhau mà không cần viết nhiều phiên bản hàm cho mỗi kiểu.</li>
+</ul>
+<pre><code class="language-cpp">    template &lt;typename T&gt;
+    T max(T a, T b) {
+        return (a &gt; b) ? a : b;
+    }</code></pre>
+<ul>
+<li><strong>Type Deduction:</strong> Trình biên dịch tự động suy luận kiểu dữ liệu <code>T</code> dựa trên các đối số được truyền vào hàm.</li>
+</ul>
+<pre><code class="language-cpp">    int x = max(5, 10); // T is deduced as int
+    double y = max(5.5, 10.2); // T is deduced as double</code></pre>
+<ul>
+<li><strong>Explicit Specialization:</strong> Bạn có thể cung cấp một phiên bản đặc biệt của template cho một kiểu dữ liệu cụ thể.</li>
+</ul>
+<pre><code class="language-cpp">    template &lt;&gt;
+    const char* max(const char* a, const char* b) {
+        return (strcmp(a, b) &gt; 0) ? a : b;
+    }</code></pre>
+<p>    <strong>Giải thích:</strong> Trong trường hợp này, khi hàm <code>max</code> được gọi với hai con trỏ <code>char</code>, phiên bản đặc biệt này sẽ được sử dụng để so sánh chuỗi thay vì so sánh địa chỉ.</p>
+<h3 id="12-class-templates">1.2. Class Templates</h3>
+<ul>
+<li><strong>Syntax:</strong> Tương tự như function templates, class templates cho phép bạn tạo các lớp hoạt động với nhiều kiểu dữ liệu khác nhau.</li>
+</ul>
+<pre><code class="language-cpp">    template &lt;typename T&gt;
+    class Array {
+    private:
+        T* data;
+        int size;
+    public:
+        Array(int size);
+        ~Array();
+        T&amp; operator[](int index);
+    };
+
+    template &lt;typename T&gt;
+    Array&lt;T&gt;::Array(int size) : size(size) {
+        data = new T[size];
+    }
+
+    template &lt;typename T&gt;
+    Array&lt;T&gt;::~Array() {
+        delete[] data;
+    }
+
+    template &lt;typename T&gt;
+    T&amp; Array&lt;T&gt;::operator[](int index) {
+        if (index &lt; 0 || index &gt;= size) {
+            throw std::out_of_range(&quot;Index out of bounds&quot;);
+        }
+        return data[index];
+    }</code></pre>
+<ul>
+<li><strong>Member Definitions:</strong> Các hàm thành viên của class templates cần được định nghĩa với cú pháp template.</li>
+<li><strong>Specialization:</strong> Tương tự như function templates, class templates cũng có thể được chuyên biệt hóa.</li>
+</ul>
+<h3 id="13-template-specialization-full-partial">1.3. Template Specialization (Full, Partial)</h3>
+<ul>
+<li><strong>Full Specialization:</strong> Cung cấp một định nghĩa hoàn toàn khác cho một kiểu dữ liệu cụ thể.</li>
+</ul>
+<pre><code class="language-cpp">    template &lt;&gt;
+    class Array&lt;bool&gt; {
+    private:
+        unsigned char* data; // Sử dụng bit để tiết kiệm bộ nhớ
+        int size;
+    public:
+        Array(int size);
+        ~Array();
+        bool&amp; operator[](int index);
+    };</code></pre>
+<ul>
+<li><strong>Partial Specialization:</strong> Chỉ chuyên biệt hóa một số tham số template. (Không được hỗ trợ cho function templates)</li>
+</ul>
+<pre><code class="language-cpp">    template &lt;typename T, int N&gt;
+    class FixedArray {
+    private:
+        T data[N];
+    public:
+        T&amp; operator[](int index);
+    };
+
+    template &lt;typename T&gt; // Partial specialization for fixed-size arrays of doubles
+    class FixedArray&lt;T, 10&gt; {
+    private:
+        T data[10];
+    public:
+        T&amp; operator[](int index);
+    };</code></pre>
+<h3 id="14-non-type-parameters-multiple-parameters">1.4. Non-Type Parameters, Multiple Parameters</h3>
+<ul>
+<li><strong>Non-Type Parameters:</strong> Templates có thể nhận các tham số không phải kiểu dữ liệu, ví dụ như số nguyên.</li>
+</ul>
+<pre><code class="language-cpp">    template &lt;typename T, int SIZE&gt;
+    class StaticArray {
+    private:
+        T data[SIZE];
+    public:
+        T&amp; operator[](int index);
+    };</code></pre>
+<ul>
+<li><strong>Multiple Parameters:</strong> Templates có thể nhận nhiều tham số, cả kiểu dữ liệu và non-type parameters.</li>
+</ul>
+<pre><code class="language-cpp">    template &lt;typename T1, typename T2, int SIZE&gt;
+    class MyClass {
+    private:
+        T1 data1;
+        T2 data2[SIZE];
+    public:
+        // ...
+    };</code></pre>
+<h3 id="15-default-template-arguments">1.5. Default Template Arguments</h3>
+<p>Bạn có thể cung cấp các giá trị mặc định cho các tham số template.</p>
+<pre><code class="language-cpp">template &lt;typename T = int, int SIZE = 10&gt;
+class MyArray {
+private:
+    T data[SIZE];
+public:
+    // ...
+};
+
+MyArray&lt;&gt; arr; // T is int, SIZE is 10
+MyArray&lt;double&gt; arr2; // T is double, SIZE is 10
+MyArray&lt;double, 20&gt; arr3; // T is double, SIZE is 20</code></pre>
+<h3 id="16-template-inheritance">1.6. Template + Inheritance</h3>
+<p>Templates có thể được sử dụng với kế thừa.</p>
+<pre><code class="language-cpp">template &lt;typename T&gt;
+class Base {
+public:
+    T value;
+};
+
+template &lt;typename T&gt;
+class Derived : public Base&lt;T&gt; {
+public:
+    void printValue() {
+        std::cout &lt;&lt; this-&gt;value &lt;&lt; std::endl;
+    }
+};</code></pre>
+<h3 id="17-auto-decltype-trailing-return-types">1.7. <code>auto</code>, <code>decltype</code>, Trailing Return Types</h3>
+<ul>
+<li><code>auto</code>: Tự động suy luận kiểu dữ liệu.</li>
+</ul>
+<pre><code class="language-cpp">    auto x = 5; // x is int
+    auto y = 5.5; // y is double</code></pre>
+<ul>
+<li><code>decltype</code>: Xác định kiểu dữ liệu của một biểu thức.</li>
+</ul>
+<pre><code class="language-cpp">    int a = 5;
+    decltype(a) b = 10; // b is int</code></pre>
+<ul>
+<li><strong>Trailing Return Types:</strong> Cú pháp thay thế để khai báo kiểu trả về của hàm.  Đặc biệt hữu ích trong template programming khi kiểu trả về phụ thuộc vào kiểu tham số.</li>
+</ul>
+<pre><code class="language-cpp">    template &lt;typename T, typename U&gt;
+    auto add(T a, U b) -&gt; decltype(a + b) {
+        return a + b;
+    }</code></pre>
+<h3 id="18-variadic-templates-basics">1.8. Variadic Templates (Basics)</h3>
+<p>Cho phép bạn tạo các templates chấp nhận một số lượng biến đổi các đối số.</p>
+<pre><code class="language-cpp">template &lt;typename T&gt;
+void print(T arg) {
+    std::cout &lt;&lt; arg &lt;&lt; std::endl;
+}
+
+template &lt;typename T, typename... Args&gt;
+void print(T arg, Args... args) {
+    std::cout &lt;&lt; arg &lt;&lt; &quot; &quot;;
+    print(args...);
+}
+
+print(1, 2.5, &quot;hello&quot;); // Output: 1 2.5 hello</code></pre>
+<h3 id="19-sfinae-concept-stdenable_if">1.9. SFINAE Concept, <code>std::enable_if</code></h3>
+<ul>
+<li><strong>SFINAE (Substitution Failure Is Not An Error):</strong> Nếu việc thay thế tham số template dẫn đến một lỗi, trình biên dịch sẽ bỏ qua template đó và tìm kiếm các template phù hợp khác.</li>
+<li><code>std::enable_if</code>: Cho phép bạn bật hoặc tắt một template dựa trên một điều kiện.</li>
+</ul>
+<pre><code class="language-cpp">    template &lt;typename T, typename = std::enable_if_t&lt;std::is_integral&lt;T&gt;::value&gt;&gt;
+    void process(T value) {
+        std::cout &lt;&lt; &quot;Processing integer: &quot; &lt;&lt; value &lt;&lt; std::endl;
+    }
+
+    //process(3.14); // Error: no matching function for call to &#x27;process&#x27; (vì double không phải là integral)
+    process(5); // OK</code></pre>
+<h3 id="110-concepts-c20-requires-clause-concept-syntax">1.10. Concepts (C++20): <code>requires</code> clause, concept syntax</h3>
+<p>Concepts là một cách để ràng buộc các tham số template, đảm bảo rằng chúng đáp ứng các yêu cầu nhất định.</p>
+<ul>
+<li>**<code>requires</code> clause:** Chỉ định các yêu cầu mà một tham số template phải đáp ứng.</li>
+<li><strong>Concept syntax:</strong> Định nghĩa một concept.</li>
+</ul>
+<pre><code class="language-cpp">    template &lt;typename T&gt;
+    concept Integral = std::is_integral&lt;T&gt;::value;
+
+    template &lt;Integral T&gt;
+    void process(T value) {
+        std::cout &lt;&lt; &quot;Processing integer: &quot; &lt;&lt; value &lt;&lt; std::endl;
+    }
+
+    // Hoặc sử dụng requires clause:
+    template &lt;typename T&gt;
+        requires Integral&lt;T&gt;
+    void process2(T value) {
+        std::cout &lt;&lt; &quot;Processing integer: &quot; &lt;&lt; value &lt;&lt; std::endl;
+    }</code></pre>
+<h3 id="111-template-metaprogramming-giới-thiệu">1.11. Template Metaprogramming (Giới thiệu)</h3>
+<p>Sử dụng templates để thực hiện các tính toán tại thời điểm biên dịch.</p>
+<pre><code class="language-cpp">template &lt;int N&gt;
+struct Factorial {
+    static const int value = N * Factorial&lt;N - 1&gt;::value;
+};
+
+template &lt;&gt;
+struct Factorial&lt;0&gt; {
+    static const int value = 1;
+};
+
+int main() {
+    constexpr int result = Factorial&lt;5&gt;::value; // Tính giai thừa tại thời điểm biên dịch
+    std::cout &lt;&lt; result &lt;&lt; std::endl; // Output: 120
+    return 0;
+}</code></pre>
+<h2 id="2-code-mẫu-15-ví-dụ">2. CODE MẪU (15+ ví dụ)</h2>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;cstring&gt; // strcmp
+#include &lt;stdexcept&gt; // out_of_range
+#include &lt;type_traits&gt; // is_integral
+#include &lt;vector&gt;
+
+// 2.1. Template swap, max, min
+template &lt;typename T&gt;
+void swap(T&amp; a, T&amp; b) {
+    T temp = a;
+    a = b;
+    b = temp;
+}
+
+template &lt;typename T&gt;
+T max(T a, T b) {
+    return (a &gt; b) ? a : b;
+}
+
+template &lt;typename T&gt;
+T min(T a, T b) {
+    return (a &lt; b) ? a : b;
+}
+
+// 2.2. Template classes: Array&lt;T,N&gt;, Stack&lt;T&gt;, Pair&lt;T1,T2&gt;, SmartPtr&lt;T&gt;
+template &lt;typename T, int N&gt;
+class Array {
+private:
+    T data[N];
+public:
+    T&amp; operator[](int index) {
+        if (index &lt; 0 || index &gt;= N) {
+            throw std::out_of_range(&quot;Index out of bounds&quot;);
+        }
+        return data[index];
+    }
+    int getSize() const { return N; }
+};
+
+template &lt;typename T&gt;
+class Stack {
+private:
+    std::vector&lt;T&gt; data;
+public:
+    void push(T value) {
+        data.push_back(value);
+    }
+    T pop() {
+        if (data.empty()) {
+            throw std::out_of_range(&quot;Stack is empty&quot;);
+        }
+        T top = data.back();
+        data.pop_back();
+        return top;
+    }
+    bool isEmpty() const { return data.empty(); }
+};
+
+template &lt;typename T1, typename T2&gt;
+class Pair {
+public:
+    T1 first;
+    T2 second;
+    Pair(T1 first, T2 second) : first(first), second(second) {}
+};
+
+template &lt;typename T&gt;
+class SmartPtr {
+private:
+    T* ptr;
+public:
+    SmartPtr(T* ptr) : ptr(ptr) {}
+    ~SmartPtr() {
+        delete ptr;
+    }
+    T&amp; operator*() { return *ptr; }
+    T* operator-&gt;() { return ptr; }
+};
+
+// 2.3. Specialization for string
+template &lt;&gt;
+const char* max(const char* a, const char* b) {
+    return (strcmp(a, b) &gt; 0) ? a : b;
+}
+
+// 2.4. Variadic print function
+template &lt;typename T&gt;
+void print(T arg) {
+    std::cout &lt;&lt; arg &lt;&lt; std::endl;
+}
+
+template &lt;typename T, typename... Args&gt;
+void print(T arg, Args... args) {
+    std::cout &lt;&lt; arg &lt;&lt; &quot; &quot;;
+    print(args...);
+}
+
+// 2.5. Concepts example (C++20)
+template &lt;typename T&gt;
+concept Integral = std::is_integral&lt;T&gt;::value;
+
+template &lt;Integral T&gt;
+void process(T value) {
+    std::cout &lt;&lt; &quot;Processing integer: &quot; &lt;&lt; value &lt;&lt; std::endl;
+}
+
+int main() {
+    // Template swap, max, min
+    int a = 5, b = 10;
+    swap(a, b);
+    std::cout &lt;&lt; &quot;a: &quot; &lt;&lt; a &lt;&lt; &quot;, b: &quot; &lt;&lt; b &lt;&lt; std::endl; // Output: a: 10, b: 5
+    std::cout &lt;&lt; &quot;Max: &quot; &lt;&lt; max(5.5, 10.2) &lt;&lt; std::endl; // Output: Max: 10.2
+    std::cout &lt;&lt; &quot;Min: &quot; &lt;&lt; min(5, 10) &lt;&lt; std::endl; // Output: Min: 5
+
+    // Template classes
+    Array&lt;int, 5&gt; arr;
+    arr[0] = 1;
+    arr[1] = 2;
+    std::cout &lt;&lt; &quot;Array[0]: &quot; &lt;&lt; arr[0] &lt;&lt; std::endl; // Output: Array[0]: 1
+    std::cout &lt;&lt; &quot;Array size: &quot; &lt;&lt; arr.getSize() &lt;&lt; std::endl;
+
+    Stack&lt;double&gt; s;
+    s.push(1.1);
+    s.push(2.2);
+    std::cout &lt;&lt; &quot;Stack top: &quot; &lt;&lt; s.pop() &lt;&lt; std::endl; // Output: Stack top: 2.2
+
+    Pair&lt;int, std::string&gt; p(1, &quot;hello&quot;);
+    std::cout &lt;&lt; &quot;Pair: &quot; &lt;&lt; p.first &lt;&lt; &quot;, &quot; &lt;&lt; p.second &lt;&lt; std::endl; // Output: Pair: 1, hello
+
+    SmartPtr&lt;int&gt; ptr(new int(42));
+    std::cout &lt;&lt; &quot;SmartPtr value: &quot; &lt;&lt; *ptr &lt;&lt; std::endl; // Output: SmartPtr value: 42
+
+    // Specialization for string
+    std::cout &lt;&lt; &quot;Max string: &quot; &lt;&lt; max(&quot;apple&quot;, &quot;banana&quot;) &lt;&lt; std::endl; // Output: Max string: banana
+
+    // Variadic print function
+    print(1, 2.5, &quot;hello&quot;); // Output: 1 2.5 hello
+
+    // Concepts example
+    process(5); // Output: Processing integer: 5
+    //process(3.14); // Error: no matching function for call to &#x27;process&#x27;
+
+    return 0;
+}</code></pre>
+<h2 id="3-bài-tập-12-bài-mini-project-generic-container-library">3. BÀI TẬP (12 bài) + MINI PROJECT: "Generic Container Library"</h2>
+<p><strong>Bài tập (12 bài):</strong></p>
+<ol>
+<li>Viết một function template <code>sum</code> để tính tổng của hai số bất kỳ.</li>
+<li>Viết một function template <code>printArray</code> để in các phần tử của một mảng có kiểu dữ liệu bất kỳ.</li>
+<li>Viết một class template <code>Vector</code> để mô phỏng một mảng động.</li>
+<li>Viết một class template <code>LinkedList</code> để mô phỏng một danh sách liên kết.</li>
+<li>Chuyên biệt hóa class template <code>Vector</code> cho kiểu dữ liệu <code>std::string</code>.</li>
+<li>Viết một function template <code>sort</code> để sắp xếp một mảng có kiểu dữ liệu bất kỳ.</li>
+<li>Sử dụng non-type parameter để tạo một class template <code>FixedSizeArray</code> với kích thước cố định.</li>
+<li>Viết một function template sử dụng <code>auto</code> và <code>decltype</code> để trả về tổng của hai số với kiểu dữ liệu phù hợp.</li>
+<li>Viết một variadic template function để tính tổng của một số lượng bất kỳ các số.</li>
+<li>Sử dụng <code>std::enable_if</code> để tạo một function template chỉ hoạt động với các kiểu dữ liệu số học.</li>
+<li>Định nghĩa một concept <code>Comparable</code> để kiểm tra xem một kiểu dữ liệu có thể so sánh được hay không.</li>
+<li>Sử dụng template metaprogramming để tính lũy thừa của một số nguyên tại thời điểm biên dịch.</li>
+</ol>
+<p><strong>MINI PROJECT: "Generic Container Library"</strong></p>
+<p>Xây dựng một thư viện container generic bao gồm các container như <code>Vector</code>, <code>LinkedList</code>, <code>Stack</code>, <code>Queue</code>.  Yêu cầu:</p>
+<ul>
+<li>Sử dụng templates để hỗ trợ nhiều kiểu dữ liệu khác nhau.</li>
+<li>Cung cấp các chức năng cơ bản như thêm, xóa, truy cập phần tử.</li>
+<li>Triển khai iterators để duyệt qua các container.</li>
+<li>Viết unit tests để đảm bảo tính đúng đắn của thư viện.</li>
+</ul>
+<h2 id="4-industry-when-to-use-templates-compilation-model-header-only-libraries">4. INDUSTRY: When to use templates, compilation model, header-only libraries</h2>
+<ul>
+<li><strong>When to use templates:</strong></li>
+<li>Khi bạn cần viết code hoạt động với nhiều kiểu dữ liệu khác nhau mà không cần viết lại code.</li>
+<li>Khi bạn muốn cải thiện hiệu suất bằng cách tránh dynamic dispatch (ví dụ: sử dụng polymorphism).</li>
+<li>Khi bạn muốn tạo các container generic.</li>
+<li><strong>Compilation model:</strong> Templates được biên dịch khi chúng được sử dụng (template instantiation).  Điều này có nghĩa là code template phải có sẵn tại thời điểm biên dịch.</li>
+<li><strong>Header-only libraries:</strong> Các thư viện template thường được phân phối dưới dạng header-only libraries vì trình biên dịch cần có code template để tạo ra các phiên bản cụ thể cho từng kiểu dữ liệu.</li>
+</ul>
+<h2 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</h2>
+<h3 id="41-mô-phỏng-quy-trình-phát-triển-phần-mềm-tại-công-ty-tech-samsung-naver-google">4.1. Mô phỏng quy trình phát triển phần mềm tại công ty tech (Samsung, Naver, Google...)</h3>
+<ol>
+<li><strong>Lập kế hoạch:</strong> Xác định yêu cầu của dự án, thiết kế kiến trúc phần mềm.</li>
+<li><strong>Phân công công việc:</strong> Chia nhỏ dự án thành các task nhỏ hơn và giao cho các thành viên trong nhóm.</li>
+<li><strong>Coding:</strong> Viết code theo coding standards của công ty.</li>
+<li><strong>Code review:</strong> Các thành viên trong nhóm review code của nhau để tìm lỗi và cải thiện chất lượng code.</li>
+<li><strong>Testing:</strong> Viết unit tests, integration tests, và end-to-end tests để đảm bảo tính đúng đắn của phần mềm.</li>
+<li><strong>Debugging:</strong> Sửa lỗi được phát hiện trong quá trình testing.</li>
+<li><strong>Triển khai:</strong> Đưa phần mềm vào môi trường production.</li>
+<li><strong>Bảo trì:</strong> Sửa lỗi và thêm các tính năng mới cho phần mềm.</li>
+</ol>
+<h3 id="42-git-workflow-cách-commit-branch-review-code">4.2. Git workflow: cách commit, branch, review code</h3>
+<ul>
+<li><strong>Branching:</strong> Tạo một branch mới cho mỗi tính năng hoặc sửa lỗi.</li>
+<li><strong>Commit:</strong> Commit các thay đổi với messages rõ ràng và mô tả chi tiết.</li>
+<li><strong>Pull Request:</strong> Tạo một pull request để merge branch vào branch chính (ví dụ: <code>main</code> hoặc <code>develop</code>).</li>
+<li><strong>Code Review:</strong> Yêu cầu các thành viên trong nhóm review code trong pull request.</li>
+<li><strong>Merge:</strong> Sau khi code được review và chấp nhận, merge pull request vào branch chính.</li>
+</ul>
+<h3 id="43-code-review-checklist-naming-conventions-solid-dry-kiss">4.3. Code review checklist: naming conventions, SOLID, DRY, KISS</h3>
+<ul>
+<li><strong>Naming Conventions:</strong> Sử dụng tên biến, hàm, lớp rõ ràng và dễ hiểu. Tuân theo coding standards của công ty (ví dụ: Google C++ Style Guide).</li>
+<li><strong>SOLID:</strong> Tuân thủ các nguyên tắc SOLID (Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion).</li>
+<li><strong>DRY (Don't Repeat Yourself):</strong> Tránh lặp lại code. Sử dụng hàm, lớp, và templates để tái sử dụng code.</li>
+<li><strong>KISS (Keep It Simple, Stupid):</strong> Giữ code đơn giản và dễ hiểu. Tránh over-engineering.</li>
+</ul>
+<h3 id="44-debugging-techniques-gdb-breakpoints-print-debugging-logging">4.4. Debugging techniques: GDB, breakpoints, print debugging, logging</h3>
+<ul>
+<li><strong>GDB:</strong> Sử dụng GDB để debug code C++.</li>
+<li><strong>Breakpoints:</strong> Đặt breakpoints để tạm dừng chương trình tại các vị trí cụ thể.</li>
+<li><strong>Print Debugging:</strong> Sử dụng <code>std::cout</code> để in giá trị của các biến và theo dõi luồng thực thi của chương trình.</li>
+<li><strong>Logging:</strong> Sử dụng thư viện logging (ví dụ: spdlog) để ghi lại thông tin về chương trình.</li>
+</ul>
+<h3 id="45-build-systems-cmake-cơ-bản-makefile">4.5. Build systems: CMake cơ bản, Makefile</h3>
+<ul>
+<li><strong>CMake:</strong> Sử dụng CMake để tạo các build files cho các nền tảng khác nhau.</li>
+<li><strong>Makefile:</strong> Sử dụng Makefile để tự động hóa quá trình build.</li>
+</ul>
+<h3 id="46-ide-tips-vs-code-clion-shortcuts-extensions">4.6. IDE tips: VS Code / CLion shortcuts, extensions</h3>
+<ul>
+<li><strong>VS Code:</strong> Sử dụng các extensions như C/C++ extension, CMake Tools extension.</li>
+<li><strong>CLion:</strong> Sử dụng các shortcuts để tăng tốc độ coding.</li>
+</ul>
+<h3 id="47-coding-standards-google-c-style-guide-highlights">4.7. Coding standards: Google C++ Style Guide highlights</h3>
+<ul>
+<li>Sử dụng khoảng trắng thay vì tab.</li>
+<li>Sử dụng snake_case cho tên biến và hàm.</li>
+<li>Sử dụng PascalCase cho tên lớp.</li>
+<li>Sử dụng comments để giải thích code.</li>
+</ul>
+<h3 id="48-unit-testing-google-test-framework-giới-thiệu">4.8. Unit testing: Google Test framework giới thiệu</h3>
+<ul>
+<li>Sử dụng Google Test framework để viết unit tests.</li>
+<li>Viết test cases cho từng hàm và lớp.</li>
+<li>Đảm bảo rằng tất cả các test cases đều pass.</li>
+</ul>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</h2>
+<h3 id="51-step-by-step-tutorial-với-screenshots-mô-tả-text">5.1. Step-by-step tutorial với screenshots (mô tả text)</h3>
+<p>(Do giới hạn về khả năng hiển thị hình ảnh, tôi sẽ cung cấp hướng dẫn bằng văn bản chi tiết)</p>
+<p><strong>Ví dụ: Sử dụng CMake để build một dự án C++ đơn giản</strong></p>
+<ol>
+<li><strong>Tạo một thư mục dự án:</strong> Tạo một thư mục mới cho dự án của bạn (ví dụ: <code>my_project</code>).</li>
+<li><strong>Tạo các file source code:</strong> Tạo các file source code C++ (ví dụ: <code>main.cpp</code>).</li>
+<li>**Tạo file <code>CMakeLists.txt</code>:** Tạo một file <code>CMakeLists.txt</code> trong thư mục dự án.</li>
+</ol>
+<pre><code class="language-cmake">    cmake_minimum_required(VERSION 3.10)
+    project(MyProject)
+    add_executable(MyProject main.cpp)</code></pre>
+<ol>
+<li><strong>Tạo thư mục build:</strong> Tạo một thư mục <code>build</code> trong thư mục dự án.</li>
+<li><strong>Chạy CMake:</strong> Mở terminal và di chuyển đến thư mục <code>build</code>. Chạy lệnh <code>cmake ..</code>.</li>
+<li><strong>Build dự án:</strong> Chạy lệnh <code>make</code>.</li>
+<li><strong>Chạy chương trình:</strong> Chạy chương trình bằng lệnh <code>./MyProject</code>.</li>
+</ol>
+<h3 id="52-checklist-trước-khi-submit-code">5.2. Checklist trước khi submit code</h3>
+<ul>
+<li>Code có tuân thủ coding standards không?</li>
+<li>Code có dễ đọc và dễ hiểu không?</li>
+<li>Code có comment đầy đủ không?</li>
+<li>Code có unit tests không?</li>
+<li>Tất cả các unit tests có pass không?</li>
+<li>Code có build thành công không?</li>
+<li>Code có chạy đúng như mong đợi không?</li>
+</ul>
+<h3 id="53-common-mistakes-và-cách-debug">5.3. Common mistakes và cách debug</h3>
+<ul>
+<li><strong>Lỗi biên dịch:</strong> Kiểm tra cú pháp, kiểu dữ liệu, và các thư viện include.</li>
+<li><strong>Lỗi runtime:</strong> Sử dụng GDB để debug, đặt breakpoints, và theo dõi giá trị của các biến.</li>
+<li><strong>Memory leaks:</strong> Sử dụng các công cụ như Valgrind để phát hiện memory leaks.</li>
+<li><strong>Segmentation faults:</strong> Kiểm tra các con trỏ, mảng, và các vùng nhớ được truy cập.</li>
+</ul>
+<h3 id="54-performance-tips-và-memory-optimization">5.4. Performance tips và memory optimization</h3>
+<ul>
+<li>Sử dụng các thuật toán và cấu trúc dữ liệu hiệu quả.</li>
+<li>Tránh copy dữ liệu không cần thiết.</li>
+<li>Sử dụng memory pooling để giảm thiểu việc cấp phát và giải phóng bộ nhớ.</li>
+<li>Sử dụng compiler optimizations (ví dụ: <code>-O2</code>, <code>-O3</code>).</li>
+</ul>
+<h3 id="55-best-practices-trong-production-code">5.5. Best practices trong production code</h3>
+<ul>
+<li>Viết code modular và reusable.</li>
+<li>Sử dụng design patterns.</li>
+<li>Viết unit tests và integration tests.</li>
+<li>Sử dụng logging để theo dõi hoạt động của chương trình.</li>
+<li>Xử lý lỗi một cách cẩn thận.</li>
+<li>Bảo mật code.</li>
+</ul>
+<h2 id="-dự-án-mini-real-world-simulation">🎯 DỰ ÁN MINI (Real-world simulation)</h2>
+<h3 id="61-mỗi-tuần-có-1-mini-project-liên-quan-đến-bài-học">6.1. Mỗi tuần có 1 mini project liên quan đến bài học</h3>
+<p><strong>Dự án:</strong> Xây dựng một class template <code>Matrix</code> để thực hiện các phép toán trên ma trận.</p>
+<ul>
+<li>Hỗ trợ các kiểu dữ liệu khác nhau (ví dụ: <code>int</code>, <code>double</code>, <code>float</code>).</li>
+<li>Cung cấp các phép toán như cộng, trừ, nhân, chuyển vị.</li>
+<li>Viết unit tests để đảm bảo tính đúng đắn của class.</li>
+</ul>
+<h3 id="62-code-review-simulation-cho-code-có-bug-tìm-và-sửa">6.2. Code review simulation: cho code có bug, tìm và sửa</h3>
+<p>(Tôi sẽ cung cấp một đoạn code mẫu có bug và yêu cầu bạn tìm và sửa)</p>
+<pre><code class="language-cpp">template &lt;typename T&gt;
+class Vector {
+private:
+    T* data;
+    int size;
+    int capacity;
+public:
+    Vector(int capacity) : capacity(capacity), size(0) {
+        data = new T[capacity];
+    }
+    ~Vector() {
+        delete[] data;
+    }
+    void push_back(T value) {
+        if (size == capacity) {
+            // Need to reallocate
+            capacity *= 2;
+            T* newData = new T[capacity];
+            for (int i = 0; i &lt; size; ++i) {
+                newData[i] = data[i];
+            }
+            delete[] data;
+            data = newData;
+        }
+        data[size] = value;
+        size++;
+    }
+    T&amp; operator[](int index) {
+        return data[index]; // Bug: No bounds checking
+    }
+
+    int getSize() const { return size; }
+    int getCapacity() const { return capacity; }
+};
+
+int main() {
+    Vector&lt;int&gt; v(2);
+    v.push_back(1);
+    v.push_back(2);
+    v.push_back(3); // This will cause a problem
+    std::cout &lt;&lt; v[2] &lt;&lt; std::endl;
+    return 0;
+}</code></pre>
+<p><strong>Bug:</strong> <code>operator[]</code> không có bounds checking, dẫn đến truy cập bộ nhớ ngoài vùng cho phép khi index vượt quá <code>size</code>.</p>
+<p><strong>Sửa:</strong> Thêm bounds checking vào <code>operator[]</code>.</p>
+<pre><code class="language-cpp">    T&amp; operator[](int index) {
+        if (index &lt; 0 || index &gt;= size) {
+            throw std::out_of_range(&quot;Index out of bounds&quot;);
+        }
+        return data[index];
+    }</code></pre>
+<h3 id="63-pair-programming-exercise-mô-tả-scenario">6.3. Pair programming exercise: mô tả scenario</h3>
+<p><strong>Scenario:</strong> Hai lập trình viên cùng nhau xây dựng một class template <code>BinaryTree</code>. Một người viết code, người kia review code và đưa ra gợi ý.</p>
+<ul>
+<li>Người viết code: Triển khai các chức năng cơ bản như thêm, xóa, tìm kiếm node.</li>
+<li>Người review code: Kiểm tra tính đúng đắn của code, đề xuất cải tiến về hiệu suất và coding style.</li>
+</ul>
+<h2 id="-từ-cơ-bản-đến-nâng-cao">⬆️ TỪ CƠ BẢN ĐẾN NÂNG CAO</h2>
+<h3 id="71-level-1-beginner-hiểu-concept-viết-code-đơn-giản">7.1. Level 1 (Beginner): Hiểu concept, viết code đơn giản</h3>
+<ul>
+<li>Hiểu cú pháp và cách sử dụng templates.</li>
+<li>Viết các function templates và class templates đơn giản.</li>
+<li>Sử dụng template specialization.</li>
+</ul>
+<h3 id="72-level-2-intermediate-áp-dụng-vào-bài-toán-phức-tạp-hơn">7.2. Level 2 (Intermediate): Áp dụng vào bài toán phức tạp hơn</h3>
+<ul>
+<li>Sử dụng templates để giải quyết các bài toán phức tạp hơn.</li>
+<li>Sử dụng non-type parameters và multiple parameters.</li>
+<li>Sử dụng <code>auto</code>, <code>decltype</code>, và trailing return types.</li>
+<li>Sử dụng variadic templates.</li>
+</ul>
+<h3 id="73-level-3-advanced-tối-ưu-design-patterns-production-ready-code">7.3. Level 3 (Advanced): Tối ưu, design patterns, production-ready code</h3>
+<ul>
+<li>Tối ưu hiệu suất của code template.</li>
+<li>Sử dụng design patterns với templates.</li>
+<li>Viết code template production-ready.</li>
+<li>Sử dụng SFINAE và concepts.</li>
+<li>Sử dụng template metaprogramming.</li>
+</ul>
+<p>Tôi hy vọng nội dung này đáp ứng được yêu cầu của bạn. Nếu bạn có bất kỳ câu hỏi nào, xin vui lòng hỏi.</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 9: Đa hình (Polymorphism) và Vir...</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week11_STL_-_Standard_Template_Library.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 11: STL - Standard Template Library</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

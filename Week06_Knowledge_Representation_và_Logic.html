@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 6: Knowledge Representation và Logic - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week06_Knowledge_Representation_và_Logic.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item active" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="02_AI_BASICS_ROADMAP.html">🤖 AI Basics</a> / 
+                    Week 6: Knowledge Representation và Logic
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ai-basics-and-applications-tuần-6"><strong>📚 AI Basics and Applications - Tuần 6</strong></a></li>
+  <li><a href="#knowledge-representation-và-logic">Knowledge Representation và Logic</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</a></li>
+  <li><a href="#-tuần-6-biểu-diễn-tri-thức-và-logic-knowledge-representation-and-logic">🤖 Tuần 6: Biểu Diễn Tri Thức và Logic (Knowledge Representation and Logic)</a></li>
+    <li><a href="#1-lý-thuyết">1. LÝ THUYẾT</a></li>
+    <li><a href="#2-code-python-simple-propositional-logic-inference-engine-fol-parser-">2. CODE PYTHON: Simple Propositional Logic Inference Engine, FOL Parser 🐍</a></li>
+<li><a href="#ví-dụ-sử-dụng"><strong>Ví dụ sử dụng</strong></a></li>
+<li><a href="#khai-báo-các-sự-kiện-trong-kb"><strong>Khai báo các sự kiện trong KB</strong></a></li>
+<li><a href="#định-nghĩa-quy-tắc"><strong>Định nghĩa quy tắc</strong></a></li>
+<li><a href="#suy-luận-bằng-modus-ponens"><strong>Suy luận bằng Modus Ponens</strong></a></li>
+<li><a href="#kiểm-tra-giá-trị-của-q"><strong>Kiểm tra giá trị của Q</strong></a></li>
+<li><a href="#ví-dụ-sử-dụng"><strong>Ví dụ sử dụng</strong></a></li>
+    <li><a href="#3-bài-tập-15-bài-">3. BÀI TẬP (15 bài) 📝</a></li>
+    <li><a href="#4-mini-project-simple-expert-system-medical-diagnosis-or-troubleshooting-">4. MINI PROJECT: "Simple Expert System" (medical diagnosis or troubleshooting) 🩺</a></li>
+<li><a href="#ví-dụ-sử-dụng"><strong>Ví dụ sử dụng</strong></a></li>
+    <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</a></li>
+    <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</a></li>
+    <li><a href="#-dự-án-mini">🎯 DỰ ÁN MINI</a></li>
+</ul>
+</div>
+
+            <h1 id="-ai-basics-and-applications-tuần-6">📚 AI Basics and Applications - Tuần 6</h1>
+<h2 id="knowledge-representation-và-logic">Knowledge Representation và Logic</h2>
+<blockquote><strong>Môn:</strong> AI Basics and Applications<br><strong>Giáo trình:</strong> Lecture materials provided<br><strong>Tuần:</strong> 6<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>지식 표현</td><td>Knowledge Representation</td><td>Biểu diễn tri thức</td><td>Ji-sik Pyo-hyeon</td></tr>
+<tr><td>명제 논리</td><td>Propositional Logic</td><td>Logic mệnh đề</td><td>Myeong-je Non-li</td></tr>
+<tr><td>술어 논리</td><td>Predicate Logic</td><td>Logic vị từ</td><td>Sul-eo Non-li</td></tr>
+<tr><td>추론</td><td>Inference</td><td>Suy luận</td><td>Chu-ron</td></tr>
+<tr><td>전방 연쇄</td><td>Forward Chaining</td><td>Chuỗi suy diễn tiến</td><td>Jeon-bang Yeon-鎖 (쇄)</td></tr>
+<tr><td>후방 연쇄</td><td>Backward Chaining</td><td>Chuỗi suy diễn lùi</td><td>Hu-bang Yeon-鎖 (쇄)</td></tr>
+<tr><td>통합</td><td>Unification</td><td>Thống nhất hóa</td><td>Tong-hap</td></tr>
+<tr><td>규칙 기반 시스템</td><td>Rule-based System</td><td>Hệ thống dựa trên luật</td><td>Gyu-chik Gi-ban Si-seu-tem</td></tr>
+<tr><td>사실</td><td>Fact</td><td>Sự kiện, sự thật</td><td>Sa-sil</td></tr>
+<tr><td>규칙</td><td>Rule</td><td>Luật</td><td>Gyu-chik</td></tr>
+<tr><td>지식 베이스</td><td>Knowledge Base</td><td>Cơ sở tri thức</td><td>Ji-sik Be-i-seu</td></tr>
+<tr><td>논리적 귀결</td><td>Logical Consequence</td><td>Hệ quả logic</td><td>Non-li-jeok Gwi-gyeol</td></tr>
+<tr><td>모델</td><td>Model</td><td>Mô hình</td><td>Mo-del</td></tr>
+<tr><td>진리값</td><td>Truth Value</td><td>Giá trị chân lý</td><td>Jin-ri-gap</td></tr>
+<tr><td>참</td><td>True</td><td>Đúng</td><td>Cham</td></tr>
+<tr><td>거짓</td><td>False</td><td>Sai</td><td>Geo-jit</td></tr>
+<tr><td>변수</td><td>Variable</td><td>Biến</td><td>Byeon-su</td></tr>
+<tr><td>상수</td><td>Constant</td><td>Hằng số</td><td>Sang-su</td></tr>
+<tr><td>함수</td><td>Function</td><td>Hàm</td><td>Ham-su</td></tr>
+<tr><td>술어</td><td>Predicate</td><td>Vị từ</td><td>Sul-eo</td></tr>
+<tr><td>양화사</td><td>Quantifier</td><td>Lượng từ</td><td>Yang-hwa-sa</td></tr>
+<tr><td>존재 양화사</td><td>Existential Quantifier</td><td>Lượng từ tồn tại</td><td>Jon-jae Yang-hwa-sa</td></tr>
+<tr><td>전체 양화사</td><td>Universal Quantifier</td><td>Lượng từ toàn thể</td><td>Jeon-che Yang-hwa-sa</td></tr>
+<tr><td>증명</td><td>Proof</td><td>Chứng minh</td><td>Jeung-myeong</td></tr>
+<tr><td>연역</td><td>Deduction</td><td>Suy diễn</td><td>Yeon-deok</td></tr>
+<tr><td>귀납</td><td>Induction</td><td>Quy nạp</td><td>Gwi-nap</td></tr>
+<tr><td>가설</td><td>Hypothesis</td><td>Giả thuyết</td><td>Ga-seol</td></tr>
+<tr><td>결론</td><td>Conclusion</td><td>Kết luận</td><td>Gyeol-lon</td></tr>
+<tr><td>전제</td><td>Premise</td><td>Tiền đề</td><td>Jeon-je</td></tr>
+<tr><td>유효성</td><td>Validity</td><td>Tính hợp lệ</td><td>Yu-hyo-seong</td></tr>
+<tr><td>건전성</td><td>Soundness</td><td>Tính đúng đắn</td><td>Geon-jeon-seong</td></tr>
+<tr><td>복잡도</td><td>Complexity</td><td>Độ phức tạp</td><td>Bok-jap-do</td></tr>
+<tr><td>효율성</td><td>Efficiency</td><td>Tính hiệu quả</td><td>Hyo-yul-seong</td></tr>
+<tr><td>평가</td><td>Evaluation</td><td>Đánh giá</td><td>Pyeong-ga</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</h3>
+<ul>
+<li>이 개념은 매우 중요합니다. → (Khái niệm này rất quan trọng.)</li>
+<li>다음 예제를 살펴봅시다. → (Chúng ta hãy xem xét ví dụ sau.)</li>
+<li>이것은 지식 표현의 한 방법입니다. → (Đây là một phương pháp biểu diễn tri thức.)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>이 부분은 시험에 나올 수 있습니다. → (Phần này có thể xuất hiện trong bài thi.)</li>
+<li>이 알고리즘은 효율적입니다. → (Thuật toán này hiệu quả.)</li>
+<li>이 규칙을 적용하면... → (Nếu áp dụng luật này thì...)</li>
+<li>결론적으로, ... → (Tóm lại là...)</li>
+<li>다음 슬라이드를 보시겠습니다. → (Chúng ta hãy xem slide tiếp theo.)</li>
+<li>이 문제를 해결하는 방법은... → (Cách giải quyết vấn đề này là...)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</h3>
+<ul>
+<li>다음 명제를 논리식으로 표현하시오. → (Hãy biểu diễn mệnh đề sau bằng biểu thức logic.)</li>
+<li>전방 연쇄와 후방 연쇄의 차이점을 설명하시오. → (Hãy giải thích sự khác biệt giữa chuỗi suy diễn tiến và chuỗi suy diễn lùi.)</li>
+<li>다음 규칙 기반 시스템에서 결론을 도출하시오. → (Hãy rút ra kết luận từ hệ thống dựa trên luật sau.)</li>
+<li>다음 술어 논리식을 영어로 번역하시오. → (Hãy dịch biểu thức logic vị từ sau sang tiếng Anh.)</li>
+<li>다음 중 명제 논리의 모델은 무엇인가? (선택지 A, B, C, D) → (Trong những cái sau, cái nào là mô hình của logic mệnh đề? (Lựa chọn A, B, C, D))</li>
+<li>통합 알고리즘을 설명하고 예를 들어 설명하시오. → (Hãy giải thích thuật toán thống nhất hóa và cho ví dụ.)</li>
+<li>지식 표현 방법의 장단점을 비교하시오. → (Hãy so sánh ưu và nhược điểm của các phương pháp biểu diễn tri thức.)</li>
+<li>다음 추론 규칙을 사용하여 증명하시오. → (Hãy chứng minh bằng cách sử dụng quy tắc suy luận sau.)</li>
+<li>다음 문장이 참인지 거짓인지 판단하시오. → (Hãy xác định xem câu sau là đúng hay sai.)</li>
+<li>(선택형) 다음 중 지식 표현 방법이 아닌 것은? (선택지 A, B, C, D) → (Trắc nghiệm) Cái nào sau đây không phải là phương pháp biểu diễn tri thức? (Lựa chọn A, B, C, D))</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</h3>
+<ul>
+<li><strong>지식 표현은 인공지능 시스템이 문제를 해결하기 위해 필요한 정보를 컴퓨터가 이해할 수 있는 형태로 나타내는 것입니다. 다양한 방법론이 존재하며, 각각 장단점을 가지고 있습니다.</strong> (Biểu diễn tri thức là việc biểu diễn thông tin cần thiết để hệ thống trí tuệ nhân tạo giải quyết vấn đề dưới dạng mà máy tính có thể hiểu được. Có nhiều phương pháp luận khác nhau và mỗi phương pháp đều có ưu và nhược điểm.)</li>
+<li><strong>명제 논리는 가장 기본적인 논리 시스템으로, 명제를 참 또는 거짓으로 평가합니다. 복잡한 추론을 수행하기에는 한계가 있지만, 간단한 문제를 해결하는 데 유용합니다.</strong> (Logic mệnh đề là hệ thống logic cơ bản nhất, đánh giá mệnh đề là đúng hoặc sai. Mặc dù có những hạn chế trong việc thực hiện suy luận phức tạp, nhưng nó hữu ích trong việc giải quyết các vấn đề đơn giản.)</li>
+<li><strong>술어 논리는 명제 논리의 확장으로, 객체와 관계를 표현할 수 있습니다. 양화사를 사용하여 일반적인 규칙을 표현할 수 있으며, 더 복잡한 추론이 가능합니다.</strong> (Logic vị từ là một phần mở rộng của logic mệnh đề, có thể biểu diễn các đối tượng và mối quan hệ. Có thể biểu diễn các quy tắc chung bằng cách sử dụng lượng từ và cho phép suy luận phức tạp hơn.)</li>
+<li><strong>전방 연쇄는 주어진 사실로부터 새로운 사실을 추론해 나가는 방법입니다. 목표를 달성할 때까지 규칙을 반복적으로 적용합니다.</strong> (Chuỗi suy diễn tiến là một phương pháp suy luận các sự kiện mới từ các sự kiện đã cho. Các quy tắc được áp dụng lặp đi lặp lại cho đến khi đạt được mục tiêu.)</li>
+<li><strong>후방 연쇄는 목표로부터 시작하여, 목표를 만족시키는 데 필요한 사실을 찾아 나가는 방법입니다. 목표를 증명할 수 있는 규칙을 찾을 때까지 역으로 추론합니다.</strong> (Chuỗi suy diễn lùi là một phương pháp bắt đầu từ mục tiêu và tìm kiếm các sự kiện cần thiết để đáp ứng mục tiêu. Suy luận ngược lại cho đến khi tìm thấy quy tắc có thể chứng minh mục tiêu.)</li>
+</ul>
+<hr>
+<h2 id="-tuần-6-biểu-diễn-tri-thức-và-logic-knowledge-representation-and-logic">🤖 Tuần 6: Biểu Diễn Tri Thức và Logic (Knowledge Representation and Logic)</h2>
+<p>Chào mừng đến với tuần thứ 6 của môn "AI Basics and Applications"! Tuần này, chúng ta sẽ khám phá một trong những nền tảng quan trọng nhất của trí tuệ nhân tạo: <strong>Biểu diễn tri thức và Logic</strong>. Chủ đề này sẽ trang bị cho bạn những công cụ cần thiết để biểu diễn thông tin và suy luận một cách có hệ thống, cho phép các hệ thống AI "suy nghĩ" và đưa ra quyết định.</p>
+<h3 id="1-lý-thuyết">1. LÝ THUYẾT</h3>
+<h4 id="11-knowledge-based-agents-knowledge-base-inference-engine-">1.1. Knowledge-Based Agents, Knowledge Base, Inference Engine 🧠</h4>
+<ul>
+<li><strong>Knowledge-Based Agents (KBAs)</strong>: Các tác tử (agent) dựa trên tri thức sử dụng tri thức (knowledge) về thế giới để đưa ra quyết định. Chúng có khả năng suy luận và hành động một cách thông minh.</li>
+<li><strong>Knowledge Base (KB)</strong>: Một kho lưu trữ các câu (sentences) biểu diễn các sự kiện (facts) về thế giới. KB có thể chứa thông tin về các đối tượng, mối quan hệ giữa chúng, và các quy tắc suy luận.</li>
+<li><strong>Inference Engine</strong>: Bộ máy suy luận sử dụng KB để suy ra các câu mới từ các câu đã biết. Nó áp dụng các quy tắc suy luận để tìm ra các kết luận hợp lý.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p>Một KBA có thể là một hệ thống chẩn đoán y tế. KB của nó có thể chứa thông tin về các triệu chứng, bệnh tật và mối quan hệ giữa chúng. Inference engine sẽ sử dụng thông tin này để suy ra bệnh mà bệnh nhân có thể mắc phải dựa trên các triệu chứng mà bệnh nhân trình bày.</p>
+<h4 id="12-propositional-logic-logic-mệnh-đề-">1.2. Propositional Logic (Logic Mệnh Đề) 🧮</h4>
+<ul>
+<li><strong>Syntax (Cú pháp)</strong>: Định nghĩa cách các câu (sentences) được xây dựng trong logic mệnh đề. Các thành phần cơ bản là:</li>
+<li><strong>Atomic propositions (Mệnh đề nguyên tử)</strong>: Các câu đơn giản, không thể chia nhỏ, ví dụ: <code>P</code> (trời mưa), <code>Q</code> (đường ướt).</li>
+<li><strong>Logical connectives (Toán tử logic)</strong>: Kết hợp các mệnh đề để tạo thành các câu phức tạp hơn:</li>
+<li><code>¬</code> (NOT - Phủ định): <code>¬P</code> (trời không mưa)</li>
+<li><code>∧</code> (AND - Và): <code>P ∧ Q</code> (trời mưa và đường ướt)</li>
+<li><code>∨</code> (OR - Hoặc): <code>P ∨ Q</code> (trời mưa hoặc đường ướt)</li>
+<li><code>⇒</code> (IMPLICATION - Kéo theo): <code>P ⇒ Q</code> (nếu trời mưa thì đường ướt)</li>
+<li><code>⇔</code> (BICONDITIONAL - Tương đương): <code>P ⇔ Q</code> (trời mưa khi và chỉ khi đường ướt)</li>
+<li><strong>Semantics (Ngữ nghĩa)</strong>: Định nghĩa ý nghĩa của các câu trong logic mệnh đề. Nó xác định giá trị chân lý (true/false) của một câu dựa trên giá trị chân lý của các mệnh đề thành phần.</li>
+<li><strong>Truth Tables (Bảng chân lý)</strong>: Bảng liệt kê tất cả các khả năng kết hợp giá trị chân lý của các mệnh đề thành phần và giá trị chân lý tương ứng của câu phức tạp.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Bảng chân lý cho <code>P ⇒ Q</code>:</p>
+<table>
+<thead>
+<tr><th>P</th><th>Q</th><th>P ⇒ Q</th></tr>
+</thead>
+<tbody>
+<tr><td>True</td><td>True</td><td>True</td></tr>
+<tr><td>True</td><td>False</td><td>False</td></tr>
+<tr><td>False</td><td>True</td><td>True</td></tr>
+<tr><td>False</td><td>False</td><td>True</td></tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Logical Equivalences (Tương đương logic)</strong>: Hai câu được coi là tương đương logic nếu chúng có cùng giá trị chân lý trong mọi trường hợp.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><code>P ⇒ Q</code> tương đương với <code>¬P ∨ Q</code></li>
+<li><code>¬(P ∧ Q)</code> tương đương với <code>¬P ∨ ¬Q</code> (Định luật De Morgan)</li>
+</ul>
+<p><strong>Bài tập:</strong> Xây dựng bảng chân lý cho <code>¬(P ∧ Q)</code> và <code>¬P ∨ ¬Q</code> để chứng minh sự tương đương logic.</p>
+<h4 id="13-inference-rules-quy-tắc-suy-luận-">1.3. Inference Rules (Quy tắc suy luận) 📜</h4>
+<p>Các quy tắc suy luận cho phép chúng ta suy ra các câu mới từ các câu đã biết.</p>
+<ul>
+<li><strong>Modus Ponens</strong>: Nếu chúng ta biết <code>P</code> và <code>P ⇒ Q</code>, chúng ta có thể suy ra <code>Q</code>.</li>
+<li>Ví dụ:</li>
+<li><code>P</code>: Trời mưa</li>
+<li><code>P ⇒ Q</code>: Nếu trời mưa thì đường ướt</li>
+<li>Suy ra: <code>Q</code>: Đường ướt</li>
+<li><strong>Modus Tollens</strong>: Nếu chúng ta biết <code>¬Q</code> và <code>P ⇒ Q</code>, chúng ta có thể suy ra <code>¬P</code>.</li>
+<li>Ví dụ:</li>
+<li><code>¬Q</code>: Đường không ướt</li>
+<li><code>P ⇒ Q</code>: Nếu trời mưa thì đường ướt</li>
+<li>Suy ra: <code>¬P</code>: Trời không mưa</li>
+<li><strong>Resolution</strong>: Một quy tắc suy luận mạnh mẽ được sử dụng trong các hệ thống suy luận tự động.</li>
+<li>Cho hai mệnh đề: <code>(P ∨ α)</code> và <code>(¬P ∨ β)</code>, ta có thể suy ra <code>(α ∨ β)</code>. Trong đó α và β là các mệnh đề khác.</li>
+<li>Ví dụ:</li>
+<li><code>(P ∨ Q)</code>: Trời mưa hoặc tôi mang ô</li>
+<li><code>(¬P ∨ R)</code>: Trời không mưa hoặc tôi ở nhà</li>
+<li>Suy ra: <code>(Q ∨ R)</code>: Tôi mang ô hoặc tôi ở nhà</li>
+<li><strong>AND/OR elimination</strong>: Đơn giản hóa các mệnh đề phức tạp bằng cách loại bỏ các toán tử AND/OR.</li>
+<li><strong>AND elimination</strong>: Nếu có <code>P ∧ Q</code>, ta có thể suy ra <code>P</code> và <code>Q</code>.</li>
+<li><strong>OR elimination</strong>: Nếu có <code>P ∨ Q</code> và <code>¬P</code>, ta có thể suy ra <code>Q</code>.</li>
+</ul>
+<p><strong>Bài tập:</strong> Áp dụng các quy tắc suy luận trên để chứng minh rằng từ các câu sau: <code>P ⇒ Q</code>, <code>Q ⇒ R</code>, và <code>P</code>, chúng ta có thể suy ra <code>R</code>.</p>
+<h4 id="14-entailment-validity-satisfiability-">1.4. Entailment, Validity, Satisfiability 🧐</h4>
+<ul>
+<li><strong>Entailment (Kéo theo)</strong>: Một câu <code>α</code> được coi là kéo theo (entail) câu <code>β</code> nếu trong mọi mô hình (model) mà <code>α</code> đúng, <code>β</code> cũng đúng. Ký hiệu: <code>α ⊨ β</code>.</li>
+<li><strong>Validity (Tính hợp lệ)</strong>: Một câu được coi là hợp lệ (valid) nếu nó đúng trong mọi mô hình. Một câu hợp lệ luôn đúng, bất kể giá trị chân lý của các mệnh đề thành phần.</li>
+<li><strong>Satisfiability (Tính thỏa mãn)</strong>: Một câu được coi là thỏa mãn (satisfiable) nếu có ít nhất một mô hình mà nó đúng.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><code>P ∧ Q ⊨ P</code>: <code>P ∧ Q</code> kéo theo <code>P</code> (vì nếu <code>P ∧ Q</code> đúng, thì <code>P</code> phải đúng).</li>
+<li><code>(P ∨ ¬P)</code> là một câu hợp lệ (vì nó luôn đúng).</li>
+<li><code>P ∧ ¬P</code> là một câu không thỏa mãn (vì nó luôn sai).</li>
+</ul>
+<h4 id="15-first-order-logic-fol-logic-bậc-nhất-">1.5. First-Order Logic (FOL - Logic Bậc Nhất) 👨‍🏫</h4>
+<p>FOL là một ngôn ngữ biểu diễn tri thức mạnh mẽ hơn logic mệnh đề. Nó cho phép chúng ta biểu diễn các đối tượng, mối quan hệ giữa chúng và các thuộc tính của chúng.</p>
+<ul>
+<li><strong>Predicates (Vị từ)</strong>: Biểu diễn các thuộc tính hoặc mối quan hệ của các đối tượng. Ví dụ: <code>Likes(John, Mary)</code> (John thích Mary).</li>
+<li><strong>Functions (Hàm)</strong>: Trả về một đối tượng. Ví dụ: <code>FatherOf(John)</code> (cha của John).</li>
+<li><strong>Quantifiers (Lượng từ)</strong>: Cho phép chúng ta biểu diễn các câu tổng quát.</li>
+<li><code>∀</code> (FORALL - Với mọi): <code>∀x Likes(x, IceCream)</code> (Mọi người đều thích kem).</li>
+<li><code>∃</code> (EXISTS - Tồn tại): <code>∃x Likes(x, Pizza)</code> (Tồn tại một người thích pizza).</li>
+<li><strong>Nested Quantifiers (Lượng từ lồng nhau)</strong>: Sử dụng nhiều lượng từ trong một câu.</li>
+<li>Ví dụ: <code>∀x ∃y Likes(x, y)</code> (Với mọi người x, tồn tại một người y mà x thích y).</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li>"Mọi người đều là con người": <code>∀x Person(x) ⇒ Human(x)</code></li>
+<li>"Có ít nhất một người thích cả pizza và kem": <code>∃x (Likes(x, Pizza) ∧ Likes(x, IceCream))</code></li>
+</ul>
+<p><strong>Bài tập:</strong> Biểu diễn các câu sau bằng FOL:</p>
+<ol>
+<li>"Mọi con mèo đều là động vật."</li>
+<li>"Có một con chó thích tất cả mọi người."</li>
+<li>"Không ai thích tất cả mọi thứ."</li>
+</ol>
+<h4 id="16-unification-algorithm-thuật-toán-hợp-nhất-">1.6. Unification Algorithm (Thuật toán hợp nhất) 🤝</h4>
+<p>Unification là quá trình tìm kiếm một phép gán (substitution) cho các biến sao cho hai biểu thức trở nên giống nhau. Nó được sử dụng trong các hệ thống suy luận dựa trên FOL.</p>
+<p><strong>Ví dụ:</strong></p>
+<p>Cho hai biểu thức: <code>Likes(x, Pizza)</code> và <code>Likes(John, y)</code>.</p>
+<p>Unification algorithm sẽ tìm ra phép gán <code>{x/John, y/Pizza}</code> để hai biểu thức trở nên giống nhau: <code>Likes(John, Pizza)</code>.</p>
+<h4 id="17-forward-chaining-backward-chaining-">1.7. Forward Chaining, Backward Chaining ➡️ ⬅️</h4>
+<ul>
+<li><strong>Forward Chaining (Suy diễn tiến)</strong>: Bắt đầu từ các sự kiện đã biết trong KB và áp dụng các quy tắc suy luận để suy ra các sự kiện mới. Tiếp tục cho đến khi không thể suy ra thêm sự kiện nào nữa hoặc đạt được mục tiêu.</li>
+<li><strong>Backward Chaining (Suy diễn lùi)</strong>: Bắt đầu từ mục tiêu và cố gắng tìm các sự kiện trong KB có thể chứng minh mục tiêu đó. Sử dụng các quy tắc suy luận để tìm các mục tiêu con, và tiếp tục cho đến khi tất cả các mục tiêu con đều được chứng minh.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p><strong>KB:</strong></p>
+<ul>
+<li><code>P ⇒ Q</code></li>
+<li><code>L ∧ M ⇒ P</code></li>
+<li><code>A ∧ B ⇒ L</code></li>
+<li><code>A</code></li>
+<li><code>B</code></li>
+<li><code>M</code></li>
+</ul>
+<p><strong>Forward Chaining:</strong></p>
+<ol>
+<li>Bắt đầu với <code>A</code>, <code>B</code>, <code>M</code>.</li>
+<li>Áp dụng <code>A ∧ B ⇒ L</code> để suy ra <code>L</code>.</li>
+<li>Áp dụng <code>L ∧ M ⇒ P</code> để suy ra <code>P</code>.</li>
+<li>Áp dụng <code>P ⇒ Q</code> để suy ra <code>Q</code>.</li>
+</ol>
+<p>**Backward Chaining (Mục tiêu: <code>Q</code>):**</p>
+<ol>
+<li>Để chứng minh <code>Q</code>, cần chứng minh <code>P</code> (vì <code>P ⇒ Q</code>).</li>
+<li>Để chứng minh <code>P</code>, cần chứng minh <code>L</code> và <code>M</code> (vì <code>L ∧ M ⇒ P</code>).</li>
+<li>Để chứng minh <code>L</code>, cần chứng minh <code>A</code> và <code>B</code> (vì <code>A ∧ B ⇒ L</code>).</li>
+<li><code>A</code> và <code>B</code> đã có trong KB.</li>
+<li><code>M</code> đã có trong KB.</li>
+<li>Vậy <code>Q</code> được chứng minh.</li>
+</ol>
+<h4 id="18-resolution-in-fol-">1.8. Resolution in FOL 🧩</h4>
+<p>Resolution trong FOL phức tạp hơn so với logic mệnh đề vì chúng ta cần phải sử dụng unification để tìm các phép gán phù hợp trước khi áp dụng quy tắc resolution.</p>
+<h4 id="19-knowledge-representation-methods-các-phương-pháp-biểu-diễn-tri-thức-">1.9. Knowledge Representation Methods (Các phương pháp biểu diễn tri thức) 📚</h4>
+<ul>
+<li><strong>Semantic Networks (Mạng ngữ nghĩa)</strong>: Sử dụng các nút (nodes) để biểu diễn các đối tượng và các cạnh (edges) để biểu diễn các mối quan hệ giữa chúng.</li>
+<li><strong>Frames (Khung)</strong>: Cấu trúc dữ liệu để biểu diễn các đối tượng có cấu trúc, với các slot (khe) để lưu trữ các thuộc tính và giá trị.</li>
+<li><strong>Scripts (Kịch bản)</strong>: Biểu diễn các chuỗi sự kiện theo một trình tự nhất định, ví dụ: kịch bản đi nhà hàng.</li>
+<li><strong>Ontologies (Tri thức luận)</strong>: Mô tả chính thức về các khái niệm và mối quan hệ trong một lĩnh vực cụ thể.</li>
+</ul>
+<h4 id="110-expert-systems-hệ-chuyên-gia-">1.10. Expert Systems (Hệ chuyên gia) 👨‍⚕️</h4>
+<ul>
+<li><strong>Architecture (Kiến trúc)</strong>: Thường bao gồm một KB, một inference engine và một giao diện người dùng.</li>
+<li><strong>Forward/Backward Chaining</strong>: Sử dụng để suy luận.</li>
+<li><strong>Certainty Factors (Hệ số tin cậy)</strong>: Sử dụng để xử lý thông tin không chắc chắn.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Hệ thống chẩn đoán y tế sử dụng các quy tắc và hệ số tin cậy để đưa ra chẩn đoán dựa trên các triệu chứng của bệnh nhân.</p>
+<h3 id="2-code-python-simple-propositional-logic-inference-engine-fol-parser-">2. CODE PYTHON: Simple Propositional Logic Inference Engine, FOL Parser 🐍</h3>
+<h4 id="21-propositional-logic-inference-engine-động-cơ-suy-luận-logic-mệnh-đề">2.1. Propositional Logic Inference Engine (Động cơ suy luận logic mệnh đề)</h4>
+<pre><code class="language-python">class PropositionalLogic:
+    def __init__(self):
+        self.kb = {}  # Knowledge Base (dạng dictionary: {proposition: value})
+
+    def tell(self, proposition, value):
+        &quot;&quot;&quot;Thêm/cập nhật mệnh đề vào KB.&quot;&quot;&quot;
+        self.kb[proposition] = value
+
+    def ask(self, proposition):
+        &quot;&quot;&quot;Kiểm tra giá trị của mệnh đề trong KB.&quot;&quot;&quot;
+        return self.kb.get(proposition)
+
+    def evaluate(self, sentence):
+        &quot;&quot;&quot;Đánh giá giá trị chân lý của một câu.&quot;&quot;&quot;
+        if isinstance(sentence, str):  # Nếu là mệnh đề đơn
+            return self.ask(sentence)
+        elif len(sentence) == 2 and sentence[0] == &#x27;NOT&#x27;:  # Phủ định
+            p = self.evaluate(sentence[1])
+            return not p if p is not None else None
+        elif len(sentence) == 3:
+            p = self.evaluate(sentence[0])
+            q = self.evaluate(sentence[2])
+            op = sentence[1]
+            if p is None or q is None:
+                return None  # Không thể đánh giá nếu một trong hai mệnh đề chưa biết
+            if op == &#x27;AND&#x27;:
+                return p and q
+            elif op == &#x27;OR&#x27;:
+                return p or q
+            elif op == &#x27;IMPLIES&#x27;:
+                return (not p) or q # P =&gt; Q tương đương với NOT P OR Q
+            elif op == &#x27;BICONDITIONAL&#x27;:
+                return p == q
+        return None
+
+    def modus_ponens(self, p, implication):
+        &quot;&quot;&quot;Áp dụng Modus Ponens: P, P =&gt; Q  =&gt; Q&quot;&quot;&quot;
+        if (len(implication) == 3 and implication[1] == &#x27;IMPLIES&#x27; and
+            implication[0] == p and self.evaluate(p) == True):
+            return implication[2]
+        return None
+
+# Ví dụ sử dụng
+engine = PropositionalLogic()
+
+# Khai báo các sự kiện trong KB
+engine.tell(&#x27;P&#x27;, True)
+engine.tell(&#x27;Q&#x27;, False)
+
+# Định nghĩa quy tắc
+implication = (&#x27;P&#x27;, &#x27;IMPLIES&#x27;, &#x27;Q&#x27;)
+
+# Suy luận bằng Modus Ponens
+result = engine.modus_ponens(&#x27;P&#x27;, implication)
+if result:
+    print(f&quot;Suy ra được: {result}&quot;)
+    engine.tell(result, engine.evaluate(result)) # Thêm vào KB
+else:
+    print(&quot;Không suy ra được gì.&quot;)
+
+# Kiểm tra giá trị của Q
+print(f&quot;Giá trị của Q: {engine.ask(&#x27;Q&#x27;)}&quot;)</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li>**<code>PropositionalLogic</code> class**: Đại diện cho inference engine.</li>
+<li>**<code>tell(proposition, value)</code>**: Thêm hoặc cập nhật giá trị của một mệnh đề vào KB.</li>
+<li>**<code>ask(proposition)</code>**: Truy vấn giá trị của một mệnh đề từ KB.</li>
+<li>**<code>evaluate(sentence)</code>**: Đánh giá giá trị chân lý của một câu phức tạp dựa trên KB.</li>
+<li>**<code>modus_ponens(p, implication)</code>**: Áp dụng quy tắc Modus Ponens.</li>
+</ol>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Sử dụng các cấu trúc dữ liệu phù hợp (ví dụ: dictionary) để lưu trữ KB.</li>
+<li>Xây dựng các hàm để xử lý các toán tử logic khác nhau.</li>
+<li>Chú ý đến thứ tự ưu tiên của các toán tử logic.</li>
+</ul>
+<p><strong>Common Mistakes:</strong></p>
+<ul>
+<li>Quên xử lý trường hợp mệnh đề chưa có trong KB.</li>
+<li>Sai sót trong việc xây dựng bảng chân lý.</li>
+</ul>
+<h4 id="22-simple-fol-parser-bộ-phân-tích-cú-pháp-fol-đơn-giản">2.2. Simple FOL Parser (Bộ phân tích cú pháp FOL đơn giản)</h4>
+<pre><code class="language-python">import re
+
+class FOLParser:
+    def __init__(self):
+        pass
+
+    def parse(self, sentence):
+        &quot;&quot;&quot;Phân tích cú pháp câu FOL đơn giản.&quot;&quot;&quot;
+        sentence = sentence.replace(&quot; &quot;, &quot;&quot;) # Loại bỏ khoảng trắng
+        # Ví dụ: &quot;Likes(John,Pizza)&quot; -&gt; (&quot;Likes&quot;, [&quot;John&quot;, &quot;Pizza&quot;])
+
+        match = re.match(r&quot;([a-zA-Z]+)\(([^)]+)\)&quot;, sentence)
+        if match:
+            predicate = match.group(1)
+            arguments = match.group(2).split(&quot;,&quot;)
+            return (predicate, arguments)
+        else:
+            return None
+
+# Ví dụ sử dụng
+parser = FOLParser()
+sentence = &quot;Likes(John,Pizza)&quot;
+parsed_sentence = parser.parse(sentence)
+
+if parsed_sentence:
+    print(f&quot;Predicate: {parsed_sentence[0]}&quot;)
+    print(f&quot;Arguments: {parsed_sentence[1]}&quot;)
+else:
+    print(&quot;Không thể phân tích cú pháp câu này.&quot;)</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li>**<code>FOLParser</code> class**: Đại diện cho bộ phân tích cú pháp.</li>
+<li>**<code>parse(sentence)</code>**: Phân tích cú pháp một câu FOL đơn giản và trả về một tuple chứa vị từ và danh sách các đối số.</li>
+</ol>
+<p><strong>Limitations:</strong></p>
+<ul>
+<li>Chỉ xử lý các câu FOL đơn giản với một vị từ và các đối số.</li>
+<li>Không hỗ trợ lượng từ, phủ định, hoặc các toán tử logic.</li>
+</ul>
+<p><strong>Bài tập:</strong> Mở rộng FOL parser để hỗ trợ lượng từ <code>∀</code> và <code>∃</code>.</p>
+<h3 id="3-bài-tập-15-bài-">3. BÀI TẬP (15 bài) 📝</h3>
+<ol>
+<li><strong>Truth Tables:</strong> Xây dựng bảng chân lý cho các câu sau:</li>
+</ol>
+<ul>
+<li><code>(P ∧ Q) ⇒ R</code></li>
+<li><code>(P ∨ Q) ⇔ (¬P ⇒ Q)</code></li>
+<li><code>¬(P ⇒ Q) ∧ Q</code></li>
+</ul>
+<ol>
+<li><strong>Proofs:</strong> Chứng minh các kết luận sau bằng cách sử dụng các quy tắc suy luận:</li>
+</ol>
+<ul>
+<li>Cho <code>P ⇒ Q</code>, <code>Q ⇒ R</code>, và <code>P</code>, chứng minh <code>R</code>.</li>
+<li>Cho <code>P ∨ Q</code>, <code>¬P</code>, chứng minh <code>Q</code>.</li>
+<li>Cho <code>P ⇒ (Q ∧ R)</code>, chứng minh <code>P ⇒ Q</code>.</li>
+</ul>
+<ol>
+<li><strong>FOL Conversion:</strong> Chuyển đổi các câu sau sang FOL:</li>
+</ol>
+<ul>
+<li>"Mọi con chim đều có thể bay."</li>
+<li>"Có ít nhất một người thích tất cả các loại kem."</li>
+<li>"Không ai thích tất cả mọi thứ."</li>
+<li>"Nếu ai đó học hành chăm chỉ, họ sẽ thành công."</li>
+<li>"Chỉ những người thông minh mới đỗ kỳ thi."</li>
+</ul>
+<ol>
+<li><strong>FOL Unification:</strong> Tìm phép gán để hợp nhất các cặp biểu thức sau:</li>
+</ol>
+<ul>
+<li><code>P(x, y)</code> và <code>P(John, z)</code></li>
+<li><code>Q(x, x)</code> và <code>Q(a, b)</code></li>
+<li><code>R(f(x), y)</code> và <code>R(z, g(z))</code></li>
+</ul>
+<ol>
+<li><strong>Forward/Backward Chaining:</strong> Cho KB sau:</li>
+</ol>
+<ul>
+<li><code>A ⇒ B</code></li>
+<li><code>B ⇒ C</code></li>
+<li><code>D ⇒ E</code></li>
+<li><code>A</code></li>
+<li><code>D</code></li>
+<li>Sử dụng forward chaining để tìm tất cả các sự kiện có thể suy ra.</li>
+<li>Sử dụng backward chaining để chứng minh <code>C</code>.</li>
+</ul>
+<ol>
+<li><strong>Entailment:</strong> Xác định xem câu nào kéo theo câu nào:</li>
+</ol>
+<ul>
+<li><code>P ∧ Q</code> và <code>P</code></li>
+<li><code>P ∨ Q</code> và <code>P</code></li>
+<li><code>P ⇒ Q</code> và <code>Q ⇒ P</code></li>
+</ul>
+<ol>
+<li><strong>Validity:</strong> Xác định xem câu nào hợp lệ:</li>
+</ol>
+<ul>
+<li><code>P ∨ ¬P</code></li>
+<li><code>P ∧ ¬P</code></li>
+<li><code>(P ⇒ Q) ⇔ (¬Q ⇒ ¬P)</code></li>
+</ul>
+<ol>
+<li><strong>Satisfiability:</strong> Xác định xem câu nào thỏa mãn:</li>
+</ol>
+<ul>
+<li><code>P ∧ Q</code></li>
+<li><code>P ∧ ¬P</code></li>
+<li><code>P ∨ Q</code></li>
+</ul>
+<ol>
+<li><strong>Resolution (Propositional Logic):</strong> Sử dụng resolution để chứng minh rằng KB sau kéo theo Q:</li>
+</ol>
+<ul>
+<li>KB: <code>P ⇒ Q</code>, <code>P</code></li>
+<li>Mục tiêu: <code>Q</code></li>
+</ul>
+<ol>
+<li><strong>Resolution (FOL):</strong> Sử dụng resolution để chứng minh rằng KB sau kéo theo <code>Likes(John, IceCream)</code>:</li>
+</ol>
+<ul>
+<li>KB: <code>∀x (Person(x) ⇒ Likes(x, IceCream))</code>, <code>Person(John)</code></li>
+<li>Mục tiêu: <code>Likes(John, IceCream)</code></li>
+</ul>
+<ol>
+<li><strong>Semantic Network:</strong> Vẽ một semantic network để biểu diễn thông tin về gia đình bạn (ví dụ: cha, mẹ, anh chị em, mối quan hệ).</li>
+<li><strong>Frames:</strong> Thiết kế một frame để biểu diễn thông tin về một cuốn sách (ví dụ: tiêu đề, tác giả, nhà xuất bản, năm xuất bản).</li>
+<li><strong>Scripts:</strong> Xây dựng một script để mô tả một chuyến đi đến siêu thị (ví dụ: vào siêu thị, lấy xe đẩy, mua hàng, thanh toán, rời siêu thị).</li>
+<li><strong>Ontology:</strong> Nghiên cứu một ontology trong một lĩnh vực cụ thể (ví dụ: y học, tài chính) và mô tả các khái niệm và mối quan hệ chính.</li>
+<li><strong>Expert System:</strong> Thiết kế một hệ thống chuyên gia đơn giản để chẩn đoán các vấn đề về máy tính (ví dụ: không khởi động được, không kết nối được internet, chạy chậm).</li>
+</ol>
+<h3 id="4-mini-project-simple-expert-system-medical-diagnosis-or-troubleshooting-">4. MINI PROJECT: "Simple Expert System" (medical diagnosis or troubleshooting) 🩺</h3>
+<p>Chúng ta sẽ xây dựng một hệ thống chuyên gia đơn giản để chẩn đoán bệnh dựa trên các triệu chứng.</p>
+<p><strong>Yêu cầu:</strong></p>
+<ul>
+<li>Sử dụng Python.</li>
+<li>Xây dựng một KB chứa thông tin về các bệnh và triệu chứng.</li>
+<li>Sử dụng forward hoặc backward chaining để suy luận.</li>
+<li>Cho phép người dùng nhập các triệu chứng và nhận chẩn đoán.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">class ExpertSystem:
+    def __init__(self):
+        self.kb = {  # Knowledge Base
+            &quot;Cảm lạnh&quot;: [&quot;sổ mũi&quot;, &quot;ho&quot;, &quot;đau họng&quot;],
+            &quot;Cúm&quot;: [&quot;sốt&quot;, &quot;đau nhức cơ thể&quot;, &quot;mệt mỏi&quot;],
+            &quot;Covid-19&quot;: [&quot;sốt&quot;, &quot;ho&quot;, &quot;mất vị giác&quot;],
+        }
+
+    def diagnose(self, symptoms):
+        &quot;&quot;&quot;Chẩn đoán bệnh dựa trên các triệu chứng.&quot;&quot;&quot;
+        possible_diseases = []
+        for disease, disease_symptoms in self.kb.items():
+            if all(symptom in symptoms for symptom in disease_symptoms):
+                possible_diseases.append(disease)
+
+        if possible_diseases:
+            return possible_diseases
+        else:
+            return [&quot;Không tìm thấy bệnh phù hợp.&quot;]
+
+# Ví dụ sử dụng
+system = ExpertSystem()
+symptoms = [&quot;sốt&quot;, &quot;ho&quot;, &quot;mất vị giác&quot;]
+diagnosis = system.diagnose(symptoms)
+print(f&quot;Chẩn đoán: {diagnosis}&quot;)</code></pre>
+<p><strong>Level 1 (Beginner):</strong></p>
+<ul>
+<li>Chạy code mẫu.</li>
+<li>Thêm một vài bệnh và triệu chứng vào KB.</li>
+</ul>
+<p><strong>Level 2 (Intermediate):</strong></p>
+<ul>
+<li>Sửa đổi code để sử dụng certainty factors.</li>
+<li>Cho phép người dùng nhập mức độ nghiêm trọng của các triệu chứng.</li>
+<li>Sắp xếp các chẩn đoán theo mức độ tin cậy.</li>
+</ul>
+<p><strong>Level 3 (Advanced):</strong></p>
+<ul>
+<li>Implement một giao diện người dùng đồ họa (GUI) cho hệ thống.</li>
+<li>Kết nối hệ thống với một cơ sở dữ liệu y tế.</li>
+<li>Sử dụng machine learning để cải thiện độ chính xác của chẩn đoán.</li>
+</ul>
+<h3 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 MÔ PHỎNG MÔI TRƯỜNG LÀM VIỆC THỰC TẾ</h3>
+<h4 id="41-mô-phỏng-quy-trình-ml-pipeline-trong-công-ty-ai-google-ai-openai-samsung-ai-center">4.1. Mô phỏng quy trình ML pipeline trong công ty AI (Google AI, OpenAI, Samsung AI Center...)</h4>
+<ol>
+<li><strong>Data Collection & Preparation</strong>: Thu thập dữ liệu từ nhiều nguồn khác nhau (ví dụ: bệnh án điện tử, kết quả xét nghiệm). Làm sạch và tiền xử lý dữ liệu (ví dụ: xử lý dữ liệu bị thiếu, chuẩn hóa dữ liệu).</li>
+<li><strong>Feature Engineering</strong>: Chọn lọc và biến đổi các đặc trưng phù hợp cho bài toán chẩn đoán (ví dụ: tuổi, giới tính, triệu chứng, kết quả xét nghiệm).</li>
+<li><strong>Model Selection & Training</strong>: Lựa chọn mô hình phù hợp (ví dụ: decision tree, random forest, neural network) và huấn luyện mô hình trên dữ liệu đã chuẩn bị.</li>
+<li><strong>Model Evaluation</strong>: Đánh giá hiệu suất của mô hình trên tập dữ liệu kiểm tra (ví dụ: sử dụng các độ đo như độ chính xác, độ nhạy, độ đặc hiệu).</li>
+<li><strong>Model Deployment</strong>: Triển khai mô hình vào hệ thống thực tế để chẩn đoán bệnh cho bệnh nhân.</li>
+<li><strong>Monitoring & Maintenance</strong>: Theo dõi hiệu suất của mô hình và cập nhật mô hình khi cần thiết.</li>
+</ol>
+<h4 id="42-jupyter-notebook-best-practices">4.2. Jupyter Notebook best practices</h4>
+<ul>
+<li><strong>Cell Organization</strong>: Chia notebook thành các cell logic, mỗi cell thực hiện một tác vụ cụ thể.</li>
+<li><strong>Markdown Documentation</strong>: Sử dụng Markdown cell để giải thích code, thêm chú thích và tài liệu hóa quy trình làm việc.</li>
+<li><strong>Reproducibility</strong>: Đảm bảo notebook có thể tái tạo được bằng cách ghi lại tất cả các bước và phiên bản của các thư viện sử dụng.</li>
+<li><strong>Restart & Run All</strong>: Thường xuyên khởi động lại kernel và chạy lại toàn bộ notebook để đảm bảo tính nhất quán.</li>
+</ul>
+<h4 id="43-experiment-tracking-mlflow-weights-biases-concepts">4.3. Experiment tracking: MLflow, Weights & Biases concepts</h4>
+<ul>
+<li><strong>MLflow</strong>:</li>
+<li><strong>Tracking</strong>: Ghi lại các thông số, độ đo và artifacts của các lần chạy thử nghiệm.</li>
+<li><strong>Projects</strong>: Đóng gói code ML để tái sử dụng và chia sẻ.</li>
+<li><strong>Models</strong>: Quản lý và triển khai các mô hình ML.</li>
+<li><strong>Weights & Biases (W&B)</strong>:</li>
+<li>Tương tự MLflow nhưng tập trung vào việc trực quan hóa và so sánh các lần chạy thử nghiệm.</li>
+<li>Cho phép theo dõi các siêu tham số, độ đo và artifacts trong quá trình huấn luyện mô hình.</li>
+</ul>
+<h4 id="44-data-versioning-dvc-concepts">4.4. Data versioning: DVC concepts</h4>
+<ul>
+<li><strong>DVC (Data Version Control)</strong>: Hệ thống quản lý phiên bản dữ liệu, tương tự như Git cho code.</li>
+<li>Cho phép theo dõi các thay đổi trong dữ liệu và tái tạo lại các phiên bản dữ liệu trước đó.</li>
+<li>Đảm bảo tính nhất quán và khả năng tái tạo của các thí nghiệm ML.</li>
+</ul>
+<h4 id="45-model-deployment-workflow-training-evaluation-serving">4.5. Model deployment workflow: training → evaluation → serving</h4>
+<ol>
+<li><strong>Training</strong>: Huấn luyện mô hình trên tập dữ liệu huấn luyện.</li>
+<li><strong>Evaluation</strong>: Đánh giá hiệu suất của mô hình trên tập dữ liệu kiểm tra.</li>
+<li><strong>Serving</strong>: Triển khai mô hình để phục vụ các yêu cầu dự đoán.</li>
+</ol>
+<ul>
+<li>Sử dụng các công cụ như Flask, FastAPI hoặc các nền tảng cloud (ví dụ: AWS SageMaker, Google AI Platform) để triển khai mô hình.</li>
+</ul>
+<h4 id="46-collaboration-how-data-scientists-work-in-teams">4.6. Collaboration: how data scientists work in teams</h4>
+<ul>
+<li><strong>Version Control (Git)</strong>: Sử dụng Git để quản lý code và cộng tác với các thành viên khác trong nhóm.</li>
+<li><strong>Code Review</strong>: Thực hiện code review để đảm bảo chất lượng code và chia sẻ kiến thức.</li>
+<li><strong>Communication</strong>: Sử dụng các công cụ như Slack, Microsoft Teams để giao tiếp và phối hợp công việc.</li>
+<li><strong>Documentation</strong>: Viết tài liệu rõ ràng và đầy đủ để người khác có thể hiểu và sử dụng code của bạn.</li>
+</ul>
+<h4 id="47-ai-ethics-review-process">4.7. AI Ethics review process</h4>
+<ul>
+<li><strong>Bias Detection</strong>: Kiểm tra xem mô hình có bị thiên vị đối với một nhóm người nào đó hay không.</li>
+<li><strong>Fairness Metrics</strong>: Sử dụng các độ đo công bằng để đánh giá mô hình.</li>
+<li><strong>Transparency & Explainability</strong>: Đảm bảo mô hình có thể giải thích được và người dùng hiểu được cách mô hình đưa ra quyết định.</li>
+<li><strong>Accountability</strong>: Xác định ai chịu trách nhiệm cho các quyết định của mô hình.</li>
+</ul>
+<h4 id="48-technical-report-writing-mô-phỏng-viết-báo-cáo-nghiên-cứu">4.8. Technical report writing (mô phỏng viết báo cáo nghiên cứu)</h4>
+<ul>
+<li><strong>Abstract</strong>: Tóm tắt nội dung chính của báo cáo.</li>
+<li><strong>Introduction</strong>: Giới thiệu vấn đề và mục tiêu nghiên cứu.</li>
+<li><strong>Related Work</strong>: Tổng quan các nghiên cứu liên quan.</li>
+<li><strong>Methodology</strong>: Mô tả phương pháp nghiên cứu.</li>
+<li><strong>Results</strong>: Trình bày kết quả nghiên cứu.</li>
+<li><strong>Discussion</strong>: Thảo luận về kết quả và so sánh với các nghiên cứu khác.</li>
+<li><strong>Conclusion</strong>: Tóm tắt kết luận và đề xuất hướng nghiên cứu tiếp theo.</li>
+</ul>
+<h3 id="-tài-liệu-hướng-dẫn-thực-hành">📋 TÀI LIỆU HƯỚNG DẪN THỰC HÀNH</h3>
+<h4 id="51-google-colab-setup-và-tips">5.1. Google Colab setup và tips</h4>
+<ul>
+<li><strong>Accessing Colab</strong>: Truy cập Colab qua trình duyệt web (https://colab.research.google.com/).</li>
+<li><strong>GPU Acceleration</strong>: Bật GPU acceleration bằng cách chọn <code>Runtime &gt; Change runtime type &gt; Hardware accelerator &gt; GPU</code>.</li>
+<li><strong>File Management</strong>: Sử dụng <code>!gdown</code> để tải dữ liệu từ Google Drive hoặc sử dụng <code>Files</code> tab để tải lên dữ liệu cục bộ.</li>
+<li><strong>Installing Libraries</strong>: Sử dụng <code>!pip install</code> để cài đặt các thư viện cần thiết.</li>
+</ul>
+<h4 id="52-dataset-loading-và-preprocessing-pipeline">5.2. Dataset loading và preprocessing pipeline</h4>
+<ul>
+<li><strong>Loading Data</strong>: Sử dụng các thư viện như <code>pandas</code> để đọc dữ liệu từ các file CSV, Excel, hoặc các định dạng khác.</li>
+<li><strong>Data Cleaning</strong>: Xử lý dữ liệu bị thiếu, loại bỏ các giá trị ngoại lệ, và chuẩn hóa dữ liệu.</li>
+<li><strong>Feature Engineering</strong>: Tạo các đặc trưng mới từ dữ liệu hiện có.</li>
+<li><strong>Data Splitting</strong>: Chia dữ liệu thành tập huấn luyện, tập kiểm tra và tập xác thực.</li>
+</ul>
+<h4 id="53-model-evaluation-checklist">5.3. Model evaluation checklist</h4>
+<ul>
+<li><strong>Metrics</strong>: Chọn các độ đo phù hợp với bài toán (ví dụ: accuracy, precision, recall, F1-score, AUC).</li>
+<li><strong>Visualization</strong>: Sử dụng các biểu đồ để trực quan hóa kết quả đánh giá (ví dụ: confusion matrix, ROC curve).</li>
+<li><strong>Cross-Validation</strong>: Sử dụng cross-validation để đánh giá mô hình một cách khách quan.</li>
+<li><strong>Error Analysis</strong>: Phân tích các trường hợp mô hình dự đoán sai để tìm ra các vấn đề và cải thiện mô hình.</li>
+</ul>
+<h4 id="54-hyperparameter-tuning-workflow">5.4. Hyperparameter tuning workflow</h4>
+<ul>
+<li><strong>Grid Search</strong>: Thử tất cả các kết hợp có thể của các siêu tham số.</li>
+<li><strong>Random Search</strong>: Thử các kết hợp ngẫu nhiên của các siêu tham số.</li>
+<li><strong>Bayesian Optimization</strong>: Sử dụng một mô hình để dự đoán các siêu tham số tốt nhất.</li>
+</ul>
+<h4 id="55-error-analysis-framework">5.5. Error analysis framework</h4>
+<ol>
+<li><strong>Identify Errors</strong>: Xác định các trường hợp mô hình dự đoán sai.</li>
+<li><strong>Categorize Errors</strong>: Phân loại các lỗi theo các tiêu chí khác nhau (ví dụ: loại lỗi, đặc điểm của dữ liệu).</li>
+<li><strong>Analyze Errors</strong>: Phân tích nguyên nhân gây ra các lỗi.</li>
+<li><strong>Correct Errors</strong>: Sửa lỗi bằng cách điều chỉnh mô hình, thay đổi dữ liệu, hoặc thêm các đặc trưng mới.</li>
+</ol>
+<h4 id="56-ablation-study-methodology">5.6. Ablation study methodology</h4>
+<ul>
+<li><strong>Baseline Model</strong>: Huấn luyện một mô hình cơ bản với tất cả các thành phần.</li>
+<li><strong>Remove Components</strong>: Loại bỏ từng thành phần của mô hình và đánh giá hiệu suất.</li>
+<li><strong>Analyze Results</strong>: So sánh hiệu suất của các mô hình khác nhau để xác định tầm quan trọng của từng thành phần.</li>
+</ul>
+<h3 id="-dự-án-mini">🎯 DỰ ÁN MINI</h3>
+<h4 id="61-mỗi-tuần-có-1-hands-on-project-với-dataset-thực-tế">6.1. Mỗi tuần có 1 hands-on project với dataset thực tế</h4>
+<ul>
+<li><strong>Tuần này</strong>: Chẩn đoán bệnh tim mạch sử dụng dataset từ UCI Machine Learning Repository (https://archive.ics.uci.edu/ml/datasets/Heart+Disease).</li>
+</ul>
+<h4 id="62-kaggle-competition-simulation">6.2. Kaggle competition simulation</h4>
+<ul>
+<li>Tham gia một cuộc thi Kaggle liên quan đến chẩn đoán bệnh hoặc phân loại văn bản.</li>
+<li>Áp dụng các kiến thức đã học để xây dựng một mô hình có hiệu suất tốt.</li>
+<li>Chia sẻ kết quả và kinh nghiệm với các thành viên khác trong lớp.</li>
+</ul>
+<h4 id="63-paper-reading-exercise-tóm-tắt-1-paper-liên-quan">6.3. Paper reading exercise (tóm tắt 1 paper liên quan)</h4>
+<ul>
+<li>Đọc một bài báo khoa học về biểu diễn tri thức và logic hoặc hệ chuyên gia.</li>
+<li>Viết một bản tóm tắt ngắn gọn về nội dung chính của bài báo.</li>
+<li>Thảo luận về các ứng dụng và hạn chế của phương pháp được trình bày trong bài báo.</li>
+</ul>
+<p>Chúc các bạn học tốt và áp dụng thành công các kiến thức đã học vào thực tế!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week05_Adversarial_Search_-_Game_Playing_AI.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 5: Adversarial Search - Game Pla...</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week07_Xác_suất_và_Bayesian_Networks.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 7: Xác suất và Bayesian Networks</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

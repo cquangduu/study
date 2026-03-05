@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 2: Biến, Kiểu dữ liệu và Toán tử - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item active" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="01_OOP_CPP_ROADMAP.html">💻 OOP C++</a> / 
+                    Week 2: Biến, Kiểu dữ liệu và Toán tử
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-object-oriented-programming-c-tuần-2"><strong>📚 Object-Oriented Programming (C++) - Tuần 2</strong></a></li>
+  <li><a href="#biến-kiểu-dữ-liệu-và-toán-tử">Biến, Kiểu dữ liệu và Toán tử</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#-1-lý-thuyết"><strong>💡 1. LÝ THUYẾT</strong></a></li>
+  <li><a href="#-11-biến">🏷️ 1.1. Biến</a></li>
+    <li><a href="#-111-khai-báo-biến">📝 1.1.1. Khai báo biến</a></li>
+    <li><a href="#-112-khởi-tạo-biến">📝 1.1.2. Khởi tạo biến</a></li>
+    <li><a href="#-113-naming-conventions">📝 1.1.3. Naming Conventions</a></li>
+  <li><a href="#-12-kiểu-dữ-liệu-primitive">🔢 1.2. Kiểu dữ liệu Primitive</a></li>
+    <li><a href="#-121-các-kiểu-dữ-liệu-cơ-bản">📝 1.2.1. Các kiểu dữ liệu cơ bản</a></li>
+    <li><a href="#-122-unsigned-variants">📝 1.2.2. Unsigned Variants</a></li>
+    <li><a href="#-123-auto-keyword">📝 1.2.3. `auto` Keyword</a></li>
+    <li><a href="#-124-sizeof-operator">📝 1.2.4. `sizeof()` Operator</a></li>
+    <li><a href="#-125-int_minmax-numeric_limitst">📝 1.2.5. `INT_MIN/MAX`, `numeric_limits<T>`</a></li>
+  <li><a href="#-13-hằng-số">🧱 1.3. Hằng số</a></li>
+    <li><a href="#-131-const-keyword">📝 1.3.1. `const` Keyword</a></li>
+    <li><a href="#-132-constexpr-keyword">📝 1.3.2. `constexpr` Keyword</a></li>
+    <li><a href="#-133-define-preprocessor-directive">📝 1.3.3. `#define` Preprocessor Directive</a></li>
+    <li><a href="#-134-enum-and-enum-class">📝 1.3.4. `enum` and `enum class`</a></li>
+  <li><a href="#-14-toán-tử">🧮 1.4. Toán tử</a></li>
+    <li><a href="#-141-arithmetic-operators">📝 1.4.1. Arithmetic Operators</a></li>
+    <li><a href="#-142-comparison-operators">📝 1.4.2. Comparison Operators</a></li>
+    <li><a href="#-143-logical-operators">📝 1.4.3. Logical Operators</a></li>
+    <li><a href="#-144-bitwise-operators">📝 1.4.4. Bitwise Operators</a></li>
+    <li><a href="#-145-assignment-operators">📝 1.4.5. Assignment Operators</a></li>
+    <li><a href="#-146-ternary-operator">📝 1.4.6. Ternary Operator</a></li>
+    <li><a href="#-147-comma-sizeof-typeid-operators">📝 1.4.7. Comma, `sizeof`, `typeid` Operators</a></li>
+  <li><a href="#-15-type-casting">🎭 1.5. Type Casting</a></li>
+    <li><a href="#-151-implicit-type-casting-ép-kiểu-ngầm-định">📝 1.5.1. Implicit Type Casting (Ép kiểu ngầm định)</a></li>
+    <li><a href="#-152-explicit-type-casting-ép-kiểu-tường-minh">📝 1.5.2. Explicit Type Casting (Ép kiểu tường minh)</a></li>
+    <li><a href="#-153-c-style-casting-ép-kiểu-kiểu-c">📝 1.5.3. C-style Casting (Ép kiểu kiểu C)</a></li>
+  <li><a href="#-16-precedence-associativity">⚖️ 1.6. Precedence & Associativity</a></li>
+  <li><a href="#-17-scope-lifetime">🌎 1.7. Scope & Lifetime</a></li>
+    <li><a href="#-171-auto-and-decltype">📝 1.7.1. `auto` and `decltype`</a></li>
+<li><a href="#-2-code-mẫu"><strong>💻 2. CODE MẪU</strong></a></li>
+<li><a href="#-3-bài-tập"><strong>🏋️ 3. BÀI TẬP</strong></a></li>
+  <li><a href="#-31-level-1-beginner">🐣 3.1. Level 1 (Beginner)</a></li>
+  <li><a href="#-32-level-2-intermediate">🐥 3.2. Level 2 (Intermediate)</a></li>
+  <li><a href="#-33-level-3-advanced">🦢 3.3. Level 3 (Advanced)</a></li>
+  <li><a href="#-34-mini-project-simple-calculator-with-type-safety">💻 3.4. MINI PROJECT: "Simple Calculator with Type Safety"</a></li>
+<li><a href="#-4-code-review"><strong>🐛 4. CODE REVIEW</strong></a></li>
+<li><a href="#-5-industry-practice"><strong>🏭 5. INDUSTRY PRACTICE</strong></a></li>
+  <li><a href="#-51-naming-conventions">📝 5.1. Naming Conventions</a></li>
+  <li><a href="#-52-type-safety">🛡️ 5.2. Type Safety</a></li>
+  <li><a href="#-53-performance-considerations">🚀 5.3. Performance Considerations</a></li>
+  <li><a href="#-54-code-readability">🛠️ 5.4. Code Readability</a></li>
+<li><a href="#-6-further-reading"><strong>📚 6. FURTHER READING</strong></a></li>
+<li><a href="#-7-conclusion"><strong>🎉 7. CONCLUSION</strong></a></li>
+</ul>
+</div>
+
+            <h1 id="-object-oriented-programming-c-tuần-2">📚 Object-Oriented Programming (C++) - Tuần 2</h1>
+<h2 id="biến-kiểu-dữ-liệu-và-toán-tử">Biến, Kiểu dữ liệu và Toán tử</h2>
+<blockquote><strong>Môn:</strong> Object-Oriented Programming (C++)<br><strong>Giáo trình:</strong> 명품 C++ Programming - Saengneung, 2025<br><strong>Tuần:</strong> 2<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>객체지향 프로그래밍</td><td>Object-Oriented Programming (OOP)</td><td>Lập trình hướng đối tượng</td><td>gaekcheji-hyang peurogeuraeming</td></tr>
+<tr><td>변수</td><td>Variable</td><td>Biến</td><td>byeonsu</td></tr>
+<tr><td>데이터 타입</td><td>Data type</td><td>Kiểu dữ liệu</td><td>deiteo tai-ip</td></tr>
+<tr><td>정수</td><td>Integer</td><td>Số nguyên</td><td>jeongsu</td></tr>
+<tr><td>실수</td><td>Floating-point number</td><td>Số thực dấu phẩy động</td><td>silsu</td></tr>
+<tr><td>배정도 실수</td><td>Double-precision floating-point number</td><td>Số thực dấu phẩy động độ chính xác kép</td><td>baejeongdo silsu</td></tr>
+<tr><td>문자</td><td>Character</td><td>Ký tự</td><td>munja</td></tr>
+<tr><td>불리언</td><td>Boolean</td><td>Boolean</td><td>bullieon</td></tr>
+<tr><td>문자열</td><td>String</td><td>Chuỗi</td><td>munjayeol</td></tr>
+<tr><td>연산자</td><td>Operator</td><td>Toán tử</td><td>yeonsanja</td></tr>
+<tr><td>산술 연산자</td><td>Arithmetic operator</td><td>Toán tử số học</td><td>sanseul yeonsanja</td></tr>
+<tr><td>관계 연산자</td><td>Relational operator</td><td>Toán tử quan hệ</td><td>gwangye yeonsanja</td></tr>
+<tr><td>논리 연산자</td><td>Logical operator</td><td>Toán tử logic</td><td>nolli yeonsanja</td></tr>
+<tr><td>비트 연산자</td><td>Bitwise operator</td><td>Toán tử bit</td><td>biteu yeonsanja</td></tr>
+<tr><td>할당 연산자</td><td>Assignment operator</td><td>Toán tử gán</td><td>haldang yeonsanja</td></tr>
+<tr><td>우선순위</td><td>Precedence</td><td>Độ ưu tiên</td><td>useonsunwi</td></tr>
+<tr><td>자료형</td><td>Data type (alternative)</td><td>Kiểu dữ liệu (khác)</td><td>jaryohyeong</td></tr>
+<tr><td>선언</td><td>Declaration</td><td>Khai báo</td><td>seoneon</td></tr>
+<tr><td>초기화</td><td>Initialization</td><td>Khởi tạo</td><td>chogihwa</td></tr>
+<tr><td>형변환</td><td>Type casting</td><td>Ép kiểu</td><td>hyeongbyeonhwan</td></tr>
+<tr><td>상수</td><td>Constant</td><td>Hằng số</td><td>sangsu</td></tr>
+<tr><td>리터럴</td><td>Literal</td><td>Giá trị trực tiếp</td><td>riteoreol</td></tr>
+<tr><td>표현식</td><td>Expression</td><td>Biểu thức</td><td>pyohyeonsik</td></tr>
+<tr><td>조건문</td><td>Conditional statement</td><td>Câu lệnh điều kiện</td><td>jokeonmun</td></tr>
+<tr><td>반복문</td><td>Loop statement</td><td>Vòng lặp</td><td>banbokmun</td></tr>
+<tr><td>함수</td><td>Function</td><td>Hàm</td><td>hamsu</td></tr>
+<tr><td>매개변수</td><td>Parameter</td><td>Tham số</td><td>maegaebyeonsu</td></tr>
+<tr><td>반환값</td><td>Return value</td><td>Giá trị trả về</td><td>banhwan-gap</td></tr>
+<tr><td>컴파일</td><td>Compile</td><td>Biên dịch</td><td>keompail</td></tr>
+<tr><td>실행</td><td>Execution</td><td>Thực thi</td><td>silhaeng</td></tr>
+<tr><td>오류</td><td>Error</td><td>Lỗi</td><td>oryu</td></tr>
+<tr><td>디버깅</td><td>Debugging</td><td>Gỡ lỗi</td><td>dibeoging</td></tr>
+<tr><td>코드</td><td>Code</td><td>Mã</td><td>kodeu</td></tr>
+<tr><td>알고리즘</td><td>Algorithm</td><td>Thuật toán</td><td>algorijeum</td></tr>
+<tr><td>메모리</td><td>Memory</td><td>Bộ nhớ</td><td>memori</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>변수를 선언하고 초기화하세요. → (Hãy khai báo và khởi tạo biến.)</li>
+<li>이 코드는 컴파일 오류가 있습니다. → (Đoạn code này có lỗi biên dịch.)</li>
+<li>데이터 타입을 신중하게 선택해야 합니다. → (Bạn phải chọn kiểu dữ liệu một cách cẩn thận.)</li>
+<li>연산자 우선순위를 기억하세요. → (Hãy nhớ độ ưu tiên của các toán tử.)</li>
+<li>이 함수는 정수 값을 반환합니다. → (Hàm này trả về một giá trị số nguyên.)</li>
+<li>논리 연산자를 사용하여 조건을 결합할 수 있습니다. → (Bạn có thể kết hợp các điều kiện bằng cách sử dụng toán tử logic.)</li>
+<li>비트 연산자는 메모리 레벨에서 작동합니다. → (Toán tử bit hoạt động ở cấp độ bộ nhớ.)</li>
+<li>다음 예제를 통해 이해를 돕겠습니다. → (Tôi sẽ giúp bạn hiểu thông qua ví dụ sau.)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음 주에 뵙겠습니다. → (Hẹn gặp lại các bạn vào tuần sau.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 변수 선언 중 올바르지 않은 것은 무엇입니까? (객관식) → (Trong các khai báo biến sau, cái nào không đúng? (Trắc nghiệm))</li>
+<li>다음 코드의 출력 결과를 예측하시오. → (Hãy dự đoán kết quả đầu ra của đoạn code sau.)</li>
+<li>다음 코드를 실행했을 때 발생하는 오류를 설명하시오. → (Hãy giải thích lỗi xảy ra khi chạy đoạn code sau.)</li>
+<li>정수형 변수와 실수형 변수의 차이점을 설명하시오. → (Hãy giải thích sự khác biệt giữa biến kiểu số nguyên và biến kiểu số thực.)</li>
+<li>다음 연산자의 우선순위를 나열하시오. → (Hãy liệt kê độ ưu tiên của các toán tử sau.)</li>
+<li>다음 코드를 객체지향적으로 개선하시오. → (Hãy cải thiện đoạn code sau theo hướng đối tượng.)</li>
+<li>다음 문제를 해결하는 C++ 코드를 작성하시오. → (Hãy viết code C++ để giải quyết bài toán sau.)</li>
+<li>다음 코드의 시간 복잡도를 분석하시오. → (Hãy phân tích độ phức tạp thời gian của đoạn code sau.)</li>
+<li><code>int</code> 형 변수가 저장할 수 있는 값의 범위를 설명하시오. → (Hãy giải thích phạm vi giá trị mà biến kiểu <code>int</code> có thể lưu trữ.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li>변수는 데이터를 저장하는 메모리 공간입니다. 각 변수는 특정 데이터 타입을 가집니다.</li>
+</ol>
+<p>    → (Biến là một không gian bộ nhớ để lưu trữ dữ liệu. Mỗi biến có một kiểu dữ liệu cụ thể.)</p>
+<ol>
+<li><code>int</code>는 정수를 저장하는 데 사용되는 데이터 타입입니다. 예를 들어, <code>int age = 20;</code>과 같이 선언할 수 있습니다.</li>
+</ol>
+<p>    → (<code>int</code> là một kiểu dữ liệu được sử dụng để lưu trữ số nguyên. Ví dụ: bạn có thể khai báo nó như <code>int age = 20;</code>.)</p>
+<ol>
+<li>산술 연산자는 덧셈, 뺄셈, 곱셈, 나눗셈 등을 수행하는 데 사용됩니다. 예를 들어, <code>a + b</code>는 a와 b의 합을 계산합니다.</li>
+</ol>
+<p>    → (Toán tử số học được sử dụng để thực hiện các phép cộng, trừ, nhân, chia, v.v. Ví dụ: <code>a + b</code> tính tổng của a và b.)</p>
+<ol>
+<li>관계 연산자는 두 값을 비교하는 데 사용됩니다. 예를 들어, <code>a &gt; b</code>는 a가 b보다 큰지 확인합니다.</li>
+</ol>
+<p>    → (Toán tử quan hệ được sử dụng để so sánh hai giá trị. Ví dụ: <code>a &gt; b</code> kiểm tra xem a có lớn hơn b hay không.)</p>
+<ol>
+<li>논리 연산자는 여러 조건을 결합하는 데 사용됩니다. 예를 들어, <code>(a &gt; 0) &amp;&amp; (b &lt; 10)</code>는 a가 0보다 크고 b가 10보다 작은지 확인합니다.</li>
+</ol>
+<p>    → (Toán tử logic được sử dụng để kết hợp nhiều điều kiện. Ví dụ: <code>(a &gt; 0) &amp;&amp; (b &lt; 10)</code> kiểm tra xem a có lớn hơn 0 và b có nhỏ hơn 10 hay không.)</p>
+<hr>
+<p>Chào mừng các bạn đến với tuần thứ hai của môn Lập trình hướng đối tượng (C++)! Trong tuần này, chúng ta sẽ khám phá những nền tảng cơ bản nhất của C++: <strong>Biến, Kiểu dữ liệu và Toán tử.</strong> Mục tiêu của chúng ta không chỉ là hiểu lý thuyết mà còn áp dụng chúng vào thực tế, chuẩn bị cho các dự án phức tạp hơn trong tương lai.</p>
+<h1 id="-1-lý-thuyết">💡 1. LÝ THUYẾT</h1>
+<h2 id="-11-biến">🏷️ 1.1. Biến</h2>
+<p>Biến là vùng nhớ được đặt tên dùng để lưu trữ dữ liệu.</p>
+<h3 id="-111-khai-báo-biến">📝 1.1.1. Khai báo biến</h3>
+<p>Để khai báo một biến, ta sử dụng cú pháp:</p>
+<pre><code class="language-c++">&lt;kiểu_dữ_liệu&gt; &lt;tên_biến&gt;;</code></pre>
+<p>Ví dụ:</p>
+<pre><code class="language-c++">int age;       // Khai báo biến age kiểu int
+double salary;  // Khai báo biến salary kiểu double
+char initial;   // Khai báo biến initial kiểu char</code></pre>
+<h3 id="-112-khởi-tạo-biến">📝 1.1.2. Khởi tạo biến</h3>
+<p>Khởi tạo biến là gán giá trị ban đầu cho biến khi khai báo hoặc sau khi khai báo.</p>
+<pre><code class="language-c++">int age = 30;       // Khai báo và khởi tạo biến age
+double salary = 50000.0; // Khai báo và khởi tạo biến salary
+
+int score;
+score = 100;      // Khởi tạo biến score sau khi khai báo</code></pre>
+<p><strong>Lưu ý:</strong>  Việc không khởi tạo biến có thể dẫn đến hành vi không xác định (undefined behavior) vì biến sẽ chứa giá trị rác.</p>
+<h3 id="-113-naming-conventions">📝 1.1.3. Naming Conventions</h3>
+<p>Việc đặt tên biến một cách nhất quán giúp code dễ đọc và dễ bảo trì hơn. Hai convention phổ biến là:</p>
+<ul>
+<li><strong>camelCase:</strong> Chữ cái đầu của từ thứ hai trở đi viết hoa. Ví dụ: <code>myVariableName</code>.</li>
+<li><strong>snake_case:</strong> Các từ được phân tách bằng dấu gạch dưới. Ví dụ: <code>my_variable_name</code>.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-c++">// camelCase
+int numberOfStudents;
+double averageScore;
+
+// snake_case
+int number_of_students;
+double average_score;</code></pre>
+<p><strong>Best Practice:</strong> Chọn một convention và tuân thủ nó trong toàn bộ dự án.  Google C++ Style Guide khuyến nghị sử dụng snake_case cho tên biến.</p>
+<h2 id="-12-kiểu-dữ-liệu-primitive">🔢 1.2. Kiểu dữ liệu Primitive</h2>
+<p>C++ cung cấp nhiều kiểu dữ liệu primitive (cơ bản) để lưu trữ các loại dữ liệu khác nhau.</p>
+<h3 id="-121-các-kiểu-dữ-liệu-cơ-bản">📝 1.2.1. Các kiểu dữ liệu cơ bản</h3>
+<table>
+<thead>
+<tr><th>Kiểu dữ liệu</th><th>Mô tả</th><th>Kích thước (byte)</th><th>Phạm vi giá trị (ước lượng)</th></tr>
+</thead>
+<tbody>
+<tr><td><code>bool</code></td><td>Giá trị logic (true hoặc false)</td><td>1</td><td><code>true</code> hoặc <code>false</code></td></tr>
+<tr><td><code>char</code></td><td>Ký tự</td><td>1</td><td>-128 đến 127 hoặc 0 đến 255</td></tr>
+<tr><td><code>short</code></td><td>Số nguyên ngắn</td><td>2</td><td>-32,768 đến 32,767</td></tr>
+<tr><td><code>int</code></td><td>Số nguyên</td><td>4</td><td>-2,147,483,648 đến 2,147,483,647</td></tr>
+<tr><td><code>long</code></td><td>Số nguyên dài</td><td>4 hoặc 8</td><td>Tương tự <code>int</code> hoặc lớn hơn</td></tr>
+<tr><td><code>long long</code></td><td>Số nguyên dài hơn</td><td>8</td><td>-9,223,372,036,854,775,808 đến 9,223,372,036,854,775,807</td></tr>
+<tr><td><code>float</code></td><td>Số thực dấu phẩy động (độ chính xác đơn)</td><td>4</td><td>±1.2E-38 đến ±3.4E+38</td></tr>
+<tr><td><code>double</code></td><td>Số thực dấu phẩy động (độ chính xác kép)</td><td>8</td><td>±2.3E-308 đến ±1.7E+308</td></tr>
+<tr><td><code>long double</code></td><td>Số thực dấu phẩy động (độ chính xác mở rộng)</td><td>8 hoặc 16</td><td>Lớn hơn hoặc bằng <code>double</code></td></tr>
+</tbody>
+</table>
+<p><strong>Lưu ý:</strong> Kích thước của các kiểu dữ liệu có thể khác nhau tùy thuộc vào kiến trúc hệ thống và trình biên dịch.</p>
+<h3 id="-122-unsigned-variants">📝 1.2.2. Unsigned Variants</h3>
+<p>Các kiểu số nguyên có thể được khai báo là <code>unsigned</code> để chỉ lưu trữ các giá trị không âm. Điều này làm tăng phạm vi giá trị dương mà biến có thể lưu trữ.</p>
+<pre><code class="language-c++">unsigned int age;  // Chỉ lưu trữ giá trị không âm</code></pre>
+<p>Phạm vi giá trị của <code>unsigned int</code> là từ 0 đến 4,294,967,295 (nếu <code>int</code> là 4 byte).</p>
+<h3 id="-123-auto-keyword">📝 1.2.3. <code>auto</code> Keyword</h3>
+<p>Từ khóa <code>auto</code> cho phép trình biên dịch tự động suy luận kiểu dữ liệu của biến từ giá trị khởi tạo.</p>
+<pre><code class="language-c++">auto age = 30;      // age là kiểu int
+auto salary = 50000.0; // salary là kiểu double
+auto name = &quot;Alice&quot;;  // name là kiểu const char*</code></pre>
+<p><strong>Best Practice:</strong> Sử dụng <code>auto</code> khi kiểu dữ liệu rõ ràng từ giá trị khởi tạo. Tránh sử dụng <code>auto</code> khi nó làm giảm tính dễ đọc của code.</p>
+<h3 id="-124-sizeof-operator">📝 1.2.4. <code>sizeof()</code> Operator</h3>
+<p>Toán tử <code>sizeof()</code> trả về kích thước (tính bằng byte) của một kiểu dữ liệu hoặc một biến.</p>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+
+int main() {
+    std::cout &lt;&lt; &quot;Size of int: &quot; &lt;&lt; sizeof(int) &lt;&lt; &quot; bytes&quot; &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Size of double: &quot; &lt;&lt; sizeof(double) &lt;&lt; &quot; bytes&quot; &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Size of char: &quot; &lt;&lt; sizeof(char) &lt;&lt; &quot; bytes&quot; &lt;&lt; std::endl;
+    return 0;
+}</code></pre>
+<h3 id="-125-int_minmax-numeric_limitst">📝 1.2.5. <code>INT_MIN/MAX</code>, <code>numeric_limits&lt;T&gt;</code></h3>
+<p>Để lấy giá trị lớn nhất và nhỏ nhất của một kiểu số nguyên, bạn có thể sử dụng các macro <code>INT_MIN</code>, <code>INT_MAX</code>, <code>LONG_MIN</code>, <code>LONG_MAX</code>, v.v. (được định nghĩa trong <code>&lt;climits&gt;</code>). Hoặc, bạn có thể sử dụng <code>std::numeric_limits&lt;T&gt;</code> (được định nghĩa trong <code>&lt;limits&gt;</code>).</p>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+#include &lt;climits&gt;
+#include &lt;limits&gt;
+
+int main() {
+    std::cout &lt;&lt; &quot;INT_MAX: &quot; &lt;&lt; INT_MAX &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;INT_MIN: &quot; &lt;&lt; INT_MIN &lt;&lt; std::endl;
+
+    std::cout &lt;&lt; &quot;Maximum value of double: &quot; &lt;&lt; std::numeric_limits&lt;double&gt;::max() &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Minimum value of double: &quot; &lt;&lt; std::numeric_limits&lt;double&gt;::min() &lt;&lt; std::endl;
+    return 0;
+}</code></pre>
+<h2 id="-13-hằng-số">🧱 1.3. Hằng số</h2>
+<p>Hằng số là các giá trị không thể thay đổi sau khi được khởi tạo.</p>
+<h3 id="-131-const-keyword">📝 1.3.1. <code>const</code> Keyword</h3>
+<p>Từ khóa <code>const</code> được sử dụng để khai báo một biến hằng.</p>
+<pre><code class="language-c++">const int MAX_VALUE = 100;</code></pre>
+<h3 id="-132-constexpr-keyword">📝 1.3.2. <code>constexpr</code> Keyword</h3>
+<p>Từ khóa <code>constexpr</code> được sử dụng để khai báo một biểu thức hằng (constant expression). Giá trị của biểu thức này được tính tại thời điểm biên dịch.</p>
+<pre><code class="language-c++">constexpr double PI = 3.14159;
+constexpr int square(int x) { return x * x; } // Hàm constexpr</code></pre>
+<h3 id="-133-define-preprocessor-directive">📝 1.3.3. <code>#define</code> Preprocessor Directive</h3>
+<p><code>#define</code> được sử dụng để định nghĩa các macro.  **Tuy nhiên, nên hạn chế sử dụng <code>#define</code> vì nó không cung cấp kiểm tra kiểu và có thể gây ra các vấn đề khó gỡ lỗi.**</p>
+<pre><code class="language-c++">#define PI 3.14159</code></pre>
+<h3 id="-134-enum-and-enum-class">📝 1.3.4. <code>enum</code> and <code>enum class</code></h3>
+<p><code>enum</code> (enumeration) được sử dụng để định nghĩa một tập hợp các hằng số nguyên có tên. <code>enum class</code> (scoped enumeration) cung cấp phạm vi và kiểu an toàn hơn.</p>
+<pre><code class="language-c++">enum Color { RED, GREEN, BLUE }; // enum
+enum class TrafficLight { RED, YELLOW, GREEN }; // enum class
+
+int main() {
+    Color c = RED;
+    TrafficLight light = TrafficLight::RED;
+    return 0;
+}</code></pre>
+<p><strong>Best Practice:</strong>  Sử dụng <code>enum class</code> thay vì <code>enum</code> để tránh xung đột tên và tăng tính an toàn của code.</p>
+<h2 id="-14-toán-tử">🧮 1.4. Toán tử</h2>
+<p>C++ cung cấp một loạt các toán tử để thực hiện các phép toán khác nhau.</p>
+<h3 id="-141-arithmetic-operators">📝 1.4.1. Arithmetic Operators</h3>
+<table>
+<thead>
+<tr><th>Toán tử</th><th>Mô tả</th></tr>
+</thead>
+<tbody>
+<tr><td><code>+</code></td><td>Cộng</td></tr>
+<tr><td><code>-</code></td><td>Trừ</td></tr>
+<tr><td><code>*</code></td><td>Nhân</td></tr>
+<tr><td><code>/</code></td><td>Chia</td></tr>
+<tr><td><code>%</code></td><td>Chia lấy dư (modulo)</td></tr>
+<tr><td><code>++</code></td><td>Tăng giá trị lên 1 (increment)</td></tr>
+<tr><td><code>--</code></td><td>Giảm giá trị xuống 1 (decrement)</td></tr>
+</tbody>
+</table>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-c++">int a = 10;
+int b = 5;
+int sum = a + b;      // sum = 15
+int difference = a - b; // difference = 5
+int product = a * b;    // product = 50
+int quotient = a / b;   // quotient = 2
+int remainder = a % b;  // remainder = 0
+a++;                    // a = 11
+b--;                    // b = 4</code></pre>
+<h3 id="-142-comparison-operators">📝 1.4.2. Comparison Operators</h3>
+<table>
+<thead>
+<tr><th>Toán tử</th><th>Mô tả</th></tr>
+</thead>
+<tbody>
+<tr><td><code>==</code></td><td>Bằng</td></tr>
+<tr><td><code>!=</code></td><td>Không bằng</td></tr>
+<tr><td><code>&lt;</code></td><td>Nhỏ hơn</td></tr>
+<tr><td><code>&gt;</code></td><td>Lớn hơn</td></tr>
+<tr><td><code>&lt;=</code></td><td>Nhỏ hơn hoặc bằng</td></tr>
+<tr><td><code>&gt;=</code></td><td>Lớn hơn hoặc bằng</td></tr>
+<tr><td><code>&lt;=&gt;</code></td><td>So sánh ba chiều (C++20) - spaceship operator</td></tr>
+</tbody>
+</table>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-c++">int a = 10;
+int b = 5;
+bool isEqual = (a == b); // isEqual = false
+bool isNotEqual = (a != b); // isNotEqual = true
+bool isGreater = (a &gt; b);  // isGreater = true</code></pre>
+<h3 id="-143-logical-operators">📝 1.4.3. Logical Operators</h3>
+<table>
+<thead>
+<tr><th>Toán tử</th><th>Mô tả</th></tr>
+</thead>
+<tbody>
+<tr><td><code>&amp;&amp;</code></td><td>AND (và)</td></tr>
+<tr><td><code></code></td><td></td><td><code></code></td><td>OR (hoặc)</td></tr>
+<tr><td><code>!</code></td><td>NOT (phủ định)</td></tr>
+</tbody>
+</table>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-c++">bool a = true;
+bool b = false;
+bool resultAnd = (a &amp;&amp; b); // resultAnd = false
+bool resultOr = (a || b);  // resultOr = true
+bool resultNot = !a;       // resultNot = false</code></pre>
+<h3 id="-144-bitwise-operators">📝 1.4.4. Bitwise Operators</h3>
+<table>
+<thead>
+<tr><th>Toán tử</th><th>Mô tả</th></tr>
+</thead>
+<tbody>
+<tr><td><code>&amp;</code></td><td>AND (bitwise)</td></tr>
+<tr><td><code></code></td><td><code></code></td><td>OR (bitwise)</td></tr>
+<tr><td><code>^</code></td><td>XOR (bitwise exclusive OR)</td></tr>
+<tr><td><code>~</code></td><td>NOT (bitwise complement)</td></tr>
+<tr><td><code>&lt;&lt;</code></td><td>Left shift (dịch trái)</td></tr>
+<tr><td><code>&gt;&gt;</code></td><td>Right shift (dịch phải)</td></tr>
+</tbody>
+</table>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-c++">int a = 5;  // 0101 in binary
+int b = 3;  // 0011 in binary
+int resultAnd = a &amp; b;  // 0001 (1 in decimal)
+int resultOr = a | b;   // 0111 (7 in decimal)
+int resultXor = a ^ b;  // 0110 (6 in decimal)
+int resultNotA = ~a;   // 11111111111111111111111111111010 (-6 in decimal, assuming 32-bit int)
+int resultLeftShift = a &lt;&lt; 1; // 1010 (10 in decimal)
+int resultRightShift = a &gt;&gt; 1; // 0010 (2 in decimal)</code></pre>
+<h3 id="-145-assignment-operators">📝 1.4.5. Assignment Operators</h3>
+<table>
+<thead>
+<tr><th>Toán tử</th><th>Mô tả</th></tr>
+</thead>
+<tbody>
+<tr><td><code>=</code></td><td>Gán giá trị</td></tr>
+<tr><td><code>+=</code></td><td>Cộng và gán</td></tr>
+<tr><td><code>-=</code></td><td>Trừ và gán</td></tr>
+<tr><td><code>*=</code></td><td>Nhân và gán</td></tr>
+<tr><td><code>/=</code></td><td>Chia và gán</td></tr>
+<tr><td><code>%=</code></td><td>Chia lấy dư và gán</td></tr>
+<tr><td><code>&lt;&lt;=</code></td><td>Dịch trái và gán</td></tr>
+<tr><td><code>&gt;&gt;=</code></td><td>Dịch phải và gán</td></tr>
+<tr><td><code>&amp;=</code></td><td>AND (bitwise) và gán</td></tr>
+<tr><td><code></code></td><td>=<code></code></td><td>OR (bitwise) và gán</td></tr>
+<tr><td><code>^=</code></td><td>XOR (bitwise) và gán</td></tr>
+</tbody>
+</table>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-c++">int a = 10;
+a += 5; // a = 15
+a -= 3; // a = 12
+a *= 2; // a = 24
+a /= 4; // a = 6
+a %= 5; // a = 1</code></pre>
+<h3 id="-146-ternary-operator">📝 1.4.6. Ternary Operator</h3>
+<p>Toán tử ternary (điều kiện) có cú pháp: <code>condition ? expression1 : expression2</code>. Nếu <code>condition</code> là <code>true</code>, <code>expression1</code> được thực thi; ngược lại, <code>expression2</code> được thực thi.</p>
+<pre><code class="language-c++">int age = 20;
+std::string status = (age &gt;= 18) ? &quot;Adult&quot; : &quot;Minor&quot;; // status = &quot;Adult&quot;</code></pre>
+<h3 id="-147-comma-sizeof-typeid-operators">📝 1.4.7. Comma, <code>sizeof</code>, <code>typeid</code> Operators</h3>
+<ul>
+<li><strong>Comma Operator:</strong> Đánh giá các biểu thức từ trái sang phải và trả về giá trị của biểu thức cuối cùng.</li>
+<li>**<code>sizeof</code> Operator:** Trả về kích thước của một kiểu dữ liệu hoặc biến.</li>
+<li>**<code>typeid</code> Operator:** Trả về thông tin kiểu của một đối tượng.</li>
+</ul>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+#include &lt;typeinfo&gt;
+
+int main() {
+    int a = (1, 2, 3); // a = 3
+
+    std::cout &lt;&lt; &quot;Size of int: &quot; &lt;&lt; sizeof(int) &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Type of a: &quot; &lt;&lt; typeid(a).name() &lt;&lt; std::endl;
+
+    return 0;
+}</code></pre>
+<h2 id="-15-type-casting">🎭 1.5. Type Casting</h2>
+<p>Type casting là quá trình chuyển đổi một kiểu dữ liệu sang một kiểu dữ liệu khác.</p>
+<h3 id="-151-implicit-type-casting-ép-kiểu-ngầm-định">📝 1.5.1. Implicit Type Casting (Ép kiểu ngầm định)</h3>
+<p>Ép kiểu ngầm định xảy ra khi trình biên dịch tự động chuyển đổi một kiểu dữ liệu sang một kiểu dữ liệu khác có phạm vi lớn hơn.</p>
+<pre><code class="language-c++">int a = 10;
+double b = a; // int được ép kiểu ngầm định sang double</code></pre>
+<h3 id="-152-explicit-type-casting-ép-kiểu-tường-minh">📝 1.5.2. Explicit Type Casting (Ép kiểu tường minh)</h3>
+<p>Ép kiểu tường minh được thực hiện bằng cách sử dụng các toán tử ép kiểu.</p>
+<ul>
+<li>**<code>static_cast</code>:** Được sử dụng để chuyển đổi giữa các kiểu dữ liệu tương thích.</li>
+<li>**<code>const_cast</code>:** Được sử dụng để thêm hoặc loại bỏ tính <code>const</code> của một biến.</li>
+<li>**<code>dynamic_cast</code>:** Được sử dụng để chuyển đổi giữa các con trỏ hoặc tham chiếu của các lớp trong hệ thống kế thừa (sẽ được thảo luận trong các tuần sau).</li>
+<li>**<code>reinterpret_cast</code>:<strong> Được sử dụng để chuyển đổi giữa các kiểu dữ liệu không liên quan. </strong>Rất nguy hiểm và nên tránh sử dụng nếu không thực sự cần thiết.**</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-c++">int a = 10;
+double b = static_cast&lt;double&gt;(a); // Ép kiểu int sang double
+
+const int x = 5;
+int* y = const_cast&lt;int*&gt;(&amp;x); // Loại bỏ tính const (cẩn thận khi sử dụng)
+*y = 10; // Undefined behavior! Không nên thay đổi giá trị của biến const
+
+// reinterpret_cast (ví dụ minh họa, cần cẩn trọng)
+int num = 12345;
+int* ptr = &amp;num;
+char* charPtr = reinterpret_cast&lt;char*&gt;(ptr);</code></pre>
+<p><strong>Best Practice:</strong> Sử dụng <code>static_cast</code> khi có thể.  Tránh sử dụng <code>reinterpret_cast</code> trừ khi bạn hoàn toàn hiểu rõ những gì bạn đang làm.  Không nên thay đổi giá trị của biến <code>const</code> bằng <code>const_cast</code>, vì điều này dẫn đến undefined behavior.</p>
+<h3 id="-153-c-style-casting-ép-kiểu-kiểu-c">📝 1.5.3. C-style Casting (Ép kiểu kiểu C)</h3>
+<p>C++ cũng hỗ trợ ép kiểu theo kiểu C, nhưng nó <strong>không được khuyến khích</strong> vì nó không an toàn và khó kiểm soát.</p>
+<pre><code class="language-c++">int a = 10;
+double b = (double)a; // Ép kiểu theo kiểu C</code></pre>
+<h2 id="-16-precedence-associativity">⚖️ 1.6. Precedence & Associativity</h2>
+<p>Thứ tự ưu tiên (precedence) và tính kết hợp (associativity) của các toán tử xác định cách các biểu thức được đánh giá.</p>
+<ul>
+<li><strong>Precedence:</strong> Toán tử nào được thực hiện trước. Ví dụ, <code>*</code> và <code>/</code> có precedence cao hơn <code>+</code> và <code>-</code>.</li>
+<li><strong>Associativity:</strong> Nếu các toán tử có cùng precedence, chúng được đánh giá từ trái sang phải hay từ phải sang trái. Ví dụ, <code>a - b - c</code> được đánh giá là <code>(a - b) - c</code> (left-to-right associativity).</li>
+</ul>
+<p><strong>Bảng thứ tự ưu tiên và tính kết hợp (tham khảo):</strong></p>
+<table>
+<thead>
+<tr><th>Precedence</th><th>Toán tử</th><th>Associativity</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td><code>::</code> (scope resolution)</td><td>Left-to-right</td></tr>
+<tr><td>2</td><td><code>()</code> <code>[]</code> <code>.</code> <code>-&gt;</code> <code>++</code> (postfix) <code>--</code> (postfix) <code>typeid</code> <code>dynamic_cast</code> <code>static_cast</code> <code>const_cast</code> <code>reinterpret_cast</code></td><td>Left-to-right</td></tr>
+<tr><td>3</td><td><code>++</code> (prefix) <code>--</code> (prefix) <code>+</code> (unary) <code>-</code> (unary) <code>!</code> <code>~</code> <code>sizeof</code> <code>new</code> <code>delete</code> <code>alignof</code> <code>noexcept</code></td><td>Right-to-left</td></tr>
+<tr><td>4</td><td><code>.*</code> <code>-&gt;*</code></td><td>Left-to-right</td></tr>
+<tr><td>5</td><td><code>*</code> <code>/</code> <code>%</code></td><td>Left-to-right</td></tr>
+<tr><td>6</td><td><code>+</code> <code>-</code></td><td>Left-to-right</td></tr>
+<tr><td>7</td><td><code>&lt;&lt;</code> <code>&gt;&gt;</code></td><td>Left-to-right</td></tr>
+<tr><td>8</td><td><code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code> <code>&lt;=&gt;</code></td><td>Left-to-right</td></tr>
+<tr><td>9</td><td><code>==</code> <code>!=</code></td><td>Left-to-right</td></tr>
+<tr><td>10</td><td><code>&amp;</code> (bitwise AND)</td><td>Left-to-right</td></tr>
+<tr><td>11</td><td><code>^</code> (bitwise XOR)</td><td>Left-to-right</td></tr>
+<tr><td>12</td><td><code></code></td><td><code> (bitwise OR)</code></td><td>Left-to-right</td></tr>
+<tr><td>13</td><td><code>&amp;&amp;</code></td><td>Left-to-right</td></tr>
+<tr><td>14</td><td><code></code></td><td></td><td><code></code></td><td>Left-to-right</td></tr>
+<tr><td>15</td><td><code>?:</code> (ternary conditional)</td><td>Right-to-left</td></tr>
+<tr><td>16</td><td><code>=</code> <code>+=</code> <code>-=</code> <code>*=</code> <code>/=</code> <code>%=</code> <code>&lt;&lt;=</code> <code>&gt;&gt;=</code> <code>&amp;=</code> <code>^=</code> <code></code></td><td>=<code></code></td><td>Right-to-left</td></tr>
+<tr><td>17</td><td><code>,</code> (comma)</td><td>Left-to-right</td></tr>
+</tbody>
+</table>
+<p><strong>Best Practice:</strong> Sử dụng dấu ngoặc đơn để làm rõ thứ tự thực hiện các phép toán, ngay cả khi bạn đã quen với bảng precedence. Điều này giúp code dễ đọc hơn.</p>
+<h2 id="-17-scope-lifetime">🌎 1.7. Scope & Lifetime</h2>
+<ul>
+<li><strong>Scope (Phạm vi):</strong> Vùng code mà một biến có thể được truy cập.</li>
+<li><strong>Lifetime (Thời gian tồn tại):</strong> Khoảng thời gian mà một biến tồn tại trong bộ nhớ.</li>
+</ul>
+<p>Các biến được khai báo bên trong một block code (ví dụ, bên trong một hàm hoặc một vòng lặp) có scope giới hạn trong block đó.  Thời gian tồn tại của chúng bắt đầu khi chúng được khai báo và kết thúc khi block code kết thúc.</p>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+
+int main() {
+    int x = 10; // x có scope trong hàm main
+
+    if (true) {
+        int y = 20; // y có scope trong block if
+        std::cout &lt;&lt; &quot;x = &quot; &lt;&lt; x &lt;&lt; std::endl; // Có thể truy cập x
+        std::cout &lt;&lt; &quot;y = &quot; &lt;&lt; y &lt;&lt; std::endl; // Có thể truy cập y
+    }
+
+    // std::cout &lt;&lt; &quot;y = &quot; &lt;&lt; y &lt;&lt; std::endl; // Lỗi: y không còn tồn tại
+    std::cout &lt;&lt; &quot;x = &quot; &lt;&lt; x &lt;&lt; std::endl; // Vẫn có thể truy cập x
+
+    return 0;
+}</code></pre>
+<h3 id="-171-auto-and-decltype">📝 1.7.1. <code>auto</code> and <code>decltype</code></h3>
+<ul>
+<li>**<code>auto</code>:** Như đã đề cập, tự động suy luận kiểu dữ liệu từ giá trị khởi tạo.</li>
+<li>**<code>decltype</code>:**  Xác định kiểu dữ liệu của một biểu thức.</li>
+</ul>
+<pre><code class="language-c++">int x = 10;
+decltype(x) y = 20; // y có kiểu int (giống x)
+
+auto add = [](int a, int b) -&gt; int { return a + b; }; // add là một lambda function, kiểu của nó được suy luận bởi auto</code></pre>
+<h1 id="-2-code-mẫu">💻 2. CODE MẪU</h1>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+#include &lt;climits&gt;
+#include &lt;limits&gt;
+
+int main() {
+    // 1. sizeof table
+    std::cout &lt;&lt; &quot;sizeof(bool): &quot; &lt;&lt; sizeof(bool) &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;sizeof(char): &quot; &lt;&lt; sizeof(char) &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;sizeof(short): &quot; &lt;&lt; sizeof(short) &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;sizeof(int): &quot; &lt;&lt; sizeof(int) &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;sizeof(long): &quot; &lt;&lt; sizeof(long) &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;sizeof(long long): &quot; &lt;&lt; sizeof(long long) &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;sizeof(float): &quot; &lt;&lt; sizeof(float) &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;sizeof(double): &quot; &lt;&lt; sizeof(double) &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;sizeof(long double): &quot; &lt;&lt; sizeof(long double) &lt;&lt; std::endl;
+
+    // 2. Overflow demo
+    int maxInt = INT_MAX;
+    std::cout &lt;&lt; &quot;INT_MAX: &quot; &lt;&lt; maxInt &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;INT_MAX + 1: &quot; &lt;&lt; maxInt + 1 &lt;&lt; std::endl; // Overflow!  Kết quả có thể không như mong đợi
+
+    // 3. Bitwise tricks
+    int a = 5;
+    int b = 10;
+
+    // Swap without temp variable
+    a = a ^ b;
+    b = a ^ b;
+    a = a ^ b;
+    std::cout &lt;&lt; &quot;After swap: a = &quot; &lt;&lt; a &lt;&lt; &quot;, b = &quot; &lt;&lt; b &lt;&lt; std::endl;
+
+    // Check odd/even
+    int num = 7;
+    if (num &amp; 1) {
+        std::cout &lt;&lt; num &lt;&lt; &quot; is odd&quot; &lt;&lt; std::endl;
+    } else {
+        std::cout &lt;&lt; num &lt;&lt; &quot; is even&quot; &lt;&lt; std::endl;
+    }
+
+    // Multiply by 2 (left shift)
+    int x = 5;
+    std::cout &lt;&lt; x &lt;&lt; &quot; * 2 = &quot; &lt;&lt; (x &lt;&lt; 1) &lt;&lt; std::endl;
+
+    // Divide by 2 (right shift)
+    int y = 10;
+    std::cout &lt;&lt; y &lt;&lt; &quot; / 2 = &quot; &lt;&lt; (y &gt;&gt; 1) &lt;&lt; std::endl;
+
+    // 4. Type limits
+    std::cout &lt;&lt; &quot;Maximum value of int: &quot; &lt;&lt; std::numeric_limits&lt;int&gt;::max() &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Minimum value of int: &quot; &lt;&lt; std::numeric_limits&lt;int&gt;::min() &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Maximum value of double: &quot; &lt;&lt; std::numeric_limits&lt;double&gt;::max() &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;Minimum value of double: &quot; &lt;&lt; std::numeric_limits&lt;double&gt;::lowest() &lt;&lt; std::endl;  // Sử dụng lowest() cho double
+
+    // 5. const and constexpr
+    const int MAX_SIZE = 100;
+    constexpr double PI = 3.14159;
+    constexpr int square(int n) { return n * n; }
+    std::cout &lt;&lt; &quot;Square of 5: &quot; &lt;&lt; square(5) &lt;&lt; std::endl;
+
+    // 6. enum class
+    enum class Color { RED, GREEN, BLUE };
+    Color myColor = Color::GREEN;
+    if (myColor == Color::GREEN) {
+        std::cout &lt;&lt; &quot;My color is green&quot; &lt;&lt; std::endl;
+    }
+
+    // 7. auto
+    auto myInt = 10; // int
+    auto myDouble = 3.14; // double
+    auto myString = &quot;Hello&quot;; // const char*
+
+    // 8. decltype
+    decltype(myInt) anotherInt = 20; // int
+
+    // 9. static_cast
+    double numDouble = 5.5;
+    int numInt = static_cast&lt;int&gt;(numDouble); // numInt = 5
+
+    // 10. Ternary Operator
+    int age = 20;
+    std::string status = (age &gt;= 18) ? &quot;Adult&quot; : &quot;Minor&quot;;
+    std::cout &lt;&lt; &quot;Status: &quot; &lt;&lt; status &lt;&lt; std::endl;
+
+    // 11. Comma Operator
+    int z = (1, 2, 3); // z = 3
+
+    // 12. Typeid
+    std::cout &lt;&lt; &quot;Type of myInt: &quot; &lt;&lt; typeid(myInt).name() &lt;&lt; std::endl;
+
+    // 13. Unsigned
+    unsigned int positiveNumber = 4294967295; // Maximum value
+    std::cout &lt;&lt; &quot;Unsigned int: &quot; &lt;&lt; positiveNumber &lt;&lt; std::endl;
+
+    // 14. Increment/Decrement
+    int counter = 0;
+    std::cout &lt;&lt; &quot;Counter: &quot; &lt;&lt; counter++ &lt;&lt; std::endl; // Postfix increment (prints 0, then increments)
+    std::cout &lt;&lt; &quot;Counter: &quot; &lt;&lt; ++counter &lt;&lt; std::endl; // Prefix increment (increments, then prints 2)
+
+    // 15. Logical Operators
+    bool aBool = true;
+    bool bBool = false;
+    if (aBool &amp;&amp; !bBool) {
+        std::cout &lt;&lt; &quot;aBool is true and bBool is false&quot; &lt;&lt; std::endl;
+    }
+
+    return 0;
+}</code></pre>
+<h1 id="-3-bài-tập">🏋️ 3. BÀI TẬP</h1>
+<h2 id="-31-level-1-beginner">🐣 3.1. Level 1 (Beginner)</h2>
+<ol>
+<li>Viết chương trình khai báo một biến kiểu <code>int</code>, một biến kiểu <code>double</code>, và một biến kiểu <code>char</code>. Gán giá trị cho chúng và in ra màn hình.</li>
+<li>Viết chương trình tính diện tích hình tròn với bán kính cho trước. Sử dụng <code>const</code> để định nghĩa giá trị của PI.</li>
+<li>Viết chương trình nhập vào hai số nguyên từ bàn phím và in ra tổng, hiệu, tích và thương của chúng.</li>
+<li>Viết chương trình kiểm tra xem một số nguyên nhập vào từ bàn phím là số chẵn hay số lẻ.</li>
+<li>Viết chương trình tính trung bình cộng của ba số thực nhập vào từ bàn phím.</li>
+</ol>
+<h2 id="-32-level-2-intermediate">🐥 3.2. Level 2 (Intermediate)</h2>
+<ol>
+<li>Viết chương trình chuyển đổi nhiệt độ từ độ Celsius sang độ Fahrenheit và ngược lại.</li>
+<li>Viết chương trình tính giai thừa của một số nguyên dương nhập vào từ bàn phím.</li>
+<li>Viết chương trình kiểm tra xem một năm nhập vào từ bàn phím có phải là năm nhuận hay không.</li>
+<li>Viết chương trình sử dụng bitwise operator để kiểm tra xem một số có phải là lũy thừa của 2 hay không.</li>
+<li>Viết chương trình sử dụng bitwise operator để chuyển đổi một ký tự thường sang ký tự hoa và ngược lại.</li>
+</ol>
+<h2 id="-33-level-3-advanced">🦢 3.3. Level 3 (Advanced)</h2>
+<ol>
+<li>Viết chương trình tính giá trị của biểu thức toán học phức tạp (ví dụ: <code>(a + b) * c / (d - e)</code>) với các toán tử và thứ tự ưu tiên khác nhau.</li>
+<li>Viết chương trình sử dụng <code>constexpr</code> để tính số Fibonacci thứ n tại thời điểm biên dịch.</li>
+<li>Viết chương trình sử dụng <code>enum class</code> để biểu diễn các trạng thái của một đèn giao thông (RED, YELLOW, GREEN) và thực hiện các hành động tương ứng với từng trạng thái.</li>
+<li>Viết chương trình sử dụng <code>decltype</code> để khai báo một biến có cùng kiểu với một biến khác, ngay cả khi kiểu của biến đó phức tạp (ví dụ: một lambda function).</li>
+<li>Viết chương trình sử dụng <code>static_cast</code>, <code>const_cast</code>, <code>dynamic_cast</code> (nếu có thể) và <code>reinterpret_cast</code> (cẩn thận) để thực hiện các chuyển đổi kiểu khác nhau và giải thích sự khác biệt giữa chúng.</li>
+</ol>
+<h2 id="-34-mini-project-simple-calculator-with-type-safety">💻 3.4. MINI PROJECT: "Simple Calculator with Type Safety"</h2>
+<p>Xây dựng một máy tính đơn giản có thể thực hiện các phép toán cộng, trừ, nhân, chia trên các số nguyên và số thực.</p>
+<p><strong>Yêu cầu:</strong></p>
+<ul>
+<li>Sử dụng <code>enum class</code> để biểu diễn các phép toán.</li>
+<li>Sử dụng <code>static_cast</code> để chuyển đổi kiểu dữ liệu khi cần thiết.</li>
+<li>Kiểm tra lỗi chia cho 0 và thông báo lỗi cho người dùng.</li>
+<li>Sử dụng <code>auto</code> để suy luận kiểu dữ liệu khi có thể.</li>
+<li>Sử dụng <code>constexpr</code> để định nghĩa các hằng số (ví dụ: giá trị mặc định).</li>
+<li>Code phải dễ đọc, dễ bảo trì và tuân thủ các naming conventions.</li>
+</ul>
+<h1 id="-4-code-review">🐛 4. CODE REVIEW</h1>
+<p>Dưới đây là 3 đoạn code có bugs liên quan đến types/operators. Hãy tìm và sửa chúng.</p>
+<p><strong>Đoạn code 1:</strong></p>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+
+int main() {
+  int a = 1000;
+  int b = 1000;
+  long long product = a * b; // Bug: Overflow?
+  std::cout &lt;&lt; &quot;Product: &quot; &lt;&lt; product &lt;&lt; std::endl;
+  return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong> Trong đoạn code này, <code>a</code> và <code>b</code> đều là kiểu <code>int</code>. Phép nhân <code>a * b</code> được thực hiện trước khi kết quả được gán cho biến <code>product</code> kiểu <code>long long</code>. Nếu kết quả của <code>a * b</code> vượt quá phạm vi của kiểu <code>int</code>, sẽ xảy ra overflow, và kết quả sai sẽ được gán cho <code>product</code>.</p>
+<p><strong>Sửa:</strong></p>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+
+int main() {
+  int a = 1000;
+  int b = 1000;
+  long long product = static_cast&lt;long long&gt;(a) * b; // Ép kiểu a về long long trước khi nhân
+  std::cout &lt;&lt; &quot;Product: &quot; &lt;&lt; product &lt;&lt; std::endl;
+  return 0;
+}</code></pre>
+<p><strong>Đoạn code 2:</strong></p>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+
+int main() {
+  double a = 10.0;
+  int b = 3;
+  double result = a / b;
+  int roundedResult = (int)result; // Bug: C-style cast
+  std::cout &lt;&lt; &quot;Rounded result: &quot; &lt;&lt; roundedResult &lt;&lt; std::endl;
+  return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong> Đoạn code này sử dụng C-style cast để chuyển đổi <code>result</code> từ <code>double</code> sang <code>int</code>. C-style cast không an toàn và có thể dẫn đến mất thông tin.</p>
+<p><strong>Sửa:</strong></p>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+
+int main() {
+  double a = 10.0;
+  int b = 3;
+  double result = a / b;
+  int roundedResult = static_cast&lt;int&gt;(result); // Sử dụng static_cast
+  std::cout &lt;&lt; &quot;Rounded result: &quot; &lt;&lt; roundedResult &lt;&lt; std::endl;
+  return 0;
+}</code></pre>
+<p><strong>Đoạn code 3:</strong></p>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+
+int main() {
+  int a = 5;
+  int b = 0;
+  int result = a / b; // Bug: Division by zero
+  std::cout &lt;&lt; &quot;Result: &quot; &lt;&lt; result &lt;&lt; std::endl;
+  return 0;
+}</code></pre>
+<p><strong>Giải thích:</strong> Đoạn code này thực hiện phép chia cho 0, dẫn đến undefined behavior và có thể làm chương trình crash.</p>
+<p><strong>Sửa:</strong></p>
+<pre><code class="language-c++">#include &lt;iostream&gt;
+
+int main() {
+  int a = 5;
+  int b = 0;
+  if (b != 0) {
+    int result = a / b;
+    std::cout &lt;&lt; &quot;Result: &quot; &lt;&lt; result &lt;&lt; std::endl;
+  } else {
+    std::cout &lt;&lt; &quot;Error: Division by zero!&quot; &lt;&lt; std::endl;
+  }
+  return 0;
+}</code></pre>
+<h1 id="-5-industry-practice">🏭 5. INDUSTRY PRACTICE</h1>
+<h2 id="-51-naming-conventions">📝 5.1. Naming Conventions</h2>
+<ul>
+<li>Sử dụng naming conventions nhất quán (camelCase hoặc snake_case).</li>
+<li>Đặt tên biến có ý nghĩa và dễ hiểu.</li>
+<li>Sử dụng tên hằng số viết hoa toàn bộ (ví dụ: <code>MAX_VALUE</code>).</li>
+</ul>
+<h2 id="-52-type-safety">🛡️ 5.2. Type Safety</h2>
+<ul>
+<li>Sử dụng <code>static_cast</code> thay vì C-style cast.</li>
+<li>Tránh sử dụng</li>
+</ul>
+<p>...<code>reinterpret_cast</code> trừ khi thực sự cần thiết.</p>
+<ul>
+<li>Ưu tiên sử dụng các kiểu dữ liệu mạnh (ví dụ: <code>enum class</code> thay vì <code>enum</code>).</li>
+<li>Kiểm tra lỗi (ví dụ: chia cho 0) và xử lý ngoại lệ.</li>
+</ul>
+<h2 id="-53-performance-considerations">🚀 5.3. Performance Considerations</h2>
+<ul>
+<li>Chọn kiểu dữ liệu phù hợp với kích thước và phạm vi giá trị cần lưu trữ để tối ưu hóa bộ nhớ.</li>
+<li>Sử dụng bitwise operator thay vì phép nhân/chia cho lũy thừa của 2 khi có thể.</li>
+<li>Sử dụng <code>constexpr</code> để tính toán các giá trị tại thời điểm biên dịch, giảm tải cho runtime.</li>
+</ul>
+<h2 id="-54-code-readability">🛠️ 5.4. Code Readability</h2>
+<ul>
+<li>Sử dụng khoảng trắng và thụt lề hợp lý để làm cho code dễ đọc.</li>
+<li>Viết comment giải thích những đoạn code phức tạp hoặc không rõ ràng.</li>
+<li>Chia code thành các hàm nhỏ hơn, dễ quản lý và tái sử dụng.</li>
+</ul>
+<h1 id="-6-further-reading">📚 6. FURTHER READING</h1>
+<ul>
+<li><strong>C++ Reference:</strong> <a href="https://en.cppreference.com/w/">https://en.cppreference.com/w/</a></li>
+<li><strong>Effective C++ by Scott Meyers:</strong> Một cuốn sách kinh điển về lập trình C++ hiệu quả.</li>
+<li><strong>More Effective C++ by Scott Meyers:</strong> Phần tiếp theo của "Effective C++", đi sâu vào các khía cạnh nâng cao hơn.</li>
+<li><strong>C++ Coding Standards by Herb Sutter and Andrei Alexandrescu:</strong> Hướng dẫn về các tiêu chuẩn coding tốt nhất trong C++.</li>
+</ul>
+<h1 id="-7-conclusion">🎉 7. CONCLUSION</h1>
+<p>Chúc mừng bạn đã hoàn thành bài học về biến, kiểu dữ liệu và toán tử trong C++! Hy vọng rằng những kiến thức này sẽ giúp bạn tự tin hơn trong việc viết code C++ chất lượng và hiệu quả. Hãy nhớ rằng, thực hành là chìa khóa để thành thạo bất kỳ ngôn ngữ lập trình nào. Hãy tiếp tục luyện tập và khám phá những điều thú vị khác trong thế giới C++!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 1: Giới thiệu C++ và Môi trường ...</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 3: Cấu trúc điều khiển và Vòng lặp</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

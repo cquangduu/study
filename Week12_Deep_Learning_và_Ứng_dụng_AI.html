@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 12: Deep Learning và Ứng dụng AI - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week12_Deep_Learning_và_Ứng_dụng_AI.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item active" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="02_AI_BASICS_ROADMAP.html">🤖 AI Basics</a> / 
+                    Week 12: Deep Learning và Ứng dụng AI
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ai-basics-and-applications-tuần-12"><strong>📚 AI Basics and Applications - Tuần 12</strong></a></li>
+  <li><a href="#deep-learning-và-ứng-dụng-ai">Deep Learning và Ứng dụng AI</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</a></li>
+<li><a href="#-tuần-12-deep-learning-và-ứng-dụng-ai-hiện-đại-"><strong>🤖 Tuần 12: Deep Learning và Ứng dụng AI Hiện Đại 🤖</strong></a></li>
+  <li><a href="#1-lý-thuyết-">1. LÝ THUYẾT 🧠</a></li>
+    <li><a href="#11-dl-frameworks-tensorflowkeras-pytorch">1.1. DL Frameworks: TensorFlow/Keras, PyTorch</a></li>
+<li><a href="#keras"><strong>Keras</strong></a></li>
+<li><a href="#pytorch"><strong>PyTorch</strong></a></li>
+    <li><a href="#12-cnn-convolution-filters-pooling-padding-stride-architectures-lenet-alexnet-vgg-resnet">1.2. CNN: Convolution, Filters, Pooling, Padding, Stride, Architectures (LeNet, AlexNet, VGG, ResNet)</a></li>
+<li><a href="#hình-ảnh-đầu-vào-ví-dụ-một-dòng-pixel"><strong>Hình ảnh đầu vào (ví dụ: một dòng pixel)</strong></a></li>
+<li><a href="#filter-ví-dụ-phát-hiện-cạnh"><strong>Filter (ví dụ: phát hiện cạnh)</strong></a></li>
+<li><a href="#thực-hiện-phép-tích-chập"><strong>Thực hiện phép tích chập</strong></a></li>
+    <li><a href="#13-rnnlstm-sequence-modeling-vanishing-gradient-gates">1.3. RNN/LSTM: Sequence Modeling, Vanishing Gradient, Gates</a></li>
+<li><a href="#dữ-liệu-ví-dụ-chuỗi-hello"><strong>Dữ liệu (ví dụ: chuỗi "hello")</strong></a></li>
+<li><a href="#tạo-dữ-liệu-huấn-luyện"><strong>Tạo dữ liệu huấn luyện</strong></a></li>
+<li><a href="#xây-dựng-mô-hình"><strong>Xây dựng mô hình</strong></a></li>
+<li><a href="#huấn-luyện-mô-hình"><strong>Huấn luyện mô hình</strong></a></li>
+<li><a href="#dự-đoán"><strong>Dự đoán</strong></a></li>
+    <li><a href="#14-transformer-architecture-attention-mechanism-self-attention-multi-head-attention">1.4. Transformer Architecture: Attention Mechanism, Self-Attention, Multi-Head Attention</a></li>
+    <li><a href="#15-transfer-learning-pretrained-models-fine-tuning-feature-extraction">1.5. Transfer Learning: Pretrained Models, Fine-Tuning, Feature Extraction</a></li>
+<li><a href="#tải-mô-hình-vgg16-pretrained-không-bao-gồm-lớp-fully-connected-ở-trên-cùng"><strong>Tải mô hình VGG16 pretrained (không bao gồm lớp fully connected ở trên cùng)</strong></a></li>
+<li><a href="#đóng-băng-các-lớp-của-base-model-không-huấn-luyện-lại"><strong>Đóng băng các lớp của base model (không huấn luyện lại)</strong></a></li>
+<li><a href="#thêm-các-lớp-fully-connected-mới"><strong>Thêm các lớp fully connected mới</strong></a></li>
+<li><a href="#tạo-mô-hình-mới"><strong>Tạo mô hình mới</strong></a></li>
+<li><a href="#compile-mô-hình"><strong>Compile mô hình</strong></a></li>
+<li><a href="#chuẩn-bị-dữ-liệu-ví-dụ-sử-dụng-imagedatagenerator"><strong>Chuẩn bị dữ liệu (ví dụ: sử dụng ImageDataGenerator)</strong></a></li>
+<li><a href="#"><strong>...</strong></a></li>
+<li><a href="#huấn-luyện-mô-hình"><strong>Huấn luyện mô hình</strong></a></li>
+<li><a href="#modelfittrain_generator-epochs10-validation_datavalidation_generator"><strong>model.fit(train_generator, epochs=10, validation_data=validation_generator)</strong></a></li>
+    <li><a href="#16-nlp-tokenization-word-embeddings-word2vec-glove-bert-gpt">1.6. NLP: Tokenization, Word Embeddings (Word2Vec, GloVe), BERT, GPT</a></li>
+<li><a href="#tải-dữ-liệu-ví-dụ-brown-corpus"><strong>Tải dữ liệu (ví dụ: Brown Corpus)</strong></a></li>
+<li><a href="#huấn-luyện-mô-hình-word2vec"><strong>Huấn luyện mô hình Word2Vec</strong></a></li>
+<li><a href="#lấy-word-embedding-cho-một-từ"><strong>Lấy word embedding cho một từ</strong></a></li>
+<li><a href="#tìm-các-từ-tương-tự"><strong>Tìm các từ tương tự</strong></a></li>
+    <li><a href="#17-generative-ai-gans-vae-diffusion-models-llms">1.7. Generative AI: GANs, VAE, Diffusion Models, LLMs</a></li>
+<li><a href="#định-nghĩa-generator"><strong>Định nghĩa generator</strong></a></li>
+<li><a href="#định-nghĩa-discriminator"><strong>Định nghĩa discriminator</strong></a></li>
+<li><a href="#định-nghĩa-gan"><strong>Định nghĩa GAN</strong></a></li>
+<li><a href="#tham-số"><strong>Tham số</strong></a></li>
+<li><a href="#xây-dựng-các-mô-hình"><strong>Xây dựng các mô hình</strong></a></li>
+<li><a href="#compile-các-mô-hình"><strong>Compile các mô hình</strong></a></li>
+<li><a href="#huấn-luyện-gan"><strong>Huấn luyện GAN</strong></a></li>
+    <li><a href="#18-computer-vision-object-detection-yolo-segmentation">1.8. Computer Vision: Object Detection (YOLO), Segmentation</a></li>
+<li><a href="#ví-dụ-đơn-giản-sử-dụng-darknet-cần-cài-đặt-và-cấu-hình-darknet-trước"><strong>Ví dụ đơn giản sử dụng darknet (cần cài đặt và cấu hình darknet trước)</strong></a></li>
+<li><a href="#đây-chỉ-là-một-ví-dụ-minh-họa-code-chi-tiết-sẽ-phức-tạp-hơn"><strong>(Đây chỉ là một ví dụ minh họa, code chi tiết sẽ phức tạp hơn)</strong></a></li>
+<li><a href="#import-darknet"><strong>import darknet</strong></a></li>
+<li><a href="#net-darknetload_netcfgyolov3cfg-yolov3weights-0"><strong>net = darknet.load_net("cfg/yolov3.cfg", "yolov3.weights", 0)</strong></a></li>
+<li><a href="#meta-darknetload_metacfgcocodata"><strong>meta = darknet.load_meta("cfg/coco.data")</strong></a></li>
+<li><a href="#r-darknetdetectnet-meta-datadogjpg"><strong>r = darknet.detect(net, meta, "data/dog.jpg")</strong></a></li>
+<li><a href="#printr-in-ra-danh-sách-các-đối-tượng-được-phát-hiện"><strong>print(r) # In ra danh sách các đối tượng được phát hiện</strong></a></li>
+    <li><a href="#19-ai-ethics-bias-fairness-privacy-explainability-regulation">1.9. AI Ethics: Bias, Fairness, Privacy, Explainability, Regulation</a></li>
+  <li><a href="#2-code-pythonkeras-">2. CODE PYTHON/KERAS 💻</a></li>
+    <li><a href="#21-cnn-for-mnist-complete">2.1. CNN for MNIST (complete)</a></li>
+<li><a href="#1-tải-và-tiền-xử-lý-dữ-liệu"><strong>1. Tải và tiền xử lý dữ liệu</strong></a></li>
+<li><a href="#reshape-dữ-liệu-để-phù-hợp-với-input-của-cnn-thêm-channel"><strong>Reshape dữ liệu để phù hợp với input của CNN (thêm channel)</strong></a></li>
+<li><a href="#chuẩn-hóa-giá-trị-pixel-về-khoảng-0-1"><strong>Chuẩn hóa giá trị pixel về khoảng [0, 1]</strong></a></li>
+<li><a href="#one-hot-encode-labels"><strong>One-hot encode labels</strong></a></li>
+<li><a href="#2-xây-dựng-mô-hình-cnn"><strong>2. Xây dựng mô hình CNN</strong></a></li>
+<li><a href="#3-compile-mô-hình"><strong>3. Compile mô hình</strong></a></li>
+<li><a href="#4-huấn-luyện-mô-hình"><strong>4. Huấn luyện mô hình</strong></a></li>
+<li><a href="#5-đánh-giá-mô-hình"><strong>5. Đánh giá mô hình</strong></a></li>
+    <li><a href="#22-transfer-learning-with-pretrained-model">2.2. Transfer learning with pretrained model</a></li>
+<li><a href="#1-chuẩn-bị-dữ-liệu-ví-dụ-sử-dụng-imagedatagenerator"><strong>1. Chuẩn bị dữ liệu (ví dụ: sử dụng ImageDataGenerator)</strong></a></li>
+<li><a href="#2-tải-mô-hình-vgg16-pretrained-không-bao-gồm-lớp-fully-connected-ở-trên-cùng"><strong>2. Tải mô hình VGG16 pretrained (không bao gồm lớp fully connected ở trên cùng)</strong></a></li>
+<li><a href="#3-đóng-băng-các-lớp-của-base-model-không-huấn-luyện-lại"><strong>3. Đóng băng các lớp của base model (không huấn luyện lại)</strong></a></li>
+<li><a href="#4-thêm-các-lớp-fully-connected-mới"><strong>4. Thêm các lớp fully connected mới</strong></a></li>
+<li><a href="#5-tạo-mô-hình-mới"><strong>5. Tạo mô hình mới</strong></a></li>
+<li><a href="#6-compile-mô-hình"><strong>6. Compile mô hình</strong></a></li>
+<li><a href="#7-huấn-luyện-mô-hình"><strong>7. Huấn luyện mô hình</strong></a></li>
+    <li><a href="#23-simple-sentiment-analysis">2.3. Simple sentiment analysis</a></li>
+<li><a href="#1-chuẩn-bị-dữ-liệu-ví-dụ-sử-dụng-tập-dữ-liệu-sentiment-analysis"><strong>1. Chuẩn bị dữ liệu (ví dụ: sử dụng tập dữ liệu sentiment analysis)</strong></a></li>
+<li><a href="#2-tokenization"><strong>2. Tokenization</strong></a></li>
+<li><a href="#3-chuyển-đổi-văn-bản-thành-sequences"><strong>3. Chuyển đổi văn bản thành sequences</strong></a></li>
+<li><a href="#4-padding-sequences-để-có-độ-dài-bằng-nhau"><strong>4. Padding sequences để có độ dài bằng nhau</strong></a></li>
+<li><a href="#5-xây-dựng-mô-hình"><strong>5. Xây dựng mô hình</strong></a></li>
+<li><a href="#6-compile-mô-hình"><strong>6. Compile mô hình</strong></a></li>
+<li><a href="#7-huấn-luyện-mô-hình"><strong>7. Huấn luyện mô hình</strong></a></li>
+<li><a href="#8-dự-đoán"><strong>8. Dự đoán</strong></a></li>
+    <li><a href="#24-image-classification-pipeline">2.4. Image classification pipeline</a></li>
+<li><a href="#1-định-nghĩa-kiến-trúc-mô-hình"><strong>1. Định nghĩa kiến trúc mô hình</strong></a></li>
+<li><a href="#2-compile-mô-hình"><strong>2. Compile mô hình</strong></a></li>
+<li><a href="#3-chuẩn-bị-dữ-liệu"><strong>3. Chuẩn bị dữ liệu</strong></a></li>
+<li><a href="#giả-sử-bạn-có-thư-mục-chứa-ảnh-chia-thành-các-thư-mục-con-cho-từng-class"><strong>Giả sử bạn có thư mục chứa ảnh chia thành các thư mục con cho từng class</strong></a></li>
+<li><a href="#4-huấn-luyện-mô-hình"><strong>4. Huấn luyện mô hình</strong></a></li>
+<li><a href="#5-đánh-giá-mô-hình"><strong>5. Đánh giá mô hình</strong></a></li>
+    <li><a href="#25-generative-adversarial-networks-gans">2.5. Generative Adversarial Networks (GANs)</a></li>
+    <li><a href="#26-recurrent-neural-networks-rnns-và-lstms">2.6. Recurrent Neural Networks (RNNs) và LSTMs</a></li>
+</ul>
+</div>
+
+            <h1 id="-ai-basics-and-applications-tuần-12">📚 AI Basics and Applications - Tuần 12</h1>
+<h2 id="deep-learning-và-ứng-dụng-ai">Deep Learning và Ứng dụng AI</h2>
+<blockquote><strong>Môn:</strong> AI Basics and Applications<br><strong>Giáo trình:</strong> Lecture materials provided<br><strong>Tuần:</strong> 12<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ">PHẦN 1: Bảng thuật ngữ</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>딥러닝</td><td>Deep Learning</td><td>Học sâu</td><td>Dip-leo-ning</td></tr>
+<tr><td>인공 신경망</td><td>Artificial Neural Network</td><td>Mạng nơ-ron nhân tạo</td><td>In-gong sin-gyeong-mang</td></tr>
+<tr><td>계층</td><td>Layer</td><td>Lớp</td><td>Gye-cheung</td></tr>
+<tr><td>활성화 함수</td><td>Activation Function</td><td>Hàm kích hoạt</td><td>Hwal-seong-hwa ham-su</td></tr>
+<tr><td>손실 함수</td><td>Loss Function</td><td>Hàm mất mát</td><td>Son-sil ham-su</td></tr>
+<tr><td>경사 하강법</td><td>Gradient Descent</td><td>Gradient Descent</td><td>Gyeong-sa ha-gang-beop</td></tr>
+<tr><td>역전파</td><td>Backpropagation</td><td>Lan truyền ngược</td><td>Yeok-jeon-pa</td></tr>
+<tr><td>CNN (합성곱 신경망)</td><td>CNN (Convolutional Neural Network)</td><td>Mạng nơ-ron tích chập</td><td>CNN (Hap-seong-gop sin-gyeong-mang)</td></tr>
+<tr><td>합성곱</td><td>Convolution</td><td>Tích chập</td><td>Hap-seong-gop</td></tr>
+<tr><td>풀링</td><td>Pooling</td><td>Gộp</td><td>Pul-ling</td></tr>
+<tr><td>특징 맵</td><td>Feature Map</td><td>Bản đồ đặc trưng</td><td>Teuk-jing maep</td></tr>
+<tr><td>RNN (순환 신경망)</td><td>RNN (Recurrent Neural Network)</td><td>Mạng nơ-ron hồi quy</td><td>RNN (Sun-hwan sin-gyeong-mang)</td></tr>
+<tr><td>순환</td><td>Recurrence</td><td>Hồi quy</td><td>Sun-hwan</td></tr>
+<tr><td>시퀀스</td><td>Sequence</td><td>Chuỗi</td><td>Si-kweon-seu</td></tr>
+<tr><td>LSTM (장단기 기억)</td><td>LSTM (Long Short-Term Memory)</td><td>LSTM (Bộ nhớ ngắn hạn dài)</td><td>LSTM (Jang-dan-gi gi-eok)</td></tr>
+<tr><td>게이트</td><td>Gate</td><td>Cổng</td><td>Ge-i-teu</td></tr>
+<tr><td>망각 게이트</td><td>Forget Gate</td><td>Cổng quên</td><td>Mang-gak ge-i-teu</td></tr>
+<tr><td>입력 게이트</td><td>Input Gate</td><td>Cổng nhập</td><td>Ib-ryeok ge-i-teu</td></tr>
+<tr><td>출력 게이트</td><td>Output Gate</td><td>Cổng xuất</td><td>Chul-ryeok ge-i-teu</td></tr>
+<tr><td>전이 학습</td><td>Transfer Learning</td><td>Học chuyển giao</td><td>Jeon-i hak-seup</td></tr>
+<tr><td>사전 학습된 모델</td><td>Pre-trained Model</td><td>Mô hình tiền huấn luyện</td><td>Sa-jeon hak-seup-doen mo-del</td></tr>
+<tr><td>미세 조정</td><td>Fine-tuning</td><td>Tinh chỉnh</td><td>Mi-se jo-jeong</td></tr>
+<tr><td>자연어 처리</td><td>Natural Language Processing (NLP)</td><td>Xử lý ngôn ngữ tự nhiên</td><td>Ja-yeon-eo cheo-ri</td></tr>
+<tr><td>토큰화</td><td>Tokenization</td><td>Token hóa</td><td>To-keun-hwa</td></tr>
+<tr><td>임베딩</td><td>Embedding</td><td>Nhúng</td><td>Im-be-ding</td></tr>
+<tr><td>컴퓨터 비전</td><td>Computer Vision</td><td>Thị giác máy tính</td><td>Keom-pyu-teo bi-jeon</td></tr>
+<tr><td>이미지 분류</td><td>Image Classification</td><td>Phân loại ảnh</td><td>I-mi-ji bul-lyu</td></tr>
+<tr><td>객체 탐지</td><td>Object Detection</td><td>Phát hiện đối tượng</td><td>Gaek-che tam-ji</td></tr>
+<tr><td>분할</td><td>Segmentation</td><td>Phân đoạn</td><td>Bun-hal</td></tr>
+<tr><td>데이터셋</td><td>Dataset</td><td>Tập dữ liệu</td><td>De-i-teo-set</td></tr>
+<tr><td>하이퍼파라미터</td><td>Hyperparameter</td><td>Siêu tham số</td><td>Ha-i-peo-pa-ra-mi-teo</td></tr>
+<tr><td>최적화</td><td>Optimization</td><td>Tối ưu hóa</td><td>Choe-jeok-hwa</td></tr>
+<tr><td>평가</td><td>Evaluation</td><td>Đánh giá</td><td>Pyeong-ga</td></tr>
+<tr><td>성능</td><td>Performance</td><td>Hiệu suất</td><td>Seong-neung</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng">PHẦN 2: Mẫu câu thường gặp trong bài giảng</h3>
+<ol>
+<li>이 모델은 딥러닝을 기반으로 합니다. → (Mô hình này dựa trên học sâu.)</li>
+<li>CNN은 이미지 처리에서 뛰어난 성능을 보입니다. → (CNN cho thấy hiệu suất vượt trội trong xử lý ảnh.)</li>
+<li>RNN은 시퀀스 데이터를 처리하는 데 유용합니다. → (RNN hữu ích trong việc xử lý dữ liệu chuỗi.)</li>
+<li>LSTM은 장기 의존성 문제를 해결할 수 있습니다. → (LSTM có thể giải quyết vấn đề phụ thuộc dài hạn.)</li>
+<li>전이 학습을 통해 학습 시간을 단축할 수 있습니다. → (Chúng ta có thể rút ngắn thời gian học thông qua học chuyển giao.)</li>
+<li>자연어 처리는 텍스트 데이터를 분석하는 데 사용됩니다. → (Xử lý ngôn ngữ tự nhiên được sử dụng để phân tích dữ liệu văn bản.)</li>
+<li>컴퓨터 비전은 이미지와 비디오를 이해하는 데 사용됩니다. → (Thị giác máy tính được sử dụng để hiểu hình ảnh và video.)</li>
+<li>이 데이터셋은 학습에 사용될 것입니다. → (Tập dữ liệu này sẽ được sử dụng để học.)</li>
+<li>하이퍼파라미터를 조정하여 모델 성능을 향상시킬 수 있습니다. → (Chúng ta có thể cải thiện hiệu suất mô hình bằng cách điều chỉnh siêu tham số.)</li>
+<li>질문 있으신 분? → (Ai có câu hỏi không?)</li>
+</ol>
+<h3 id="phần-3-mẫu-câu-hỏi-thi">PHẦN 3: Mẫu câu hỏi thi</h3>
+<ol>
+<li>다음 중 딥러닝 모델이 아닌 것은 무엇입니까? (객관식) → (Cái nào sau đây không phải là mô hình học sâu? (Trắc nghiệm))</li>
+<li>CNN의 작동 원리를 설명하시오. (서술형) → (Hãy giải thích nguyên lý hoạt động của CNN. (Tự luận))</li>
+<li>RNN과 LSTM의 차이점을 설명하시오. (서술형) → (Hãy giải thích sự khác biệt giữa RNN và LSTM. (Tự luận))</li>
+<li>전이 학습의 장점을 설명하시오. (서술형) → (Hãy giải thích ưu điểm của học chuyển giao. (Tự luận))</li>
+<li>자연어 처리의 주요 응용 분야를 나열하시오. (서술형) → (Hãy liệt kê các lĩnh vực ứng dụng chính của xử lý ngôn ngữ tự nhiên. (Tự luận))</li>
+<li>컴퓨터 비전에서 객체 탐지의 개념을 설명하시오. (서술형) → (Hãy giải thích khái niệm phát hiện đối tượng trong thị giác máy tính. (Tự luận))</li>
+<li>다음 코드의 결과를 예측하시오. (서술형) → (Hãy dự đoán kết quả của đoạn code sau. (Tự luận))</li>
+<li>손실 함수는 무엇이며, 왜 중요한가? (서술형) → (Hàm mất mát là gì và tại sao nó lại quan trọng? (Tự luận))</li>
+<li>다음 중 활성화 함수가 아닌 것은? (객관식) → (Cái nào sau đây không phải là hàm kích hoạt? (Trắc nghiệm))</li>
+<li>경사 하강법의 목적은 무엇인가? (객관식) → (Mục đích của gradient descent là gì? (Trắc nghiệm))</li>
+</ol>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn">PHẦN 4: Đọc hiểu slide/giáo trình Hàn</h3>
+<ol>
+<li>딥러닝은 여러 계층의 인공 신경망을 사용하여 복잡한 패턴을 학습하는 기술입니다. 이는 이미지 인식, 자연어 처리 등 다양한 분야에서 활용됩니다.</li>
+</ol>
+<p>    → (Học sâu là một kỹ thuật sử dụng mạng nơ-ron nhân tạo nhiều lớp để học các mẫu phức tạp. Nó được sử dụng trong nhiều lĩnh vực như nhận dạng hình ảnh và xử lý ngôn ngữ tự nhiên.)</p>
+<ol>
+<li>CNN은 합성곱 연산을 통해 이미지의 특징을 추출합니다. 풀링 계층은 특징 맵의 크기를 줄여 계산량을 줄이는 역할을 합니다.</li>
+</ol>
+<p>    → (CNN trích xuất các đặc trưng của hình ảnh thông qua phép toán tích chập. Lớp gộp có vai trò giảm kích thước của bản đồ đặc trưng để giảm lượng tính toán.)</p>
+<ol>
+<li>RNN은 순환 구조를 통해 시퀀스 데이터의 시간적 의존성을 모델링합니다. LSTM은 게이트 메커니즘을 사용하여 장기 의존성 문제를 해결합니다.</li>
+</ol>
+<p>    → (RNN mô hình hóa sự phụ thuộc thời gian của dữ liệu chuỗi thông qua cấu trúc hồi quy. LSTM sử dụng cơ chế cổng để giải quyết vấn đề phụ thuộc dài hạn.)</p>
+<ol>
+<li>전이 학습은 사전 학습된 모델을 사용하여 새로운 작업에 빠르게 적응하는 방법입니다. 이는 데이터가 부족한 경우에 특히 유용합니다.</li>
+</ol>
+<p>    → (Học chuyển giao là một phương pháp sử dụng mô hình tiền huấn luyện để nhanh chóng thích ứng với một tác vụ mới. Nó đặc biệt hữu ích trong trường hợp thiếu dữ liệu.)</p>
+<ol>
+<li>자연어 처리는 텍스트 데이터를 분석하고 이해하는 데 사용되는 기술입니다. 토큰화, 임베딩 등의 기술이 활용됩니다.</li>
+</ol>
+<p>    → (Xử lý ngôn ngữ tự nhiên là một kỹ thuật được sử dụng để phân tích và hiểu dữ liệu văn bản. Các kỹ thuật như token hóa và nhúng được sử dụng.)</p>
+<hr>
+<h1 id="-tuần-12-deep-learning-và-ứng-dụng-ai-hiện-đại-">🤖 Tuần 12: Deep Learning và Ứng dụng AI Hiện Đại 🤖</h1>
+<p>Chào mừng các bạn đến với tuần học thứ 12 của môn "AI Basics and Applications"! Tuần này, chúng ta sẽ đi sâu vào Deep Learning (DL), một lĩnh vực cốt lõi của AI hiện đại, và khám phá những ứng dụng thực tế đầy tiềm năng của nó. Chúng ta sẽ bắt đầu từ những khái niệm cơ bản, xây dựng các mô hình DL bằng Python và Keras, và cuối cùng, mô phỏng quy trình làm việc của một kỹ sư AI trong môi trường công nghiệp.</p>
+<h2 id="1-lý-thuyết-">1. LÝ THUYẾT 🧠</h2>
+<h3 id="11-dl-frameworks-tensorflowkeras-pytorch">1.1. DL Frameworks: TensorFlow/Keras, PyTorch</h3>
+<p>Deep Learning Frameworks là các thư viện phần mềm giúp đơn giản hóa việc xây dựng và huấn luyện các mô hình mạng nơ-ron sâu.</p>
+<ul>
+<li><strong>TensorFlow/Keras:</strong></li>
+<li><strong>TensorFlow:</strong> Một framework mạnh mẽ, linh hoạt, được phát triển bởi Google. Nó cung cấp một API cấp thấp cho phép kiểm soát chi tiết quá trình huấn luyện mô hình.</li>
+<li><strong>Keras:</strong> Một API cấp cao, chạy trên TensorFlow (hoặc các backend khác như Theano, CNTK), giúp xây dựng mô hình một cách nhanh chóng và dễ dàng hơn. Keras tập trung vào trải nghiệm người dùng và tính modularity.</li>
+<li><strong>Ưu điểm:</strong> Cộng đồng lớn, tài liệu phong phú, dễ học (Keras), khả năng triển khai trên nhiều nền tảng (TensorFlow).</li>
+<li><strong>Ví dụ:</strong> Xây dựng một mô hình phân loại ảnh đơn giản bằng Keras.</li>
+<li><strong>PyTorch:</strong></li>
+<li>Một framework động (dynamic graph), được phát triển bởi Facebook. PyTorch nổi tiếng với tính linh hoạt, dễ gỡ lỗi và được ưa chuộng trong giới nghiên cứu.</li>
+<li><strong>Ưu điểm:</strong> Dễ gỡ lỗi, linh hoạt, cộng đồng nghiên cứu lớn, hỗ trợ GPU tốt.</li>
+<li><strong>Ví dụ:</strong> Huấn luyện một mạng nơ-ron hồi quy (RNN) để dự đoán chuỗi thời gian.</li>
+</ul>
+<p><strong>Ví dụ:</strong> So sánh Keras và PyTorch khi xây dựng một mạng CNN đơn giản.</p>
+<pre><code class="language-python"># Keras
+import tensorflow as tf
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Conv2D, MaxPooling2D, Flatten, Dense
+
+model_keras = Sequential([
+    Conv2D(32, (3, 3), activation=&#x27;relu&#x27;, input_shape=(28, 28, 1)),
+    MaxPooling2D((2, 2)),
+    Flatten(),
+    Dense(10, activation=&#x27;softmax&#x27;)
+])
+
+# PyTorch
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+class Net(nn.Module):
+    def __init__(self):
+        super(Net, self).__init__()
+        self.conv1 = nn.Conv2d(1, 32, 3)
+        self.pool = nn.MaxPool2d(2, 2)
+        self.fc1 = nn.Linear(32 * 13 * 13, 10)
+
+    def forward(self, x):
+        x = self.pool(F.relu(self.conv1(x)))
+        x = torch.flatten(x, 1) # flatten all dimensions except batch
+        x = self.fc1(x)
+        return x
+
+model_pytorch = Net()</code></pre>
+<p><strong>Bài tập:</strong> Tìm hiểu cách cài đặt TensorFlow/Keras và PyTorch trên máy tính của bạn. Thử chạy một vài ví dụ đơn giản từ trang chủ của mỗi framework.</p>
+<h3 id="12-cnn-convolution-filters-pooling-padding-stride-architectures-lenet-alexnet-vgg-resnet">1.2. CNN: Convolution, Filters, Pooling, Padding, Stride, Architectures (LeNet, AlexNet, VGG, ResNet)</h3>
+<p>Mạng nơ-ron tích chập (Convolutional Neural Networks - CNNs) là một loại mạng nơ-ron được thiết kế đặc biệt để xử lý dữ liệu có cấu trúc lưới, chẳng hạn như hình ảnh.</p>
+<ul>
+<li><strong>Convolution:</strong> Quá trình trượt một bộ lọc (filter) qua hình ảnh đầu vào để trích xuất các đặc trưng (features).</li>
+<li><strong>Filters (Kernels):</strong> Ma trận số nhỏ được sử dụng để thực hiện phép tích chập. Mỗi filter phát hiện một loại đặc trưng cụ thể (ví dụ: cạnh, góc).</li>
+<li><strong>Pooling:</strong> Giảm kích thước của feature maps, giúp giảm số lượng tham số và tăng tính tổng quát của mô hình. Các loại pooling phổ biến: Max Pooling, Average Pooling.</li>
+<li><strong>Padding:</strong> Thêm các pixel xung quanh hình ảnh đầu vào để kiểm soát kích thước của feature maps sau phép tích chập. Các loại padding: Valid (không padding), Same (padding để kích thước đầu ra bằng kích thước đầu vào).</li>
+<li><strong>Stride:</strong> Khoảng cách mà filter di chuyển qua hình ảnh đầu vào.</li>
+<li><strong>Architectures:</strong></li>
+<li><strong>LeNet:</strong> Một trong những CNN đầu tiên, được thiết kế để nhận dạng chữ số viết tay.</li>
+<li><strong>AlexNet:</strong> Mạng CNN lớn hơn và sâu hơn LeNet, đã giành chiến thắng trong cuộc thi ImageNet năm 2012.</li>
+<li><strong>VGG:</strong> Sử dụng các lớp tích chập với kích thước filter nhỏ (3x3) và nhiều lớp hơn để tăng độ sâu của mạng.</li>
+<li><strong>ResNet:</strong> Sử dụng các kết nối tắt (skip connections) để giải quyết vấn đề vanishing gradient trong các mạng rất sâu.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Minh họa phép tích chập với một filter đơn giản.</p>
+<pre><code class="language-python">import numpy as np
+from scipy import signal
+
+# Hình ảnh đầu vào (ví dụ: một dòng pixel)
+image = np.array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+
+# Filter (ví dụ: phát hiện cạnh)
+filter = np.array([-1, 0, 1])
+
+# Thực hiện phép tích chập
+convolution = signal.convolve(image, filter, mode=&#x27;valid&#x27;)
+
+print(&quot;Hình ảnh đầu vào:&quot;, image)
+print(&quot;Filter:&quot;, filter)
+print(&quot;Kết quả tích chập:&quot;, convolution)</code></pre>
+<p><strong>Bài tập:</strong> Tìm hiểu về các kiến trúc CNN khác nhau (ví dụ: Inception, MobileNet) và so sánh hiệu suất của chúng trên một tập dữ liệu hình ảnh.</p>
+<h3 id="13-rnnlstm-sequence-modeling-vanishing-gradient-gates">1.3. RNN/LSTM: Sequence Modeling, Vanishing Gradient, Gates</h3>
+<p>Mạng nơ-ron hồi quy (Recurrent Neural Networks - RNNs) là một loại mạng nơ-ron được thiết kế để xử lý dữ liệu tuần tự, chẳng hạn như văn bản, chuỗi thời gian.</p>
+<ul>
+<li><strong>Sequence Modeling:</strong> Khả năng xử lý dữ liệu có thứ tự, trong đó thông tin từ các bước trước ảnh hưởng đến các bước sau.</li>
+<li><strong>Vanishing Gradient:</strong> Vấn đề khi gradient trở nên quá nhỏ trong quá trình huấn luyện, khiến các lớp đầu không học được.</li>
+<li><strong>LSTM (Long Short-Term Memory):</strong> Một loại RNN đặc biệt, được thiết kế để giải quyết vấn đề vanishing gradient bằng cách sử dụng các cổng (gates) để kiểm soát luồng thông tin.</li>
+<li><strong>Input Gate:</strong> Quyết định thông tin mới nào được lưu trữ trong ô nhớ.</li>
+<li><strong>Forget Gate:</strong> Quyết định thông tin nào nên bị quên khỏi ô nhớ.</li>
+<li><strong>Output Gate:</strong> Quyết định thông tin nào từ ô nhớ được đưa ra làm đầu ra.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Xây dựng một mô hình LSTM đơn giản để dự đoán ký tự tiếp theo trong một chuỗi.</p>
+<pre><code class="language-python">import numpy as np
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import LSTM, Dense, Embedding
+
+# Dữ liệu (ví dụ: chuỗi &quot;hello&quot;)
+text = &quot;hello&quot;
+chars = sorted(list(set(text)))
+char_to_index = {c: i for i, c in enumerate(chars)}
+index_to_char = {i: c for i, c in enumerate(chars)}
+
+# Tạo dữ liệu huấn luyện
+seq_length = 1
+X = []
+y = []
+for i in range(0, len(text) - seq_length):
+    seq_in = text[i:i + seq_length]
+    seq_out = text[i + seq_length]
+    X.append([char_to_index[char] for char in seq_in])
+    y.append(char_to_index[seq_out])
+
+X = np.reshape(X, (len(X), seq_length, 1))
+X = X / float(len(chars))
+y = tf.keras.utils.to_categorical(y)
+
+# Xây dựng mô hình
+model = Sequential([
+    LSTM(32, input_shape=(X.shape[1], X.shape[2])),
+    Dense(y.shape[1], activation=&#x27;softmax&#x27;)
+])
+
+model.compile(loss=&#x27;categorical_crossentropy&#x27;, optimizer=&#x27;adam&#x27;)
+
+# Huấn luyện mô hình
+model.fit(X, y, epochs=100, verbose=0)
+
+# Dự đoán
+pattern = [char_to_index[&quot;h&quot;]]
+for i in range(5):
+    x = np.reshape(pattern, (1, len(pattern), 1))
+    x = x / float(len(chars))
+    prediction = model.predict(x, verbose=0)
+    index = np.argmax(prediction)
+    result = index_to_char[index]
+    print(result, end=&quot;&quot;)
+    pattern.append(index)</code></pre>
+<p><strong>Bài tập:</strong> Tìm hiểu về các biến thể khác của RNN (ví dụ: GRU) và so sánh hiệu suất của chúng với LSTM trên một tập dữ liệu chuỗi thời gian.</p>
+<h3 id="14-transformer-architecture-attention-mechanism-self-attention-multi-head-attention">1.4. Transformer Architecture: Attention Mechanism, Self-Attention, Multi-Head Attention</h3>
+<p>Kiến trúc Transformer là một kiến trúc mạng nơ-ron dựa trên cơ chế attention, đã đạt được những thành công lớn trong lĩnh vực xử lý ngôn ngữ tự nhiên (NLP).</p>
+<ul>
+<li><strong>Attention Mechanism:</strong> Cho phép mô hình tập trung vào các phần quan trọng nhất của dữ liệu đầu vào khi đưa ra dự đoán.</li>
+<li><strong>Self-Attention:</strong> Một biến thể của attention, trong đó mô hình tập trung vào các phần khác nhau của cùng một chuỗi đầu vào.</li>
+<li><strong>Multi-Head Attention:</strong> Sử dụng nhiều attention heads song song để nắm bắt các mối quan hệ khác nhau giữa các phần của dữ liệu đầu vào.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Minh họa cơ chế self-attention.</p>
+<pre><code class="language-python">import torch
+import torch.nn as nn
+
+class SelfAttention(nn.Module):
+    def __init__(self, embed_size, heads):
+        super(SelfAttention, self).__init__()
+        self.embed_size = embed_size
+        self.heads = heads
+        self.head_dim = embed_size // heads
+
+        assert (
+            self.head_dim * heads == embed_size
+        ), &quot;Embedding size needs to be divisible by heads&quot;
+
+        self.values = nn.Linear(self.head_dim, self.head_dim, bias=False)
+        self.keys = nn.Linear(self.head_dim, self.head_dim, bias=False)
+        self.queries = nn.Linear(self.head_dim, self.head_dim, bias=False)
+        self.fc_out = nn.Linear(heads * self.head_dim, embed_size)
+
+    def forward(self, values, keys, query, mask):
+        # Get number of training examples
+        N = query.shape[0]
+
+        value_len, key_len, query_len = values.shape[1], keys.shape[1], query.shape[1]
+
+        # Split the embedding into self.heads different pieces
+        values = values.reshape(N, value_len, self.heads, self.head_dim)
+        keys = keys.reshape(N, key_len, self.heads, self.head_dim)
+        queries = query.reshape(N, query_len, self.heads, self.head_dim)
+
+        values = self.values(values)  # (N, value_len, heads, head_dim)
+        keys = self.keys(keys)  # (N, key_len, heads, head_dim)
+        queries = self.queries(queries)  # (N, query_len, heads, head_dim)
+
+        # Einsum does matrix mult. for query*keys for each training example
+        # with every other training example to find the weight of every word
+        # key_len
+        energy = torch.einsum(&quot;nqhd,nkhd-&gt;nhqk&quot;, [queries, keys])
+        # queries shape: (N, query_len, heads, head_dim)
+        # keys shape: (N, key_len, heads, head_dim)
+        # energy: (N, heads, query_len, key_len)
+
+        if mask is not None:
+            energy = energy.masked_fill(mask == 0, float(&quot;-1e20&quot;))
+
+        attention = torch.softmax(energy / (self.embed_size ** (1 / 2)), dim=3)
+        # attention shape: (N, heads, query_len, key_len)
+
+        out = torch.einsum(&quot;nhql,nlhd-&gt;nqhd&quot;, [attention, values]).reshape(
+            N, query_len, self.heads * self.head_dim
+        )
+        # attention shape: (N, heads, query_len, key_len)
+        # values shape: (N, value_len, heads, head_dim)
+        # out after einsum: (N, query_len, heads, head_dim), then reshape to
+        # (N, query_len, heads * head_dim)
+
+        # After running through the linear layer only take the last layer
+        out = self.fc_out(out)
+        # Linear layer doesn&#x27;t modify the shape, final shape will be
+        # (N, query_len, embed_size)
+
+        return out</code></pre>
+<p><strong>Bài tập:</strong> Tìm hiểu về kiến trúc Transformer đầy đủ (bao gồm encoder và decoder) và cách nó được sử dụng trong các mô hình NLP hiện đại như BERT và GPT.</p>
+<h3 id="15-transfer-learning-pretrained-models-fine-tuning-feature-extraction">1.5. Transfer Learning: Pretrained Models, Fine-Tuning, Feature Extraction</h3>
+<p>Transfer learning là một kỹ thuật trong đó một mô hình đã được huấn luyện trên một tập dữ liệu lớn được sử dụng lại làm điểm khởi đầu cho một mô hình khác, được huấn luyện trên một tập dữ liệu nhỏ hơn.</p>
+<ul>
+<li><strong>Pretrained Models:</strong> Các mô hình đã được huấn luyện trên một tập dữ liệu lớn (ví dụ: ImageNet, Wikipedia).</li>
+<li><strong>Fine-Tuning:</strong> Huấn luyện lại toàn bộ hoặc một phần của mô hình pretrained trên tập dữ liệu mới.</li>
+<li><strong>Feature Extraction:</strong> Sử dụng mô hình pretrained để trích xuất các đặc trưng từ dữ liệu mới, sau đó huấn luyện một mô hình đơn giản (ví dụ: logistic regression) trên các đặc trưng này.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Sử dụng mô hình VGG16 pretrained để phân loại ảnh chó mèo.</p>
+<pre><code class="language-python">from tensorflow.keras.applications import VGG16
+from tensorflow.keras.preprocessing import image
+from tensorflow.keras.models import Model
+from tensorflow.keras.layers import Dense, GlobalAveragePooling2D
+from tensorflow.keras.optimizers import Adam
+import numpy as np
+
+# Tải mô hình VGG16 pretrained (không bao gồm lớp fully connected ở trên cùng)
+base_model = VGG16(weights=&#x27;imagenet&#x27;, include_top=False, input_shape=(224, 224, 3))
+
+# Đóng băng các lớp của base model (không huấn luyện lại)
+for layer in base_model.layers:
+    layer.trainable = False
+
+# Thêm các lớp fully connected mới
+x = base_model.output
+x = GlobalAveragePooling2D()(x)
+x = Dense(1024, activation=&#x27;relu&#x27;)(x)
+predictions = Dense(1, activation=&#x27;sigmoid&#x27;)(x) # Phân loại chó mèo
+
+# Tạo mô hình mới
+model = Model(inputs=base_model.input, outputs=predictions)
+
+# Compile mô hình
+model.compile(optimizer=Adam(lr=0.0001), loss=&#x27;binary_crossentropy&#x27;, metrics=[&#x27;accuracy&#x27;])
+
+# Chuẩn bị dữ liệu (ví dụ: sử dụng ImageDataGenerator)
+# ...
+
+# Huấn luyện mô hình
+# model.fit(train_generator, epochs=10, validation_data=validation_generator)</code></pre>
+<p><strong>Bài tập:</strong> Tìm hiểu về các mô hình pretrained khác nhau (ví dụ: ResNet50, InceptionV3) và so sánh hiệu suất của chúng trên một tập dữ liệu hình ảnh tùy chỉnh.</p>
+<h3 id="16-nlp-tokenization-word-embeddings-word2vec-glove-bert-gpt">1.6. NLP: Tokenization, Word Embeddings (Word2Vec, GloVe), BERT, GPT</h3>
+<p>Xử lý ngôn ngữ tự nhiên (Natural Language Processing - NLP) là một lĩnh vực của AI liên quan đến việc cho phép máy tính hiểu và xử lý ngôn ngữ của con người.</p>
+<ul>
+<li><strong>Tokenization:</strong> Quá trình chia một chuỗi văn bản thành các đơn vị nhỏ hơn (tokens), thường là từ hoặc cụm từ.</li>
+<li><strong>Word Embeddings:</strong> Biểu diễn các từ dưới dạng các vector số trong không gian nhiều chiều, trong đó các từ có nghĩa tương tự nhau nằm gần nhau hơn.</li>
+<li><strong>Word2Vec:</strong> Một thuật toán phổ biến để tạo word embeddings, sử dụng hai kiến trúc: CBOW (Continuous Bag-of-Words) và Skip-gram.</li>
+<li><strong>GloVe (Global Vectors for Word Representation):</strong> Một thuật toán khác để tạo word embeddings, dựa trên thống kê đồng xuất hiện của các từ trong một tập dữ liệu lớn.</li>
+<li><strong>BERT (Bidirectional Encoder Representations from Transformers):</strong> Một mô hình Transformer pretrained trên một lượng lớn dữ liệu văn bản, có thể được fine-tuning cho nhiều tác vụ NLP khác nhau.</li>
+<li><strong>GPT (Generative Pre-trained Transformer):</strong> Một mô hình Transformer pretrained để dự đoán từ tiếp theo trong một chuỗi, có thể được sử dụng để tạo văn bản.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Sử dụng Word2Vec để tạo word embeddings cho một tập dữ liệu văn bản.</p>
+<pre><code class="language-python">from gensim.models import Word2Vec
+import nltk
+from nltk.corpus import brown
+
+# Tải dữ liệu (ví dụ: Brown Corpus)
+nltk.download(&#x27;brown&#x27;)
+sentences = brown.sents()
+
+# Huấn luyện mô hình Word2Vec
+model = Word2Vec(sentences, vector_size=100, window=5, min_count=5, workers=4)
+
+# Lấy word embedding cho một từ
+vector = model.wv[&#x27;king&#x27;]
+
+print(&quot;Word embedding cho &#x27;king&#x27;:&quot;, vector)
+
+# Tìm các từ tương tự
+similar_words = model.wv.most_similar(&#x27;king&#x27;, topn=10)
+
+print(&quot;Các từ tương tự &#x27;king&#x27;:&quot;, similar_words)</code></pre>
+<p><strong>Bài tập:</strong> Tìm hiểu về các kỹ thuật tokenization khác nhau (ví dụ: BPE, WordPiece) và so sánh hiệu suất của chúng trên một tập dữ liệu văn bản.</p>
+<h3 id="17-generative-ai-gans-vae-diffusion-models-llms">1.7. Generative AI: GANs, VAE, Diffusion Models, LLMs</h3>
+<p>Generative AI là một nhánh của AI tập trung vào việc tạo ra dữ liệu mới giống với dữ liệu huấn luyện.</p>
+<ul>
+<li><strong>GANs (Generative Adversarial Networks):</strong> Sử dụng hai mạng nơ-ron (generator và discriminator) cạnh tranh với nhau để tạo ra dữ liệu mới.</li>
+<li><strong>VAE (Variational Autoencoders):</strong> Sử dụng một encoder để mã hóa dữ liệu đầu vào thành một phân phối xác suất, và một decoder để giải mã phân phối này thành dữ liệu mới.</li>
+<li><strong>Diffusion Models:</strong> Tạo ra dữ liệu mới bằng cách loại bỏ dần nhiễu từ một phân phối Gaussian.</li>
+<li><strong>LLMs (Large Language Models):</strong> Các mô hình ngôn ngữ lớn, được huấn luyện trên một lượng lớn dữ liệu văn bản, có khả năng tạo ra văn bản, dịch ngôn ngữ, trả lời câu hỏi và thực hiện nhiều tác vụ NLP khác.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Xây dựng một GAN đơn giản để tạo ra các số từ phân phối Gaussian.</p>
+<pre><code class="language-python">import numpy as np
+import tensorflow as tf
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+
+# Định nghĩa generator
+def build_generator(latent_dim):
+    model = Sequential([
+        Dense(128, activation=&#x27;relu&#x27;, input_dim=latent_dim),
+        Dense(1, activation=&#x27;linear&#x27;)
+    ])
+    return model
+
+# Định nghĩa discriminator
+def build_discriminator():
+    model = Sequential([
+        Dense(128, activation=&#x27;relu&#x27;, input_dim=1),
+        Dense(1, activation=&#x27;sigmoid&#x27;)
+    ])
+    return model
+
+# Định nghĩa GAN
+def build_gan(generator, discriminator):
+    discriminator.trainable = False
+    model = Sequential([
+        generator,
+        discriminator
+    ])
+    return model
+
+# Tham số
+latent_dim = 100
+epochs = 10000
+batch_size = 128
+
+# Xây dựng các mô hình
+generator = build_generator(latent_dim)
+discriminator = build_discriminator()
+gan = build_gan(generator, discriminator)
+
+# Compile các mô hình
+discriminator.compile(loss=&#x27;binary_crossentropy&#x27;, optimizer=&#x27;adam&#x27;)
+gan.compile(loss=&#x27;binary_crossentropy&#x27;, optimizer=&#x27;adam&#x27;)
+
+# Huấn luyện GAN
+for epoch in range(epochs):
+    # Tạo dữ liệu ngẫu nhiên
+    noise = np.random.normal(0, 1, (batch_size, latent_dim))
+    real_samples = np.random.normal(0, 1, (batch_size, 1))
+
+    # Tạo dữ liệu giả
+    generated_samples = generator.predict(noise)
+
+    # Huấn luyện discriminator
+    real_labels = np.ones((batch_size, 1))
+    fake_labels = np.zeros((batch_size, 1))
+
+    d_loss_real = discriminator.train_on_batch(real_samples, real_labels)
+    d_loss_fake = discriminator.train_on_batch(generated_samples, fake_labels)
+    d_loss = 0.5 * (d_loss_real + d_loss_fake)
+
+    # Huấn luyện generator
+    noise = np.random.normal(0, 1, (batch_size, latent_dim))
+    g_loss = gan.train_on_batch(noise, np.ones((batch_size, 1)))
+
+    # In kết quả
+    if epoch % 1000 == 0:
+        print(f&quot;Epoch {epoch}: D Loss = {d_loss}, G Loss = {g_loss}&quot;)</code></pre>
+<p><strong>Bài tập:</strong> Tìm hiểu về các ứng dụng của Generative AI trong các lĩnh vực khác nhau (ví dụ: tạo ảnh, tạo nhạc, tạo văn bản).</p>
+<h3 id="18-computer-vision-object-detection-yolo-segmentation">1.8. Computer Vision: Object Detection (YOLO), Segmentation</h3>
+<p>Computer Vision là một lĩnh vực của AI liên quan đến việc cho phép máy tính "nhìn" và hiểu hình ảnh.</p>
+<ul>
+<li><strong>Object Detection:</strong> Xác định vị trí và phân loại các đối tượng trong một hình ảnh. YOLO (You Only Look Once) là một thuật toán object detection phổ biến, nổi tiếng với tốc độ xử lý nhanh.</li>
+<li><strong>Segmentation:</strong> Phân chia một hình ảnh thành các vùng khác nhau, mỗi vùng đại diện cho một đối tượng hoặc một phần của đối tượng.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Sử dụng YOLOv3 để phát hiện đối tượng trong một hình ảnh. (Cần cài đặt thư viện <code>darknet</code> và tải weights của YOLOv3)</p>
+<pre><code class="language-python"># Ví dụ đơn giản sử dụng darknet (cần cài đặt và cấu hình darknet trước)
+# (Đây chỉ là một ví dụ minh họa, code chi tiết sẽ phức tạp hơn)
+
+# import darknet
+
+# net = darknet.load_net(&quot;cfg/yolov3.cfg&quot;, &quot;yolov3.weights&quot;, 0)
+# meta = darknet.load_meta(&quot;cfg/coco.data&quot;)
+# r = darknet.detect(net, meta, &quot;data/dog.jpg&quot;)
+# print(r) # In ra danh sách các đối tượng được phát hiện</code></pre>
+<p><strong>Bài tập:</strong> Tìm hiểu về các thuật toán segmentation khác nhau (ví dụ: U-Net, Mask R-CNN) và so sánh hiệu suất của chúng trên một tập dữ liệu hình ảnh.</p>
+<h3 id="19-ai-ethics-bias-fairness-privacy-explainability-regulation">1.9. AI Ethics: Bias, Fairness, Privacy, Explainability, Regulation</h3>
+<p>AI Ethics là một lĩnh vực quan trọng, tập trung vào việc đảm bảo rằng các hệ thống AI được phát triển và sử dụng một cách có trách nhiệm, công bằng và minh bạch.</p>
+<ul>
+<li><strong>Bias:</strong> Sự thiên vị trong dữ liệu huấn luyện hoặc trong thiết kế của mô hình, dẫn đến kết quả không công bằng hoặc không chính xác cho một số nhóm người nhất định.</li>
+<li><strong>Fairness:</strong> Đảm bảo rằng các hệ thống AI không phân biệt đối xử với bất kỳ nhóm người nào dựa trên các đặc điểm nhạy cảm (ví dụ: giới tính, chủng tộc, tôn giáo).</li>
+<li><strong>Privacy:</strong> Bảo vệ thông tin cá nhân của người dùng khi sử dụng các hệ thống AI.</li>
+<li><strong>Explainability:</strong> Khả năng giải thích cách một hệ thống AI đưa ra quyết định, giúp tăng cường sự tin tưởng và minh bạch.</li>
+<li><strong>Regulation:</strong> Các quy định pháp lý để kiểm soát việc phát triển và sử dụng các hệ thống AI.</li>
+</ul>
+<p><strong>Ví dụ:</strong> Phân tích bias trong một mô hình phân loại giới tính.</p>
+<p><strong>Bài tập:</strong> Nghiên cứu về các phương pháp để giảm thiểu bias trong các hệ thống AI.</p>
+<h2 id="2-code-pythonkeras-">2. CODE PYTHON/KERAS 💻</h2>
+<h3 id="21-cnn-for-mnist-complete">2.1. CNN for MNIST (complete)</h3>
+<pre><code class="language-python">import tensorflow as tf
+from tensorflow.keras.datasets import mnist
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Conv2D, MaxPooling2D, Flatten, Dense
+from tensorflow.keras.utils import to_categorical
+
+# 1. Tải và tiền xử lý dữ liệu
+(x_train, y_train), (x_test, y_test) = mnist.load_data()
+
+# Reshape dữ liệu để phù hợp với input của CNN (thêm channel)
+x_train = x_train.reshape((x_train.shape[0], 28, 28, 1)).astype(&#x27;float32&#x27;)
+x_test = x_test.reshape((x_test.shape[0], 28, 28, 1)).astype(&#x27;float32&#x27;)
+
+# Chuẩn hóa giá trị pixel về khoảng [0, 1]
+x_train = x_train / 255
+x_test = x_test / 255
+
+# One-hot encode labels
+y_train = to_categorical(y_train)
+y_test = to_categorical(y_test)
+
+# 2. Xây dựng mô hình CNN
+model = Sequential([
+    Conv2D(32, (3, 3), activation=&#x27;relu&#x27;, input_shape=(28, 28, 1)),
+    MaxPooling2D((2, 2)),
+    Conv2D(64, (3, 3), activation=&#x27;relu&#x27;),
+    MaxPooling2D((2, 2)),
+    Flatten(),
+    Dense(10, activation=&#x27;softmax&#x27;)
+])
+
+# 3. Compile mô hình
+model.compile(optimizer=&#x27;adam&#x27;, loss=&#x27;categorical_crossentropy&#x27;, metrics=[&#x27;accuracy&#x27;])
+
+# 4. Huấn luyện mô hình
+model.fit(x_train, y_train, epochs=10, batch_size=32, validation_data=(x_test, y_test))
+
+# 5. Đánh giá mô hình
+loss, accuracy = model.evaluate(x_test, y_test, verbose=0)
+print(&#x27;Accuracy: %.2f&#x27; % (accuracy*100))</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><strong>Bước 1:</strong> Tải dữ liệu MNIST (tập dữ liệu chữ số viết tay) và tiền xử lý dữ liệu (reshape, chuẩn hóa, one-hot encode).</li>
+<li><strong>Bước 2:</strong> Xây dựng mô hình CNN với các lớp Conv2D (tích chập), MaxPooling2D (pooling), Flatten (làm phẳng), Dense (fully connected).</li>
+<li><strong>Bước 3:</strong> Compile mô hình với optimizer (adam), loss function (categorical crossentropy) và metrics (accuracy).</li>
+<li><strong>Bước 4:</strong> Huấn luyện mô hình trên tập dữ liệu huấn luyện.</li>
+<li><strong>Bước 5:</strong> Đánh giá mô hình trên tập dữ liệu kiểm tra.</li>
+</ul>
+<p><strong>Bài tập:</strong> Thay đổi kiến trúc của mô hình CNN (ví dụ: thêm lớp, thay đổi kích thước filter) và xem ảnh hưởng đến hiệu suất.</p>
+<h3 id="22-transfer-learning-with-pretrained-model">2.2. Transfer learning with pretrained model</h3>
+<pre><code class="language-python">from tensorflow.keras.applications import VGG16
+from tensorflow.keras.preprocessing.image import ImageDataGenerator
+from tensorflow.keras.models import Model
+from tensorflow.keras.layers import Dense, Flatten, Dropout
+from tensorflow.keras.optimizers import Adam
+
+# 1. Chuẩn bị dữ liệu (ví dụ: sử dụng ImageDataGenerator)
+train_data_dir = &#x27;path/to/your/train/data&#x27;
+validation_data_dir = &#x27;path/to/your/validation/data&#x27;
+img_width, img_height = 224, 224
+batch_size = 32
+
+train_datagen = ImageDataGenerator(
+    rescale=1./255,
+    rotation_range=20,
+    width_shift_range=0.2,
+    height_shift_range=0.2,
+    shear_range=0.2,
+    zoom_range=0.2,
+    horizontal_flip=True,
+    fill_mode=&#x27;nearest&#x27;)
+
+validation_datagen = ImageDataGenerator(rescale=1./255)
+
+train_generator = train_datagen.flow_from_directory(
+    train_data_dir,
+    target_size=(img_width, img_height),
+    batch_size=batch_size,
+    class_mode=&#x27;binary&#x27;) # hoặc &#x27;categorical&#x27; nếu có nhiều hơn 2 lớp
+
+validation_generator = validation_datagen.flow_from_directory(
+    validation_data_dir,
+    target_size=(img_width, img_height),
+    batch_size=batch_size,
+    class_mode=&#x27;binary&#x27;) # hoặc &#x27;categorical&#x27; nếu có nhiều hơn 2 lớp
+
+# 2. Tải mô hình VGG16 pretrained (không bao gồm lớp fully connected ở trên cùng)
+base_model = VGG16(weights=&#x27;imagenet&#x27;, include_top=False, input_shape=(img_width, img_height, 3))
+
+# 3. Đóng băng các lớp của base model (không huấn luyện lại)
+for layer in base_model.layers:
+    layer.trainable = False
+
+# 4. Thêm các lớp fully connected mới
+x = base_model.output
+x = Flatten()(x)
+x = Dense(256, activation=&#x27;relu&#x27;)(x)
+x = Dropout(0.5)(x) # Thêm dropout để tránh overfitting
+if train_generator.class_mode == &#x27;binary&#x27;:
+    predictions = Dense(1, activation=&#x27;sigmoid&#x27;)(x)
+else:
+    predictions = Dense(train_generator.num_classes, activation=&#x27;softmax&#x27;)(x)
+
+# 5. Tạo mô hình mới
+model = Model(inputs=base_model.input, outputs=predictions)
+
+# 6. Compile mô hình
+model.compile(optimizer=Adam(lr=0.0001), loss=&#x27;binary_crossentropy&#x27;, metrics=[&#x27;accuracy&#x27;]) # hoặc &#x27;categorical_crossentropy&#x27;
+
+# 7. Huấn luyện mô hình
+model.fit(train_generator, epochs=10, validation_data=validation_generator)</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><strong>Bước 1:</strong> Chuẩn bị dữ liệu bằng cách sử dụng <code>ImageDataGenerator</code> để tăng cường dữ liệu và tải dữ liệu từ thư mục.</li>
+<li><strong>Bước 2:</strong> Tải mô hình VGG16 pretrained từ ImageNet.</li>
+<li><strong>Bước 3:</strong> Đóng băng các lớp của VGG16 để không huấn luyện lại các lớp này.</li>
+<li><strong>Bước 4:</strong> Thêm các lớp fully connected mới để phù hợp với tác vụ mới.</li>
+<li><strong>Bước 5:</strong> Tạo mô hình mới bằng cách kết hợp VGG16 và các lớp fully connected mới.</li>
+<li><strong>Bước 6:</strong> Compile mô hình với optimizer và loss function phù hợp.</li>
+<li><strong>Bước 7:</strong> Huấn luyện mô hình trên tập dữ liệu huấn luyện.</li>
+</ul>
+<p><strong>Bài tập:</strong> Thử fine-tuning một số lớp của VGG16 (ví dụ: mở khóa một vài lớp cuối cùng) và xem ảnh hưởng đến hiệu suất.</p>
+<h3 id="23-simple-sentiment-analysis">2.3. Simple sentiment analysis</h3>
+<pre><code class="language-python">import tensorflow as tf
+from tensorflow.keras.preprocessing.text import Tokenizer
+from tensorflow.keras.preprocessing.sequence import pad_sequences
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Embedding, LSTM, Dense
+
+# 1. Chuẩn bị dữ liệu (ví dụ: sử dụng tập dữ liệu sentiment analysis)
+sentences = [
+    &quot;I love this movie&quot;,
+    &quot;This movie is great&quot;,
+    &quot;This movie is terrible&quot;,
+    &quot;I hate this movie&quot;,
+    &quot;This is a good movie&quot;,
+    &quot;This is a bad movie&quot;
+]
+labels = [1, 1, 0, 0, 1, 0] # 1: positive, 0: negative
+
+# 2. Tokenization
+tokenizer = Tokenizer(num_words=100, oov_token=&quot;&lt;OOV&gt;&quot;) # Giới hạn số lượng từ và thêm OOV token
+tokenizer.fit_on_texts(sentences)
+word_index = tokenizer.word_index
+
+# 3. Chuyển đổi văn bản thành sequences
+sequences = tokenizer.texts_to_sequences(sentences)
+
+# 4. Padding sequences để có độ dài bằng nhau
+padded_sequences = pad_sequences(sequences, padding=&#x27;post&#x27;, maxlen=5) # Thêm padding vào cuối
+
+# 5. Xây dựng mô hình
+model = Sequential([
+    Embedding(len(word_index) + 1, 16, input_length=5), # Thêm 1 cho padding token
+    LSTM(32),
+    Dense(1, activation=&#x27;sigmoid&#x27;)
+])
+
+# 6. Compile mô hình
+model.compile(optimizer=&#x27;adam&#x27;, loss=&#x27;binary_crossentropy&#x27;, metrics=[&#x27;accuracy&#x27;])
+
+# 7. Huấn luyện mô hình
+import numpy as np
+padded_sequences = np.array(padded_sequences)
+labels = np.array(labels)
+model.fit(padded_sequences, labels, epochs=10)
+
+# 8. Dự đoán
+test_sentences = [&quot;This movie is amazing&quot;, &quot;This is a very bad movie&quot;]
+test_sequences = tokenizer.texts_to_sequences(test_sentences)
+test_padded_sequences = pad_sequences(test_sequences, padding=&#x27;post&#x27;, maxlen=5)
+predictions = model.predict(test_padded_sequences)
+print(predictions)</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><strong>Bước 1:</strong> Chuẩn bị dữ liệu (sentences và labels).</li>
+<li><strong>Bước 2:</strong> Tokenization sử dụng <code>Tokenizer</code> để chuyển đổi văn bản thành số.</li>
+<li><strong>Bước 3:</strong> Chuyển đổi văn bản thành sequences số.</li>
+<li><strong>Bước 4:</strong> Padding sequences để có độ dài bằng nhau.</li>
+<li><strong>Bước 5:</strong> Xây dựng mô hình với lớp Embedding (chuyển đổi từ thành vector), LSTM (xử lý chuỗi) và Dense (phân loại).</li>
+<li><strong>Bước 6:</strong> Compile mô hình.</li>
+<li><strong>Bước 7:</strong> Huấn luyện mô hình.</li>
+<li><strong>Bước 8:</strong> Dự đoán sentiment cho các câu mới.</li>
+</ul>
+<p><strong>Bài tập:</strong> Sử dụng một tập dữ liệu sentiment analysis lớn hơn (ví dụ: IMDB movie reviews) và cải thiện hiệu suất của mô hình.</p>
+<h3 id="24-image-classification-pipeline">2.4. Image classification pipeline</h3>
+<pre><code class="language-python">import tensorflow as tf
+from tensorflow.keras.preprocessing.image import ImageDataGenerator
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Conv2D, MaxPooling2D,
+python
+Flatten, Dense, Dropout
+
+# 1. Định nghĩa kiến trúc mô hình
+model = Sequential([
+    Conv2D(32, (3, 3), activation=&#x27;relu&#x27;, input_shape=(150, 150, 3)),
+    MaxPooling2D((2, 2)),
+    Conv2D(64, (3, 3), activation=&#x27;relu&#x27;),
+    MaxPooling2D((2, 2)),
+    Conv2D(128, (3, 3), activation=&#x27;relu&#x27;),
+    MaxPooling2D((2, 2)),
+    Flatten(),
+    Dense(512, activation=&#x27;relu&#x27;),
+    Dropout(0.5),
+    Dense(1, activation=&#x27;sigmoid&#x27;) # Giả sử là bài toán binary classification
+])
+
+# 2. Compile mô hình
+model.compile(optimizer=&#x27;adam&#x27;, loss=&#x27;binary_crossentropy&#x27;, metrics=[&#x27;accuracy&#x27;])
+
+# 3. Chuẩn bị dữ liệu
+# Giả sử bạn có thư mục chứa ảnh chia thành các thư mục con cho từng class
+train_dir = &#x27;path/to/train/data&#x27;
+validation_dir = &#x27;path/to/validation/data&#x27;
+
+train_datagen = ImageDataGenerator(rescale=1./255)
+validation_datagen = ImageDataGenerator(rescale=1./255)
+
+train_generator = train_datagen.flow_from_directory(
+        train_dir,
+        target_size=(150, 150),
+        batch_size=32,
+        class_mode=&#x27;binary&#x27;) # Hoặc &#x27;categorical&#x27; nếu có nhiều hơn 2 classes
+
+validation_generator = validation_datagen.flow_from_directory(
+        validation_dir,
+        target_size=(150, 150),
+        batch_size=32,
+        class_mode=&#x27;binary&#x27;) # Hoặc &#x27;categorical&#x27; nếu có nhiều hơn 2 classes
+
+# 4. Huấn luyện mô hình
+model.fit(
+      train_generator,
+      steps_per_epoch=train_generator.samples//train_generator.batch_size,
+      epochs=10,
+      validation_data=validation_generator,
+      validation_steps=validation_generator.samples//validation_generator.batch_size)
+
+# 5. Đánh giá mô hình
+loss, accuracy = model.evaluate(validation_generator)
+print(&#x27;Validation Accuracy: {}&#x27;.format(accuracy))</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ul>
+<li><strong>Bước 1:</strong> Định nghĩa kiến trúc mô hình Convolutional Neural Network (CNN) với các lớp Conv2D, MaxPooling2D, Flatten, Dense và Dropout.</li>
+<li><strong>Bước 2:</strong> Compile mô hình với optimizer, loss function và metrics.</li>
+<li><strong>Bước 3:</strong> Sử dụng <code>ImageDataGenerator</code> để tải và tiền xử lý ảnh từ thư mục.</li>
+<li><strong>Bước 4:</strong> Huấn luyện mô hình trên tập dữ liệu huấn luyện.</li>
+<li><strong>Bước 5:</strong> Đánh giá mô hình trên tập dữ liệu validation.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<ul>
+<li>Thay đổi kiến trúc mô hình (ví dụ: thêm lớp, thay đổi số lượng filters, thay đổi activation function).</li>
+<li>Sử dụng các kỹ thuật data augmentation khác nhau (ví dụ: xoay, lật, zoom ảnh).</li>
+<li>Thử nghiệm với các optimizer khác nhau (ví dụ: SGD, Adam, RMSprop).</li>
+</ul>
+<h3 id="25-generative-adversarial-networks-gans">2.5. Generative Adversarial Networks (GANs)</h3>
+<p>(Nội dung về GANs sẽ được bổ sung trong các phiên bản tiếp theo của tài liệu này.)</p>
+<h3 id="26-recurrent-neural-networks-rnns-và-lstms">2.6. Recurrent Neural Networks (RNNs) và LSTMs</h3>
+<p>(Nội dung về RNNs và LSTMs sẽ được bổ sung trong các phiên bản tiếp theo của tài liệu này.)</p>
+<p><strong>Kết luận:</strong></p>
+<p>Trong chương này, chúng ta đã khám phá một số ứng dụng cơ bản của Deep Learning trong các bài toán khác nhau như Image Classification, Sentiment Analysis.  Chúng ta đã thấy cách sử dụng các thư viện như TensorFlow và Keras để xây dựng và huấn luyện các mô hình Deep Learning. Các bài tập được cung cấp nhằm khuyến khích bạn tự mình thử nghiệm và khám phá thêm các khía cạnh khác nhau của Deep Learning.  Hy vọng rằng những kiến thức này sẽ là nền tảng vững chắc để bạn tiếp tục nghiên cứu sâu hơn về lĩnh vực AI đầy tiềm năng này.</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week11_Unsupervised_Learning_và_Neural_Networks.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 11: Unsupervised Learning và Neu...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

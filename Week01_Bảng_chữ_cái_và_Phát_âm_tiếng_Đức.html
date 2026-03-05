@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 1: Bảng chữ cái và Phát âm tiếng Đức - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item active" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="05_GERMAN_1_ROADMAP.html">🇩🇪 German 1</a> / 
+                    Week 1: Bảng chữ cái và Phát âm tiếng Đức
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-german-1-독일어1-tuần-1"><strong>📚 German 1 (독일어1) - Tuần 1</strong></a></li>
+  <li><a href="#bảng-chữ-cái-và-phát-âm-tiếng-đức">Bảng chữ cái và Phát âm tiếng Đức</a></li>
+<li><a href="#german-1-tuần-1-bảng-chữ-cái-và-phát-âm-tiếng-đức-"><strong>German 1 - Tuần 1: Bảng Chữ Cái và Phát Âm Tiếng Đức 🇩🇪</strong></a></li>
+  <li><a href="#1-bảng-chữ-cái-tiếng-đức-">1. Bảng Chữ Cái Tiếng Đức 🔤</a></li>
+  <li><a href="#2-quy-tắc-phát-âm-chi-tiết-">2. Quy Tắc Phát Âm Chi Tiết 🗣️</a></li>
+    <li><a href="#21-nguyên-âm-ngắn-và-dài">2.1. Nguyên Âm Ngắn và Dài</a></li>
+    <li><a href="#22-umlaute-ä-ö-ü">2.2. Umlaute: Ä, Ö, Ü</a></li>
+    <li><a href="#23-diphthongs">2.3. Diphthongs</a></li>
+    <li><a href="#24-phụ-âm">2.4. Phụ Âm</a></li>
+    <li><a href="#25-auslautverhärtung">2.5. Auslautverhärtung</a></li>
+    <li><a href="#26-trọng-âm">2.6. Trọng Âm</a></li>
+  <li><a href="#3-60-từ-vựng-đầu-tiên-">3. 60 Từ Vựng Đầu Tiên 📚</a></li>
+  <li><a href="#4-số-đếm-0-20-và-chào-hỏi-">4. Số Đếm 0-20 và Chào Hỏi 🔢</a></li>
+    <li><a href="#41-số-đếm-0-20">4.1. Số Đếm 0-20</a></li>
+    <li><a href="#42-chào-hỏi">4.2. Chào Hỏi</a></li>
+  <li><a href="#5-bài-tập-phát-âm-">5. Bài Tập Phát Âm 🗣️</a></li>
+    <li><a href="#51-minimal-pairs">5.1. Minimal Pairs</a></li>
+    <li><a href="#52-tongue-twisters">5.2. Tongue Twisters</a></li>
+  <li><a href="#6-nicos-weg-episode-1-summary-vocabulary-">6. Nico's Weg Episode 1 Summary + Vocabulary 🎬</a></li>
+    <li><a href="#61-tóm-tắt-nội-dung-tập-1">6.1. Tóm tắt nội dung tập 1</a></li>
+    <li><a href="#62-từ-vựng">6.2. Từ vựng</a></li>
+  <li><a href="#7-mini-project-record-yourself-reading-10-sentences-">7. Mini Project: Record Yourself Reading 10 Sentences 🎤</a></li>
+    <li><a href="#71-danh-sách-10-câu">7.1. Danh sách 10 câu</a></li>
+    <li><a href="#72-self-assessment-checklist">7.2. Self-Assessment Checklist</a></li>
+  <li><a href="#8-tài-liệu-tham-khảo-bổ-sung-">8. Tài liệu tham khảo bổ sung 📚</a></li>
+  <li><a href="#9-lời-khuyên-hữu-ích-">9. Lời khuyên hữu ích 💡</a></li>
+  <li><a href="#10-kết-luận-">10. Kết luận 🎉</a></li>
+</ul>
+</div>
+
+            <h1 id="-german-1-독일어1-tuần-1">📚 German 1 (독일어1) - Tuần 1</h1>
+<h2 id="bảng-chữ-cái-và-phát-âm-tiếng-đức">Bảng chữ cái và Phát âm tiếng Đức</h2>
+<blockquote><strong>Môn:</strong> German 1 (독일어1)<br><strong>Giáo trình:</strong> Nico's Weg - Deutsche Welle<br><strong>Tuần:</strong> 1<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h1 id="german-1-tuần-1-bảng-chữ-cái-và-phát-âm-tiếng-đức-">German 1 - Tuần 1: Bảng Chữ Cái và Phát Âm Tiếng Đức 🇩🇪</h1>
+<p>Chào mừng các bạn đến với môn German 1! Trong tuần đầu tiên này, chúng ta sẽ đặt nền móng vững chắc cho việc học tiếng Đức bằng cách làm quen với bảng chữ cái, các quy tắc phát âm cơ bản và một số từ vựng thông dụng. Giáo trình chính của chúng ta là Nico's Weg từ Deutsche Welle, một nguồn tài liệu tuyệt vời để học tiếng Đức một cách trực quan và hiệu quả.</p>
+<h2 id="1-bảng-chữ-cái-tiếng-đức-">1. Bảng Chữ Cái Tiếng Đức 🔤</h2>
+<p>Bảng chữ cái tiếng Đức bao gồm 26 chữ cái Latinh, giống như tiếng Anh, nhưng có thêm 4 chữ đặc biệt: Ä, Ö, Ü và ß.</p>
+<table>
+<thead>
+<tr><th>Chữ Cái</th><th>Tên gọi (Đức)</th><th>Phát âm IPA</th><th>Cách đánh vần (Beispiel)</th><th>Ví dụ (Wort)</th></tr>
+</thead>
+<tbody>
+<tr><td>A a</td><td>A</td><td>/a/</td><td>Anton</td><td>Apfel (táo)</td></tr>
+<tr><td>B b</td><td>Be</td><td>/b/</td><td>Berta</td><td>Buch (sách)</td></tr>
+<tr><td>C c</td><td>Ce</td><td>/ts/, /k/</td><td>Cäsar</td><td>Computer (máy tính), Cafe (cà phê)</td></tr>
+<tr><td>D d</td><td>De</td><td>/d/</td><td>Dora</td><td>Dach (mái nhà)</td></tr>
+<tr><td>E e</td><td>E</td><td>/e/, /ɛ/</td><td>Emil</td><td>Ende (kết thúc), Bett (giường)</td></tr>
+<tr><td>F f</td><td>Ef</td><td>/f/</td><td>Friedrich</td><td>Fisch (cá)</td></tr>
+<tr><td>G g</td><td>Ge</td><td>/ɡ/</td><td>Gustav</td><td>Garten (vườn)</td></tr>
+<tr><td>H h</td><td>Ha</td><td>/h/</td><td>Heinrich</td><td>Haus (nhà)</td></tr>
+<tr><td>I i</td><td>I</td><td>/i/</td><td>Ida</td><td>Insel (đảo)</td></tr>
+<tr><td>J j</td><td>Jot</td><td>/j/</td><td>Julius</td><td>Jahr (năm)</td></tr>
+<tr><td>K k</td><td>Ka</td><td>/k/</td><td>Kaufmann</td><td>Kind (đứa trẻ)</td></tr>
+<tr><td>L l</td><td>El</td><td>/l/</td><td>Ludwig</td><td>Lampe (đèn)</td></tr>
+<tr><td>M m</td><td>Em</td><td>/m/</td><td>Martha</td><td>Mann (người đàn ông)</td></tr>
+<tr><td>N n</td><td>En</td><td>/n/</td><td>Nordpol</td><td>Nase (mũi)</td></tr>
+<tr><td>O o</td><td>O</td><td>/o/</td><td>Otto</td><td>Obst (hoa quả)</td></tr>
+<tr><td>P p</td><td>Pe</td><td>/p/</td><td>Paula</td><td>Park (công viên)</td></tr>
+<tr><td>Q q</td><td>Qu</td><td>/kv/</td><td>Quelle</td><td>Quark (phô mai tươi)</td></tr>
+<tr><td>R r</td><td>Er</td><td>/ʁ/, /r/</td><td>Richard</td><td>Radio (radio)</td></tr>
+<tr><td>S s</td><td>Es</td><td>/s/, /z/</td><td>Siegfried</td><td>Sonne (mặt trời), See (hồ)</td></tr>
+<tr><td>T t</td><td>Te</td><td>/t/</td><td>Theodor</td><td>Tisch (bàn)</td></tr>
+<tr><td>U u</td><td>U</td><td>/u/</td><td>Ulrich</td><td>Uhr (đồng hồ)</td></tr>
+<tr><td>V v</td><td>Vau</td><td>/f/, /v/</td><td>Viktor</td><td>Vater (bố), Vase (bình hoa)</td></tr>
+<tr><td>W w</td><td>We</td><td>/v/</td><td>Wilhelm</td><td>Wasser (nước)</td></tr>
+<tr><td>X x</td><td>Ix</td><td>/ks/</td><td>Xanthippe</td><td>Taxi (taxi)</td></tr>
+<tr><td>Y y</td><td>Ypsilon</td><td>/ʏ/, /y/</td><td>Ypern</td><td>Yoga (yoga), Typ (kiểu)</td></tr>
+<tr><td>Z z</td><td>Zet</td><td>/ts/</td><td>Zacharias</td><td>Zug (tàu)</td></tr>
+<tr><td>Ä ä</td><td>Ae</td><td>/ɛ/</td><td>Ärger</td><td>Apfel (táo)</td></tr>
+<tr><td>Ö ö</td><td>Oe</td><td>/ø/</td><td>Ökonomie</td><td>Öl (dầu)</td></tr>
+<tr><td>Ü ü</td><td>Ue</td><td>/y/</td><td>Übel</td><td>Übung (bài tập)</td></tr>
+<tr><td>ß</td><td>Eszett</td><td>/s/</td><td>Straße</td><td>Straße (đường)</td></tr>
+</tbody>
+</table>
+<p><strong>Lưu ý:</strong></p>
+<ul>
+<li><strong>IPA (International Phonetic Alphabet):</strong> Hệ thống ký hiệu phiên âm quốc tế giúp bạn đọc chính xác các âm trong tiếng Đức.</li>
+<li><strong>Cách đánh vần (Buchstabieren):</strong>  Khi cần đánh vần một từ (ví dụ qua điện thoại), người Đức thường sử dụng danh sách tên riêng để tránh nhầm lẫn. Ví dụ, để đánh vần "Apfel", bạn sẽ nói "Anton-Paula-Friedrich-Ludwig-Emil".</li>
+<li>Chữ "ß" (Eszett) thường được thay thế bằng "ss" nếu không có sẵn.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Đánh vần tên của bạn bằng tiếng Đức.</li>
+<li>Tìm 5 từ tiếng Đức bắt đầu bằng các chữ cái khác nhau và đánh vần chúng.</li>
+<li>Nghe cách phát âm các chữ cái trên các trang web học tiếng Đức như Deutsche Welle và lặp lại.</li>
+</ol>
+<h2 id="2-quy-tắc-phát-âm-chi-tiết-">2. Quy Tắc Phát Âm Chi Tiết 🗣️</h2>
+<p>Phát âm tiếng Đức có vẻ khó khăn ban đầu, nhưng nếu nắm vững các quy tắc cơ bản, bạn sẽ tiến bộ rất nhanh.</p>
+<h3 id="21-nguyên-âm-ngắn-và-dài">2.1. Nguyên Âm Ngắn và Dài</h3>
+<p>Một trong những điểm khác biệt quan trọng giữa tiếng Đức và tiếng Anh là sự phân biệt rõ ràng giữa nguyên âm ngắn và dài.</p>
+<ul>
+<li><strong>Nguyên âm dài:</strong> Thường xuất hiện khi có một phụ âm duy nhất theo sau hoặc khi nguyên âm được lặp lại (aa, ee, oo).</li>
+<li><strong>Nguyên âm ngắn:</strong> Thường xuất hiện khi có hai hoặc nhiều phụ âm theo sau.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><strong>Lang (dài) /laŋ/:</strong> Nguyên âm "a" dài vì chỉ có một phụ âm "n" theo sau.</li>
+<li><strong>Mann (người đàn ông) /man/:</strong> Nguyên âm "a" ngắn vì có hai phụ âm "nn" theo sau.</li>
+<li><strong>See (hồ) /zeː/:</strong> Nguyên âm "e" dài vì được lặp lại.</li>
+<li><strong>Bett (giường) /bɛt/:</strong> Nguyên âm "e" ngắn vì có hai phụ âm "tt" theo sau.</li>
+</ul>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Luyện tập nghe và phân biệt nguyên âm ngắn và dài. Sử dụng các ứng dụng học tiếng Đức hoặc các trang web như Forvo để nghe cách phát âm của người bản xứ.</li>
+<li>Khi mới bắt đầu, hãy đánh dấu nguyên âm dài trong từ vựng để dễ dàng ghi nhớ.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<p>Xác định nguyên âm ngắn hay dài trong các từ sau:</p>
+<ul>
+<li>Tag (ngày)</li>
+<li>Stadt (thành phố)</li>
+<li>Boot (thuyền)</li>
+<li>Fett (béo)</li>
+<li>Ofen (lò nướng)</li>
+</ul>
+<h3 id="22-umlaute-ä-ö-ü">2.2. Umlaute: Ä, Ö, Ü</h3>
+<p>Umlaute là những nguyên âm đặc biệt của tiếng Đức, thường gây khó khăn cho người mới học.</p>
+<ul>
+<li><strong>Ä /ɛ/:</strong> Phát âm tương tự như "e" trong "bed" (tiếng Anh).</li>
+<li><strong>Mô tả khẩu hình:</strong> Miệng mở rộng hơn so với khi phát âm "e".</li>
+<li><strong>Ví dụ:</strong> Apfel (táo) /ˈapfəl/, ähnlich (tương tự) /ˈɛːnlɪç/</li>
+<li><strong>Ö /ø/:</strong> Phát âm gần giống như "eu" trong "French deux".</li>
+<li><strong>Mô tả khẩu hình:</strong> Làm tròn môi như khi phát âm "o", sau đó phát âm "e".</li>
+<li><strong>Ví dụ:</strong> Öl (dầu) /øːl/, schön (đẹp) /ʃøːn/</li>
+<li><strong>Ü /y/:</strong> Phát âm gần giống như "u" trong "French tu".</li>
+<li><strong>Mô tả khẩu hình:</strong> Làm tròn môi như khi phát âm "u", sau đó phát âm "i".</li>
+<li><strong>Ví dụ:</strong> Übung (bài tập) /ˈyːbʊŋ/, müde (mệt mỏi) /ˈmyːdə/</li>
+</ul>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Tập trung vào khẩu hình miệng khi phát âm Umlaute. Sử dụng gương để kiểm tra xem bạn đã làm đúng chưa.</li>
+<li>Nghe và lặp lại các từ có Umlaute nhiều lần để làm quen.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<p>Phát âm các từ sau:</p>
+<ul>
+<li>Ärzte (bác sĩ)</li>
+<li>Löwe (sư tử)</li>
+<li>Tür (cửa)</li>
+<li>Hölle (địa ngục)</li>
+<li>Grün (xanh lá cây)</li>
+</ul>
+<h3 id="23-diphthongs">2.3. Diphthongs</h3>
+<p>Diphthongs là sự kết hợp của hai nguyên âm trong cùng một âm tiết.</p>
+<ul>
+<li><strong>ei/ai /aɪ/:</strong> Phát âm tương tự như "eye" (tiếng Anh).</li>
+<li><strong>Ví dụ:</strong> Ei (trứng) /aɪ/, Mai (tháng Năm) /maɪ/</li>
+<li><strong>au /aʊ/:</strong> Phát âm tương tự như "ow" trong "cow" (tiếng Anh).</li>
+<li><strong>Ví dụ:</strong> Auge (mắt) /ˈaʊɡə/, Haus (nhà) /haʊs/</li>
+<li><strong>eu/äu /ɔɪ/:</strong> Phát âm tương tự như "oy" trong "boy" (tiếng Anh).</li>
+<li><strong>Ví dụ:</strong> neu (mới) /nɔɪ/, Bäume (cây) /ˈbɔɪmə/</li>
+<li><strong>ie /iː/:</strong> Phát âm như "ee" trong "see" (tiếng Anh), luôn là nguyên âm dài.</li>
+<li><strong>Ví dụ:</strong> Liebe (tình yêu) /ˈliːbə/, Tier (động vật) /tiːɐ̯/</li>
+</ul>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Luyện tập phát âm diphthongs một cách liền mạch, không tách rời hai nguyên âm.</li>
+<li>Chú ý đến sự khác biệt nhỏ giữa "ei" và "ai", "eu" và "äu".</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<p>Phát âm các từ sau:</p>
+<ul>
+<li>Wein (rượu)</li>
+<li>Auto (xe hơi)</li>
+<li>Freund (bạn)</li>
+<li>Die (chết)</li>
+<li>Häuser (những ngôi nhà)</li>
+</ul>
+<h3 id="24-phụ-âm">2.4. Phụ Âm</h3>
+<p>Một số phụ âm trong tiếng Đức có cách phát âm khác biệt so với tiếng Anh.</p>
+<ul>
+<li><strong>ch:</strong> Có hai cách phát âm chính:</li>
+<li><strong>ich-Laut /ç/:</strong> Sau các nguyên âm "e", "i", "ö", "ü", "ä" và sau các phụ âm. Phát âm như âm "h" nhẹ, không rung dây thanh quản.</li>
+<li><strong>Ví dụ:</strong> ich (tôi) /ɪç/, Bücher (sách) /ˈbyːçɐ/</li>
+<li><strong>ach-Laut /x/:</strong> Sau các nguyên âm "a", "o", "u". Phát âm như âm "ch" trong "Bach" (tiếng Scotland).</li>
+<li><strong>Ví dụ:</strong> Dach (mái nhà) /dax/, Buch (sách) /buːx/</li>
+<li><strong>sch /ʃ/:</strong> Phát âm như "sh" trong "ship" (tiếng Anh).</li>
+<li><strong>Ví dụ:</strong> Schule (trường học) /ˈʃuːlə/, Tisch (bàn) /tɪʃ/</li>
+<li><strong>sp/st at start → /ʃp//ʃt/:</strong> Khi "sp" hoặc "st" đứng đầu từ hoặc âm tiết, "s" được phát âm như "sh".</li>
+<li><strong>Ví dụ:</strong> Sport (thể thao) /ʃpɔʁt/, Stadt (thành phố) /ʃtat/</li>
+<li><strong>z /ts/:</strong> Phát âm như "ts".</li>
+<li><strong>Ví dụ:</strong> Zug (tàu) /tsuːk/, Zahl (số) /tsaːl/</li>
+<li><strong>w /v/:</strong> Phát âm như "v" trong "van" (tiếng Anh).</li>
+<li><strong>Ví dụ:</strong> Wasser (nước) /ˈvasɐ/, Woche (tuần) /ˈvɔxə/</li>
+<li><strong>v /f/:</strong> Thông thường, "v" được phát âm như "f" trong "fan" (tiếng Anh). Tuy nhiên, trong một số từ mượn từ tiếng nước ngoài, "v" có thể được phát âm như "v" trong "van".</li>
+<li><strong>Ví dụ:</strong> Vater (bố) /ˈfaːtɐ/, Vase (bình hoa) /ˈvaːzə/</li>
+<li><strong>j /j/:</strong> Phát âm như "y" trong "yes" (tiếng Anh).</li>
+<li><strong>Ví dụ:</strong> Jahr (năm) /jaːɐ̯/, jetzt (bây giờ) /jɛt͡st/</li>
+<li><strong>r /ʁ/:</strong> Thường được phát âm là âm "r" rung ở cuống họng (uvular). Tuy nhiên, ở một số vùng, đặc biệt là miền nam nước Đức và Áo, âm "r" được phát âm như âm "r" rung đầu lưỡi (alveolar), tương tự như tiếng Tây Ban Nha hoặc Ý.</li>
+<li><strong>Ví dụ:</strong> Radio (radio) /ˈʁaːdi̯o/, rot (đỏ) /ʁoːt/</li>
+<li><strong>ß = ss:</strong> Chữ "ß" (Eszett) luôn được phát âm như "ss".</li>
+<li><strong>Ví dụ:</strong> Straße (đường) /ˈʃtraːsə/, Fluss (sông) /flʊs/</li>
+</ul>
+<h3 id="25-auslautverhärtung">2.5. Auslautverhärtung</h3>
+<p>Auslautverhärtung là hiện tượng "làm cứng" các phụ âm hữu thanh ở cuối âm tiết.</p>
+<ul>
+<li><strong>d → t:</strong> Ví dụ: Bund (liên bang) /bʊnt/ (phát âm như "bunt")</li>
+<li><strong>g → k:</strong> Ví dụ: Tag (ngày) /taːk/ (phát âm như "tak")</li>
+<li><strong>b → p:</strong> Ví dụ: Dieb (kẻ trộm) /diːp/ (phát âm như "diep")</li>
+</ul>
+<h3 id="26-trọng-âm">2.6. Trọng Âm</h3>
+<p>Trong tiếng Đức, trọng âm thường rơi vào âm tiết đầu tiên của từ.</p>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><strong>Haus (nhà) /haʊs/:</strong> Trọng âm rơi vào âm tiết "Haus".</li>
+<li><strong>Tisch (bàn) /tɪʃ/:</strong> Trọng âm rơi vào âm tiết "Tisch".</li>
+</ul>
+<p><strong>Ngoại lệ:</strong></p>
+<ul>
+<li>Các từ bắt đầu bằng các tiền tố "be-", "ge-", "er-", "ver-", "zer-" thường có trọng âm rơi vào âm tiết gốc.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><strong>bezahlen (trả tiền) /bəˈt͡saːlən/:</strong> Trọng âm rơi vào âm tiết "zahl".</li>
+<li><strong>gefallen (thích) /ɡəˈfalən/:</strong> Trọng âm rơi vào âm tiết "fall".</li>
+</ul>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Khi học từ mới, hãy chú ý đến vị trí trọng âm.</li>
+<li>Luyện tập phát âm các từ có trọng âm khác nhau để làm quen.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<p>Xác định vị trí trọng âm trong các từ sau:</p>
+<ul>
+<li>Computer</li>
+<li>Banane</li>
+<li>Verkaufen</li>
+<li>Besuchen</li>
+<li>Erklären</li>
+</ul>
+<h2 id="3-60-từ-vựng-đầu-tiên-">3. 60 Từ Vựng Đầu Tiên 📚</h2>
+<table>
+<thead>
+<tr><th>Từ vựng</th><th>IPA</th><th>Audio Description</th><th>Nghĩa</th></tr>
+</thead>
+<tbody>
+<tr><td>Hallo</td><td>/haˈloː/</td><td>Nghe như "hah-loh"</td><td>Xin chào</td></tr>
+<tr><td>Guten Morgen</td><td>/ˈɡuːtn̩ ˈmɔʁɡən/</td><td>Nghe như "goo-ten mor-gen"</td><td>Chào buổi sáng</td></tr>
+<tr><td>Guten Tag</td><td>/ˈɡuːtn̩ ˈtaːk/</td><td>Nghe như "goo-ten tahk"</td><td>Chào buổi chiều/ngày</td></tr>
+<tr><td>Guten Abend</td><td>/ˈɡuːtn̩ ˈaːbn̩t/</td><td>Nghe như "goo-ten ah-bent"</td><td>Chào buổi tối</td></tr>
+<tr><td>Tschüss</td><td>/t͡ʃʏs/</td><td>Nghe như "chus"</td><td>Tạm biệt</td></tr>
+<tr><td>Auf Wiedersehen</td><td>/aʊ̯f ˈviːdɐˌzeːən/</td><td>Nghe như "owf vee-der-zeh-en"</td><td>Tạm biệt (lịch sự)</td></tr>
+<tr><td>Ja</td><td>/jaː/</td><td>Nghe như "yah"</td><td>Có</td></tr>
+<tr><td>Nein</td><td>/naɪ̯n/</td><td>Nghe như "nine"</td><td>Không</td></tr>
+<tr><td>Bitte</td><td>/ˈbɪtə/</td><td>Nghe như "bit-teh"</td><td>Xin mời/Làm ơn</td></tr>
+<tr><td>Danke</td><td>/ˈdaŋkə/</td><td>Nghe như "dan-keh"</td><td>Cảm ơn</td></tr>
+<tr><td>Entschuldigung</td><td>/ɛntˈʃʊldɪɡʊŋ/</td><td>Nghe như "ent-shool-di-goong"</td><td>Xin lỗi</td></tr>
+<tr><td>Ich</td><td>/ɪç/</td><td>Nghe như "ish" (âm "ch" nhẹ)</td><td>Tôi</td></tr>
+<tr><td>Du</td><td>/duː/</td><td>Nghe như "doo"</td><td>Bạn (thân mật)</td></tr>
+<tr><td>Er</td><td>/eːɐ̯/</td><td>Nghe như "air"</td><td>Anh ấy</td></tr>
+<tr><td>Sie</td><td>/ziː/</td><td>Nghe như "zee"</td><td>Cô ấy/Ông bà (lịch sự)</td></tr>
+<tr><td>Wir</td><td>/viːɐ̯/</td><td>Nghe như "veer"</td><td>Chúng tôi</td></tr>
+<tr><td>Ihr</td><td>/iːɐ̯/</td><td>Nghe như "eer"</td><td>Các bạn (thân mật)</td></tr>
+<tr><td>Sie (plural)</td><td>/ziː/</td><td>Nghe như "zee"</td><td>Họ</td></tr>
+<tr><td>Was</td><td>/vas/</td><td>Nghe như "vas"</td><td>Cái gì</td></tr>
+<tr><td>Wer</td><td>/veːɐ̯/</td><td>Nghe như "vair"</td><td>Ai</td></tr>
+<tr><td>Wie</td><td>/viː/</td><td>Nghe như "vee"</td><td>Như thế nào</td></tr>
+<tr><td>Wo</td><td>/voː/</td><td>Nghe như "voh"</td><td>Ở đâu</td></tr>
+<tr><td>Wann</td><td>/van/</td><td>Nghe như "van"</td><td>Khi nào</td></tr>
+<tr><td>Warum</td><td>/vaˈʁʊm/</td><td>Nghe như "vah-room"</td><td>Tại sao</td></tr>
+<tr><td>Das</td><td>/das/</td><td>Nghe như "das"</td><td>Cái đó</td></tr>
+<tr><td>Ist</td><td>/ɪst/</td><td>Nghe như "ist"</td><td>Là</td></tr>
+<tr><td>Und</td><td>/ʊnt/</td><td>Nghe như "unt"</td><td>Và</td></tr>
+<tr><td>Oder</td><td>/ˈoːdɐ/</td><td>Nghe như "oh-der"</td><td>Hoặc</td></tr>
+<tr><td>Aber</td><td>/ˈaːbɐ/</td><td>Nghe như "ah-ber"</td><td>Nhưng</td></tr>
+<tr><td>Ein</td><td>/aɪ̯n/</td><td>Nghe như "aine"</td><td>Một</td></tr>
+<tr><td>Nicht</td><td>/nɪçt/</td><td>Nghe như "nisht" (âm "ch" nhẹ)</td><td>Không</td></tr>
+<tr><td>Viel</td><td>/fiːl/</td><td>Nghe như "feel"</td><td>Nhiều</td></tr>
+<tr><td>Sehr</td><td>/zeːɐ̯/</td><td>Nghe như "zair"</td><td>Rất</td></tr>
+<tr><td>Gut</td><td>/ɡuːt/</td><td>Nghe như "goot"</td><td>Tốt</td></tr>
+<tr><td>Schlecht</td><td>/ʃlɛçt/</td><td>Nghe như "shlecht" (âm "ch" nhẹ)</td><td>Tệ</td></tr>
+<tr><td>Groß</td><td>/ɡʁoːs/</td><td>Nghe như "grohss"</td><td>Lớn</td></tr>
+<tr><td>Klein</td><td>/klaɪ̯n/</td><td>Nghe như "kline"</td><td>Nhỏ</td></tr>
+<tr><td>Neu</td><td>/nɔɪ̯/</td><td>Nghe như "noy"</td><td>Mới</td></tr>
+<tr><td>Alt</td><td>/alt/</td><td>Nghe như "alt"</td><td>Cũ/Già</td></tr>
+<tr><td>Schön</td><td>/ʃøːn/</td><td>Nghe như "shurn"</td><td>Đẹp</td></tr>
+<tr><td>Hässlich</td><td>/ˈhɛslɪç/</td><td>Nghe như "hess-lish" (âm "ch" nhẹ)</td><td>Xấu xí</td></tr>
+<tr><td>Warm</td><td>/vaʁm/</td><td>Nghe như "varm"</td><td>Ấm</td></tr>
+<tr><td>Kalt</td><td>/kalt/</td><td>Nghe như "kalt"</td><td>Lạnh</td></tr>
+<tr><td>Heiß</td><td>/haɪ̯s/</td><td>Nghe như "hice"</td><td>Nóng</td></tr>
+<tr><td>Das Haus</td><td>/das haʊs/</td><td>Nghe như "das hows"</td><td>Ngôi nhà</td></tr>
+<tr><td>Die Schule</td><td>/diː ˈʃuːlə/</td><td>Nghe như "dee shoo-leh"</td><td>Trường học</td></tr>
+<tr><td>Der Tisch</td><td>/deːɐ̯ tɪʃ/</td><td>Nghe như "dare tish"</td><td>Cái bàn</td></tr>
+<tr><td>Das Buch</td><td>/das buːx/</td><td>Nghe như "das booh" (âm "ch" nhẹ)</td><td>Cuốn sách</td></tr>
+<tr><td>Der Stuhl</td><td>/deːɐ̯ ʃtuːl/</td><td>Nghe như "dare shtool"</td><td>Cái ghế</td></tr>
+<tr><td>Das Fenster</td><td>/das ˈfɛnstɐ/</td><td>Nghe như "das fen-ster"</td><td>Cửa sổ</td></tr>
+<tr><td>Die Tür</td><td>/diː tyːɐ̯/</td><td>Nghe như "dee toor"</td><td>Cửa ra vào</td></tr>
+<tr><td>Der Computer</td><td>/deːɐ̯ kɔmˈpuːtɐ/</td><td>Nghe như "dare kom-poo-ter"</td><td>Máy tính</td></tr>
+<tr><td>Das Handy</td><td>/das ˈhɛndi/</td><td>Nghe như "das hen-dee"</td><td>Điện thoại di động</td></tr>
+<tr><td>Die Lampe</td><td>/diː ˈlampə/</td><td>Nghe như "dee lam-peh"</td><td>Đèn</td></tr>
+<tr><td>Das Auto</td><td>/das ˈaʊ̯toː/</td><td>Nghe như "das ow-toh"</td><td>Xe hơi</td></tr>
+<tr><td>Der Bus</td><td>/deːɐ̯ bʊs/</td><td>Nghe như "dare boos"</td><td>Xe buýt</td></tr>
+<tr><td>Der Zug</td><td>/deːɐ̯ tsuːk/</td><td>Nghe như "dare tsook"</td><td>Tàu hỏa</td></tr>
+<tr><td>Das Fahrrad</td><td>/das ˈfaːɐ̯ˌʁaːt/</td><td>Nghe như "das far-rahd"</td><td>Xe đạp</td></tr>
+<tr><td>Die Universität</td><td>/diː ˌuːnivɛʁziˈtɛːt/</td><td>Nghe như "dee oo-nee-vehr-zee-tait"</td><td>Trường đại học</td></tr>
+<tr><td>Die Arbeit</td><td>/diː ˈaʁbaɪ̯t/</td><td>Nghe như "dee ar-bite"</td><td>Công việc</td></tr>
+</tbody>
+</table>
+<p><strong>Lưu ý:</strong></p>
+<ul>
+<li><strong>IPA:</strong> Ký hiệu phiên âm quốc tế giúp bạn phát âm chính xác.</li>
+<li><strong>Audio Description:</strong> Mô tả cách phát âm gần đúng bằng tiếng Việt để bạn dễ hình dung.</li>
+<li><strong>Giới tính (der, die, das):</strong>  Đây là một phần quan trọng của danh từ trong tiếng Đức. Hãy cố gắng học thuộc giới tính của từ ngay từ đầu.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Nghe và lặp lại các từ vựng trên.</li>
+<li>Sử dụng các từ vựng trên để tạo thành các câu đơn giản. Ví dụ: "Hallo, ich bin..." (Xin chào, tôi là...), "Das ist ein Haus" (Đây là một ngôi nhà).</li>
+<li>Tìm thêm các từ vựng liên quan đến các chủ đề như gia đình, bạn bè, công việc, học tập.</li>
+</ol>
+<h2 id="4-số-đếm-0-20-và-chào-hỏi-">4. Số Đếm 0-20 và Chào Hỏi 🔢</h2>
+<h3 id="41-số-đếm-0-20">4.1. Số Đếm 0-20</h3>
+<table>
+<thead>
+<tr><th>Số</th><th>Tiếng Đức</th><th>IPA</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>Null</td><td>/nʊl/</td></tr>
+<tr><td>1</td><td>Eins</td><td>/aɪ̯ns/</td></tr>
+<tr><td>2</td><td>Zwei</td><td>/t͡svaɪ̯/</td></tr>
+<tr><td>3</td><td>Drei</td><td>/dʁaɪ̯/</td></tr>
+<tr><td>4</td><td>Vier</td><td>/fiːɐ̯/</td></tr>
+<tr><td>5</td><td>Fünf</td><td>/fʏnf/</td></tr>
+<tr><td>6</td><td>Sechs</td><td>/zɛks/</td></tr>
+<tr><td>7</td><td>Sieben</td><td>/ˈziːbən/</td></tr>
+<tr><td>8</td><td>Acht</td><td>/axt/</td></tr>
+<tr><td>9</td><td>Neun</td><td>/nɔɪ̯n/</td></tr>
+<tr><td>10</td><td>Zehn</td><td>/t͡seːn/</td></tr>
+<tr><td>11</td><td>Elf</td><td>/ɛlf/</td></tr>
+<tr><td>12</td><td>Zwölf</td><td>/t͡svœlf/</td></tr>
+<tr><td>13</td><td>Dreizehn</td><td>/dʁaɪ̯ˈt͡seːn/</td></tr>
+<tr><td>14</td><td>Vierzehn</td><td>/fiːɐ̯ˈt͡seːn/</td></tr>
+<tr><td>15</td><td>Fünfzehn</td><td>/fʏnfˈt͡seːn/</td></tr>
+<tr><td>16</td><td>Sechzehn</td><td>/zɛçˈt͡seːn/</td></tr>
+<tr><td>17</td><td>Siebzehn</td><td>/ˈziːpt͡seːn/</td></tr>
+<tr><td>18</td><td>Achtzehn</td><td>/axtˈt͡seːn/</td></tr>
+<tr><td>19</td><td>Neunzehn</td><td>/nɔɪ̯nˈt͡seːn/</td></tr>
+<tr><td>20</td><td>Zwanzig</td><td>/ˈt͡svant͡sɪç/</td></tr>
+</tbody>
+</table>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Từ 13 đến 19 được hình thành bằng cách ghép số đơn vị với "zehn" (mười).</li>
+<li>Số 16 và 17 có sự thay đổi nhỏ về chính tả: "sechs" → "sechzehn", "sieben" → "siebzehn".</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Đếm từ 0 đến 20 bằng tiếng Đức.</li>
+<li>Hỏi tuổi của bạn bè bằng tiếng Đức (Wie alt bist du?).</li>
+<li>Đọc số điện thoại bằng tiếng Đức.</li>
+</ol>
+<h3 id="42-chào-hỏi">4.2. Chào Hỏi</h3>
+<table>
+<thead>
+<tr><th>Cụm từ</th><th>IPA</th><th>Nghĩa</th><th>Tình huống sử dụng</th></tr>
+</thead>
+<tbody>
+<tr><td>Hallo</td><td>/haˈloː/</td><td>Xin chào</td><td>Thông dụng, thân mật</td></tr>
+<tr><td>Guten Morgen</td><td>/ˈɡuːtn̩ ˈmɔʁɡən/</td><td>Chào buổi sáng</td><td>Buổi sáng đến khoảng 11 giờ trưa</td></tr>
+<tr><td>Guten Tag</td><td>/ˈɡuːtn̩ ˈtaːk/</td><td>Chào buổi chiều/ngày</td><td>Từ khoảng 11 giờ trưa đến 6 giờ chiều</td></tr>
+<tr><td>Guten Abend</td><td>/ˈɡuːtn̩ ˈaːbn̩t/</td><td>Chào buổi tối</td><td>Từ khoảng 6 giờ chiều trở đi</td></tr>
+<tr><td>Tschüss</td><td>/t͡ʃʏs/</td><td>Tạm biệt</td><td>Thông dụng, thân mật</td></tr>
+<tr><td>Auf Wiedersehen</td><td>/aʊ̯f ˈviːdɐˌzeːən/</td><td>Tạm biệt</td><td>Lịch sự, trang trọng</td></tr>
+<tr><td>Wie geht es dir?</td><td>/viː ɡeːt ɛs diːɐ̯?/</td><td>Bạn khỏe không?</td><td>Thân mật</td></tr>
+<tr><td>Wie geht es Ihnen?</td><td>/viː ɡeːt ɛs ˈiːnən?/</td><td>Ông/Bà khỏe không?</td><td>Lịch sự</td></tr>
+<tr><td>Mir geht es gut.</td><td>/miːɐ̯ ɡeːt ɛs ɡuːt./</td><td>Tôi khỏe.</td><td></td></tr>
+<tr><td>Mir geht es schlecht.</td><td>/miːɐ̯ ɡeːt ɛs ʃlɛçt./</td><td>Tôi không khỏe.</td><td></td></tr>
+</tbody>
+</table>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>"Wie geht es dir?" được sử dụng với những người bạn thân hoặc người quen biết.</li>
+<li>"Wie geht es Ihnen?" được sử dụng với những người lớn tuổi hơn, người mà bạn không quen biết hoặc trong môi trường trang trọng.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Thực hành chào hỏi và tạm biệt với bạn bè bằng tiếng Đức.</li>
+<li>Hỏi thăm sức khỏe của bạn bè và trả lời.</li>
+<li>Sử dụng các cụm từ chào hỏi trong các tình huống khác nhau (ví dụ: khi gặp giáo viên, khi gặp bạn bè).</li>
+</ol>
+<h2 id="5-bài-tập-phát-âm-">5. Bài Tập Phát Âm 🗣️</h2>
+<h3 id="51-minimal-pairs">5.1. Minimal Pairs</h3>
+<p>Minimal pairs là các cặp từ chỉ khác nhau một âm, giúp bạn luyện tập phân biệt các âm trong tiếng Đức.</p>
+<ol>
+<li><strong>Tag /taːk/ - Dach /dax/:</strong> Tập trung vào sự khác biệt giữa nguyên âm "a" dài và âm "ch".</li>
+<li><strong>See /zeː/ - Sie /ziː/:</strong> Tập trung vào sự khác biệt giữa nguyên âm "e" và "i".</li>
+<li><strong>Wein /vaɪ̯n/ - Wann /van/:</strong> Tập trung vào sự khác biệt giữa diphthong "ei" và nguyên âm "a".</li>
+<li><strong>Bett /bɛt/ - Boot /boːt/:</strong> Tập trung vào sự khác biệt giữa nguyên âm "e" ngắn và "o" dài.</li>
+<li><strong>ich /ɪç/ - ist /ɪst/:</strong> Tập trung vào âm "ch" (ich-Laut).</li>
+</ol>
+<h3 id="52-tongue-twisters">5.2. Tongue Twisters</h3>
+<p>Tongue twisters là các câu nói nhanh, giúp bạn luyện tập phát âm và cải thiện khả năng nói tiếng Đức một cách trôi chảy.</p>
+<ol>
+<li><strong>Fischers Fritze fischt frische Fische.</strong> (Fritze của Fischer bắt những con cá tươi.)</li>
+<li><strong>Blaukraut bleibt Blaukraut und Brautkleid bleibt Brautkleid.</strong> (Bắp cải tím vẫn là bắp cải tím và váy cưới vẫn là váy cưới.)</li>
+<li><strong>Zwischen zwei Zweigen sitzen zwei Zwerge.</strong> (Giữa hai cành cây có hai chú lùn ngồi.)</li>
+<li><strong>Der dicke Dachdecker deckt das dicke Dach.</strong> (Người thợ lợp mái nhà béo lợp cái mái nhà béo.)</li>
+<li><strong>Kleine Kinder können keine Kirschkerne knacken.</strong> (Trẻ con không thể cắn vỡ hạt anh đào.)</li>
+</ol>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Luyện tập phát âm các minimal pairs và tongue twisters nhiều lần.</li>
+<li>Ghi âm lại giọng nói của bạn và so sánh với cách phát âm của người bản xứ.</li>
+<li>Thử thách bản thân bằng cách nói tongue twisters ngày càng nhanh hơn.</li>
+</ol>
+<h2 id="6-nicos-weg-episode-1-summary-vocabulary-">6. Nico's Weg Episode 1 Summary + Vocabulary 🎬</h2>
+<p>Sau khi học các kiến thức cơ bản, hãy áp dụng chúng vào bài học đầu tiên của Nico's Weg.</p>
+<h3 id="61-tóm-tắt-nội-dung-tập-1">6.1. Tóm tắt nội dung tập 1</h3>
+<p>Tập đầu tiên giới thiệu Nico, một chàng trai trẻ đến từ Tây Ban Nha, đến Đức để tìm dì của mình. Nico gặp một người phụ nữ lớn tuổi tốt bụng tên Lisa và bắt đầu cuộc hành trình khám phá nước Đức.</p>
+<h3 id="62-từ-vựng">6.2. Từ vựng</h3>
+<table>
+<thead>
+<tr><th>Từ vựng</th><th>IPA</th><th>Nghĩa</th></tr>
+</thead>
+<tbody>
+<tr><td>Der Junge</td><td>/deːɐ̯ ˈjʊŋə/</td><td>Chàng trai</td></tr>
+<tr><td>Die Tante</td><td>/diː ˈtantə/</td><td>Dì</td></tr>
+<tr><td>Suchen</td><td>/ˈzuːxn̩/</td><td>Tìm kiếm</td></tr>
+<tr><td>Das Gepäck</td><td>/das ɡəˈpɛk/</td><td>Hành lý</td></tr>
+<tr><td>Die Adresse</td><td>/diː aˈdrɛsə/</td><td>Địa chỉ</td></tr>
+<tr><td>Der Bahnhof</td><td>/deːɐ̯ ˈbaːnhoːf/</td><td>Nhà ga xe lửa</td></tr>
+<tr><td>Die Stadt</td><td>/diː ʃtat/</td><td>Thành phố</td></tr>
+<tr><td>Fragen</td><td>/ˈfraːɡən/</td><td>Hỏi</td></tr>
+<tr><td>Helfen</td><td>/ˈhɛlfn̩/</td><td>Giúp đỡ</td></tr>
+<tr><td>Freundlich</td><td>/ˈfʁɔʏ̯ntlɪç/</td><td>Thân thiện</td></tr>
+</tbody>
+</table>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Xem lại tập 1 của Nico's Weg và ghi lại các từ vựng mới.</li>
+<li>Sử dụng các từ vựng trong tập 1 để viết một đoạn văn ngắn tóm tắt nội dung.</li>
+<li>Thực hành các đoạn hội thoại trong tập 1 với bạn bè.</li>
+</ol>
+<h2 id="7-mini-project-record-yourself-reading-10-sentences-">7. Mini Project: Record Yourself Reading 10 Sentences 🎤</h2>
+<p>Ghi âm giọng đọc của bạn là một cách tuyệt vời để đánh giá khả năng phát âm và theo dõi sự tiến bộ của bạn.</p>
+<h3 id="71-danh-sách-10-câu">7.1. Danh sách 10 câu</h3>
+<ol>
+<li>Hallo, ich heiße [Tên của bạn].</li>
+<li>Ich lerne Deutsch.</li>
+<li>Das ist ein Buch.</li>
+<li>Wie geht es dir?</li>
+<li>Mir geht es gut, danke.</li>
+<li>Ich wohne in [Thành phố của bạn].</li>
+<li>Ich bin [Tuổi của bạn] Jahre alt.</li>
+<li>Mein Lieblingsfach ist Deutsch.</li>
+<li>Ich mag Nico's Weg.</li>
+<li>Auf Wiedersehen!</li>
+</ol>
+<h3 id="72-self-assessment-checklist">7.2. Self-Assessment Checklist</h3>
+<table>
+<thead>
+<tr><th>Tiêu chí</th><th>Tự đánh giá (1-5)</th><th>Ghi chú</th></tr>
+</thead>
+<tbody>
+<tr><td>Phát âm nguyên âm (ngắn/dài)</td><td></td><td>Chú ý đến sự khác biệt giữa nguyên âm ngắn và dài.</td></tr>
+<tr><td>Phát âm Umlaute (Ä, Ö, Ü)</td><td></td><td>Tập trung vào khẩu hình miệng khi phát âm Umlaute.</td></tr>
+<tr><td>Phát âm Diphthongs (ei, au, eu, ie)</td><td></td><td>Phát âm diphthongs một cách liền mạch.</td></tr>
+<tr><td>Phát âm phụ âm (ch, sch, sp/st, z, w, v, j, r)</td><td></td><td>Chú ý đến các quy tắc phát âm phụ âm.</td></tr>
+<tr><td>Trọng âm</td><td></td><td>Xác định đúng vị trí trọng âm trong từ.</td></tr>
+<tr><td>Lưu loát</td><td></td><td>Nói một cách trôi chảy, không ngập ngừng quá nhiều.</td></tr>
+</tbody>
+</table>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Ghi âm giọng đọc của bạn khi đọc 10 câu trên.</li>
+<li>Sử dụng checklist để tự đánh giá khả</li>
+</ol>
+<p>năng phát âm của bạn.</p>
+<ol>
+<li>Lắng nghe bản ghi âm của bạn và xác định những điểm cần cải thiện.</li>
+<li>Luyện tập thêm để cải thiện phát âm của bạn.</li>
+</ol>
+<h2 id="8-tài-liệu-tham-khảo-bổ-sung-">8. Tài liệu tham khảo bổ sung 📚</h2>
+<ul>
+<li><strong>Sách giáo trình tiếng Đức:</strong> Nhiều sách giáo trình tiếng Đức có phần giới thiệu chi tiết về bảng chữ cái và phát âm.</li>
+<li><strong>Từ điển tiếng Đức trực tuyến:</strong> Các từ điển trực tuyến như Duden (duden.de) cung cấp phiên âm của các từ.</li>
+<li><strong>Kênh YouTube về phát âm tiếng Đức:</strong> Có rất nhiều kênh YouTube cung cấp hướng dẫn phát âm tiếng Đức. Ví dụ: "Easy German", "Learn German with Jenny".</li>
+<li><strong>Ứng dụng học tiếng Đức:</strong> Các ứng dụng như Duolingo, Memrise có các bài tập phát âm.</li>
+</ul>
+<h2 id="9-lời-khuyên-hữu-ích-">9. Lời khuyên hữu ích 💡</h2>
+<ul>
+<li><strong>Lắng nghe người bản xứ:</strong> Nghe càng nhiều tiếng Đức càng tốt để làm quen với ngữ điệu và cách phát âm.</li>
+<li><strong>Bắt chước:</strong> Cố gắng bắt chước cách phát âm của người bản xứ.</li>
+<li><strong>Ghi âm giọng nói của bạn:</strong> Ghi âm giọng nói của bạn và so sánh với cách phát âm của người bản xứ.</li>
+<li><strong>Đừng sợ mắc lỗi:</strong> Ai cũng mắc lỗi khi học một ngôn ngữ mới. Điều quan trọng là học hỏi từ những sai lầm của bạn.</li>
+<li><strong>Kiên trì:</strong> Học phát âm là một quá trình dài hơi. Đừng nản lòng nếu bạn không thấy kết quả ngay lập tức.</li>
+</ul>
+<h2 id="10-kết-luận-">10. Kết luận 🎉</h2>
+<p>Chúc mừng bạn đã hoàn thành tài liệu học tập về bảng chữ cái và phát âm tiếng Đức! Việc nắm vững những kiến thức cơ bản này sẽ giúp bạn tự tin hơn trên con đường chinh phục tiếng Đức. Hãy luyện tập thường xuyên và đừng ngại thử sức mình với những thử thách mới. Viel Erfolg! (Chúc bạn thành công!)</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="05_GERMAN_1_ROADMAP.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">German 1 Roadmap</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 2: Giới thiệu bản thân - Động từ...</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

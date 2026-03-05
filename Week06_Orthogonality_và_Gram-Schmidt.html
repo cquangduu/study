@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 6: Orthogonality và Gram-Schmidt - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week06_Orthogonality_và_Gram-Schmidt.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item active" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="03_AI_MATH_2_ROADMAP.html">📐 AI Math 2</a> / 
+                    Week 6: Orthogonality và Gram-Schmidt
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ai-mathematics-2-linear-algebra-tuần-6"><strong>📚 AI Mathematics 2 - Linear Algebra - Tuần 6</strong></a></li>
+  <li><a href="#orthogonality-và-gram-schmidt">Orthogonality và Gram-Schmidt</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#-tuần-6-orthogonality-và-gram-schmidt-process"><strong>📐 Tuần 6: Orthogonality và Gram-Schmidt Process</strong></a></li>
+  <li><a href="#1-lý-thuyết-orthogonality-và-gram-schmidt">1. Lý Thuyết: Orthogonality và Gram-Schmidt</a></li>
+    <li><a href="#11-orthogonalorthonormal-sets-bases">1.1. ➕ Orthogonal/Orthonormal Sets & Bases</a></li>
+    <li><a href="#12-orthogonal-matrices">1.2. 🧮 Orthogonal Matrices</a></li>
+<li><a href="#ma-trận-trực-giao"><strong>Ma trận trực giao</strong></a></li>
+    <li><a href="#13-gram-schmidt-process">1.3. 🛠️ Gram-Schmidt Process</a></li>
+<li><a href="#ví-dụ"><strong>Ví dụ</strong></a></li>
+<li><a href="#kiểm-tra-tính-trực-giao"><strong>Kiểm tra tính trực giao</strong></a></li>
+    <li><a href="#14-qr-decomposition">1.4. ➗ QR Decomposition</a></li>
+<li><a href="#ma-trận-a"><strong>Ma trận A</strong></a></li>
+<li><a href="#sử-dụng-scipylinalgqr-để-tính-qr-decomposition"><strong>Sử dụng scipy.linalg.qr để tính QR decomposition</strong></a></li>
+    <li><a href="#15-orthogonal-projections">1.5. ⬇️ Orthogonal Projections</a></li>
+<li><a href="#ví-dụ"><strong>Ví dụ</strong></a></li>
+    <li><a href="#16-orthogonal-complement">1.6. ⟂ Orthogonal Complement</a></li>
+    <li><a href="#17-least-squares">1.7. 📉 Least Squares</a></li>
+<li><a href="#ma-trận-a-và-vector-b"><strong>Ma trận A và vector b</strong></a></li>
+<li><a href="#giải-bằng-phương-trình-chuẩn"><strong>Giải bằng phương trình chuẩn</strong></a></li>
+<li><a href="#kiểm-tra-ax_hat-b"><strong>Kiểm tra: Ax_hat ≈ b</strong></a></li>
+    <li><a href="#18-weighted-least-squares">1.8. ⚖️ Weighted Least Squares</a></li>
+  <li><a href="#2-ví-dụ-và-code">2. Ví Dụ và Code</a></li>
+    <li><a href="#21-gram-schmidt-process-đã-trình-bày-ở-trên">2.1. Gram-Schmidt Process (Đã trình bày ở trên)</a></li>
+    <li><a href="#22-qr-decomposition-đã-trình-bày-ở-trên">2.2. QR Decomposition (Đã trình bày ở trên)</a></li>
+    <li><a href="#23-least-squares-line-fitting">2.3. Least Squares Line Fitting</a></li>
+<li><a href="#dữ-liệu"><strong>Dữ liệu</strong></a></li>
+<li><a href="#xây-dựng-ma-trận-a"><strong>Xây dựng ma trận A</strong></a></li>
+<li><a href="#giải-bằng-least-squares"><strong>Giải bằng Least Squares</strong></a></li>
+<li><a href="#vẽ-đồ-thị"><strong>Vẽ đồ thị</strong></a></li>
+    <li><a href="#24-least-squares-polynomial-fitting">2.4. Least Squares Polynomial Fitting</a></li>
+<li><a href="#dữ-liệu"><strong>Dữ liệu</strong></a></li>
+<li><a href="#bậc-của-đa-thức"><strong>Bậc của đa thức</strong></a></li>
+<li><a href="#sử-dụng-numpypolyfit-để-tìm-các-hệ-số"><strong>Sử dụng numpy.polyfit để tìm các hệ số</strong></a></li>
+<li><a href="#tạo-đa-thức-từ-các-hệ-số"><strong>Tạo đa thức từ các hệ số</strong></a></li>
+<li><a href="#vẽ-đồ-thị"><strong>Vẽ đồ thị</strong></a></li>
+  <li><a href="#3-bài-tập">3. Bài Tập</a></li>
+  <li><a href="#4-ai-connection">4. AI Connection</a></li>
+    <li><a href="#41-linear-regression-least-squares">4.1. Linear Regression = Least Squares</a></li>
+    <li><a href="#42-qr-in-numerical-methods">4.2. QR in Numerical Methods</a></li>
+    <li><a href="#43-orthogonality-in-pca">4.3. Orthogonality in PCA</a></li>
+  <li><a href="#5-môi-phỏng-môi-trường-làm-việc-thực-tế">5. 🏢 Môi Phỏng Môi Trường Làm Việc Thực Tế</a></li>
+    <li><a href="#51-ứng-dụng-linear-algebra-trong-aiml-thực-tế">5.1. Ứng Dụng Linear Algebra trong AI/ML Thực Tế</a></li>
+    <li><a href="#52-numpyscipy-workflow-cho-data-scientist">5.2. NumPy/SciPy Workflow cho Data Scientist</a></li>
+<li><a href="#tạo-ma-trận-ngẫu-nhiên"><strong>Tạo ma trận ngẫu nhiên</strong></a></li>
+<li><a href="#giải-hệ-phương-trình-tuyến-tính"><strong>Giải hệ phương trình tuyến tính</strong></a></li>
+<li><a href="#tính-eigenvalues-và-eigenvectors"><strong>Tính eigenvalues và eigenvectors</strong></a></li>
+<li><a href="#tính-svd-singular-value-decomposition"><strong>Tính SVD (Singular Value Decomposition)</strong></a></li>
+<li><a href="#tính-qr-decomposition"><strong>Tính QR decomposition</strong></a></li>
+    <li><a href="#53-visualization-matplotlibplotly-cho-trực-quan-hoá-toán-học">5.3. Visualization: matplotlib/plotly cho Trực Quan Hoá Toán Học</a></li>
+<li><a href="#vẽ-vector"><strong>Vẽ vector</strong></a></li>
+<li><a href="#vẽ-least-squares-line-fitting-đã-có-code-ở-trên"><strong>Vẽ Least Squares Line Fitting (đã có code ở trên)</strong></a></li>
+    <li><a href="#54-latex-writing-cho-báo-cáo-khoa-học">5.4. LaTeX Writing cho Báo Cáo Khoa Học</a></li>
+    <li><a href="#55-computational-thinking-từ-công-thức-algorithm-code">5.5. Computational Thinking: từ Công Thức → Algorithm → Code</a></li>
+    <li><a href="#56-numerical-stability-và-floating-point-issues">5.6. Numerical Stability và Floating Point Issues</a></li>
+  <li><a href="#6-tài-liệu-hướng-dẫn-thực-hành">6. 📋 Tài Liệu Hướng Dẫn Thực Hành</a></li>
+    <li><a href="#61-bài-toán-thực-tế-từng-bước-formulate-solve-by-hand-verify-by-code-đã-có-ở-trên">6.1. Bài Toán Thực Tế Từng Bước: formulate → solve by hand → verify by code (đã có ở trên)</a></li>
+    <li><a href="#62-geometric-intuition-cho-mỗi-concept-đã-có-ở-trên">6.2. Geometric Intuition cho Mỗi Concept (đã có ở trên)</a></li>
+    <li><a href="#63-connection-to-machine-learning-pca-regression-neural-networks-đã-có-ở-trên">6.3. Connection to Machine Learning (PCA, regression, neural networks) (đã có ở trên)</a></li>
+    <li><a href="#64-matlab-vs-numpy-comparison">6.4. MATLAB vs NumPy Comparison</a></li>
+    <li><a href="#65-interview-questions-tech-companies">6.5. Interview Questions (tech companies)</a></li>
+  <li><a href="#7-dự-án-mini">7. 🎯 Dự Án Mini</a></li>
+    <li><a href="#71-image-processing-với-ma-trận">7.1. Image Processing với Ma Trận</a></li>
+<li><a href="#đọc-ảnh"><strong>Đọc ảnh</strong></a></li>
+<li><a href="#xoay-ảnh-90-độ"><strong>Xoay ảnh 90 độ</strong></a></li>
+<li><a href="#hiển-thị-ảnh-gốc-và-ảnh-đã-xoay"><strong>Hiển thị ảnh gốc và ảnh đã xoay</strong></a></li>
+    <li><a href="#72-data-compression-với-svd">7.2. Data Compression với SVD</a></li>
+    <li><a href="#73-recommender-system-cơ-bản">7.3. Recommender System Cơ Bản</a></li>
+  <li><a href="#8-từ-cơ-bản-đến-nâng-cao">8. ⬆️ Từ Cơ Bản Đến Nâng Cao</a></li>
+    <li><a href="#81-level-1-hiểu-khái-niệm-giải-bài-tập-cơ-bản-bằng-tay">8.1. Level 1: Hiểu Khái Niệm, Giải Bài Tập Cơ Bản Bằng Tay</a></li>
+    <li><a href="#82-level-2-chứng-minh-tính-chất-giải-bài-phức-tạp-code-numpy">8.2. Level 2: Chứng Minh Tính Chất, Giải Bài Phức Tạp, Code NumPy</a></li>
+    <li><a href="#83-level-3-ứng-dụng-vào-ml-optimize-computation-research-problems">8.3. Level 3: Ứng Dụng Vào ML, Optimize Computation, Research Problems</a></li>
+</ul>
+</div>
+
+            <h1 id="-ai-mathematics-2-linear-algebra-tuần-6">📚 AI Mathematics 2 - Linear Algebra - Tuần 6</h1>
+<h2 id="orthogonality-và-gram-schmidt">Orthogonality và Gram-Schmidt</h2>
+<blockquote><strong>Môn:</strong> AI Mathematics 2 - Linear Algebra<br><strong>Giáo trình:</strong> 기초 선형대수학 - Hanbit Academy, 2021<br><strong>Tuần:</strong> 6<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>직교성</td><td>Orthogonality</td><td>Tính trực giao</td><td>jik-kyo-sseong</td></tr>
+<tr><td>직교 벡터</td><td>Orthogonal Vector</td><td>Vector trực giao</td><td>jik-kyo bek-teo</td></tr>
+<tr><td>내적</td><td>Dot Product / Inner Product</td><td>Tích vô hướng</td><td>nae-jeok</td></tr>
+<tr><td>영벡터</td><td>Zero Vector</td><td>Vector không</td><td>yeong-bek-teo</td></tr>
+<tr><td>정규 직교</td><td>Orthonormal</td><td>Trực chuẩn</td><td>jeong-gyu jik-kyo</td></tr>
+<tr><td>정규 직교 기저</td><td>Orthonormal Basis</td><td>Cơ sở trực chuẩn</td><td>jeong-gyu jik-kyo gi-jeo</td></tr>
+<tr><td>기저</td><td>Basis</td><td>Cơ sở</td><td>gi-jeo</td></tr>
+<tr><td>선형 독립</td><td>Linear Independence</td><td>Độc lập tuyến tính</td><td>seon-hyeong dok-lip</td></tr>
+<tr><td>그람-슈미트 과정</td><td>Gram-Schmidt Process</td><td>Quá trình Gram-Schmidt</td><td>geu-ram-syu-mi-teu gwa-jeong</td></tr>
+<tr><td>직교 투영</td><td>Orthogonal Projection</td><td>Phép chiếu trực giao</td><td>jik-kyo tu-yeong</td></tr>
+<tr><td>부분 공간</td><td>Subspace</td><td>Không gian con</td><td>bu-bun gong-gan</td></tr>
+<tr><td>최소제곱법</td><td>Least Squares Method</td><td>Phương pháp bình phương tối thiểu</td><td>choe-so-je-gop-beop</td></tr>
+<tr><td>오차</td><td>Error</td><td>Sai số</td><td>o-cha</td></tr>
+<tr><td>해</td><td>Solution</td><td>Nghiệm</td><td>hae</td></tr>
+<tr><td>행렬</td><td>Matrix</td><td>Ma trận</td><td>haeng-nyeol</td></tr>
+<tr><td>열공간</td><td>Column Space</td><td>Không gian cột</td><td>yeol-gong-gan</td></tr>
+<tr><td>영공간</td><td>Null Space</td><td>Không gian hạt nhân</td><td>yeong-gong-gan</td></tr>
+<tr><td>전치 행렬</td><td>Transpose Matrix</td><td>Ma trận chuyển vị</td><td>jeon-chi haeng-nyeol</td></tr>
+<tr><td>고유값</td><td>Eigenvalue</td><td>Giá trị riêng</td><td>go-yu-gap</td></tr>
+<tr><td>고유 벡터</td><td>Eigenvector</td><td>Vector riêng</td><td>go-yu bek-teo</td></tr>
+<tr><td>선형 변환</td><td>Linear Transformation</td><td>Biến đổi tuyến tính</td><td>seon-hyeong byeon-hwan</td></tr>
+<tr><td>차원</td><td>Dimension</td><td>Chiều</td><td>cha-won</td></tr>
+<tr><td>벡터 공간</td><td>Vector Space</td><td>Không gian vector</td><td>bek-teo gong-gan</td></tr>
+<tr><td>span</td><td>Span</td><td>Bao tuyến tính</td><td>seu-paen</td></tr>
+<tr><td>선형 결합</td><td>Linear Combination</td><td>Tổ hợp tuyến tính</td><td>seon-hyeong gyeol-hap</td></tr>
+<tr><td>가정</td><td>Assumption</td><td>Giả định</td><td>ga-jeong</td></tr>
+<tr><td>증명</td><td>Proof</td><td>Chứng minh</td><td>jeung-myeong</td></tr>
+<tr><td>일반화</td><td>Generalization</td><td>Tổng quát hóa</td><td>il-ban-hwa</td></tr>
+<tr><td>예시</td><td>Example</td><td>Ví dụ</td><td>ye-si</td></tr>
+<tr><td>정의</td><td>Definition</td><td>Định nghĩa</td><td>jeong-ui</td></tr>
+<tr><td>정리</td><td>Theorem</td><td>Định lý</td><td>jeong-ri</td></tr>
+<tr><td>계산</td><td>Calculation</td><td>Tính toán</td><td>gye-san</td></tr>
+<tr><td>유도</td><td>Derivation</td><td>Suy luận, dẫn xuất</td><td>yu-do</td></tr>
+<tr><td>결과</td><td>Result</td><td>Kết quả</td><td>gyeol-gwa</td></tr>
+<tr><td>활용</td><td>Application</td><td>Ứng dụng</td><td>hwal-yong</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>직교 벡터의 내적은 0입니다. → (Tích vô hướng của các vector trực giao bằng 0.)</li>
+<li>이 기저는 정규 직교 기저입니다. → (Cơ sở này là một cơ sở trực chuẩn.)</li>
+<li>그람-슈미트 과정을 사용하여 정규 직교 기저를 구할 수 있습니다. → (Chúng ta có thể tìm cơ sở trực chuẩn bằng cách sử dụng quá trình Gram-Schmidt.)</li>
+<li>직교 투영은 가장 가까운 점을 찾는 방법입니다. → (Phép chiếu trực giao là một phương pháp tìm điểm gần nhất.)</li>
+<li>최소제곱법은 오차를 최소화하는 해를 찾습니다. → (Phương pháp bình phương tối thiểu tìm nghiệm tối thiểu hóa sai số.)</li>
+<li>다음 행렬의 열공간을 구하시오. → (Hãy tìm không gian cột của ma trận sau.)</li>
+<li>이 벡터는 영공간에 속합니다. → (Vector này thuộc không gian hạt nhân.)</li>
+<li>전치 행렬은 행과 열을 바꾼 행렬입니다. → (Ma trận chuyển vị là ma trận hoán đổi hàng và cột.)</li>
+<li>고유값과 고유 벡터를 계산해 봅시다. → (Hãy tính toán giá trị riêng và vector riêng.)</li>
+<li>이 선형 변환은 직교성을 보존합니다. → (Biến đổi tuyến tính này bảo toàn tính trực giao.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 벡터들이 직교하는지 확인하시오. → (Hãy kiểm tra xem các vector sau có trực giao hay không.)</li>
+<li>그람-슈미트 과정을 이용하여 다음 벡터들을 정규 직교화 하시오. → (Sử dụng quá trình Gram-Schmidt để trực chuẩn hóa các vector sau.)</li>
+<li>다음 벡터를 주어진 부분 공간에 직교 투영하시오. → (Hãy chiếu trực giao vector sau lên không gian con đã cho.)</li>
+<li>최소제곱법을 사용하여 다음 선형 시스템의 해를 구하시오. → (Sử dụng phương pháp bình phương tối thiểu để tìm nghiệm của hệ phương trình tuyến tính sau.)</li>
+<li>다음 행렬의 고유값과 고유 벡터를 구하시오. → (Hãy tìm giá trị riêng và vector riêng của ma trận sau.)</li>
+<li>정규 직교 기저의 정의를 설명하시오. → (Hãy giải thích định nghĩa của cơ sở trực chuẩn.)</li>
+<li>다음 중 정규 직교 기저인 것은? (Chọn đáp án đúng) → (Cái nào sau đây là cơ sở trực chuẩn? (Chọn đáp án đúng))</li>
+<li>최소제곱법이 어떤 경우에 유용한지 설명하시오. → (Hãy giải thích phương pháp bình phương tối thiểu hữu ích trong trường hợp nào.)</li>
+<li>직교 투영의 성질을 설명하시오. → (Hãy giải thích các tính chất của phép chiếu trực giao.)</li>
+<li>다음 선형 변환이 직교 변환인지 판별하시오. → (Hãy xác định xem biến đổi tuyến tính sau có phải là biến đổi trực giao hay không.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li><strong>직교성은 두 벡터가 수직임을 의미합니다. 내적이 0이면 두 벡터는 직교합니다.</strong> (Tính trực giao có nghĩa là hai vector vuông góc với nhau. Nếu tích vô hướng bằng 0, hai vector trực giao.)</li>
+<li><strong>정규 직교 기저는 서로 직교하고 크기가 1인 벡터들로 이루어진 기저입니다. 이는 계산을 단순화하는 데 유용합니다.</strong> (Cơ sở trực chuẩn là một cơ sở bao gồm các vector trực giao với nhau và có độ dài bằng 1. Điều này hữu ích trong việc đơn giản hóa các phép tính.)</li>
+<li><strong>그람-슈미트 과정은 주어진 기저로부터 정규 직교 기저를 만드는 알고리즘입니다. 이 과정은 선형 독립인 벡터 집합에서 시작합니다.</strong> (Quá trình Gram-Schmidt là một thuật toán tạo ra cơ sở trực chuẩn từ một cơ sở đã cho. Quá trình này bắt đầu với một tập hợp các vector độc lập tuyến tính.)</li>
+<li><strong>직교 투영은 벡터를 부분 공간에 가장 가깝게 투영하는 것입니다. 이는 오차를 최소화하는 데 사용됩니다.</strong> (Phép chiếu trực giao là phép chiếu một vector lên không gian con gần nhất. Nó được sử dụng để giảm thiểu sai số.)</li>
+<li><strong>최소제곱법은 선형 시스템의 해가 존재하지 않을 때 최적의 근사해를 찾는 방법입니다. 이는 데이터 분석 및 모델링에 널리 사용됩니다.</strong> (Phương pháp bình phương tối thiểu là một phương pháp tìm nghiệm xấp xỉ tối ưu khi hệ phương trình tuyến tính không có nghiệm. Nó được sử dụng rộng rãi trong phân tích dữ liệu và mô hình hóa.)</li>
+</ol>
+<hr>
+<h1 id="-tuần-6-orthogonality-và-gram-schmidt-process">📐 Tuần 6: Orthogonality và Gram-Schmidt Process</h1>
+<p>Chào mừng các bạn đến với tuần thứ 6 của môn AI Mathematics 2: Linear Algebra. Tuần này, chúng ta sẽ khám phá một trong những khái niệm quan trọng nhất của Đại số tuyến tính: <strong>Orthogonality (Tính trực giao)</strong> và <strong>Gram-Schmidt Process</strong>.  Đây là nền tảng cho rất nhiều ứng dụng trong AI, đặc biệt là trong các thuật toán liên quan đến giảm chiều dữ liệu, hồi quy và xử lý tín hiệu.</p>
+<h2 id="1-lý-thuyết-orthogonality-và-gram-schmidt">1. Lý Thuyết: Orthogonality và Gram-Schmidt</h2>
+<h3 id="11-orthogonalorthonormal-sets-bases">1.1. ➕ Orthogonal/Orthonormal Sets & Bases</h3>
+<p><strong>Định nghĩa:</strong></p>
+<ul>
+<li><strong>Orthogonal Set (Tập trực giao):</strong> Một tập hợp các vector {v₁, v₂, ..., vₙ} được gọi là trực giao nếu tích vô hướng của bất kỳ hai vector khác nhau nào trong tập hợp đó bằng 0. Tức là: vᵢ ⋅ vⱼ = 0 với mọi i ≠ j.</li>
+<li><strong>Orthonormal Set (Tập trực chuẩn):</strong> Một tập hợp các vector {u₁, u₂, ..., uₙ} vừa trực giao, vừa có độ dài (norm) bằng 1. Tức là: uᵢ ⋅ uⱼ = 0 với mọi i ≠ j và ||uᵢ|| = 1 với mọi i.</li>
+<li><strong>Orthogonal Basis (Cơ sở trực giao):</strong> Một cơ sở của một không gian vector mà các vector cơ sở tạo thành một tập trực giao.</li>
+<li><strong>Orthonormal Basis (Cơ sở trực chuẩn):</strong> Một cơ sở của một không gian vector mà các vector cơ sở tạo thành một tập trực chuẩn.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li>Trong không gian R³, tập hợp {(1, 0, 0), (0, 1, 0), (0, 0, 1)} là một tập trực chuẩn (và cũng là một cơ sở trực chuẩn).</li>
+<li>Trong không gian R², tập hợp {(1, 1), (-1, 1)} là một tập trực giao, nhưng không phải là tập trực chuẩn.</li>
+</ul>
+<p><strong>Tầm quan trọng:</strong></p>
+<ul>
+<li>Cơ sở trực chuẩn giúp đơn giản hóa nhiều phép toán trong đại số tuyến tính, đặc biệt là việc tính toán tọa độ của một vector trong không gian đó.</li>
+<li>Orthogonality là nền tảng cho nhiều thuật toán quan trọng trong AI, như PCA (Principal Component Analysis).</li>
+</ul>
+<h3 id="12-orthogonal-matrices">1.2. 🧮 Orthogonal Matrices</h3>
+<p><strong>Định nghĩa:</strong></p>
+<ul>
+<li>Một ma trận vuông Q được gọi là <strong>Orthogonal Matrix (Ma trận trực giao)</strong> nếu QᵀQ = I, trong đó Qᵀ là ma trận chuyển vị của Q và I là ma trận đơn vị.  Điều này tương đương với việc các cột của Q tạo thành một tập trực chuẩn.</li>
+</ul>
+<p><strong>Tính chất:</strong></p>
+<ul>
+<li>Q⁻¹ = Qᵀ (Ma trận nghịch đảo của Q bằng ma trận chuyển vị của Q).</li>
+<li>||Qx|| = ||x|| (Ma trận trực giao bảo toàn độ dài của vector).</li>
+<li>(Qx) ⋅ (Qy) = x ⋅ y (Ma trận trực giao bảo toàn góc giữa hai vector).</li>
+<li>det(Q) = ±1 (Định thức của ma trận trực giao bằng ±1).</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<pre><code class="language-python">import numpy as np
+
+# Ma trận trực giao
+Q = np.array([[np.cos(np.pi/4), -np.sin(np.pi/4)],
+              [np.sin(np.pi/4), np.cos(np.pi/4)]])
+
+print(&quot;Ma trận Q:\n&quot;, Q)
+print(&quot;Q.T @ Q:\n&quot;, Q.T @ Q) # Kiểm tra Q.T @ Q ≈ I</code></pre>
+<p><strong>Ứng dụng:</strong></p>
+<ul>
+<li>Biến đổi quay (Rotation) trong không gian nhiều chiều.</li>
+<li>Giải các bài toán tối ưu hóa.</li>
+</ul>
+<h3 id="13-gram-schmidt-process">1.3. 🛠️ Gram-Schmidt Process</h3>
+<p><strong>Mục tiêu:</strong></p>
+<ul>
+<li>Chuyển đổi một tập hợp các vector độc lập tuyến tính {v₁, v₂, ..., vₙ} thành một tập hợp trực giao (hoặc trực chuẩn) {u₁, u₂, ..., uₙ} mà vẫn span cùng một không gian.</li>
+</ul>
+<p><strong>Thuật toán (step-by-step):</strong></p>
+<ol>
+<li><strong>u₁ = v₁</strong></li>
+<li><strong>u₂ = v₂ - proj<sub>u₁</sub>(v₂) = v₂ - ((v₂ ⋅ u₁) / (u₁ ⋅ u₁)) * u₁</strong></li>
+<li><strong>u₃ = v₃ - proj<sub>u₁</sub>(v₃) - proj<sub>u₂</sub>(v₃) = v₃ - ((v₃ ⋅ u₁) / (u₁ ⋅ u₁)) <em> u₁ - ((v₃ ⋅ u₂) / (u₂ ⋅ u₂)) </em> u₂</strong></li>
+<li><strong>...</strong></li>
+<li><strong>uₙ = vₙ - Σ<sub>i=1</sub><sup>n-1</sup> proj<sub>uᵢ</sub>(vₙ) = vₙ - Σ<sub>i=1</sub><sup>n-1</sup> ((vₙ ⋅ uᵢ) / (uᵢ ⋅ uᵢ)) * uᵢ</strong></li>
+</ol>
+<p><strong>Chuẩn hóa (Normalization):</strong></p>
+<ul>
+<li>Để có được một tập trực chuẩn, ta chuẩn hóa mỗi vector uᵢ bằng cách chia cho độ dài của nó: eᵢ = uᵢ / ||uᵢ||</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p>Cho v₁ = (1, 1, 0) và v₂ = (1, 2, 1). Tìm một cơ sở trực giao cho span{v₁, v₂}.</p>
+<ol>
+<li>u₁ = v₁ = (1, 1, 0)</li>
+<li>u₂ = v₂ - proj<sub>u₁</sub>(v₂) = (1, 2, 1) - (((1, 2, 1) ⋅ (1, 1, 0)) / ((1, 1, 0) ⋅ (1, 1, 0))) <em> (1, 1, 0) = (1, 2, 1) - (3/2) </em> (1, 1, 0) = (-1/2, 1/2, 1)</li>
+</ol>
+<p>Vậy, {(1, 1, 0), (-1/2, 1/2, 1)} là một cơ sở trực giao cho span{v₁, v₂}.</p>
+<p><strong>Code (Gram-Schmidt):</strong></p>
+<pre><code class="language-python">import numpy as np
+
+def gram_schmidt(vectors):
+    &quot;&quot;&quot;
+    Thực hiện thuật toán Gram-Schmidt để trực giao hóa một tập hợp các vector.
+
+    Args:
+        vectors: Một danh sách các vector (NumPy arrays).
+
+    Returns:
+        Một danh sách các vector trực giao.
+    &quot;&quot;&quot;
+    basis = []
+    for v in vectors:
+        w = v.copy() # Tạo bản sao để không sửa đổi vector gốc
+        for u in basis:
+            w -= (v @ u) / (u @ u) * u  # Phép chiếu
+        if not np.allclose(w, np.zeros(w.shape)): # Kiểm tra xem w có phải là vector 0 không
+            basis.append(w)
+    return basis
+
+# Ví dụ
+vectors = [np.array([1, 1, 0]), np.array([1, 2, 1])]
+orthogonal_basis = gram_schmidt(vectors)
+print(&quot;Cơ sở trực giao:\n&quot;, orthogonal_basis)
+
+# Kiểm tra tính trực giao
+print(&quot;Tích vô hướng của hai vector:\n&quot;, orthogonal_basis[0] @ orthogonal_basis[1]) # Kết quả phải gần 0</code></pre>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Luôn tạo bản sao của vector gốc trước khi thực hiện phép chiếu để tránh sửa đổi dữ liệu gốc.</li>
+<li>Kiểm tra xem vector kết quả sau phép chiếu có phải là vector 0 hay không trước khi thêm vào cơ sở. Điều này quan trọng khi các vector đầu vào không độc lập tuyến tính.</li>
+<li>Gram-Schmidt rất nhạy cảm với lỗi làm tròn số (numerical instability), đặc biệt khi các vector gần như phụ thuộc tuyến tính.  Các thuật toán ổn định hơn về mặt số học như Modified Gram-Schmidt hoặc Householder reflections thường được sử dụng trong thực tế.</li>
+</ul>
+<h3 id="14-qr-decomposition">1.4. ➗ QR Decomposition</h3>
+<p><strong>Định nghĩa:</strong></p>
+<ul>
+<li>QR Decomposition là phân tích một ma trận A thành tích của một ma trận trực giao Q và một ma trận tam giác trên R:  <strong>A = QR</strong></li>
+</ul>
+<p><strong>Cách tìm Q và R:</strong></p>
+<ol>
+<li>Áp dụng Gram-Schmidt Process cho các cột của A để tìm một cơ sở trực giao.</li>
+<li>Chuẩn hóa các vector trong cơ sở trực giao để tạo thành các cột của ma trận trực giao Q.</li>
+<li>Ma trận R được xác định sao cho A = QR. Các phần tử của R có thể được tính toán dựa trên các phép chiếu trong quá trình Gram-Schmidt.</li>
+</ol>
+<p><strong>Ví dụ:</strong></p>
+<p>Cho A = [[1, 1], [1, 2], [0, 1]]. Tìm QR decomposition của A.</p>
+<ol>
+<li>Áp dụng Gram-Schmidt cho các cột của A:</li>
+</ol>
+<ul>
+<li>v₁ = (1, 1, 0), v₂ = (1, 2, 1)</li>
+<li>u₁ = (1, 1, 0)</li>
+<li>u₂ = (-1/2, 1/2, 1)</li>
+</ul>
+<ol>
+<li>Chuẩn hóa:</li>
+</ol>
+<ul>
+<li>e₁ = (1/√2, 1/√2, 0)</li>
+<li>e₂ = (-1/√6, 1/√6, 2/√6)</li>
+</ul>
+<ol>
+<li>Q = [[1/√2, -1/√6], [1/√2, 1/√6], [0, 2/√6]]</li>
+<li>R = QᵀA = [[√2, 3/√2], [0, √6/2]]</li>
+</ol>
+<p><strong>Code (QR Decomposition):</strong></p>
+<pre><code class="language-python">import numpy as np
+from scipy.linalg import qr
+
+# Ma trận A
+A = np.array([[1, 1], [1, 2], [0, 1]])
+
+# Sử dụng scipy.linalg.qr để tính QR decomposition
+Q, R = qr(A)
+
+print(&quot;Ma trận Q:\n&quot;, Q)
+print(&quot;Ma trận R:\n&quot;, R)
+print(&quot;Q @ R:\n&quot;, Q @ R) # Kiểm tra Q @ R ≈ A</code></pre>
+<p><strong>Ứng dụng:</strong></p>
+<ul>
+<li>Giải hệ phương trình tuyến tính.</li>
+<li>Tính toán eigenvalues và eigenvectors.</li>
+<li>Giải bài toán Least Squares.</li>
+</ul>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Trong thực tế, các thư viện như NumPy/SciPy sử dụng các thuật toán ổn định hơn về mặt số học (ví dụ: Householder reflections) để tính QR decomposition.</li>
+<li>QR decomposition là một công cụ mạnh mẽ để giải quyết nhiều bài toán trong đại số tuyến tính và có nhiều ứng dụng trong AI/ML.</li>
+</ul>
+<h3 id="15-orthogonal-projections">1.5. ⬇️ Orthogonal Projections</h3>
+<p><strong>Định nghĩa:</strong></p>
+<ul>
+<li><strong>Projection (Phép chiếu):</strong>  Chiếu một vector v lên một không gian con W là tìm vector p trong W sao cho v - p trực giao với W. Vector p được gọi là <strong>Orthogonal Projection (Phép chiếu trực giao)</strong> của v lên W.</li>
+<li><strong>Công thức:</strong>  Nếu {u₁, u₂, ..., uₖ} là một cơ sở trực giao cho W, thì phép chiếu trực giao của v lên W là:</li>
+</ul>
+<p>    proj<sub>W</sub>(v) = Σ<sub>i=1</sub><sup>k</sup> ((v ⋅ uᵢ) / (uᵢ ⋅ uᵢ)) * uᵢ</p>
+<ul>
+<li><strong>Projection Matrix (Ma trận chiếu):</strong>  Ma trận P sao cho proj<sub>W</sub>(v) = Pv. Nếu U là ma trận mà các cột của nó là một cơ sở trực chuẩn cho W, thì P = U Uᵀ.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p>Cho v = (1, 2, 3) và W là không gian con được span bởi u₁ = (1, 0, 0) và u₂ = (0, 1, 0). Tìm phép chiếu trực giao của v lên W.</p>
+<p>proj<sub>W</sub>(v) = ((v ⋅ u₁) / (u₁ ⋅ u₁)) <em> u₁ + ((v ⋅ u₂) / (u₂ ⋅ u₂)) </em> u₂ = (1/1) <em> (1, 0, 0) + (2/1) </em> (0, 1, 0) = (1, 2, 0)</p>
+<p><strong>Code (Orthogonal Projection):</strong></p>
+<pre><code class="language-python">import numpy as np
+
+def orthogonal_projection(v, basis):
+    &quot;&quot;&quot;
+    Tính phép chiếu trực giao của vector v lên không gian được span bởi basis.
+
+    Args:
+        v: Vector cần chiếu (NumPy array).
+        basis: Một danh sách các vector cơ sở (NumPy arrays) của không gian.
+
+    Returns:
+        Phép chiếu trực giao của v lên không gian.
+    &quot;&quot;&quot;
+    projection = np.zeros(v.shape)
+    for u in basis:
+        projection += (v @ u) / (u @ u) * u
+    return projection
+
+# Ví dụ
+v = np.array([1, 2, 3])
+basis = [np.array([1, 0, 0]), np.array([0, 1, 0])]
+projection = orthogonal_projection(v, basis)
+print(&quot;Phép chiếu trực giao của v lên W:\n&quot;, projection)</code></pre>
+<p><strong>Ứng dụng:</strong></p>
+<ul>
+<li>Giảm chiều dữ liệu.</li>
+<li>Xấp xỉ dữ liệu.</li>
+<li>Giải bài toán Least Squares.</li>
+</ul>
+<h3 id="16-orthogonal-complement">1.6. ⟂ Orthogonal Complement</h3>
+<p><strong>Định nghĩa:</strong></p>
+<ul>
+<li><strong>Orthogonal Complement (Phần bù trực giao)</strong> của một không gian con W trong không gian vector V, ký hiệu là W<sup>⊥</sup>, là tập hợp tất cả các vector trong V trực giao với mọi vector trong W.</li>
+</ul>
+<p>    W<sup>⊥</sup> = {v ∈ V | v ⋅ w = 0 với mọi w ∈ W}</p>
+<p><strong>Tính chất:</strong></p>
+<ul>
+<li>W<sup>⊥</sup> là một không gian con của V.</li>
+<li>dim(W) + dim(W<sup>⊥</sup>) = n, trong đó n là số chiều của V.</li>
+<li>(W<sup>⊥</sup>)<sup>⊥</sup> = W</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p>Trong không gian R³, nếu W là mặt phẳng xy (được span bởi (1, 0, 0) và (0, 1, 0)), thì W<sup>⊥</sup> là trục z (được span bởi (0, 0, 1)).</p>
+<p><strong>Ứng dụng:</strong></p>
+<ul>
+<li>Phân tích không gian vector.</li>
+<li>Giải bài toán Least Squares.</li>
+</ul>
+<h3 id="17-least-squares">1.7. 📉 Least Squares</h3>
+<p><strong>Bài toán:</strong></p>
+<ul>
+<li>Tìm x sao cho Ax ≈ b, trong đó A là ma trận m x n, x là vector n x 1, và b là vector m x 1.  Thông thường, hệ phương trình Ax = b không có nghiệm (overdetermined system).</li>
+</ul>
+<p><strong>Phương pháp Least Squares:</strong></p>
+<ul>
+<li>Tìm x̂ sao cho ||Ax̂ - b||² là nhỏ nhất. x̂ được gọi là <strong>Least Squares Solution (Nghiệm bình phương tối thiểu)</strong>.</li>
+</ul>
+<p><strong>Normal Equation (Phương trình chuẩn):</strong></p>
+<ul>
+<li>AᵀAx̂ = Aᵀb</li>
+<li>x̂ = (AᵀA)⁻¹Aᵀb  (nếu AᵀA khả nghịch)</li>
+</ul>
+<p><strong>Geometric Interpretation (Diễn giải hình học):</strong></p>
+<ul>
+<li>Ax là một vector trong không gian cột của A.</li>
+<li>Ax̂ là phép chiếu trực giao của b lên không gian cột của A.</li>
+<li>Ax̂ - b là vector sai số, và nó trực giao với không gian cột của A.</li>
+</ul>
+<p><strong>Code (Least Squares):</strong></p>
+<pre><code class="language-python">import numpy as np
+
+# Ma trận A và vector b
+A = np.array([[1, 1], [1, 2], [1, 3]])
+b = np.array([2, 3, 4])
+
+# Giải bằng phương trình chuẩn
+x_hat = np.linalg.solve(A.T @ A, A.T @ b)
+print(&quot;Nghiệm bình phương tối thiểu x_hat:\n&quot;, x_hat)
+
+# Kiểm tra: Ax_hat ≈ b
+print(&quot;A @ x_hat:\n&quot;, A @ x_hat)</code></pre>
+<p><strong>Ứng dụng:</strong></p>
+<ul>
+<li>Hồi quy tuyến tính (Linear Regression).</li>
+<li>Xấp xỉ dữ liệu.</li>
+<li>Giải các bài toán tối ưu hóa.</li>
+</ul>
+<h3 id="18-weighted-least-squares">1.8. ⚖️ Weighted Least Squares</h3>
+<p><strong>Mục tiêu:</strong></p>
+<ul>
+<li>Khi các điểm dữ liệu có độ tin cậy khác nhau, ta sử dụng <strong>Weighted Least Squares (Bình phương tối thiểu có trọng số)</strong> để gán trọng số khác nhau cho các điểm dữ liệu.</li>
+</ul>
+<p><strong>Công thức:</strong></p>
+<ul>
+<li>Tìm x̂ sao cho Σ<sub>i=1</sub><sup>m</sup> wᵢ(aᵢᵀx - bᵢ)² là nhỏ nhất, trong đó wᵢ là trọng số của điểm dữ liệu thứ i.</li>
+</ul>
+<p><strong>Normal Equation (Phương trình chuẩn):</strong></p>
+<ul>
+<li>AᵀWAx̂ = AᵀWb, trong đó W là ma trận đường chéo với các phần tử trên đường chéo là wᵢ.</li>
+<li>x̂ = (AᵀWA)⁻¹AᵀWb</li>
+</ul>
+<p><strong>Ứng dụng:</strong></p>
+<ul>
+<li>Khi dữ liệu có phương sai không đồng nhất (heteroscedasticity).</li>
+<li>Khi một số điểm dữ liệu quan trọng hơn các điểm dữ liệu khác.</li>
+</ul>
+<h2 id="2-ví-dụ-và-code">2. Ví Dụ và Code</h2>
+<p>Chúng ta sẽ đi qua một số ví dụ và code minh họa cho các khái niệm đã học.</p>
+<h3 id="21-gram-schmidt-process-đã-trình-bày-ở-trên">2.1. Gram-Schmidt Process (Đã trình bày ở trên)</h3>
+<h3 id="22-qr-decomposition-đã-trình-bày-ở-trên">2.2. QR Decomposition (Đã trình bày ở trên)</h3>
+<h3 id="23-least-squares-line-fitting">2.3. Least Squares Line Fitting</h3>
+<p><strong>Bài toán:</strong> Tìm đường thẳng y = ax + b phù hợp nhất với các điểm dữ liệu (xᵢ, yᵢ).</p>
+<p><strong>Giải:</strong></p>
+<ol>
+<li><strong>Formulate:</strong> Viết hệ phương trình Ax ≈ b, trong đó:</li>
+</ol>
+<p>    A = [[x₁, 1], [x₂, 1], ..., [xₙ, 1]]     x = [a, b] (vector các tham số cần tìm)     b = [y₁, y₂, ..., yₙ]</p>
+<ol>
+<li><strong>Solve by Hand:</strong> Tính AᵀA và Aᵀb, sau đó giải phương trình AᵀAx̂ = Aᵀb để tìm x̂ = [â, b̂].</li>
+<li><strong>Verify by Code:</strong></li>
+</ol>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+# Dữ liệu
+x = np.array([1, 2, 3, 4, 5])
+y = np.array([2.1, 3.9, 6.1, 8.2, 9.9])
+
+# Xây dựng ma trận A
+A = np.vstack([x, np.ones(len(x))]).T
+
+# Giải bằng Least Squares
+a, b = np.linalg.lstsq(A, y, rcond=None)[0] # Sử dụng numpy.linalg.lstsq
+
+print(&quot;Hệ số góc a:&quot;, a)
+print(&quot;Tung độ gốc b:&quot;, b)
+
+# Vẽ đồ thị
+plt.plot(x, y, &#x27;o&#x27;, label=&#x27;Dữ liệu&#x27;)
+plt.plot(x, a*x + b, &#x27;r&#x27;, label=&#x27;Đường thẳng phù hợp nhất&#x27;)
+plt.legend()
+plt.show()</code></pre>
+<h3 id="24-least-squares-polynomial-fitting">2.4. Least Squares Polynomial Fitting</h3>
+<p><strong>Bài toán:</strong> Tìm đa thức bậc n phù hợp nhất với các điểm dữ liệu (xᵢ, yᵢ).</p>
+<p><strong>Giải:</strong></p>
+<ol>
+<li><strong>Formulate:</strong> Viết hệ phương trình Ax ≈ b, trong đó:</li>
+</ol>
+<p>    A = [[x₁ⁿ, x₁ⁿ⁻¹, ..., x₁, 1], [x₂ⁿ, x₂ⁿ⁻¹, ..., x₂, 1], ..., [xₙⁿ, xₙⁿ⁻¹, ..., xₙ, 1]] (Ma trận Vandermonde)     x = [aₙ, aₙ⁻¹, ..., a₁, a₀] (vector các hệ số của đa thức)     b = [y₁, y₂, ..., yₙ]</p>
+<ol>
+<li><strong>Solve by Hand:</strong> Tính AᵀA và Aᵀb, sau đó giải phương trình AᵀAx̂ = Aᵀb để tìm x̂. (Thường dùng máy tính)</li>
+<li><strong>Verify by Code:</strong></li>
+</ol>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+# Dữ liệu
+x = np.array([1, 2, 3, 4, 5])
+y = np.array([2.1, 3.9, 6.1, 8.2, 9.9])
+
+# Bậc của đa thức
+degree = 2
+
+# Sử dụng numpy.polyfit để tìm các hệ số
+coefficients = np.polyfit(x, y, degree)
+print(&quot;Các hệ số của đa thức:&quot;, coefficients)
+
+# Tạo đa thức từ các hệ số
+polynomial = np.poly1d(coefficients)
+
+# Vẽ đồ thị
+plt.plot(x, y, &#x27;o&#x27;, label=&#x27;Dữ liệu&#x27;)
+plt.plot(x, polynomial(x), &#x27;r&#x27;, label=&#x27;Đa thức phù hợp nhất&#x27;)
+plt.legend()
+plt.show()</code></pre>
+<h2 id="3-bài-tập">3. Bài Tập</h2>
+<ol>
+<li>Chứng minh rằng nếu Q là một ma trận trực giao, thì Q⁻¹ = Qᵀ.</li>
+<li>Cho v₁ = (1, 2, 2) và v₂ = (-1, 0, 1). Tìm một vector v₃ sao cho {v₁, v₂, v₃} là một tập trực giao trong R³.</li>
+<li>Áp dụng Gram-Schmidt Process để tìm một cơ sở trực giao cho không gian được span bởi các vector (1, 1, 1), (0, 1, 1), và (0, 0, 1).</li>
+<li>Tìm QR decomposition của ma trận A = [[1, 2], [0, 1]].</li>
+<li>Cho v = (1, 2, 3) và W là không gian con được span bởi (1, 0, 0) và (0, 1, 0). Tìm phép chiếu trực giao của v lên W và phần bù trực giao của v đối với W.</li>
+<li>Tìm nghiệm bình phương tối thiểu cho hệ phương trình Ax = b, trong đó A = [[1, 1], [1, 2], [1, 3]] và b = [1, 2, 2].</li>
+<li>Chứng minh rằng nghiệm bình phương tối thiểu x̂ thỏa mãn AᵀAx̂ = Aᵀb.</li>
+<li>Giải thích ý nghĩa hình học của bài toán Least Squares.</li>
+<li>Cho A = [[1, 1], [1, 2], [1, 3]] và b = [1, 2, 2]. Tìm ma trận chiếu P sao cho Ax̂ = Pb.</li>
+<li>Chứng minh rằng nếu W là một không gian con của V, thì dim(W) + dim(W<sup>⊥</sup>) = dim(V).</li>
+<li>Cho A = [[1, 1], [1, 2], [1, 3]] và b = [1, 2, 2].  Tìm nghiệm bình phương tối thiểu có trọng số, với trọng số w₁ = 1, w₂ = 2, và w₃ = 3.</li>
+<li>Viết một hàm Python để tính phép chiếu trực giao của một vector lên một không gian con cho trước.</li>
+<li>Viết một hàm Python để thực hiện thuật toán Gram-Schmidt.</li>
+<li>Viết một hàm Python để tìm QR decomposition của một ma trận.</li>
+<li>Ứng dụng Least Squares để giải bài toán hồi quy tuyến tính với một tập dữ liệu thực tế.</li>
+</ol>
+<h2 id="4-ai-connection">4. AI Connection</h2>
+<h3 id="41-linear-regression-least-squares">4.1. Linear Regression = Least Squares</h3>
+<p>Như đã thấy ở trên, bài toán <strong>Linear Regression (Hồi quy tuyến tính)</strong> chính là một ứng dụng trực tiếp của <strong>Least Squares</strong>. Việc tìm đường thẳng (hoặc siêu phẳng) phù hợp nhất với dữ liệu có thể được giải quyết bằng cách tìm nghiệm bình phương tối thiểu.</p>
+<h3 id="42-qr-in-numerical-methods">4.2. QR in Numerical Methods</h3>
+<p><strong>QR Decomposition</strong> được sử dụng rộng rãi trong các thuật toán số học, đặc biệt là trong việc giải các bài toán liên quan đến eigenvalues và eigenvectors.  Ví dụ, thuật toán <strong>QR algorithm</strong> là một phương pháp lặp để tính toán eigenvalues của một ma trận.</p>
+<h3 id="43-orthogonality-in-pca">4.3. Orthogonality in PCA</h3>
+<p><strong>Principal Component Analysis (PCA)</strong> là một kỹ thuật giảm chiều dữ liệu quan trọng trong AI/ML. PCA sử dụng <strong>Orthogonality</strong> để tìm các thành phần chính (principal components) của dữ liệu, là các hướng mà dữ liệu có phương sai lớn nhất và <strong>trực giao</strong> với nhau.  Điều này đảm bảo rằng các thành phần chính mang thông tin khác nhau và không bị trùng lặp.</p>
+<h2 id="5-môi-phỏng-môi-trường-làm-việc-thực-tế">5. 🏢 Môi Phỏng Môi Trường Làm Việc Thực Tế</h2>
+<h3 id="51-ứng-dụng-linear-algebra-trong-aiml-thực-tế">5.1. Ứng Dụng Linear Algebra trong AI/ML Thực Tế</h3>
+<ul>
+<li><strong>PCA (Principal Component Analysis):</strong> Giảm chiều dữ liệu, trích xuất đặc trưng.</li>
+<li><strong>Linear Regression:</strong> Dự đoán giá trị dựa trên các biến đầu vào.</li>
+<li><strong>Collaborative Filtering (Recommender Systems):</strong> Xây dựng hệ thống gợi ý sản phẩm/dịch vụ.</li>
+<li><strong>Image Processing:</strong> Biến đổi ảnh, nén ảnh.</li>
+<li><strong>Natural Language Processing (NLP):</strong> Word embeddings (Word2Vec, GloVe).</li>
+<li><strong>Neural Networks:</strong> Các phép toán trên ma trận, lan truyền ngược (backpropagation).</li>
+</ul>
+<h3 id="52-numpyscipy-workflow-cho-data-scientist">5.2. NumPy/SciPy Workflow cho Data Scientist</h3>
+<pre><code class="language-python">import numpy as np
+import scipy.linalg as la
+
+# Tạo ma trận ngẫu nhiên
+A = np.random.rand(5, 5)
+
+# Giải hệ phương trình tuyến tính
+b = np.random.rand(5)
+x = la.solve(A, b)
+
+# Tính eigenvalues và eigenvectors
+eigenvalues, eigenvectors = la.eig(A)
+
+# Tính SVD (Singular Value Decomposition)
+U, s, V = la.svd(A)
+
+# Tính QR decomposition
+Q, R = la.qr(A)</code></pre>
+<h3 id="53-visualization-matplotlibplotly-cho-trực-quan-hoá-toán-học">5.3. Visualization: matplotlib/plotly cho Trực Quan Hoá Toán Học</h3>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+import numpy as np
+
+# Vẽ vector
+v = np.array([2, 3])
+plt.arrow(0, 0, v[0], v[1], head_width=0.2, head_length=0.3, fc=&#x27;r&#x27;, ec=&#x27;r&#x27;)
+plt.xlim(-1, 4)
+plt.ylim(-1, 4)
+plt.xlabel(&#x27;x&#x27;)
+plt.ylabel(&#x27;y&#x27;)
+plt.title(&#x27;Vẽ Vector&#x27;)
+plt.grid(True)
+plt.show()
+
+# Vẽ Least Squares Line Fitting (đã có code ở trên)</code></pre>
+<h3 id="54-latex-writing-cho-báo-cáo-khoa-học">5.4. LaTeX Writing cho Báo Cáo Khoa Học</h3>
+<p>Sử dụng LaTeX để trình bày các công thức toán học một cách chuyên nghiệp trong báo cáo khoa học. Ví dụ:</p>
+<pre><code class="language-latex">\documentclass{article}
+\usepackage{amsmath}
+
+\begin{document}
+
+The formula for the orthogonal projection of vector $\mathbf{v}$ onto subspace $W$ is:
+
+\[
+\text{proj}_W(\mathbf{v}) = \sum_{i=1}^{k} \frac{\mathbf{v} \cdot \mathbf{u}_i}{\mathbf{u}_i \cdot \mathbf{u}_i} \mathbf{u}_i
+\]
+
+\end{document}</code></pre>
+<h3 id="55-computational-thinking-từ-công-thức-algorithm-code">5.5. Computational Thinking: từ Công Thức → Algorithm → Code</h3>
+<p>Bắt đầu từ công thức toán học, sau đó xây dựng thuật toán (step-by-step) và cuối cùng là viết code để thực hiện thuật toán đó. Ví dụ: Gram-Schmidt Process.</p>
+<h3 id="56-numerical-stability-và-floating-point-issues">5.6. Numerical Stability và Floating Point Issues</h3>
+<p>Lưu ý rằng các phép toán trên máy tính có thể bị ảnh hưởng bởi lỗi làm tròn số (floating point errors).  Cần sử dụng các thuật toán ổn định về mặt số học và kiểm tra kết quả cẩn thận. Ví dụ, Gram-Schmidt Process có thể trở nên không ổn định nếu các vector đầu vào gần như phụ thuộc tuyến tính.</p>
+<h2 id="6-tài-liệu-hướng-dẫn-thực-hành">6. 📋 Tài Liệu Hướng Dẫn Thực Hành</h2>
+<h3 id="61-bài-toán-thực-tế-từng-bước-formulate-solve-by-hand-verify-by-code-đã-có-ở-trên">6.1. Bài Toán Thực Tế Từng Bước: formulate → solve by hand → verify by code (đã có ở trên)</h3>
+<h3 id="62-geometric-intuition-cho-mỗi-concept-đã-có-ở-trên">6.2. Geometric Intuition cho Mỗi Concept (đã có ở trên)</h3>
+<h3 id="63-connection-to-machine-learning-pca-regression-neural-networks-đã-có-ở-trên">6.3. Connection to Machine Learning (PCA, regression, neural networks) (đã có ở trên)</h3>
+<h3 id="64-matlab-vs-numpy-comparison">6.4. MATLAB vs NumPy Comparison</h3>
+<table>
+<thead>
+<tr><th>Feature</th><th>MATLAB</th><th>NumPy (Python)</th></tr>
+</thead>
+<tbody>
+<tr><td>Language</td><td>MATLAB</td><td>Python</td></tr>
+<tr><td>Array Indexing</td><td>1-based</td><td>0-based</td></tr>
+<tr><td>Matrix Operations</td><td>Built-in</td><td>NumPy library</td></tr>
+<tr><td>Syntax</td><td>More concise for matrices</td><td>More verbose, but flexible</td></tr>
+<tr><td>Licensing</td><td>Commercial</td><td>Open source</td></tr>
+</tbody>
+</table>
+<h3 id="65-interview-questions-tech-companies">6.5. Interview Questions (tech companies)</h3>
+<ul>
+<li>Explain the Gram-Schmidt process.</li>
+<li>What is QR decomposition and how is it used?</li>
+<li>How can you use linear algebra to solve a least squares problem?</li>
+<li>What is PCA and how does it work?</li>
+<li>What are orthogonal matrices and why are they important?</li>
+</ul>
+<h2 id="7-dự-án-mini">7. 🎯 Dự Án Mini</h2>
+<h3 id="71-image-processing-với-ma-trận">7.1. Image Processing với Ma Trận</h3>
+<p>Mỗi ảnh có thể được biểu diễn như một ma trận.  Chúng ta có thể sử dụng các phép toán trên ma trận để thực hiện các thao tác xử lý ảnh như xoay, lật, thay đổi độ sáng, v.v.</p>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+from PIL import Image
+
+# Đọc ảnh
+image = Image.open(&quot;image.jpg&quot;).convert(&#x27;L&#x27;) # Chuyển sang ảnh grayscale
+image_array = np.array(image)
+
+# Xoay ảnh 90 độ
+rotated_image = np.rot90(image_array)
+
+# Hiển thị ảnh gốc và ảnh đã xoay
+plt.figure(figsize=(10, 5))
+plt.subplot(1, 2, 1)
+plt.imshow(image_array, cmap=&#x27;gray&#x27;)
+plt.title(&#x27;Ảnh gốc&#x27;)
+plt.subplot(1, 2, 2)
+plt.imshow(rotated_image, cmap=&#x27;gray&#x27;)
+plt.title(&#x27;Ảnh đã xoay&#x27;)
+plt.show()</code></pre>
+<h3 id="72-data-compression-với-svd">7.2. Data Compression với SVD</h3>
+<p><strong>Singular Value Decomposition (SVD)</strong> có thể được sử dụng để nén dữ liệu.  Bằng cách giữ lại chỉ một số ít các giá trị singular lớn nhất, chúng ta có thể xấp xỉ ma trận gốc với một ma trận có kích thước nhỏ hơn, giảm dung lượng lưu trữ.</p>
+<h3 id="73-recommender-system-cơ-bản">7.3. Recommender System Cơ Bản</h3>
+<p>Sử dụng <strong>Collaborative Filtering</strong> và <strong>Linear Algebra</strong> để xây dựng một hệ thống gợi ý sản phẩm/dịch vụ đơn giản.  Ví dụ, sử dụng ma trận user-item để dự đoán xếp hạng của người dùng cho các sản phẩm mà họ chưa đánh giá.</p>
+<h2 id="8-từ-cơ-bản-đến-nâng-cao">8. ⬆️ Từ Cơ Bản Đến Nâng Cao</h2>
+<h3 id="81-level-1-hiểu-khái-niệm-giải-bài-tập-cơ-bản-bằng-tay">8.1. Level 1: Hiểu Khái Niệm, Giải Bài Tập Cơ Bản Bằng Tay</h3>
+<ul>
+<li>Hiểu định nghĩa của các khái niệm: Orthogonal, Orthonormal, Orthogonal Matrix, Gram-Schmidt Process, QR Decomposition, Least Squares.</li>
+<li>Giải các bài tập cơ bản bằng tay để tính toán các phép chiếu trực giao, tìm cơ sở trực giao, giải hệ phương trình Least Squares.</li>
+</ul>
+<h3 id="82-level-2-chứng-minh-tính-chất-giải-bài-phức-tạp-code-numpy">8.2. Level 2: Chứng Minh Tính Chất, Giải Bài Phức Tạp, Code NumPy</h3>
+<ul>
+<li>Chứng minh các tính chất của ma trận trực giao, phép chiếu trực giao, phần bù trực giao.</li>
+<li>Giải các bài tập phức tạp hơn liên quan đến Gram-Schmidt Process, QR Decomposition, Least Squares.</li>
+<li>Viết code NumPy để thực hiện các thuật toán trên.</li>
+</ul>
+<h3 id="83-level-3-ứng-dụng-vào-ml-optimize-computation-research-problems">8.3. Level 3: Ứng Dụng Vào ML, Optimize Computation, Research Problems</h3>
+<ul>
+<li>Ứng dụng các khái niệm và thuật toán đã học vào các bài toán ML thực tế (PCA, Linear Regression, Recommender Systems).</li>
+<li>Tìm hiểu các thuật toán ổn định về mặt số học để tính QR Decomposition, SVD.</li>
+<li>Nghiên cứu các vấn đề liên quan đến Orthogonality và Least Squares trong các lĩnh vực khác nhau của AI.</li>
+</ul>
+<p>Chúc các bạn học tốt!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week05_Phép_biến_đổi_tuyến_tính.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 5: Phép biến đổi tuyến tính</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week07_Eigenvalues_và_Eigenvectors.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 7: Eigenvalues và Eigenvectors</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

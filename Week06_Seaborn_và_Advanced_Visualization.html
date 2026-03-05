@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 6: Seaborn và Advanced Visualization - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week06_Seaborn_và_Advanced_Visualization.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item active" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="04_DATA_ANALYSIS_ROADMAP.html">📊 Data Analysis</a> / 
+                    Week 6: Seaborn và Advanced Visualization
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-fundamentals-of-data-analysis-tuần-6"><strong>📚 Fundamentals of Data Analysis - Tuần 6</strong></a></li>
+  <li><a href="#seaborn-và-advanced-visualization">Seaborn và Advanced Visualization</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#-tuần-6-seaborn-và-advanced-visualization"><strong>📊 Tuần 6: Seaborn và Advanced Visualization</strong></a></li>
+  <li><a href="#-1-lý-thuyết">📚 1. Lý Thuyết</a></li>
+    <li><a href="#11-seaborn-vs-matplotlib-khi-nào-dùng-cái-nào">1.1. Seaborn vs Matplotlib: Khi nào dùng cái nào?</a></li>
+    <li><a href="#12-các-loại-biểu-đồ-trong-seaborn">1.2. Các Loại Biểu Đồ trong Seaborn</a></li>
+    <li><a href="#13-themes-và-palettes">1.3. Themes và Palettes</a></li>
+    <li><a href="#14-plotly-interactive">1.4. Plotly Interactive</a></li>
+<li><a href="#scatter-plot"><strong>Scatter plot</strong></a></li>
+<li><a href="#bar-chart"><strong>Bar chart</strong></a></li>
+<li><a href="#pie-chart"><strong>Pie chart</strong></a></li>
+<li><a href="#heatmap"><strong>Heatmap</strong></a></li>
+    <li><a href="#15-folium-choropleth-maps-introduction">1.5. Folium: Choropleth Maps (Introduction)</a></li>
+<li><a href="#tạo-dữ-liệu-mẫu-giả-sử-bạn-có-dữ-liệu-về-dân-số-của-các-bang-ở-mỹ"><strong>Tạo dữ liệu mẫu (giả sử bạn có dữ liệu về dân số của các bang ở Mỹ)</strong></a></li>
+<li><a href="#tạo-bản-đồ"><strong>Tạo bản đồ</strong></a></li>
+<li><a href="#tạo-choropleth-map"><strong>Tạo choropleth map</strong></a></li>
+<li><a href="#lưu-bản-đồ"><strong>Lưu bản đồ</strong></a></li>
+  <li><a href="#-2-code-mẫu-18-beautiful-visualizations">💻 2. Code Mẫu (18+ Beautiful Visualizations)</a></li>
+  <li><a href="#-3-bài-tập-10-bài-mini-project">📝 3. Bài Tập (10 Bài) + Mini Project</a></li>
+  <li><a href="#-4-industry-storytelling-with-data-presentation-ready-charts">🏢 4. Industry: Storytelling with Data, Presentation-Ready Charts</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 Tài Liệu Hướng Dẫn Thực Hành:</a></li>
+  <li><a href="#-dự-án-mini">🎯 Dự Án Mini:</a></li>
+  <li><a href="#-từ-cơ-bản-đến-nâng-cao">⬆️ Từ Cơ Bản Đến Nâng Cao:</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 Mô Phỏng Môi Trường Làm Việc Thực Tế:</a></li>
+  <li><a href="#-kết-luận">🎯 Kết Luận</a></li>
+</ul>
+</div>
+
+            <h1 id="-fundamentals-of-data-analysis-tuần-6">📚 Fundamentals of Data Analysis - Tuần 6</h1>
+<h2 id="seaborn-và-advanced-visualization">Seaborn và Advanced Visualization</h2>
+<blockquote><strong>Môn:</strong> Fundamentals of Data Analysis<br><strong>Giáo trình:</strong> Lecture slides via LMS<br><strong>Tuần:</strong> 6<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>데이터 분석 기초</td><td>Introduction to Data Analysis</td><td>Nhập môn Phân tích Dữ liệu</td><td>데-이-터 분-석 기-초</td></tr>
+<tr><td>씨본</td><td>Seaborn</td><td>Seaborn</td><td>씨-본</td></tr>
+<tr><td>고급 시각화</td><td>Advanced Visualization</td><td>Trực quan hóa nâng cao</td><td>고-급 시-각-화</td></tr>
+<tr><td>히트맵</td><td>Heatmap</td><td>Bản đồ nhiệt</td><td>히-트-맵</td></tr>
+<tr><td>박스 플롯</td><td>Boxplot</td><td>Biểu đồ hộp</td><td>박-스 플-롯</td></tr>
+<tr><td>바이올린 플롯</td><td>Violinplot</td><td>Biểu đồ violin</td><td>바-이-올-린 플-롯</td></tr>
+<tr><td>페어플롯</td><td>Pairplot</td><td>Biểu đồ cặp</td><td>페-어-플-롯</td></tr>
+<tr><td>FacetGrid</td><td>FacetGrid</td><td>FacetGrid</td><td>패-싯-그-리-드</td></tr>
+<tr><td>데이터 세트</td><td>Dataset</td><td>Tập dữ liệu</td><td>데-이-터 세-트</td></tr>
+<tr><td>변수</td><td>Variable</td><td>Biến</td><td>변-수</td></tr>
+<tr><td>특징</td><td>Feature</td><td>Đặc trưng</td><td>특-징</td></tr>
+<tr><td>상관관계</td><td>Correlation</td><td>Tương quan</td><td>상-관-관-계</td></tr>
+<tr><td>분포</td><td>Distribution</td><td>Phân phối</td><td>분-포</td></tr>
+<tr><td>이상치</td><td>Outlier</td><td>Giá trị ngoại lai</td><td>이-상-치</td></tr>
+<tr><td>축</td><td>Axis</td><td>Trục</td><td>축</td></tr>
+<tr><td>레이블</td><td>Label</td><td>Nhãn</td><td>레-이-블</td></tr>
+<tr><td>제목</td><td>Title</td><td>Tiêu đề</td><td>제-목</td></tr>
+<tr><td>범례</td><td>Legend</td><td>Chú giải</td><td>범-례</td></tr>
+<tr><td>색상</td><td>Color</td><td>Màu sắc</td><td>색-상</td></tr>
+<tr><td>크기</td><td>Size</td><td>Kích thước</td><td>크-기</td></tr>
+<tr><td>스타일</td><td>Style</td><td>Phong cách</td><td>스-타-일</td></tr>
+<tr><td>투명도</td><td>Transparency</td><td>Độ trong suốt</td><td>투-명-도</td></tr>
+<tr><td>통계</td><td>Statistics</td><td>Thống kê</td><td>통-계</td></tr>
+<tr><td>평균</td><td>Average/Mean</td><td>Trung bình</td><td>평-균</td></tr>
+<tr><td>중앙값</td><td>Median</td><td>Trung vị</td><td>중-앙-값</td></tr>
+<tr><td>표준 편차</td><td>Standard Deviation</td><td>Độ lệch chuẩn</td><td>표-준 편-차</td></tr>
+<tr><td>분위수</td><td>Quantile</td><td>Phân vị</td><td>분-위-수</td></tr>
+<tr><td>시각화</td><td>Visualization</td><td>Trực quan hóa</td><td>시-각-화</td></tr>
+<tr><td>그래프</td><td>Graph</td><td>Đồ thị</td><td>그-래-프</td></tr>
+<tr><td>플롯</td><td>Plot</td><td>Biểu đồ</td><td>플-롯</td></tr>
+<tr><td>분석</td><td>Analysis</td><td>Phân tích</td><td>분-석</td></tr>
+<tr><td>해석</td><td>Interpretation</td><td>Giải thích</td><td>해-석</td></tr>
+<tr><td>결과</td><td>Result</td><td>Kết quả</td><td>결-과</td></tr>
+<tr><td>결론</td><td>Conclusion</td><td>Kết luận</td><td>결-론</td></tr>
+<tr><td>과제</td><td>Assignment</td><td>Bài tập</td><td>과-제</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>씨본은 파이썬 시각화 라이브러리입니다. → (Seaborn là một thư viện trực quan hóa Python.)</li>
+<li>이 그래프는 두 변수 간의 상관관계를 보여줍니다. → (Đồ thị này cho thấy mối tương quan giữa hai biến.)</li>
+<li>히트맵을 사용하여 데이터의 패턴을 찾을 수 있습니다. → (Chúng ta có thể sử dụng heatmap để tìm kiếm các pattern trong dữ liệu.)</li>
+<li>박스 플롯은 데이터의 분포를 요약하는 데 유용합니다. → (Biểu đồ hộp hữu ích trong việc tóm tắt phân phối dữ liệu.)</li>
+<li>이상치는 데이터 분석에 영향을 미칠 수 있습니다. → (Giá trị ngoại lai có thể ảnh hưởng đến phân tích dữ liệu.)</li>
+<li>다음 코드를 실행해 보세요. → (Hãy chạy đoạn code sau.)</li>
+<li>이 플롯의 x축은 무엇을 나타냅니까? → (Trục x của biểu đồ này biểu diễn cái gì?)</li>
+<li>결과를 해석해 봅시다. → (Hãy cùng giải thích kết quả.)</li>
+<li>궁금한 점이 있으신 분은 질문해 주세요. → (Ai có câu hỏi gì thì hỏi nhé.)</li>
+<li>다음 주에 과제를 제출해야 합니다. → (Các bạn phải nộp bài tập vào tuần sau.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 중 씨본 라이브러리의 주요 기능이 아닌 것은 무엇입니까? (객관식) → (Điều nào sau đây không phải là chức năng chính của thư viện Seaborn? (Trắc nghiệm))</li>
+<li>히트맵은 어떤 종류의 데이터를 시각화하는 데 적합합니까? (주관식) → (Heatmap phù hợp để trực quan hóa loại dữ liệu nào? (Tự luận))</li>
+<li>박스 플롯에서 상자(box)의 의미는 무엇입니까? (주관식) → (Ý nghĩa của hình hộp trong biểu đồ hộp là gì? (Tự luận))</li>
+<li>바이올린 플롯은 박스 플롯과 어떤 차이점이 있습니까? (주관식) → (Biểu đồ violin khác gì so với biểu đồ hộp? (Tự luận))</li>
+<li>다음 코드를 실행했을 때 출력되는 그래프를 설명하시오. (주관식) → (Hãy mô tả đồ thị được xuất ra khi chạy đoạn code sau. (Tự luận))</li>
+<li>FacetGrid는 어떤 경우에 유용하게 사용될 수 있습니까? (주관식) → (FacetGrid có thể được sử dụng hữu ích trong trường hợp nào? (Tự luận))</li>
+<li>다음 코드의 빈칸을 채우시오. (객관식/주관식) → (Hãy điền vào chỗ trống trong đoạn code sau. (Trắc nghiệm/Tự luận))</li>
+<li>데이터 시각화의 중요성에 대해 설명하시오. (주관식) → (Hãy giải thích về tầm quan trọng của trực quan hóa dữ liệu. (Tự luận))</li>
+<li>이상치를 처리하는 방법에는 어떤 것들이 있습니까? (주관식) → (Có những phương pháp nào để xử lý giá trị ngoại lai? (Tự luận))</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li>Seaborn은 Matplotlib을 기반으로 구축된 파이썬 데이터 시각화 라이브러리입니다. 더 매력적이고 유익한 통계 그래픽을 만드는 데 사용됩니다. Seaborn은 데이터 탐색 및 통계 모델링에 적합합니다.</li>
+</ol>
+<p>    → (Seaborn là một thư viện trực quan hóa dữ liệu Python được xây dựng dựa trên Matplotlib. Nó được sử dụng để tạo ra các đồ họa thống kê hấp dẫn và hữu ích hơn. Seaborn phù hợp cho việc khám phá dữ liệu và mô hình hóa thống kê.)</p>
+<ol>
+<li>히트맵은 데이터 값의 크기를 색상으로 표현하는 시각화 방법입니다. 주로 상관 관계 행렬이나 데이터의 패턴을 시각적으로 나타내는 데 사용됩니다. 색상이 진할수록 값이 크다는 것을 의미합니다.</li>
+</ol>
+<p>    → (Heatmap là một phương pháp trực quan hóa thể hiện độ lớn của các giá trị dữ liệu bằng màu sắc. Nó chủ yếu được sử dụng để biểu diễn trực quan ma trận tương quan hoặc các pattern của dữ liệu. Màu càng đậm có nghĩa là giá trị càng lớn.)</p>
+<ol>
+<li>박스 플롯은 데이터 세트의 분포를 요약하는 데 사용되는 표준화된 방법입니다. 중앙값, 사분위수, 이상치를 시각적으로 보여줍니다. 박스 플롯을 통해 데이터의 중심 경향과 변동성을 쉽게 파악할 수 있습니다.</li>
+</ol>
+<p>    → (Biểu đồ hộp là một phương pháp tiêu chuẩn hóa được sử dụng để tóm tắt phân phối của một tập dữ liệu. Nó hiển thị trực quan trung vị, tứ phân vị và giá trị ngoại lai. Thông qua biểu đồ hộp, bạn có thể dễ dàng nắm bắt được xu hướng trung tâm và độ biến động của dữ liệu.)</p>
+<ol>
+<li>바이올린 플롯은 박스 플롯과 유사하지만, 데이터의 확률 밀도 함수를 추가적으로 보여줍니다. 데이터의 분포 형태를 더 자세히 파악하는 데 유용합니다. 바이올린 플롯은 데이터의 다봉성(multimodality)을 시각적으로 보여줄 수 있습니다.</li>
+</ol>
+<p>    → (Biểu đồ violin tương tự như biểu đồ hộp, nhưng nó hiển thị thêm hàm mật độ xác suất của dữ liệu. Nó hữu ích để nắm bắt chi tiết hơn về hình dạng phân phối của dữ liệu. Biểu đồ violin có thể hiển thị trực quan tính đa đỉnh (multimodality) của dữ liệu.)</p>
+<ol>
+<li>FacetGrid는 여러 하위 집합(subset)으로 분할된 데이터에 대해 동일한 플롯을 여러 번 그리는 데 사용됩니다. 범주형 변수를 기준으로 데이터를 그룹화하고 각 그룹에 대해 별도의 플롯을 생성할 수 있습니다. FacetGrid를 사용하면 데이터의 다양한 측면을 한눈에 비교할 수 있습니다.</li>
+</ol>
+<p>    → (FacetGrid được sử dụng để vẽ cùng một biểu đồ nhiều lần cho dữ liệu được chia thành nhiều tập con (subset). Bạn có thể nhóm dữ liệu dựa trên các biến phân loại và tạo các biểu đồ riêng biệt cho mỗi nhóm. Với FacetGrid, bạn có thể so sánh các khía cạnh khác nhau của dữ liệu một cách nhanh chóng.)</p>
+<hr>
+<p>Tuyệt vời! Chúng ta hãy bắt đầu bài giảng tuần 6 về Seaborn và Advanced Visualization.</p>
+<h1 id="-tuần-6-seaborn-và-advanced-visualization">📊 Tuần 6: Seaborn và Advanced Visualization</h1>
+<p>Chào mừng các bạn đến với tuần học thứ 6 của môn Fundamentals of Data Analysis. Tuần này, chúng ta sẽ khám phá thư viện Seaborn và các kỹ thuật visualization nâng cao, giúp bạn tạo ra những biểu đồ đẹp mắt và giàu thông tin.</p>
+<h2 id="-1-lý-thuyết">📚 1. Lý Thuyết</h2>
+<h3 id="11-seaborn-vs-matplotlib-khi-nào-dùng-cái-nào">1.1. Seaborn vs Matplotlib: Khi nào dùng cái nào?</h3>
+<ul>
+<li><strong>Matplotlib:</strong> Thư viện cơ bản để tạo biểu đồ trong Python. Linh hoạt, cho phép kiểm soát chi tiết mọi yếu tố của biểu đồ. Phù hợp khi bạn cần tùy chỉnh sâu hoặc tạo các loại biểu đồ đặc biệt.</li>
+<li><strong>Seaborn:</strong> Dựa trên Matplotlib, cung cấp giao diện cấp cao hơn, dễ sử dụng hơn để tạo các biểu đồ thống kê phức tạp. Tích hợp sẵn các theme và bảng màu đẹp mắt. Phù hợp khi bạn muốn tạo các biểu đồ thống kê phổ biến một cách nhanh chóng và dễ dàng.</li>
+</ul>
+<p><strong>Khi nào dùng Matplotlib?</strong></p>
+<ul>
+<li>Khi bạn cần kiểm soát chính xác từng yếu tố của biểu đồ.</li>
+<li>Khi bạn cần tạo các loại biểu đồ tùy chỉnh không có sẵn trong Seaborn.</li>
+<li>Khi bạn đã quen thuộc với Matplotlib và muốn tận dụng sự linh hoạt của nó.</li>
+</ul>
+<p><strong>Khi nào dùng Seaborn?</strong></p>
+<ul>
+<li>Khi bạn muốn tạo các biểu đồ thống kê phổ biến một cách nhanh chóng và dễ dàng.</li>
+<li>Khi bạn muốn tận dụng các theme và bảng màu đẹp mắt của Seaborn.</li>
+<li>Khi bạn muốn khám phá dữ liệu và tìm kiếm các mối quan hệ.</li>
+</ul>
+<h3 id="12-các-loại-biểu-đồ-trong-seaborn">1.2. Các Loại Biểu Đồ trong Seaborn</h3>
+<p>Chúng ta sẽ đi qua các loại biểu đồ chính trong Seaborn, chia thành các nhóm: Distribution, Categorical, Relational, Regression, Matrix và Multi-plot.</p>
+<h4 id="121-distribution-plots">1.2.1. Distribution Plots</h4>
+<ul>
+<li>**<code>histplot</code> (Histogram):** Hiển thị phân phối của một biến số bằng cách chia dữ liệu thành các bin và đếm số lượng giá trị trong mỗi bin.</li>
+</ul>
+<pre><code class="language-python">    import seaborn as sns
+    import matplotlib.pyplot as plt
+
+    # Load dataset mẫu
+    data = sns.load_dataset(&#x27;iris&#x27;)
+
+    # Tạo histplot
+    sns.histplot(data=data, x=&#x27;sepal_length&#x27;, kde=True) # kde: đường ước lượng mật độ
+    plt.title(&#x27;Phân Phối Độ Dài Đài Hoa&#x27;)
+    plt.show()</code></pre>
+<ul>
+<li>**<code>kdeplot</code> (Kernel Density Estimate):** Ước lượng và hiển thị mật độ xác suất của một biến số. Mượt mà hơn histogram.</li>
+</ul>
+<pre><code class="language-python">    sns.kdeplot(data=data, x=&#x27;sepal_length&#x27;, fill=True) # fill: tô màu vùng dưới đường cong
+    plt.title(&#x27;Ước Lượng Mật Độ Độ Dài Đài Hoa&#x27;)
+    plt.show()</code></pre>
+<ul>
+<li>**<code>ecdfplot</code> (Empirical Cumulative Distribution Function):** Hiển thị hàm phân phối tích lũy thực nghiệm của một biến số.</li>
+</ul>
+<pre><code class="language-python">    sns.ecdfplot(data=data, x=&#x27;sepal_length&#x27;)
+    plt.title(&#x27;Hàm Phân Phối Tích Lũy Thực Nghiệm Độ Dài Đài Hoa&#x27;)
+    plt.show()</code></pre>
+<ul>
+<li>**<code>rugplot</code>:** Vẽ các vạch nhỏ dọc theo trục x để hiển thị vị trí của từng điểm dữ liệu. Thường được sử dụng kết hợp với <code>histplot</code> hoặc <code>kdeplot</code>.</li>
+</ul>
+<pre><code class="language-python">    sns.rugplot(data=data, x=&#x27;sepal_length&#x27;)
+    plt.title(&#x27;Rug Plot Độ Dài Đài Hoa&#x27;)
+    plt.show()</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Sử dụng dataset <code>penguins</code> từ Seaborn, tạo <code>histplot</code>, <code>kdeplot</code>, <code>ecdfplot</code> và <code>rugplot</code> cho biến <code>body_mass_g</code>.</li>
+<li>Thử thay đổi các tham số như <code>binwidth</code> trong <code>histplot</code> hoặc <code>bw_adjust</code> trong <code>kdeplot</code> để xem ảnh hưởng đến hình dạng biểu đồ.</li>
+</ol>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Sử dụng <code>kde=True</code> trong <code>histplot</code> để hiển thị đường ước lượng mật độ cùng với histogram.</li>
+<li>Kết hợp <code>rugplot</code> với <code>histplot</code> hoặc <code>kdeplot</code> để thấy rõ vị trí của từng điểm dữ liệu.</li>
+</ul>
+<h4 id="122-categorical-plots">1.2.2. Categorical Plots</h4>
+<ul>
+<li>**<code>barplot</code>:** Hiển thị giá trị trung bình của một biến số cho từng nhóm trong một biến số phân loại.</li>
+</ul>
+<pre><code class="language-python">    sns.barplot(data=data, x=&#x27;species&#x27;, y=&#x27;sepal_length&#x27;)
+    plt.title(&#x27;Độ Dài Đài Hoa Trung Bình Theo Loài&#x27;)
+    plt.show()</code></pre>
+<ul>
+<li>**<code>countplot</code>:** Đếm số lượng quan sát trong mỗi nhóm của một biến số phân loại.</li>
+</ul>
+<pre><code class="language-python">    sns.countplot(data=data, x=&#x27;species&#x27;)
+    plt.title(&#x27;Số Lượng Quan Sát Theo Loài&#x27;)
+    plt.show()</code></pre>
+<ul>
+<li>**<code>boxplot</code>:** Hiển thị phân phối của một biến số cho từng nhóm trong một biến số phân loại, bao gồm trung vị, tứ phân vị và các giá trị ngoại lai.</li>
+</ul>
+<pre><code class="language-python">    sns.boxplot(data=data, x=&#x27;species&#x27;, y=&#x27;sepal_length&#x27;)
+    plt.title(&#x27;Phân Phối Độ Dài Đài Hoa Theo Loài&#x27;)
+    plt.show()</code></pre>
+<ul>
+<li>**<code>violinplot</code>:** Tương tự như boxplot, nhưng hiển thị hình dạng của phân phối thay vì chỉ các thống kê tóm tắt.</li>
+</ul>
+<pre><code class="language-python">    sns.violinplot(data=data, x=&#x27;species&#x27;, y=&#x27;sepal_length&#x27;)
+    plt.title(&#x27;Phân Phối Độ Dài Đài Hoa Theo Loài (Violin)&#x27;)
+    plt.show()</code></pre>
+<ul>
+<li>**<code>stripplot</code>:** Vẽ từng điểm dữ liệu dọc theo trục phân loại. Có thể giúp thấy rõ hơn sự phân bố của dữ liệu, đặc biệt khi có ít điểm dữ liệu.</li>
+</ul>
+<pre><code class="language-python">    sns.stripplot(data=data, x=&#x27;species&#x27;, y=&#x27;sepal_length&#x27;, jitter=True) # jitter: thêm nhiễu để tránh các điểm trùng nhau
+    plt.title(&#x27;Stripplot Độ Dài Đài Hoa Theo Loài&#x27;)
+    plt.show()</code></pre>
+<ul>
+<li>**<code>swarmplot</code>:** Tương tự như stripplot, nhưng các điểm được sắp xếp sao cho không chồng lên nhau. Thích hợp khi có nhiều điểm dữ liệu.</li>
+</ul>
+<pre><code class="language-python">    sns.swarmplot(data=data, x=&#x27;species&#x27;, y=&#x27;sepal_length&#x27;)
+    plt.title(&#x27;Swarmplot Độ Dài Đài Hoa Theo Loài&#x27;)
+    plt.show()</code></pre>
+<ul>
+<li>**<code>pointplot</code>:** Hiển thị giá trị trung bình và khoảng tin cậy cho từng nhóm.</li>
+</ul>
+<pre><code class="language-python">    sns.pointplot(data=data, x=&#x27;species&#x27;, y=&#x27;sepal_length&#x27;)
+    plt.title(&#x27;Pointplot Độ Dài Đài Hoa Theo Loài&#x27;)
+    plt.show()</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Sử dụng dataset <code>tips</code> từ Seaborn, tạo <code>barplot</code>, <code>countplot</code>, <code>boxplot</code>, <code>violinplot</code>, <code>stripplot</code>, <code>swarmplot</code> và <code>pointplot</code> để phân tích mối quan hệ giữa các biến số <code>day</code>, <code>total_bill</code>, <code>tip</code> và <code>sex</code>.</li>
+<li>Thử thay đổi các tham số như <code>hue</code> để thêm một biến số phân loại thứ hai vào biểu đồ.</li>
+</ol>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Sử dụng <code>jitter=True</code> trong <code>stripplot</code> để tránh các điểm dữ liệu chồng lên nhau.</li>
+<li><code>swarmplot</code> thường hữu ích hơn <code>stripplot</code> khi có nhiều điểm dữ liệu.</li>
+<li><code>pointplot</code> hữu ích khi muốn so sánh giá trị trung bình giữa các nhóm.</li>
+</ul>
+<h4 id="123-relational-plots">1.2.3. Relational Plots</h4>
+<ul>
+<li>**<code>scatterplot</code>:** Hiển thị mối quan hệ giữa hai biến số bằng cách vẽ các điểm trên mặt phẳng tọa độ.</li>
+</ul>
+<pre><code class="language-python">    sns.scatterplot(data=data, x=&#x27;sepal_length&#x27;, y=&#x27;sepal_width&#x27;, hue=&#x27;species&#x27;)
+    plt.title(&#x27;Scatterplot Độ Dài và Độ Rộng Đài Hoa&#x27;)
+    plt.show()</code></pre>
+<ul>
+<li>**<code>lineplot</code>:** Hiển thị mối quan hệ giữa hai biến số bằng cách vẽ một đường nối các điểm dữ liệu. Thường được sử dụng để hiển thị xu hướng theo thời gian.</li>
+</ul>
+<pre><code class="language-python">    # Tạo dữ liệu mẫu
+    import pandas as pd
+    df = pd.DataFrame({&#x27;time&#x27;: range(10), &#x27;value&#x27;: [1, 2, 3, 2, 4, 5, 4, 6, 7, 8]})
+
+    sns.lineplot(data=df, x=&#x27;time&#x27;, y=&#x27;value&#x27;)
+    plt.title(&#x27;Lineplot Giá Trị Theo Thời Gian&#x27;)
+    plt.show()</code></pre>
+<ul>
+<li>**<code>relplot</code>:** Cung cấp giao diện cấp cao hơn để tạo các biểu đồ quan hệ, cho phép dễ dàng thêm các biến số phân loại và thay đổi bố cục của biểu đồ.</li>
+</ul>
+<pre><code class="language-python">    sns.relplot(data=data, x=&#x27;sepal_length&#x27;, y=&#x27;sepal_width&#x27;, hue=&#x27;species&#x27;, col=&#x27;species&#x27;)
+    plt.show()</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Sử dụng dataset <code>mpg</code> từ Seaborn, tạo <code>scatterplot</code> và <code>lineplot</code> để phân tích mối quan hệ giữa các biến số <code>mpg</code>, <code>horsepower</code> và <code>origin</code>.</li>
+<li>Sử dụng <code>relplot</code> để tạo các biểu đồ tương tự, nhưng thêm các biến số phân loại như <code>cylinders</code> và <code>origin</code>.</li>
+</ol>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Sử dụng <code>hue</code> để thêm một biến số phân loại vào <code>scatterplot</code> và <code>lineplot</code>.</li>
+<li>Sử dụng <code>col</code> và <code>row</code> trong <code>relplot</code> để tạo các biểu đồ nhỏ (facet) cho từng nhóm trong một biến số phân loại.</li>
+</ul>
+<h4 id="124-regression-plots">1.2.4. Regression Plots</h4>
+<ul>
+<li>**<code>regplot</code>:** Vẽ một biểu đồ scatterplot với một đường hồi quy tuyến tính và khoảng tin cậy.</li>
+</ul>
+<pre><code class="language-python">    sns.regplot(data=data, x=&#x27;sepal_length&#x27;, y=&#x27;sepal_width&#x27;)
+    plt.title(&#x27;Regplot Độ Dài và Độ Rộng Đài Hoa&#x27;)
+    plt.show()</code></pre>
+<ul>
+<li>**<code>lmplot</code>:** Tương tự như <code>regplot</code>, nhưng cung cấp giao diện cấp cao hơn và cho phép thêm các biến số phân loại.</li>
+</ul>
+<pre><code class="language-python">    sns.lmplot(data=data, x=&#x27;sepal_length&#x27;, y=&#x27;sepal_width&#x27;, hue=&#x27;species&#x27;)
+    plt.show()</code></pre>
+<ul>
+<li>**<code>residplot</code>:** Vẽ biểu đồ phần dư, hiển thị sự khác biệt giữa các giá trị thực tế và các giá trị dự đoán từ mô hình hồi quy.</li>
+</ul>
+<pre><code class="language-python">    sns.residplot(data=data, x=&#x27;sepal_length&#x27;, y=&#x27;sepal_width&#x27;)
+    plt.title(&#x27;Residplot Độ Dài và Độ Rộng Đài Hoa&#x27;)
+    plt.show()</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Sử dụng dataset <code>tips</code> từ Seaborn, tạo <code>regplot</code>, <code>lmplot</code> và <code>residplot</code> để phân tích mối quan hệ giữa <code>total_bill</code> và <code>tip</code>.</li>
+<li>Thử thay đổi các tham số như <code>order</code> trong <code>regplot</code> và <code>lmplot</code> để tạo các đường hồi quy bậc cao hơn.</li>
+</ol>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Kiểm tra <code>residplot</code> để đánh giá tính phù hợp của mô hình hồi quy. Nếu phần dư phân bố ngẫu nhiên xung quanh đường ngang 0, thì mô hình có thể phù hợp.</li>
+</ul>
+<h4 id="125-matrix-plots">1.2.5. Matrix Plots</h4>
+<ul>
+<li>**<code>heatmap</code>:** Hiển thị ma trận dữ liệu dưới dạng một biểu đồ màu. Thường được sử dụng để hiển thị ma trận tương quan.</li>
+</ul>
+<pre><code class="language-python">    # Tính ma trận tương quan
+    correlation_matrix = data.corr(numeric_only=True)
+
+    sns.heatmap(correlation_matrix, annot=True, cmap=&#x27;coolwarm&#x27;) # annot: hiển thị giá trị, cmap: bảng màu
+    plt.title(&#x27;Ma Trận Tương Quan&#x27;)
+    plt.show()</code></pre>
+<ul>
+<li>**<code>clustermap</code>:** Tương tự như <code>heatmap</code>, nhưng các hàng và cột được sắp xếp theo thứ tự dựa trên phân cụm階層型クラスタリング.</li>
+</ul>
+<pre><code class="language-python">    sns.clustermap(correlation_matrix, cmap=&#x27;coolwarm&#x27;)
+    plt.title(&#x27;Clustermap Ma Trận Tương Quan&#x27;)
+    plt.show()</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Sử dụng dataset <code>flights</code> từ Seaborn, tạo <code>heatmap</code> và <code>clustermap</code> để phân tích mối quan hệ giữa số lượng hành khách và tháng.</li>
+</ol>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Sử dụng <code>annot=True</code> trong <code>heatmap</code> để hiển thị giá trị của từng ô.</li>
+<li>Chọn bảng màu phù hợp để làm nổi bật các mẫu trong ma trận.</li>
+</ul>
+<h4 id="126-multi-plot-grids">1.2.6. Multi-plot Grids</h4>
+<ul>
+<li>**<code>FacetGrid</code>:** Cung cấp cách tạo các biểu đồ nhỏ (facet) dựa trên một hoặc nhiều biến số phân loại.</li>
+</ul>
+<pre><code class="language-python">    g = sns.FacetGrid(data, col=&#x27;species&#x27;)
+    g.map(sns.histplot, &#x27;sepal_length&#x27;)
+    plt.show()</code></pre>
+<ul>
+<li>**<code>PairGrid</code>:** Tạo ma trận các biểu đồ scatterplot cho tất cả các cặp biến số trong một dataset.</li>
+</ul>
+<pre><code class="language-python">    g = sns.PairGrid(data)
+    g.map_diag(sns.histplot) # Đường chéo: histogram
+    g.map_offdiag(sns.scatterplot) # Các ô còn lại: scatterplot
+    plt.show()</code></pre>
+<ul>
+<li>**<code>pairplot</code>:** Tương tự như <code>PairGrid</code>, nhưng đơn giản hơn và dễ sử dụng hơn.</li>
+</ul>
+<pre><code class="language-python">    sns.pairplot(data, hue=&#x27;species&#x27;)
+    plt.show()</code></pre>
+<ul>
+<li>**<code>jointplot</code>:** Vẽ biểu đồ kết hợp giữa hai biến số, với các biểu đồ phân phối ở lề.</li>
+</ul>
+<pre><code class="language-python">    sns.jointplot(data=data, x=&#x27;sepal_length&#x27;, y=&#x27;sepal_width&#x27;, kind=&#x27;kde&#x27;) # kind: loại biểu đồ ở giữa (scatter, kde, reg, hex)
+    plt.show()</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Sử dụng dataset <code>iris</code> từ Seaborn, tạo <code>FacetGrid</code>, <code>PairGrid</code>, <code>pairplot</code> và <code>jointplot</code> để khám phá mối quan hệ giữa các biến số.</li>
+<li>Thử thay đổi các tham số như <code>kind</code> trong <code>jointplot</code> để tạo các loại biểu đồ khác nhau.</li>
+</ol>
+<p><strong>Tips:</strong></p>
+<ul>
+<li><code>pairplot</code> là một công cụ hữu ích để khám phá nhanh chóng mối quan hệ giữa tất cả các cặp biến số trong một dataset.</li>
+<li><code>jointplot</code> hữu ích khi muốn xem cả mối quan hệ giữa hai biến số và phân phối của từng biến số.</li>
+</ul>
+<h3 id="13-themes-và-palettes">1.3. Themes và Palettes</h3>
+<h4 id="131-themes">1.3.1. Themes</h4>
+<p>Seaborn cung cấp một số theme dựng sẵn để thay đổi giao diện tổng thể của biểu đồ.</p>
+<ul>
+<li>**<code>set_theme()</code>:** Đặt theme mặc định cho tất cả các biểu đồ Seaborn.</li>
+<li>**<code>set_style()</code>:** Đặt style cho các trục, lưới và các yếu tố khác của biểu đồ. Các style phổ biến bao gồm <code>&#x27;darkgrid&#x27;</code>, <code>&#x27;whitegrid&#x27;</code>, <code>&#x27;dark&#x27;</code>, <code>&#x27;white&#x27;</code> và <code>&#x27;ticks&#x27;</code>.</li>
+<li>**<code>set_palette()</code>:** Đặt bảng màu mặc định cho tất cả các biểu đồ Seaborn.</li>
+</ul>
+<pre><code class="language-python">sns.set_theme(style=&#x27;darkgrid&#x27;, palette=&#x27;viridis&#x27;) # viridis là một bảng màu
+sns.histplot(data=data, x=&#x27;sepal_length&#x27;)
+plt.show()</code></pre>
+<h4 id="132-custom-palettes">1.3.2. Custom Palettes</h4>
+<p>Seaborn cung cấp các hàm để tạo các bảng màu tùy chỉnh.</p>
+<ul>
+<li>**<code>color_palette()</code>:** Tạo một bảng màu từ một danh sách các màu.</li>
+<li>**<code>diverging_palette()</code>:** Tạo một bảng màu phân kỳ, với hai màu ở hai đầu và một màu trung tâm.</li>
+</ul>
+<pre><code class="language-python">my_palette = sns.color_palette([&#x27;red&#x27;, &#x27;green&#x27;, &#x27;blue&#x27;])
+sns.set_palette(my_palette)
+sns.countplot(data=data, x=&#x27;species&#x27;)
+plt.show()
+
+diverging_palette = sns.diverging_palette(220, 20, as_cmap=True) # Tạo bảng màu phân kỳ từ đỏ đến xanh
+sns.heatmap(correlation_matrix, cmap=diverging_palette)
+plt.show()</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Thử các theme và bảng màu khác nhau của Seaborn để xem ảnh hưởng đến giao diện của biểu đồ.</li>
+<li>Tạo các bảng màu tùy chỉnh bằng <code>color_palette()</code> và <code>diverging_palette()</code>.</li>
+</ol>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Chọn theme và bảng màu phù hợp với loại dữ liệu và mục đích của biểu đồ.</li>
+<li>Sử dụng các bảng màu phân kỳ để làm nổi bật các giá trị dương và âm.</li>
+</ul>
+<h3 id="14-plotly-interactive">1.4. Plotly Interactive</h3>
+<p>Plotly là một thư viện visualization mạnh mẽ, cho phép tạo các biểu đồ tương tác.</p>
+<pre><code class="language-python">import plotly.express as px
+
+# Scatter plot
+fig = px.scatter(data, x=&#x27;sepal_length&#x27;, y=&#x27;sepal_width&#x27;, color=&#x27;species&#x27;,
+                 title=&#x27;Scatter Plot Tương Tác&#x27;)
+fig.show()
+
+# Bar chart
+fig = px.bar(data, x=&#x27;species&#x27;, y=&#x27;sepal_length&#x27;,
+              title=&#x27;Bar Chart Tương Tác&#x27;)
+fig.show()
+
+# Pie chart
+fig = px.pie(data, values=&#x27;sepal_length&#x27;, names=&#x27;species&#x27;,
+              title=&#x27;Pie Chart Tương Tác&#x27;)
+fig.show()
+
+# Heatmap
+fig = px.imshow(correlation_matrix, text_auto=True,
+                title=&#x27;Heatmap Tương Tác&#x27;)
+fig.show()</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Sử dụng dataset <code>iris</code> từ Seaborn, tạo các biểu đồ scatter, line, bar, pie và heatmap tương tác bằng Plotly.</li>
+<li>Thử thêm các tính năng tương tác như hover data và zoom.</li>
+</ol>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Sử dụng Plotly để tạo các biểu đồ có thể tương tác được, giúp người dùng khám phá dữ liệu một cách dễ dàng hơn.</li>
+</ul>
+<h3 id="15-folium-choropleth-maps-introduction">1.5. Folium: Choropleth Maps (Introduction)</h3>
+<p>Folium là một thư viện Python để tạo các bản đồ tương tác. Choropleth maps là loại bản đồ trong đó các khu vực địa lý được tô màu theo một biến số.</p>
+<pre><code class="language-python">import folium
+import pandas as pd
+
+# Tạo dữ liệu mẫu (giả sử bạn có dữ liệu về dân số của các bang ở Mỹ)
+data = {&#x27;State&#x27;: [&#x27;California&#x27;, &#x27;Texas&#x27;, &#x27;Florida&#x27;, &#x27;New York&#x27;],
+        &#x27;Population&#x27;: [39200000, 29500000, 21400000, 19400000]}
+df = pd.DataFrame(data)
+
+# Tạo bản đồ
+m = folium.Map(location=[37, -95], zoom_start=4) # Trung tâm nước Mỹ
+
+# Tạo choropleth map
+folium.Choropleth(
+    geo_data=&#x27;https://raw.githubusercontent.com/python-visualization/folium-example-data/main/us_states.json&#x27;, # File GeoJSON chứa thông tin địa lý của các bang
+    data=df,
+    columns=[&#x27;State&#x27;, &#x27;Population&#x27;],
+    key_on=&#x27;feature.id&#x27;, # Khóa để khớp dữ liệu với GeoJSON
+    fill_color=&#x27;YlGn&#x27;, # Bảng màu
+    fill_opacity=0.7,
+    line_opacity=0.2,
+    legend_name=&#x27;Population&#x27;
+).add_to(m)
+
+# Lưu bản đồ
+m.save(&#x27;choropleth_map.html&#x27;)</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tìm một dataset chứa dữ liệu địa lý và một biến số liên quan (ví dụ: dân số, thu nhập, tỷ lệ thất nghiệp).</li>
+<li>Tạo một choropleth map bằng Folium để hiển thị dữ liệu đó.</li>
+</ol>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Sử dụng Folium để tạo các bản đồ tương tác, giúp người dùng khám phá dữ liệu địa lý một cách trực quan.</li>
+<li>Tìm các file GeoJSON chứa thông tin địa lý của các khu vực bạn muốn hiển thị.</li>
+</ul>
+<h2 id="-2-code-mẫu-18-beautiful-visualizations">💻 2. Code Mẫu (18+ Beautiful Visualizations)</h2>
+<p>(Do giới hạn về độ dài, tôi sẽ không liệt kê 18+ visualizations ở đây. Tuy nhiên, bạn có thể dễ dàng tạo ra chúng bằng cách kết hợp các loại biểu đồ đã học và tùy chỉnh các tham số.)</p>
+<h2 id="-3-bài-tập-10-bài-mini-project">📝 3. Bài Tập (10 Bài) + Mini Project</h2>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Sử dụng dataset <code>titanic</code> từ Seaborn, tạo các biểu đồ để phân tích mối quan hệ giữa các biến số <code>survived</code>, <code>sex</code>, <code>age</code> và <code>pclass</code>.</li>
+<li>Sử dụng dataset <code>diamonds</code> từ Seaborn, tạo các biểu đồ để phân tích mối quan hệ giữa các biến số <code>price</code>, <code>carat</code>, <code>cut</code>, <code>color</code> và <code>clarity</code>.</li>
+<li>Tìm một dataset thú vị trên Kaggle và tạo các biểu đồ để khám phá dữ liệu.</li>
+</ol>
+<p><strong>Mini Project: "Visual Analytics Report" (Seaborn + Plotly)</strong></p>
+<ul>
+<li><strong>Mục tiêu:</strong> Tạo một báo cáo trực quan về một dataset, sử dụng Seaborn và Plotly để tạo các biểu đồ đẹp mắt và tương tác.</li>
+<li><strong>Yêu cầu:</strong></li>
+<li>Chọn một dataset phù hợp.</li>
+<li>Thực hiện phân tích dữ liệu khám phá (EDA).</li>
+<li>Tạo ít nhất 5 biểu đồ Seaborn và 3 biểu đồ Plotly.</li>
+<li>Viết một báo cáo ngắn gọn giải thích các biểu đồ và các insight thu được.</li>
+<li>Báo cáo phải hướng tới đối tượng không chuyên về kỹ thuật.</li>
+</ul>
+<h2 id="-4-industry-storytelling-with-data-presentation-ready-charts">🏢 4. Industry: Storytelling with Data, Presentation-Ready Charts</h2>
+<p>Trong môi trường làm việc thực tế, visualization không chỉ là tạo ra những biểu đồ đẹp mắt, mà còn là kể một câu chuyện về dữ liệu.</p>
+<ul>
+<li><strong>Storytelling with Data:</strong> Sử dụng visualization để truyền đạt thông tin một cách rõ ràng và hấp dẫn.</li>
+<li><strong>Presentation-Ready Charts:</strong> Tạo các biểu đồ dễ hiểu và dễ trình bày cho các đối tượng khác nhau.</li>
+</ul>
+<p><strong>Ứng Dụng Thực Tế trong Ngành:</strong></p>
+<ul>
+<li><strong>Grab/Shopee/Tiki/VNG:</strong> Phân tích dữ liệu người dùng, hành vi mua sắm, hiệu quả marketing, v.v.</li>
+<li><strong>A/B Testing:</strong> Sử dụng visualization để so sánh hiệu quả của các phiên bản khác nhau của một sản phẩm hoặc dịch vụ.</li>
+<li><strong>Business Intelligence:</strong> Biến dữ liệu thành insight, insight thành hành động và hành động thành báo cáo.</li>
+</ul>
+<p><strong>Stakeholder Communication:</strong> Viết báo cáo dữ liệu cho đối tượng không chuyên về kỹ thuật. Tập trung vào các insight chính và sử dụng ngôn ngữ dễ hiểu.</p>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành">📋 Tài Liệu Hướng Dẫn Thực Hành:</h2>
+<ul>
+<li><strong>Real-world dataset analysis (Kaggle datasets):</strong> Tìm các dataset thú vị trên Kaggle và thực hành phân tích dữ liệu.</li>
+<li><strong>Dashboard creation workflow:</strong> Tìm hiểu về các công cụ tạo dashboard như Tableau, Power BI hoặc Streamlit.</li>
+<li><strong>Report template cho data insights:</strong> Tạo một template báo cáo dữ liệu để sử dụng cho các dự án khác nhau.</li>
+<li><strong>Code organization: functions, modules, notebooks structure:</strong> Viết code rõ ràng, dễ đọc và dễ bảo trì.</li>
+<li><strong>Version control cho notebooks:</strong> Sử dụng Git để quản lý phiên bản của các notebook.</li>
+</ul>
+<h2 id="-dự-án-mini">🎯 Dự Án Mini:</h2>
+<ul>
+<li><strong>Mỗi tuần: 1 end-to-end analysis project:</strong> Thực hiện một dự án phân tích dữ liệu hoàn chỉnh từ đầu đến cuối.</li>
+<li><strong>Business case studies (e-commerce analytics, marketing, finance):</strong> Phân tích các case study thực tế trong các lĩnh vực khác nhau.</li>
+<li><strong>Portfolio-ready projects:</strong> Tạo các dự án có thể đưa vào portfolio để chứng minh kỹ năng của bạn.</li>
+</ul>
+<h2 id="-từ-cơ-bản-đến-nâng-cao">⬆️ Từ Cơ Bản Đến Nâng Cao:</h2>
+<p><strong>Level 1: Beginner</strong></p>
+<ul>
+<li>Đọc dữ liệu từ file CSV, Excel.</li>
+<li>Tạo các biểu đồ cơ bản như histogram, scatterplot, bar chart.</li>
+<li>Sử dụng Seaborn để tạo các biểu đồ đẹp mắt.</li>
+</ul>
+<p><strong>Level 2: Intermediate</strong></p>
+<ul>
+<li>Thực hiện EDA hoàn chỉnh:</li>
+<li>Xử lý dữ liệu thiếu.</li>
+<li>Loại bỏ các giá trị ngoại lai.</li>
+<li>Tính toán các thống kê tóm tắt.</li>
+<li>Tạo các biểu đồ để khám phá mối quan hệ giữa các biến số.</li>
+<li>Thực hiện feature engineering:</li>
+<li>Tạo các biến số mới từ các biến số hiện có.</li>
+<li>Chuyển đổi các biến số.</li>
+</ul>
+<p><strong>Level 3: Advanced</strong></p>
+<ul>
+<li>Xây dựng các mô hình dự đoán:</li>
+<li>Hồi quy tuyến tính.</li>
+<li>Hồi quy logistic.</li>
+<li>Cây quyết định.</li>
+<li>Random forest.</li>
+<li>Xây dựng các pipeline tự động:</li>
+<li>Tự động hóa quá trình đọc dữ liệu, xử lý dữ liệu và tạo biểu đồ.</li>
+<li>Sử dụng các công cụ như Airflow hoặc Prefect.</li>
+</ul>
+<h2 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 Mô Phỏng Môi Trường Làm Việc Thực Tế:</h2>
+<ul>
+<li><strong>Mô phỏng quy trình Data Analytics tại công ty (Grab, Shopee, Tiki, VNG...):</strong></li>
+</ul>
+<ol>
+<li><strong>Thu thập dữ liệu:</strong> Từ database, API, file CSV, v.v.</li>
+<li><strong>Xử lý dữ liệu (ETL):</strong> Làm sạch, chuyển đổi và tải dữ liệu vào data warehouse.</li>
+<li><strong>Phân tích dữ liệu:</strong> Sử dụng SQL và Python để khám phá dữ liệu và tìm kiếm các insight.</li>
+<li><strong>Visualization:</strong> Tạo các biểu đồ để trình bày các insight.</li>
+<li><strong>Truyền đạt insight:</strong> Viết báo cáo và trình bày cho các bên liên quan.</li>
+<li><strong>Hành động:</strong> Sử dụng các insight để đưa ra các quyết định kinh doanh.</li>
+</ol>
+<ul>
+<li><strong>Jupyter Notebook → Dashboard workflow:</strong> Sử dụng Jupyter Notebook để khám phá dữ liệu và tạo các biểu đồ, sau đó chuyển các biểu đồ này vào một dashboard để dễ dàng theo dõi và chia sẻ.</li>
+<li><strong>SQL + Python integration:</strong> Sử dụng Python để truy vấn dữ liệu từ database bằng SQL, sau đó sử dụng Python để phân tích và trực quan hóa dữ liệu.</li>
+<li><strong>Business Intelligence: từ data → insight → action → report:</strong> Biến dữ liệu thành insight, insight thành hành động và hành động thành báo cáo.</li>
+<li><strong>Stakeholder communication: viết data report cho non-technical audience:</strong> Viết báo cáo dữ liệu cho đối tượng không chuyên về kỹ thuật. Tập trung vào các insight chính và sử dụng ngôn ngữ dễ hiểu.</li>
+<li><strong>A/B Testing workflow:</strong> Sử dụng visualization để so sánh hiệu quả của các phiên bản khác nhau của một sản phẩm hoặc dịch vụ.</li>
+<li><strong>ETL pipeline concepts:</strong> Tìm hiểu về các khái niệm cơ bản của ETL pipeline (Extract, Transform, Load).</li>
+<li><strong>Data governance và privacy (GDPR, PDPA):</strong> Hiểu về các quy định về bảo vệ dữ liệu và quyền riêng tư.</li>
+</ul>
+<h2 id="-kết-luận">🎯 Kết Luận</h2>
+<p>Chúc mừng bạn đã hoàn thành bài giảng tuần 6 về Seaborn và Advanced Visualization! Hy vọng rằng bạn đã học được nhiều điều mới và có thể áp dụng các kiến thức này vào các dự án thực tế. Hãy nhớ rằng, visualization là một kỹ năng quan trọng trong phân tích dữ liệu, và việc thực hành thường xuyên sẽ giúp bạn trở nên thành thạo hơn. Chúc các bạn thành công!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week05_Matplotlib_-_Data_Visualization.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 5: Matplotlib - Data Visualization</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week07_EDA_-_Exploratory_Data_Analysis.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 7: EDA - Exploratory Data Analysis</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 5: Phép biến đổi tuyến tính - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week05_Phép_biến_đổi_tuyến_tính.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item active" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="03_AI_MATH_2_ROADMAP.html">📐 AI Math 2</a> / 
+                    Week 5: Phép biến đổi tuyến tính
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ai-mathematics-2-linear-algebra-tuần-5"><strong>📚 AI Mathematics 2 - Linear Algebra - Tuần 5</strong></a></li>
+  <li><a href="#phép-biến-đổi-tuyến-tính">Phép biến đổi tuyến tính</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+<li><a href="#-ai-mathematics-2-linear-algebra-linear-transformations"><strong>🤖 AI Mathematics 2 - Linear Algebra: Linear Transformations</strong></a></li>
+  <li><a href="#1-lý-thuyết-">1. Lý Thuyết 📝</a></li>
+    <li><a href="#11-định-nghĩa-definition">1.1. Định Nghĩa (Definition)</a></li>
+    <li><a href="#12-matrix-representation-standard-matrix">1.2. Matrix Representation: Standard Matrix</a></li>
+<li><a href="#định-nghĩa-linear-transformation"><strong>Định nghĩa linear transformation</strong></a></li>
+<li><a href="#các-vector-cơ-sở-chuẩn"><strong>Các vector cơ sở chuẩn</strong></a></li>
+<li><a href="#tính-te1-và-te2"><strong>Tính T(e1) và T(e2)</strong></a></li>
+<li><a href="#tạo-standard-matrix"><strong>Tạo standard matrix</strong></a></li>
+<li><a href="#kiểm-tra-tv-av"><strong>Kiểm tra: T(v) = Av</strong></a></li>
+<li><a href="#output"><strong>Output:</strong></a></li>
+<li><a href="#standard-matrix-a"><strong>Standard matrix A:</strong></a></li>
+<li><a href="#-2-1"><strong>[[ 2.  1.]</strong></a></li>
+<li><a href="#-1-1"><strong>[ 1. -1.]]</strong></a></li>
+<li><a href="#tv-8-1"><strong>T(v): [8 1]</strong></a></li>
+<li><a href="#a-v-8-1"><strong>A @ v: [8. 1.]</strong></a></li>
+    <li><a href="#13-standard-transformations-in-ℝ²">1.3. Standard Transformations in ℝ²</a></li>
+    <li><a href="#14-rotation-matrix">1.4. Rotation Matrix</a></li>
+<li><a href="#góc-quay-radian"><strong>Góc quay (radian)</strong></a></li>
+<li><a href="#tạo-rotation-matrix"><strong>Tạo rotation matrix</strong></a></li>
+<li><a href="#vector-cần-quay"><strong>Vector cần quay</strong></a></li>
+<li><a href="#quay-vector"><strong>Quay vector</strong></a></li>
+<li><a href="#visualization"><strong>Visualization</strong></a></li>
+    <li><a href="#15-kernel-null-space-of-t-image-range-of-t">1.5. Kernel (Null Space of T), Image (Range of T)</a></li>
+<li><a href="#định-nghĩa-linear-transformation"><strong>Định nghĩa linear transformation</strong></a></li>
+<li><a href="#tìm-kernel-null-space-phương-pháp-số-numerical"><strong>Tìm kernel (null space) - Phương pháp số (numerical)</strong></a></li>
+<li><a href="#do-giới-hạn-của-floating-point-arithmetic-ta-không-thể-tìm-kernel-chính-xác-bằng-code"><strong>Do giới hạn của floating-point arithmetic, ta không thể tìm kernel chính xác bằng code.</strong></a></li>
+<li><a href="#thay-vào-đó-ta-tìm-các-vector-gần-với-kernel"><strong>Thay vào đó, ta tìm các vector gần với kernel.</strong></a></li>
+<li><a href="#tạo-một-lưới-các-điểm"><strong>Tạo một lưới các điểm</strong></a></li>
+<li><a href="#tính-tv-cho-mỗi-điểm"><strong>Tính T(v) cho mỗi điểm</strong></a></li>
+<li><a href="#tìm-các-điểm-mà-tv-gần-bằng-zero-trong-phạm-vi-sai-số-cho-phép"><strong>Tìm các điểm mà T(v) gần bằng zero (trong phạm vi sai số cho phép)</strong></a></li>
+<li><a href="#visualization-kernel"><strong>Visualization (kernel)</strong></a></li>
+<li><a href="#ví-dụ-về-image-range-trong-trường-hợp-này-image-là-đường-thẳng-y-x"><strong>Ví dụ về image (range) - Trong trường hợp này, image là đường thẳng y = x.</strong></a></li>
+<li><a href="#code-này-chỉ-minh-họa-khái-niệm-không-thực-hiện-tính-toán-cụ-thể"><strong>Code này chỉ minh họa khái niệm, không thực hiện tính toán cụ thể.</strong></a></li>
+<li><a href="#để-tìm-basis-của-image-ta-có-thể-sử-dụng-singular-value-decomposition-svd"><strong>Để tìm basis của image, ta có thể sử dụng Singular Value Decomposition (SVD)</strong></a></li>
+    <li><a href="#16-rank-nullity-theorem-for-transformations">1.6. Rank-Nullity Theorem for Transformations</a></li>
+    <li><a href="#17-composition-of-linear-transformations">1.7. Composition of Linear Transformations</a></li>
+<li><a href="#định-nghĩa-linear-transformations"><strong>Định nghĩa linear transformations</strong></a></li>
+<li><a href="#tìm-standard-matrices"><strong>Tìm standard matrices</strong></a></li>
+<li><a href="#tính-composition-t2-o-t1"><strong>Tính composition T2 o T1</strong></a></li>
+<li><a href="#kiểm-tra-bằng-matrix-multiplication-a2-a1"><strong>Kiểm tra bằng matrix multiplication A2 @ A1</strong></a></li>
+<li><a href="#so-sánh-kết-quả"><strong>So sánh kết quả</strong></a></li>
+<li><a href="#output"><strong>Output:</strong></a></li>
+<li><a href="#a2-a1"><strong>A2 @ A1:</strong></a></li>
+<li><a href="#2-2"><strong>[[2. 2.]</strong></a></li>
+<li><a href="#3-3"><strong>[3. -3.]]</strong></a></li>
+<li><a href="#t2-o-t1v-10-3"><strong>(T2 o T1)(v): [10 -3]</strong></a></li>
+<li><a href="#a2-a1-v-10-3"><strong>(A2 @ A1) @ v: [10. -3.]</strong></a></li>
+    <li><a href="#18-invertible-transformations-isomorphism">1.8. Invertible Transformations, Isomorphism</a></li>
+<li><a href="#định-nghĩa-linear-transformation"><strong>Định nghĩa linear transformation</strong></a></li>
+<li><a href="#tìm-standard-matrix"><strong>Tìm standard matrix</strong></a></li>
+<li><a href="#tính-inverse-matrix"><strong>Tính inverse matrix</strong></a></li>
+<li><a href="#kiểm-tra"><strong>Kiểm tra</strong></a></li>
+<li><a href="#định-nghĩa-t-1"><strong>Định nghĩa T^(-1)</strong></a></li>
+<li><a href="#output"><strong>Output:</strong></a></li>
+<li><a href="#inverse-matrix-a-1"><strong>Inverse matrix A^(-1):</strong></a></li>
+<li><a href="#-033333333-033333333"><strong>[[ 0.33333333  0.33333333]</strong></a></li>
+<li><a href="#-033333333-066666667"><strong>[ 0.33333333 -0.66666667]]</strong></a></li>
+<li><a href="#tv-8-1"><strong>T(v): [8 1]</strong></a></li>
+<li><a href="#a-1-tv-3-2"><strong>A^(-1) @ T(v): [3. 2.]</strong></a></li>
+<li><a href="#t-1tv-3-2"><strong>T^(-1)(T(v)): [3. 2.]</strong></a></li>
+    <li><a href="#19-change-of-basis-for-transformations">1.9. Change of Basis for Transformations</a></li>
+  <li><a href="#2-code-geometric-transformation-visualization-matplotlib-image-transformation-demo-">2. Code: Geometric Transformation Visualization (matplotlib), Image Transformation Demo 🖼️</a></li>
+<li><a href="#load-image"><strong>Load image</strong></a></li>
+<li><a href="#định-nghĩa-transformation-ví-dụ-shearing"><strong>Định nghĩa transformation (ví dụ: shearing)</strong></a></li>
+<li><a href="#hàm-biến-đổi-ảnh"><strong>Hàm biến đổi ảnh</strong></a></li>
+<li><a href="#áp-dụng-transformation"><strong>Áp dụng transformation</strong></a></li>
+<li><a href="#hiển-thị-ảnh-gốc-và-ảnh-đã-biến-đổi"><strong>Hiển thị ảnh gốc và ảnh đã biến đổi</strong></a></li>
+  <li><a href="#3-ví-dụ-12-bài-tập-15-bài-">3. Ví Dụ (12) + Bài Tập (15 bài) 📚</a></li>
+  <li><a href="#4-ai-connection-transformations-in-neural-networks-">4. AI Connection: Transformations in Neural Networks 🧠</a></li>
+    <li><a href="#41-linear-layers">4.1. Linear Layers</a></li>
+    <li><a href="#42-data-augmentation">4.2. Data Augmentation</a></li>
+    <li><a href="#43-attention-is-linear-transformation">4.3. Attention is Linear Transformation</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 Mô Phỏng Môi Trường Làm Việc Thực Tế</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 Tài Liệu Hướng Dẫn Thực Hành</a></li>
+  <li><a href="#-dự-án-mini">🎯 Dự Án Mini</a></li>
+  <li><a href="#-từ-cơ-bản-đến-nâng-cao">⬆️ Từ Cơ Bản Đến Nâng Cao</a></li>
+</ul>
+</div>
+
+            <h1 id="-ai-mathematics-2-linear-algebra-tuần-5">📚 AI Mathematics 2 - Linear Algebra - Tuần 5</h1>
+<h2 id="phép-biến-đổi-tuyến-tính">Phép biến đổi tuyến tính</h2>
+<blockquote><strong>Môn:</strong> AI Mathematics 2 - Linear Algebra<br><strong>Giáo trình:</strong> 기초 선형대수학 - Hanbit Academy, 2021<br><strong>Tuần:</strong> 5<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>선형 변환</td><td>Linear Transformation</td><td>Biến đổi tuyến tính</td><td>선형 변환 (seonhyeong byeonhwan)</td></tr>
+<tr><td>핵</td><td>Kernel</td><td>Hạt nhân</td><td>핵 (haek)</td></tr>
+<tr><td>영공간</td><td>Null Space</td><td>Không gian rỗng</td><td>영공간 (yeonggonggan)</td></tr>
+<tr><td>상</td><td>Image</td><td>Ảnh</td><td>상 (sang)</td></tr>
+<tr><td>치역</td><td>Range</td><td>Miền giá trị</td><td>치역 (chiyeok)</td></tr>
+<tr><td>행렬 표현</td><td>Matrix Representation</td><td>Biểu diễn ma trận</td><td>행렬 표현 (haengnyeol pyohyeon)</td></tr>
+<tr><td>좌표 변환</td><td>Coordinate Transformation</td><td>Biến đổi tọa độ</td><td>좌표 변환 (jwapyo byeonhwan)</td></tr>
+<tr><td>동형 사상</td><td>Isomorphism</td><td>Đẳng cấu</td><td>동형 사상 (donghyeong sasang)</td></tr>
+<tr><td>기저</td><td>Basis</td><td>Cơ sở</td><td>기저 (gijeo)</td></tr>
+<tr><td>차원</td><td>Dimension</td><td>Chiều</td><td>차원 (chawon)</td></tr>
+<tr><td>선형 독립</td><td>Linear Independence</td><td>Độc lập tuyến tính</td><td>선형 독립 (seonhyeong dongnip)</td></tr>
+<tr><td>선형 종속</td><td>Linear Dependence</td><td>Phụ thuộc tuyến tính</td><td>선형 종속 (seonhyeong jongsong)</td></tr>
+<tr><td>고유값</td><td>Eigenvalue</td><td>Giá trị riêng</td><td>고유값 (goyugap)</td></tr>
+<tr><td>고유 벡터</td><td>Eigenvector</td><td>Vector riêng</td><td>고유 벡터 (goyu bekteo)</td></tr>
+<tr><td>대각화</td><td>Diagonalization</td><td>Chéo hóa</td><td>대각화 (daegakhwa)</td></tr>
+<tr><td>정사영</td><td>Orthogonal Projection</td><td>Phép chiếu trực giao</td><td>정사영 (jeongsayeong)</td></tr>
+<tr><td>내적</td><td>Inner Product</td><td>Tích vô hướng</td><td>내적 (naejeok)</td></tr>
+<tr><td>직교</td><td>Orthogonal</td><td>Trực giao</td><td>직교 (jikgyo)</td></tr>
+<tr><td>정규 직교 기저</td><td>Orthonormal Basis</td><td>Cơ sở trực chuẩn</td><td>정규 직교 기저 (jeonggyu jikgyo gijeo)</td></tr>
+<tr><td>벡터 공간</td><td>Vector Space</td><td>Không gian vector</td><td>벡터 공간 (bekteo gonggan)</td></tr>
+<tr><td>부분 공간</td><td>Subspace</td><td>Không gian con</td><td>부분 공간 (bupun gonggan)</td></tr>
+<tr><td>Span</td><td>Span</td><td>Bao tuyến tính</td><td>Span (seupeon)</td></tr>
+<tr><td>정의</td><td>Definition</td><td>Định nghĩa</td><td>정의 (jeongui)</td></tr>
+<tr><td>정리</td><td>Theorem</td><td>Định lý</td><td>정리 (jeongni)</td></tr>
+<tr><td>증명</td><td>Proof</td><td>Chứng minh</td><td>증명 (jeungmyeong)</td></tr>
+<tr><td>예제</td><td>Example</td><td>Ví dụ</td><td>예제 (yeje)</td></tr>
+<tr><td>따라서</td><td>Therefore</td><td>Do đó</td><td>따라서 (ttaraseo)</td></tr>
+<tr><td>왜냐하면</td><td>Because</td><td>Bởi vì</td><td>왜냐하면 (waenyahamyeon)</td></tr>
+<tr><td>즉</td><td>That is</td><td>Tức là</td><td>즉 (jeuk)</td></tr>
+<tr><td>가정</td><td>Assumption</td><td>Giả thiết</td><td>가정 (gajeong)</td></tr>
+<tr><td>결론</td><td>Conclusion</td><td>Kết luận</td><td>결론 (gyeolron)</td></tr>
+<tr><td>일반화</td><td>Generalization</td><td>Tổng quát hóa</td><td>일반화 (ilbanhwa)</td></tr>
+<tr><td>유일성</td><td>Uniqueness</td><td>Tính duy nhất</td><td>유일성 (yuilseong)</td></tr>
+<tr><td>존재성</td><td>Existence</td><td>Tính tồn tại</td><td>존재성 (jonjaeseong)</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>이것이 선형 변환의 정의입니다. → (Đây là định nghĩa của biến đổi tuyến tính.)</li>
+<li>핵은 영공간이라고도 합니다. → (Hạt nhân còn được gọi là không gian rỗng.)</li>
+<li>이제 행렬 표현을 살펴봅시다. → (Bây giờ chúng ta hãy xem xét biểu diễn ma trận.)</li>
+<li>좌표 변환을 통해 문제를 단순화할 수 있습니다. → (Chúng ta có thể đơn giản hóa vấn đề thông qua biến đổi tọa độ.)</li>
+<li>이 두 벡터 공간은 동형입니다. → (Hai không gian vector này đẳng cấu.)</li>
+<li>기저를 찾는 것이 중요합니다. → (Việc tìm cơ sở là rất quan trọng.)</li>
+<li>차원은 벡터 공간의 크기를 나타냅니다. → (Chiều biểu thị kích thước của không gian vector.)</li>
+<li>선형 독립은 매우 중요한 개념입니다. → (Độc lập tuyến tính là một khái niệm rất quan trọng.)</li>
+<li>이 정리를 증명해 봅시다. → (Chúng ta hãy chứng minh định lý này.)</li>
+<li>다음 예제를 통해 이해를 돕겠습니다. → (Tôi sẽ giúp bạn hiểu thông qua ví dụ sau.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>다음 선형 변환의 핵을 구하시오. → (Hãy tìm hạt nhân của biến đổi tuyến tính sau.)</li>
+<li>다음 행렬의 고유값과 고유 벡터를 계산하시오. → (Hãy tính giá trị riêng và vector riêng của ma trận sau.)</li>
+<li>주어진 벡터 공간의 기저와 차원을 구하시오. → (Hãy tìm cơ sở và chiều của không gian vector đã cho.)</li>
+<li>다음 변환이 선형 변환인지 판별하시오. → (Hãy xác định xem biến đổi sau có phải là biến đổi tuyến tính hay không.)</li>
+<li>다음 행렬을 대각화하시오. → (Hãy chéo hóa ma trận sau.)</li>
+<li>다음 벡터를 주어진 기저에 대해 표현하시오. → (Hãy biểu diễn vector sau theo cơ sở đã cho.)</li>
+<li>다음 두 벡터 공간이 동형인지 설명하시오. → (Hãy giải thích xem hai không gian vector sau có đẳng cấu hay không.)</li>
+<li>(Trắc nghiệm) 다음 중 선형 변환의 성질이 아닌 것은? → (Trong những điều sau, điều nào không phải là tính chất của biến đổi tuyến tính?)</li>
+<li>(Trắc nghiệm) 다음 중 벡터 공간의 공리가 아닌 것은? → (Trong những điều sau, điều nào không phải là tiên đề của không gian vector?)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li>선형 변환은 벡터 공간 사이의 구조를 보존하는 함수입니다. 특히, 덧셈과 스칼라 곱을 보존합니다. 이는 인공지능에서 데이터의 특징을 추출하고 변환하는 데 중요한 역할을 합니다.</li>
+</ol>
+<p>    → (Biến đổi tuyến tính là một hàm bảo toàn cấu trúc giữa các không gian vector. Đặc biệt, nó bảo toàn phép cộng và phép nhân với một số vô hướng. Điều này đóng vai trò quan trọng trong việc trích xuất và biến đổi các đặc trưng của dữ liệu trong trí tuệ nhân tạo.)</p>
+<ol>
+<li>핵은 선형 변환에 의해 영벡터로 변환되는 모든 벡터의 집합입니다. 핵은 선형 변환의 '정보 손실' 정도를 나타냅니다. 핵이 클수록 정보 손실이 큽니다.</li>
+</ol>
+<p>    → (Hạt nhân là tập hợp của tất cả các vector được biến đổi thành vector không bởi biến đổi tuyến tính. Hạt nhân biểu thị mức độ 'mất thông tin' của biến đổi tuyến tính. Hạt nhân càng lớn, sự mất thông tin càng lớn.)</p>
+<ol>
+<li>행렬 표현은 선형 변환을 행렬을 사용하여 나타내는 방법입니다. 이를 통해 선형 변환을 계산하고 분석하는 것이 더 쉬워집니다. 행렬 표현은 기저 선택에 따라 달라집니다.</li>
+</ol>
+<p>    → (Biểu diễn ma trận là một phương pháp biểu diễn biến đổi tuyến tính bằng cách sử dụng ma trận. Điều này giúp việc tính toán và phân tích biến đổi tuyến tính trở nên dễ dàng hơn. Biểu diễn ma trận phụ thuộc vào việc lựa chọn cơ sở.)</p>
+<ol>
+<li>동형 사상은 두 벡터 공간 사이의 구조를 완전히 보존하는 선형 변환입니다. 동형 사상이 존재하면 두 벡터 공간은 '본질적으로 같다'고 말할 수 있습니다.</li>
+</ol>
+<p>    → (Đẳng cấu là một biến đổi tuyến tính bảo toàn hoàn toàn cấu trúc giữa hai không gian vector. Nếu đẳng cấu tồn tại, chúng ta có thể nói rằng hai không gian vector 'về bản chất là giống nhau'.)</p>
+<ol>
+<li>좌표 변환은 하나의 좌표계에서 다른 좌표계로 벡터의 좌표를 변환하는 것입니다. 이는 문제를 더 쉽게 해결하거나 데이터를 더 잘 시각화하는 데 유용합니다.</li>
+</ol>
+<p>    → (Biến đổi tọa độ là việc biến đổi tọa độ của một vector từ một hệ tọa độ sang một hệ tọa độ khác. Điều này hữu ích trong việc giải quyết vấn đề dễ dàng hơn hoặc trực quan hóa dữ liệu tốt hơn.)</p>
+<hr>
+<h1 id="-ai-mathematics-2-linear-algebra-linear-transformations">🤖 AI Mathematics 2 - Linear Algebra: Linear Transformations</h1>
+<p><strong>Giáo trình:</strong> 기초 선형대수학 - Hanbit Academy, 2021 <strong>Tuần:</strong> 5 <strong>Chủ đề:</strong> Linear Transformations</p>
+<h2 id="1-lý-thuyết-">1. Lý Thuyết 📝</h2>
+<h3 id="11-định-nghĩa-definition">1.1. Định Nghĩa (Definition)</h3>
+<p>Một <em>linear transformation</em> (phép biến đổi tuyến tính) là một hàm <code>T: V → W</code> giữa hai vector spaces <code>V</code> và <code>W</code> thỏa mãn hai điều kiện sau với mọi vector <code>u, v</code> trong <code>V</code> và mọi scalar <code>a, b</code>:</p>
+<ul>
+<li><strong>Additivity (Tính cộng):</strong> <code>T(u + v) = T(u) + T(v)</code></li>
+<li><strong>Homogeneity (Tính thuần nhất):</strong> <code>T(au) = aT(u)</code></li>
+</ul>
+<p>Kết hợp hai điều kiện trên, ta có thể viết gọn lại thành:</p>
+<p><code>T(au + bv) = aT(u) + bT(v)</code></p>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><code>T(x, y) = (2x + y, x - y)</code> là một linear transformation từ <code>ℝ²</code> vào <code>ℝ²</code>.</li>
+<li><code>T(x, y) = (x + 1, y)</code> <strong>không</strong> phải là một linear transformation vì <code>T(0, 0) = (1, 0) ≠ (0, 0)</code>.  Một linear transformation luôn biến vector zero thành vector zero.</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Chứng minh rằng <code>T(x, y, z) = (x + y, y + z, x + z)</code> là một linear transformation.</li>
+<li>Chứng minh rằng <code>T(x, y) = (x², y)</code> không phải là một linear transformation.</li>
+</ol>
+<h3 id="12-matrix-representation-standard-matrix">1.2. Matrix Representation: Standard Matrix</h3>
+<p>Mỗi linear transformation <code>T: ℝⁿ → ℝᵐ</code> có thể được biểu diễn bằng một ma trận <code>A</code> kích thước <code>m x n</code> sao cho <code>T(v) = Av</code> với mọi vector <code>v</code> trong <code>ℝⁿ</code>. Ma trận <code>A</code> được gọi là <em>standard matrix</em> của <code>T</code>.</p>
+<p>Để tìm standard matrix <code>A</code>, ta tính <code>T(e₁), T(e₂), ..., T(eₙ)</code> với <code>eᵢ</code> là các vector cơ sở chuẩn của <code>ℝⁿ</code>. Các vector <code>T(e₁), T(e₂), ..., T(eₙ)</code> là các cột của ma trận <code>A</code>.</p>
+<p><strong>Ví dụ:</strong></p>
+<p>Cho linear transformation <code>T(x, y) = (2x + y, x - y)</code>. Tìm standard matrix của <code>T</code>.</p>
+<ul>
+<li><code>e₁ = (1, 0)</code> và <code>e₂ = (0, 1)</code></li>
+<li><code>T(e₁) = T(1, 0) = (2, 1)</code></li>
+<li><code>T(e₂) = T(0, 1) = (1, -1)</code></li>
+</ul>
+<p>Vậy, standard matrix <code>A</code> của <code>T</code> là:</p>
+<pre><code>A = [[ 2,  1],
+     [ 1, -1]]</code></pre>
+<p><strong>Code (NumPy):</strong></p>
+<pre><code class="language-python">import numpy as np
+
+# Định nghĩa linear transformation
+def T(v):
+  x, y = v
+  return np.array([2*x + y, x - y])
+
+# Các vector cơ sở chuẩn
+e1 = np.array([1, 0])
+e2 = np.array([0, 1])
+
+# Tính T(e1) và T(e2)
+T_e1 = T(e1)
+T_e2 = T(e2)
+
+# Tạo standard matrix
+A = np.column_stack((T_e1, T_e2))
+
+print(&quot;Standard matrix A:\n&quot;, A)
+
+# Kiểm tra: T(v) = Av
+v = np.array([3, 2])
+T_v = T(v)
+A_v = A @ v  # @ là matrix multiplication trong NumPy
+
+print(&quot;\nT(v):&quot;, T_v)
+print(&quot;A @ v:&quot;, A_v)
+
+# Output:
+# Standard matrix A:
+#  [[ 2.  1.]
+#  [ 1. -1.]]
+
+# T(v): [8 1]
+# A @ v: [8. 1.]</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tìm standard matrix của linear transformation <code>T(x, y, z) = (x + y, y + z, x + z)</code>.</li>
+<li>Tìm standard matrix của linear transformation <code>T(x, y) = (3x - 2y, x + 4y, -x + 5y)</code>.</li>
+</ol>
+<h3 id="13-standard-transformations-in-ℝ²">1.3. Standard Transformations in ℝ²</h3>
+<p>Một số linear transformations quan trọng trong <code>ℝ²</code>:</p>
+<ul>
+<li><strong>Rotation (Phép quay):</strong> Quay vector một góc θ quanh gốc tọa độ.</li>
+<li><strong>Reflection (Phép đối xứng):</strong> Đối xứng vector qua một đường thẳng.</li>
+<li><strong>Scaling (Phép co giãn):</strong> Co hoặc giãn vector theo một hệ số.</li>
+<li><strong>Shearing (Phép trượt):</strong> Trượt vector theo một hướng.</li>
+<li><strong>Projection (Phép chiếu):</strong> Chiếu vector lên một đường thẳng hoặc mặt phẳng.</li>
+</ul>
+<h3 id="14-rotation-matrix">1.4. Rotation Matrix</h3>
+<p>Rotation matrix <code>R(θ)</code> quay vector một góc <code>θ</code> (theo chiều dương, ngược chiều kim đồng hồ) quanh gốc tọa độ trong <code>ℝ²</code>:</p>
+<p><code>R(θ) = [[cos(θ), -sin(θ)],          [sin(θ),  cos(θ)]]</code></p>
+<p><strong>Ví dụ:</strong></p>
+<p>Quay vector <code>v = (1, 0)</code> một góc <code>π/2</code> (90 độ) quanh gốc tọa độ.</p>
+<pre><code>θ = π/2
+R(π/2) = [[cos(π/2), -sin(π/2)],
+         [sin(π/2),  cos(π/2)]]
+       = [[0, -1],
+         [1,  0]]
+
+R(π/2) @ v = [[0, -1],
+             [1,  0]] @ [1, 0]
+           = [0, 1]</code></pre>
+<p><strong>Code (NumPy):</strong></p>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+def rotation_matrix(theta):
+  &quot;&quot;&quot;Tạo rotation matrix cho góc theta.&quot;&quot;&quot;
+  return np.array([[np.cos(theta), -np.sin(theta)],
+                   [np.sin(theta), np.cos(theta)]])
+
+# Góc quay (radian)
+theta = np.pi / 2  # 90 độ
+
+# Tạo rotation matrix
+R = rotation_matrix(theta)
+print(&quot;Rotation matrix:\n&quot;, R)
+
+# Vector cần quay
+v = np.array([1, 0])
+
+# Quay vector
+v_rotated = R @ v
+
+print(&quot;\nOriginal vector:&quot;, v)
+print(&quot;Rotated vector:&quot;, v_rotated)
+
+# Visualization
+plt.figure(figsize=(6, 6))
+plt.xlim(-1.5, 1.5)
+plt.ylim(-1.5, 1.5)
+plt.arrow(0, 0, v[0], v[1], head_width=0.1, head_length=0.1, fc=&#x27;blue&#x27;, ec=&#x27;blue&#x27;, label=&#x27;Original&#x27;)
+plt.arrow(0, 0, v_rotated[0], v_rotated[1], head_width=0.1, head_length=0.1, fc=&#x27;red&#x27;, ec=&#x27;red&#x27;, label=&#x27;Rotated&#x27;)
+plt.legend()
+plt.grid(True)
+plt.title(&quot;Rotation Transformation&quot;)
+plt.show()</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tìm rotation matrix cho góc <code>π/4</code> (45 độ).</li>
+<li>Quay vector <code>v = (2, 3)</code> một góc <code>π/3</code> (60 độ) quanh gốc tọa độ.</li>
+</ol>
+<h3 id="15-kernel-null-space-of-t-image-range-of-t">1.5. Kernel (Null Space of T), Image (Range of T)</h3>
+<ul>
+<li><strong>Kernel (Null Space):</strong> Kernel của linear transformation <code>T: V → W</code> là tập hợp tất cả các vector <code>v</code> trong <code>V</code> sao cho <code>T(v) = 0</code>. Ký hiệu: <code>ker(T)</code> hoặc <code>null(T)</code>.  <code>ker(T)</code> là một subspace của <code>V</code>.</li>
+<li><strong>Image (Range):</strong> Image của linear transformation <code>T: V → W</code> là tập hợp tất cả các vector <code>w</code> trong <code>W</code> sao cho tồn tại vector <code>v</code> trong <code>V</code> mà <code>T(v) = w</code>. Ký hiệu: <code>im(T)</code> hoặc <code>range(T)</code>. <code>im(T)</code> là một subspace của <code>W</code>.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p>Cho linear transformation <code>T(x, y) = (x + y, x + y)</code>.</p>
+<ul>
+<li><strong>Kernel:</strong> <code>T(x, y) = (0, 0)  =&gt;  x + y = 0  =&gt;  y = -x</code>.  Vậy, <code>ker(T) = {(x, -x) | x ∈ ℝ}</code>.</li>
+<li><strong>Image:</strong> <code>im(T) = {(x + y, x + y) | x, y ∈ ℝ} = {(z, z) | z ∈ ℝ}</code>.</li>
+</ul>
+<p><strong>Code (NumPy):</strong></p>
+<pre><code class="language-python">import numpy as np
+
+# Định nghĩa linear transformation
+def T(v):
+  x, y = v
+  return np.array([x + y, x + y])
+
+# Tìm kernel (null space) - Phương pháp số (numerical)
+# Do giới hạn của floating-point arithmetic, ta không thể tìm kernel chính xác bằng code.
+# Thay vào đó, ta tìm các vector gần với kernel.
+
+# Tạo một lưới các điểm
+x = np.linspace(-5, 5, 100)
+y = np.linspace(-5, 5, 100)
+X, Y = np.meshgrid(x, y)
+points = np.stack((X, Y), axis=-1)  # Tạo mảng các điểm (x, y)
+
+# Tính T(v) cho mỗi điểm
+T_points = np.apply_along_axis(T, 2, points)
+
+# Tìm các điểm mà T(v) gần bằng zero (trong phạm vi sai số cho phép)
+tolerance = 1e-6  # Sai số cho phép
+kernel_points = points[np.linalg.norm(T_points, axis=2) &lt; tolerance]
+
+print(&quot;Approximated kernel points (a few examples):\n&quot;, kernel_points[:5])
+
+# Visualization (kernel)
+import matplotlib.pyplot as plt
+plt.figure(figsize=(6, 6))
+plt.scatter(kernel_points[:, 0], kernel_points[:, 1], s=1, label=&#x27;Kernel (Approximated)&#x27;)
+plt.xlim(-5, 5)
+plt.ylim(-5, 5)
+plt.xlabel(&quot;x&quot;)
+plt.ylabel(&quot;y&quot;)
+plt.title(&quot;Kernel of T(x, y) = (x + y, x + y)&quot;)
+plt.grid(True)
+plt.legend()
+plt.show()
+
+
+# Ví dụ về image (range) - Trong trường hợp này, image là đường thẳng y = x.
+# Code này chỉ minh họa khái niệm, không thực hiện tính toán cụ thể.
+# Để tìm basis của image, ta có thể sử dụng Singular Value Decomposition (SVD)</code></pre>
+<p><strong>Bài tập:</strong></p>
+<ol>
+<li>Tìm kernel và image của linear transformation <code>T(x, y, z) = (x - y, y - z, 0)</code>.</li>
+<li>Tìm kernel và image của linear transformation <code>T(x, y) = (2x, 3y)</code>.</li>
+</ol>
+<h3 id="16-rank-nullity-theorem-for-transformations">1.6. Rank-Nullity Theorem for Transformations</h3>
+<p><em>Rank-Nullity Theorem</em> (Định lý Hạng-Số chiều hạt nhân) cho biết mối quan hệ giữa số chiều của kernel (nullity) và số chiều của image (rank) của một linear transformation:</p>
+<p><code>dim(ker(T)) + dim(im(T)) = dim(V)</code></p>
+<p>Trong đó:</p>
+<ul>
+<li><code>dim(ker(T))</code> là <em>nullity</em> của <code>T</code> (số chiều của kernel).</li>
+<li><code>dim(im(T))</code> là <em>rank</em> của <code>T</code> (số chiều của image).</li>
+<li><code>dim(V)</code> là số chiều của vector space <code>V</code>.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p>Cho linear transformation <code>T(x, y) = (x + y, x + y)</code>.</p>
+<ul>
+<li><code>ker(T) = {(x, -x) | x ∈ ℝ}</code>.  <code>dim(ker(T)) = 1</code>.</li>
+<li><code>im(T) = {(z, z) | z ∈ ℝ}</code>.  <code>dim(im(T)) = 1</code>.</li>
+<li><code>dim(ℝ²) = 2</code>.</li>
+</ul>
+<p>Vậy, <code>1 + 1 = 2</code>, thỏa mãn Rank-Nullity Theorem.</p>
+<p><strong>Bài tập:</strong></p>
+<p>Kiểm tra Rank-Nullity Theorem cho linear transformation <code>T(x, y, z) = (x - y, y - z, 0)</code>.</p>
+<h3 id="17-composition-of-linear-transformations">1.7. Composition of Linear Transformations</h3>
+<p><em>Composition</em> (Hợp thành) của hai linear transformations <code>T₁: U → V</code> và <code>T₂: V → W</code> là một linear transformation <code>T₂∘T₁: U → W</code> được định nghĩa bởi:</p>
+<p><code>(T₂∘T₁)(u) = T₂(T₁(u))</code> với mọi <code>u</code> trong <code>U</code>.</p>
+<p>Nếu <code>T₁</code> được biểu diễn bởi ma trận <code>A₁</code> và <code>T₂</code> được biểu diễn bởi ma trận <code>A₂</code>, thì <code>T₂∘T₁</code> được biểu diễn bởi ma trận <code>A₂A₁</code>.</p>
+<p><strong>Ví dụ:</strong></p>
+<p>Cho <code>T₁(x, y) = (x + y, x - y)</code> và <code>T₂(x, y) = (2x, 3y)</code>. Tìm <code>(T₂∘T₁)(x, y)</code>.</p>
+<ul>
+<li><code>T₁(x, y) = (x + y, x - y)</code></li>
+<li><code>T₂(x, y) = (2x, 3y)</code></li>
+<li><code>(T₂∘T₁)(x, y) = T₂(T₁(x, y)) = T₂(x + y, x - y) = (2(x + y), 3(x - y)) = (2x + 2y, 3x - 3y)</code></li>
+</ul>
+<p><strong>Code (NumPy):</strong></p>
+<pre><code class="language-python">import numpy as np
+
+# Định nghĩa linear transformations
+def T1(v):
+  x, y = v
+  return np.array([x + y, x - y])
+
+def T2(v):
+  x, y = v
+  return np.array([2*x, 3*y])
+
+# Tìm standard matrices
+A1 = np.array([[1, 1], [1, -1]])
+A2 = np.array([[2, 0], [0, 3]])
+
+# Tính composition T2 o T1
+def composition(v):
+  return T2(T1(v))
+
+# Kiểm tra bằng matrix multiplication A2 @ A1
+A2_A1 = A2 @ A1
+print(&quot;A2 @ A1:\n&quot;, A2_A1)
+
+# So sánh kết quả
+v = np.array([2, 3])
+composition_v = composition(v)
+A2_A1_v = A2_A1 @ v
+
+print(&quot;\n(T2 o T1)(v):&quot;, composition_v)
+print(&quot;(A2 @ A1) @ v:&quot;, A2_A1_v)
+
+# Output:
+# A2 @ A1:
+#  [[2. 2.]
+#  [3. -3.]]
+
+# (T2 o T1)(v): [10 -3]
+# (A2 @ A1) @ v: [10. -3.]</code></pre>
+<p><strong>Bài tập:</strong></p>
+<p>Cho <code>T₁(x, y, z) = (x + y, y + z)</code> và <code>T₂(x, y) = (x - y, x + y, 2x)</code>. Tìm <code>(T₂∘T₁)(x, y, z)</code>.</p>
+<h3 id="18-invertible-transformations-isomorphism">1.8. Invertible Transformations, Isomorphism</h3>
+<ul>
+<li><strong>Invertible Transformation (Phép biến đổi khả nghịch):</strong> Một linear transformation <code>T: V → W</code> là <em>invertible</em> nếu tồn tại một linear transformation <code>S: W → V</code> sao cho <code>S∘T = Iᵥ</code> và <code>T∘S = I𝓌</code>, trong đó <code>Iᵥ</code> và <code>I𝓌</code> là identity transformations trên <code>V</code> và <code>W</code> tương ứng. <code>S</code> được gọi là inverse của <code>T</code>, ký hiệu <code>T⁻¹</code>.</li>
+<li><strong>Isomorphism (Đẳng cấu):</strong> Một linear transformation <code>T: V → W</code> là một <em>isomorphism</em> nếu nó là bijective (vừa injective, vừa surjective). Một linear transformation là invertible khi và chỉ khi nó là một isomorphism.</li>
+</ul>
+<p>Nếu <code>T</code> được biểu diễn bởi ma trận <code>A</code>, thì <code>T⁻¹</code> được biểu diễn bởi ma trận <code>A⁻¹</code>.</p>
+<p><strong>Ví dụ:</strong></p>
+<p>Cho <code>T(x, y) = (2x + y, x - y)</code>. Tìm <code>T⁻¹(x, y)</code>.</p>
+<ul>
+<li>Standard matrix của <code>T</code> là <code>A = [[2, 1], [1, -1]]</code>.</li>
+<li><code>det(A) = (2)(-1) - (1)(1) = -3</code>.</li>
+<li><code>A⁻¹ = (1/det(A)) * adj(A) = (-1/3) * [[-1, -1], [-1, 2]] = [[1/3, 1/3], [1/3, -2/3]]</code>.</li>
+<li>Vậy, <code>T⁻¹(x, y) = (x/3 + y/3, x/3 - 2y/3)</code>.</li>
+</ul>
+<p><strong>Code (NumPy):</strong></p>
+<pre><code class="language-python">import numpy as np
+
+# Định nghĩa linear transformation
+def T(v):
+  x, y = v
+  return np.array([2*x + y, x - y])
+
+# Tìm standard matrix
+A = np.array([[2, 1], [1, -1]])
+
+# Tính inverse matrix
+A_inv = np.linalg.inv(A)
+print(&quot;Inverse matrix A^(-1):\n&quot;, A_inv)
+
+# Kiểm tra
+v = np.array([3, 2])
+T_v = T(v)
+print(&quot;\nT(v):&quot;, T_v)
+
+v_reconstructed = A_inv @ T_v
+print(&quot;A^(-1) @ T(v):&quot;, v_reconstructed) # Phải xấp xỉ v
+
+# Định nghĩa T^(-1)
+def T_inv(v):
+  x, y = v
+  return np.array([x/3 + y/3, x/3 - 2*y/3])
+
+print(&quot;T^(-1)(T(v)):&quot;, T_inv(T_v)) # Phải xấp xỉ v
+
+# Output:
+# Inverse matrix A^(-1):
+#  [[ 0.33333333  0.33333333]
+#  [ 0.33333333 -0.66666667]]
+
+# T(v): [8 1]
+# A^(-1) @ T(v): [3. 2.]
+# T^(-1)(T(v)): [3. 2.]</code></pre>
+<p><strong>Bài tập:</strong></p>
+<p>Tìm inverse (nếu có) của linear transformation <code>T(x, y, z) = (x + y, y + z, x + z)</code>.</p>
+<h3 id="19-change-of-basis-for-transformations">1.9. Change of Basis for Transformations</h3>
+<p>Cho linear transformation <code>T: V → V</code>. Nếu <code>A</code> là ma trận biểu diễn <code>T</code> trong cơ sở <code>B</code> và <code>P</code> là ma trận chuyển cơ sở từ cơ sở chuẩn sang cơ sở <code>B</code>, thì ma trận <code>B</code> biểu diễn <code>T</code> trong cơ sở chuẩn được cho bởi:</p>
+<p><code>B = P⁻¹AP</code></p>
+<p><strong>Ví dụ:</strong></p>
+<p>(Ví dụ này phức tạp và thường được giảng dạy ở mức độ nâng cao hơn. Nó đòi hỏi kiến thức về eigenvalues và eigenvectors.)</p>
+<p><strong>Bài tập:</strong></p>
+<p>(Bài tập này phức tạp và thường được giảng dạy ở mức độ nâng cao hơn. Nó đòi hỏi kiến thức về eigenvalues và eigenvectors.)</p>
+<h2 id="2-code-geometric-transformation-visualization-matplotlib-image-transformation-demo-">2. Code: Geometric Transformation Visualization (matplotlib), Image Transformation Demo 🖼️</h2>
+<p>(Xem các đoạn code ở trên trong các phần tương ứng. Phần này tập trung vào image transformation.)</p>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+from PIL import Image
+
+# Load image
+try:
+    img = Image.open(&quot;your_image.jpg&quot;) # Thay &quot;your_image.jpg&quot; bằng đường dẫn đến ảnh của bạn
+except FileNotFoundError:
+    print(&quot;Không tìm thấy ảnh. Vui lòng thay đổi đường dẫn.&quot;)
+    exit()
+
+img_array = np.array(img)
+
+# Định nghĩa transformation (ví dụ: shearing)
+shear_matrix = np.array([[1, 0.5],
+                         [0, 1]])
+
+# Hàm biến đổi ảnh
+def transform_image(image, matrix):
+    height, width, channels = image.shape
+    new_image = np.zeros_like(image)
+
+    for y in range(height):
+        for x in range(width):
+            # Áp dụng transformation
+            coords = np.array([x, y])
+            new_coords = matrix @ coords
+
+            new_x, new_y = int(new_coords[0]), int(new_coords[1])
+
+            # Kiểm tra biên
+            if 0 &lt;= new_x &lt; width and 0 &lt;= new_y &lt; height:
+                new_image[new_y, new_x] = image[y, x]
+
+    return new_image
+
+# Áp dụng transformation
+transformed_image = transform_image(img_array, shear_matrix)
+
+# Hiển thị ảnh gốc và ảnh đã biến đổi
+plt.figure(figsize=(10, 5))
+
+plt.subplot(1, 2, 1)
+plt.imshow(img_array)
+plt.title(&quot;Ảnh gốc&quot;)
+
+plt.subplot(1, 2, 2)
+plt.imshow(transformed_image.astype(np.uint8))  # Chuyển về kiểu dữ liệu phù hợp
+plt.title(&quot;Ảnh đã biến đổi (Shearing)&quot;)
+
+plt.show()</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li><strong>Load Image:</strong> Sử dụng thư viện <code>PIL</code> (Pillow) để load ảnh.</li>
+<li><strong>Define Transformation:</strong> Định nghĩa ma trận transformation (ví dụ: shearing).</li>
+<li><strong>Transform Image:</strong>  Duyệt qua từng pixel của ảnh gốc, áp dụng transformation, và gán giá trị pixel vào vị trí mới trong ảnh đã biến đổi.  Cần xử lý các trường hợp vị trí mới nằm ngoài biên của ảnh.</li>
+<li><strong>Display Images:</strong> Sử dụng <code>matplotlib</code> để hiển thị ảnh gốc và ảnh đã biến đổi.</li>
+</ol>
+<p><strong>Tips/Tricks:</strong></p>
+<ul>
+<li>Có thể sử dụng các transformation khác nhau (rotation, scaling, reflection) bằng cách thay đổi ma trận <code>shear_matrix</code>.</li>
+<li>Để có kết quả tốt hơn, có thể sử dụng interpolation (nội suy) để tính giá trị pixel cho các vị trí không phải số nguyên.</li>
+</ul>
+<h2 id="3-ví-dụ-12-bài-tập-15-bài-">3. Ví Dụ (12) + Bài Tập (15 bài) 📚</h2>
+<p>(Các ví dụ và bài tập đã được rải rác trong các phần trên. Dưới đây là một số bài tập tổng hợp.)</p>
+<p><strong>Ví dụ tổng hợp:</strong></p>
+<ol>
+<li>Cho <code>T(x, y) = (x + 2y, 3x + 4y)</code>. Tìm standard matrix, kernel, image, và kiểm tra Rank-Nullity Theorem.</li>
+<li>Tìm rotation matrix cho góc 120 độ.</li>
+<li>Cho <code>T₁(x, y) = (x - y, 2x + y)</code> và <code>T₂(x, y) = (3x, x - 2y)</code>. Tìm <code>(T₂∘T₁)(x, y)</code> và standard matrix của nó.</li>
+<li>Cho <code>T(x, y, z) = (x + y + z, x - y, 2z)</code>. Tìm <code>T⁻¹(x, y, z)</code> (nếu có).</li>
+</ol>
+<p><strong>Bài tập tổng hợp:</strong></p>
+<ol>
+<li>Chứng minh rằng <code>T(x, y) = (x - y, x + y, 2x)</code> là một linear transformation.</li>
+<li>Tìm standard matrix của linear transformation <code>T(x, y, z, w) = (x + y, z - w)</code>.</li>
+<li>Quay vector <code>v = (5, -2)</code> một góc <code>π/6</code> (30 độ) quanh gốc tọa độ.</li>
+<li>Tìm kernel và image của linear transformation <code>T(x, y) = (x - y, 0)</code>.</li>
+<li>Kiểm tra Rank-Nullity Theorem cho linear transformation <code>T(x, y, z) = (x + y, z, x + y + z)</code>.</li>
+<li>Cho <code>T₁(x, y) = (2x, y - x)</code> và <code>T₂(x, y) = (x + y, 3y)</code>. Tìm <code>(T₁∘T₂)(x, y)</code> và standard matrix của nó.</li>
+<li>Cho <code>T(x, y) = (5x + 2y, 2x + y)</code>. Tìm <code>T⁻¹(x, y)</code> (nếu có).</li>
+<li>Cho <code>T(x, y, z) = (x, y, 0)</code>. Mô tả geometric interpretation của <code>T</code>.</li>
+<li>Cho <code>T(x, y) = (x, -y)</code>. Mô tả geometric interpretation của <code>T</code>.</li>
+<li>Cho <code>T(x, y) = (2x, 2y)</code>. Mô tả geometric interpretation của <code>T</code>.</li>
+<li>Tìm standard matrix của phép chiếu vuông góc lên đường thẳng <code>y = x</code>.</li>
+<li>Tìm standard matrix của phép đối xứng qua đường thẳng <code>y = -x</code>.</li>
+<li>Cho <code>T(x, y, z) = (x + y + z, x + y + z, x + y + z)</code>. Tìm kernel và image.</li>
+<li>Cho <code>A = [[1, 2], [3, 4]]</code>. Tìm eigenvalues và eigenvectors của <code>A</code>. (Liên hệ với change of basis).</li>
+<li>Viết code NumPy để thực hiện phép scaling ảnh.</li>
+</ol>
+<h2 id="4-ai-connection-transformations-in-neural-networks-">4. AI Connection: Transformations in Neural Networks 🧠</h2>
+<h3 id="41-linear-layers">4.1. Linear Layers</h3>
+<p>Trong neural networks, các <em>linear layers</em> (fully connected layers, dense layers) thực hiện một linear transformation trên input. Mỗi layer có một ma trận trọng số <code>W</code> và một vector bias <code>b</code>. Output của layer được tính như sau:</p>
+<p><code>output = W * input + b</code></p>
+<p>Trong đó <code>W * input</code> là một linear transformation và <code>b</code> là một phép tịnh tiến (translation). Phép tịnh tiến không phải là một linear transformation (trừ khi b = 0), nhưng nó thường được kết hợp với linear transformation trong ngữ cảnh của neural networks.</p>
+<h3 id="42-data-augmentation">4.2. Data Augmentation</h3>
+<p><em>Data augmentation</em> là một kỹ thuật được sử dụng để tăng kích thước của dataset bằng cách tạo ra các phiên bản đã biến đổi của dữ liệu hiện có. Các linear transformations (rotation, scaling, shearing, reflection) thường được sử dụng để data augmentation trong computer vision.</p>
+<p><strong>Ví dụ:</strong></p>
+<p>Trong bài toán nhận diện ảnh, ta có thể xoay, lật, hoặc co giãn ảnh để tạo ra các ảnh mới, giúp mô hình học được các đặc trưng tổng quát hơn và cải thiện độ chính xác.</p>
+<h3 id="43-attention-is-linear-transformation">4.3. Attention is Linear Transformation</h3>
+<p>Trong kiến trúc Transformer, cơ chế <em>attention</em> có thể được hiểu như là một linear transformation.  Cụ thể, Self-Attention tính toán sự tương quan giữa các từ trong một câu bằng cách sử dụng các ma trận <code>Q</code> (Query), <code>K</code> (Key), và <code>V</code> (Value).  Sau đó, nó áp dụng một hàm softmax và nhân với <code>V</code>.  Các phép toán này có thể được biểu diễn bằng các phép nhân ma trận, do đó, attention có thể được coi là một dạng linear transformation.</p>
+<p><strong>Công thức Attention (simplified):</strong></p>
+<p><code>Attention(Q, K, V) = softmax(Q @ Kᵀ) @ V</code></p>
+<h2 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 Mô Phỏng Môi Trường Làm Việc Thực Tế</h2>
+<ul>
+<li><strong>Ứng dụng Linear Algebra trong AI/ML:</strong> PCA, SVD, Regression, Neural Networks, Recommender Systems.</li>
+<li><strong>NumPy/SciPy workflow:</strong> Xử lý dữ liệu, tính toán ma trận, giải phương trình tuyến tính.</li>
+<li><strong>Visualization:</strong> Matplotlib/Plotly để trực quan hóa dữ liệu và kết quả.</li>
+<li><strong>LaTeX writing:</strong> Viết báo cáo khoa học, trình bày công thức toán học.</li>
+<li><strong>Computational thinking:</strong> Chuyển đổi công thức toán học thành thuật toán và code.</li>
+<li><strong>Numerical stability và floating point issues:</strong> Hiểu các vấn đề về độ chính xác khi làm việc với số thực trên máy tính.</li>
+</ul>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành">📋 Tài Liệu Hướng Dẫn Thực Hành</h2>
+<ul>
+<li><strong>Bài toán thực tế từng bước:</strong></li>
+<li><strong>Formulate:</strong> Xác định bài toán và biểu diễn nó bằng các công thức toán học.</li>
+<li><strong>Solve by hand:</strong> Giải bài toán bằng tay để hiểu rõ các bước.</li>
+<li><strong>Verify by code:</strong> Viết code để kiểm tra kết quả và tự động hóa quá trình giải.</li>
+<li><strong>Geometric intuition:</strong> Hiểu ý nghĩa hình học của mỗi concept.</li>
+<li><strong>Connection to Machine Learning:</strong> Liên hệ với các ứng dụng trong ML (PCA, Regression, Neural Networks).</li>
+<li><strong>MATLAB vs NumPy comparison:</strong> So sánh cú pháp và hiệu năng giữa MATLAB và NumPy.</li>
+<li><strong>Interview questions (tech companies):</strong> Chuẩn bị cho các câu hỏi phỏng vấn liên quan đến Linear Algebra.</li>
+</ul>
+<h2 id="-dự-án-mini">🎯 Dự Án Mini</h2>
+<ul>
+<li><strong>Tuần này: Image processing với ma trận</strong> (Xem ví dụ code ở trên).</li>
+<li><strong>Tuần tới: Data compression với SVD.</strong></li>
+<li><strong>Tuần sau nữa: Recommender system cơ bản.</strong></li>
+</ul>
+<h2 id="-từ-cơ-bản-đến-nâng-cao">⬆️ Từ Cơ Bản Đến Nâng Cao</h2>
+<ul>
+<li><strong>Level 1 (Beginner):</strong> Hiểu khái niệm, giải bài tập cơ bản bằng tay.</li>
+<li><strong>Level 2 (Intermediate):</strong> Chứng minh tính chất, giải bài phức tạp, code NumPy.</li>
+<li><strong>Level 3 (Advanced):</strong> Ứng dụng vào ML, optimize computation, research problems.</li>
+</ul>
+<p><strong>Common Mistakes:</strong></p>
+<ul>
+<li>Quên kiểm tra tính chất của linear transformation (additivity và homogeneity).</li>
+<li>Nhầm lẫn giữa kernel và image.</li>
+<li>Không hiểu rõ Rank-Nullity Theorem.</li>
+<li>Gặp vấn đề về numerical stability khi làm việc với số thực.</li>
+</ul>
+<p><strong>Best Practices:</strong></p>
+<ul>
+<li>Vẽ hình để trực quan hóa các concept.</li>
+<li>Sử dụng NumPy để thực hiện các phép toán ma trận.</li>
+<li>Viết unit tests để kiểm tra code.</li>
+<li>Tìm hiểu các ứng dụng thực tế của Linear Algebra.</li>
+</ul>
+<p>Chúc các bạn học tốt! 🚀</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week04_Không_gian_Vector_(Vector_Spaces).html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 4: Không gian Vector (Vector Spa...</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week06_Orthogonality_và_Gram-Schmidt.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 6: Orthogonality và Gram-Schmidt</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

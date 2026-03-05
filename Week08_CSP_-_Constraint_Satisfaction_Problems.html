@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 8: CSP - Constraint Satisfaction Problems - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week08_CSP_-_Constraint_Satisfaction_Problems.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item active" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="02_AI_BASICS_ROADMAP.html">🤖 AI Basics</a> / 
+                    Week 8: CSP - Constraint Satisfaction Problems
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ai-basics-and-applications-tuần-8"><strong>📚 AI Basics and Applications - Tuần 8</strong></a></li>
+  <li><a href="#csp-constraint-satisfaction-problems">CSP - Constraint Satisfaction Problems</a></li>
+  <li><a href="#-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</a></li>
+    <li><a href="#phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</a></li>
+    <li><a href="#phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</a></li>
+    <li><a href="#phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</a></li>
+    <li><a href="#phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</a></li>
+  <li><a href="#-constraint-satisfaction-problems-csp">🎯 Constraint Satisfaction Problems (CSP)</a></li>
+    <li><a href="#1-lý-thuyết">1. Lý Thuyết</a></li>
+    <li><a href="#2-code-python-hoàn-chỉnh">2. CODE PYTHON Hoàn Chỉnh</a></li>
+<li><a href="#ví-dụ-sử-dụng"><strong>Ví dụ sử dụng</strong></a></li>
+<li><a href="#ac-3-trước-khi-bắt-đầu-tìm-kiếm"><strong>AC-3 trước khi bắt đầu tìm kiếm</strong></a></li>
+<li><a href="#ví-dụ-sử-dụng"><strong>Ví dụ sử dụng</strong></a></li>
+<li><a href="#ví-dụ-sử-dụng-australia"><strong>Ví dụ sử dụng (Australia)</strong></a></li>
+<li><a href="#ví-dụ-sử-dụng-custom-map"><strong>Ví dụ sử dụng (Custom Map)</strong></a></li>
+<li><a href="#ví-dụ-sử-dụng"><strong>Ví dụ sử dụng</strong></a></li>
+    <li><a href="#3-bài-tập-12-bài">3. Bài Tập (12 Bài)</a></li>
+    <li><a href="#-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 Mô phỏng Môi Trường Làm Việc Thực Tế</a></li>
+    <li><a href="#kết-luận">Kết luận</a></li>
+</ul>
+</div>
+
+            <h1 id="-ai-basics-and-applications-tuần-8">📚 AI Basics and Applications - Tuần 8</h1>
+<h2 id="csp-constraint-satisfaction-problems">CSP - Constraint Satisfaction Problems</h2>
+<blockquote><strong>Môn:</strong> AI Basics and Applications<br><strong>Giáo trình:</strong> Lecture materials provided<br><strong>Tuần:</strong> 8<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<h2 id="-한국어-용어집-thuật-ngữ-tiếng-hàn">🇰🇷 한국어 용어집 (Thuật ngữ tiếng Hàn)</h2>
+<h3 id="phần-1-bảng-thuật-ngữ-25-35-từ-quan-trọng-nhất">PHẦN 1: Bảng thuật ngữ (25-35 từ quan trọng nhất)</h3>
+<table>
+<thead>
+<tr><th>한국어</th><th>English</th><th>Tiếng Việt</th><th>Phiên âm (읽기)</th></tr>
+</thead>
+<tbody>
+<tr><td>제약 충족 문제</td><td>Constraint Satisfaction Problem (CSP)</td><td>Bài toán thỏa mãn ràng buộc</td><td>je-yak chung-jok mun-je</td></tr>
+<tr><td>변수</td><td>Variable</td><td>Biến</td><td>byeon-su</td></tr>
+<tr><td>도메인</td><td>Domain</td><td>Miền giá trị</td><td>do-me-in</td></tr>
+<tr><td>제약 조건</td><td>Constraint</td><td>Ràng buộc</td><td>je-yak jo-geon</td></tr>
+<tr><td>제약</td><td>Constraint</td><td>Ràng buộc</td><td>je-yak</td></tr>
+<tr><td>충족</td><td>Satisfaction</td><td>Sự thỏa mãn</td><td>chung-jok</td></tr>
+<tr><td>해</td><td>Solution</td><td>Giải pháp</td><td>hae</td></tr>
+<tr><td>역추적</td><td>Backtracking</td><td>Quay lui</td><td>yeok-chu-jeok</td></tr>
+<tr><td>아크 일관성</td><td>Arc Consistency</td><td>Tính nhất quán cung</td><td>a-keu il-gwan-seong</td></tr>
+<tr><td>제약 전파</td><td>Constraint Propagation</td><td>Lan truyền ràng buộc</td><td>je-yak jeon-pa</td></tr>
+<tr><td>할당</td><td>Assignment</td><td>Gán giá trị</td><td>hal-dang</td></tr>
+<tr><td>완전 할당</td><td>Complete Assignment</td><td>Gán giá trị đầy đủ</td><td>wan-jeon hal-dang</td></tr>
+<tr><td>부분 할당</td><td>Partial Assignment</td><td>Gán giá trị một phần</td><td>bu-bun hal-dang</td></tr>
+<tr><td>일관성</td><td>Consistency</td><td>Tính nhất quán</td><td>il-gwan-seong</td></tr>
+<tr><td>비일관성</td><td>Inconsistency</td><td>Tính không nhất quán</td><td>bi-il-gwan-seong</td></tr>
+<tr><td>그래프</td><td>Graph</td><td>Đồ thị</td><td>geu-rae-peu</td></tr>
+<tr><td>노드</td><td>Node</td><td>Nút</td><td>no-deu</td></tr>
+<tr><td>에지</td><td>Edge</td><td>Cạnh</td><td>e-ji</td></tr>
+<tr><td>알고리즘</td><td>Algorithm</td><td>Thuật toán</td><td>al-go-ri-jeum</td></tr>
+<tr><td>탐색</td><td>Search</td><td>Tìm kiếm</td><td>tam-saek</td></tr>
+<tr><td>휴리스틱</td><td>Heuristic</td><td>Hàm đánh giá</td><td>hyu-ri-seu-tik</td></tr>
+<tr><td>최적화</td><td>Optimization</td><td>Tối ưu hóa</td><td>choe-jeok-hwa</td></tr>
+<tr><td>문제</td><td>Problem</td><td>Bài toán</td><td>mun-je</td></tr>
+<tr><td>해결</td><td>Solution</td><td>Giải pháp</td><td>hae-gyeol</td></tr>
+<tr><td>효율성</td><td>Efficiency</td><td>Tính hiệu quả</td><td>hyo-yul-sseong</td></tr>
+<tr><td>복잡도</td><td>Complexity</td><td>Độ phức tạp</td><td>bok-jap-do</td></tr>
+<tr><td>시간 복잡도</td><td>Time Complexity</td><td>Độ phức tạp thời gian</td><td>si-gan bok-jap-do</td></tr>
+<tr><td>공간 복잡도</td><td>Space Complexity</td><td>Độ phức tạp không gian</td><td>gong-gan bok-jap-do</td></tr>
+<tr><td>추론</td><td>Inference</td><td>Suy luận</td><td>chu-ron</td></tr>
+<tr><td>제약 그래프</td><td>Constraint Graph</td><td>Đồ thị ràng buộc</td><td>je-yak geu-rae-peu</td></tr>
+<tr><td>변수 선택</td><td>Variable Selection</td><td>Lựa chọn biến</td><td>byeon-su seon-taek</td></tr>
+<tr><td>값 선택</td><td>Value Selection</td><td>Lựa chọn giá trị</td><td>gap seon-taek</td></tr>
+<tr><td>최소 잔여 값</td><td>Minimum Remaining Values (MRV)</td><td>Giá trị còn lại tối thiểu</td><td>choe-so jan-yeo gap</td></tr>
+<tr><td>차수 휴리스틱</td><td>Degree Heuristic</td><td>Hàm đánh giá bậc</td><td>cha-su hyu-ri-seu-tik</td></tr>
+<tr><td>최소 제약 값</td><td>Least Constraining Value</td><td>Giá trị ràng buộc ít nhất</td><td>choe-so je-yak gap</td></tr>
+</tbody>
+</table>
+<h3 id="phần-2-mẫu-câu-thường-gặp-trong-bài-giảng-10-câu">PHẦN 2: Mẫu câu thường gặp trong bài giảng (10 câu)</h3>
+<ul>
+<li>이 문제는 제약 충족 문제의 예시입니다. → (Đây là một ví dụ về bài toán thỏa mãn ràng buộc.)</li>
+<li>변수의 도메인은 무엇입니까? → (Miền giá trị của biến là gì?)</li>
+<li>이 제약 조건은 두 변수 사이의 관계를 정의합니다. → (Ràng buộc này định nghĩa mối quan hệ giữa hai biến.)</li>
+<li>역추적 알고리즘은 모든 가능한 할당을 탐색합니다. → (Thuật toán quay lui tìm kiếm tất cả các phép gán có thể.)</li>
+<li>아크 일관성은 제약 전파의 한 형태입니다. → (Tính nhất quán cung là một dạng của lan truyền ràng buộc.)</li>
+<li>이 알고리즘의 시간 복잡도는 O(n^2)입니다. → (Độ phức tạp thời gian của thuật toán này là O(n^2).)</li>
+<li>질문 있으신 분? → (Có ai có câu hỏi không?)</li>
+<li>다음 슬라이드를 봅시다. → (Chúng ta hãy xem slide tiếp theo.)</li>
+<li>이것은 중요한 개념입니다. → (Đây là một khái niệm quan trọng.)</li>
+<li>이 코드를 실행해 보세요. → (Hãy chạy đoạn code này.)</li>
+</ul>
+<h3 id="phần-3-mẫu-câu-hỏi-thi-8-10-câu">PHẦN 3: Mẫu câu hỏi thi (8-10 câu)</h3>
+<ul>
+<li>제약 충족 문제의 정의를 설명하시오. → (Hãy giải thích định nghĩa của bài toán thỏa mãn ràng buộc.)</li>
+<li>다음 제약 조건의 의미를 설명하시오: X > Y. → (Hãy giải thích ý nghĩa của ràng buộc sau: X > Y.)</li>
+<li>역추적 알고리즘의 작동 방식을 설명하시오. → (Hãy giải thích cách thuật toán quay lui hoạt động.)</li>
+<li>아크 일관성이란 무엇이며, 왜 중요한가? → (Tính nhất quán cung là gì và tại sao nó quan trọng?)</li>
+<li>제약 전파의 목적은 무엇인가? → (Mục đích của lan truyền ràng buộc là gì?)</li>
+<li>다음 중 제약 충족 문제의 요소가 아닌 것은? (a) 변수 (b) 도메인 (c) 함수 (d) 제약 조건 → (Trong những điều sau, cái nào không phải là yếu tố của bài toán thỏa mãn ràng buộc? (a) Biến (b) Miền giá trị (c) Hàm (d) Ràng buộc)</li>
+<li>다음 코드의 출력 결과를 쓰시오. (Cho đoạn code về CSP) → (Hãy viết kết quả output của đoạn code sau. (Cho đoạn code về CSP))</li>
+<li>최소 잔여 값 (MRV) 휴리스틱은 무엇이며, 어떻게 작동하는가? → (Hàm đánh giá giá trị còn lại tối thiểu (MRV) là gì và nó hoạt động như thế nào?)</li>
+<li>제약 그래프를 그리고, 아크 일관성을 적용하는 과정을 설명하시오. → (Hãy vẽ đồ thị ràng buộc và giải thích quá trình áp dụng tính nhất quán cung.)</li>
+</ul>
+<h3 id="phần-4-đọc-hiểu-slidegiáo-trình-hàn-5-đoạn-mẫu">PHẦN 4: Đọc hiểu slide/giáo trình Hàn (5 đoạn mẫu)</h3>
+<ol>
+<li>제약 충족 문제는 변수, 도메인, 제약 조건으로 구성됩니다. 각 변수는 특정 도메인에서 값을 가질 수 있으며, 제약 조건은 변수 간의 관계를 정의합니다. → (Bài toán thỏa mãn ràng buộc bao gồm biến, miền giá trị và ràng buộc. Mỗi biến có thể có một giá trị từ miền giá trị cụ thể và ràng buộc định nghĩa mối quan hệ giữa các biến.)</li>
+<li>역추적은 제약 충족 문제를 해결하는 데 사용되는 기본적인 알고리즘입니다. 이 알고리즘은 가능한 모든 할당을 탐색하며, 제약 조건을 위반하는 할당을 만나면 되돌아갑니다. → (Quay lui là một thuật toán cơ bản được sử dụng để giải quyết bài toán thỏa mãn ràng buộc. Thuật toán này tìm kiếm tất cả các phép gán có thể và quay lại nếu gặp một phép gán vi phạm ràng buộc.)</li>
+<li>아크 일관성은 제약 전파의 한 형태로, 변수 간의 일관성을 유지하는 데 도움이 됩니다. 아크 일관성을 통해 불필요한 탐색을 줄일 수 있습니다. → (Tính nhất quán cung là một dạng của lan truyền ràng buộc, giúp duy trì tính nhất quán giữa các biến. Thông qua tính nhất quán cung, có thể giảm thiểu việc tìm kiếm không cần thiết.)</li>
+<li>최소 잔여 값 (MRV) 휴리스틱은 가장 적은 가능한 값을 가진 변수를 먼저 선택하는 방법입니다. 이는 탐색 공간을 줄이는 데 효과적입니다. → (Hàm đánh giá giá trị còn lại tối thiểu (MRV) là một phương pháp chọn biến có ít giá trị khả thi nhất trước. Điều này có hiệu quả trong việc giảm không gian tìm kiếm.)</li>
+<li>제약 전파는 제약 조건을 사용하여 변수의 도메인을 줄이는 과정입니다. 이를 통해 더 효율적으로 문제를 해결할 수 있습니다. → (Lan truyền ràng buộc là quá trình sử dụng ràng buộc để giảm miền giá trị của biến. Thông qua đó, có thể giải quyết bài toán hiệu quả hơn.)</li>
+</ol>
+<hr>
+<p>Tuyệt vời! Chúng ta hãy bắt đầu bài học về Constraint Satisfaction Problems (CSP).</p>
+<h2 id="-constraint-satisfaction-problems-csp">🎯 Constraint Satisfaction Problems (CSP)</h2>
+<p>Tuần này, chúng ta sẽ khám phá một lĩnh vực quan trọng trong AI: Constraint Satisfaction Problems (CSP). CSP cho phép chúng ta mô hình hóa và giải quyết các bài toán trong đó chúng ta cần tìm một giải pháp thỏa mãn một tập hợp các ràng buộc. Từ lập lịch, lên kế hoạch, đến giải đố Sudoku, CSP là một công cụ mạnh mẽ để giải quyết nhiều vấn đề thực tế.</p>
+<h3 id="1-lý-thuyết">1. Lý Thuyết</h3>
+<h4 id="11-csp-formulation-variables-domains-constraints">1.1. CSP Formulation: Variables, Domains, Constraints</h4>
+<ul>
+<li><strong>Variables (Biến):</strong> Đại diện cho các yếu tố cần được gán giá trị. Ví dụ: trong bài toán tô màu bản đồ, các biến là các quốc gia.</li>
+<li><strong>Domains (Miền Giá Trị):</strong> Tập hợp các giá trị mà một biến có thể nhận. Ví dụ: trong bài toán tô màu bản đồ, miền giá trị có thể là {đỏ, xanh, vàng}.</li>
+<li><strong>Constraints (Ràng Buộc):</strong> Các quy tắc xác định các tổ hợp giá trị hợp lệ cho các biến. Các ràng buộc có thể là:</li>
+<li><strong>Unary Constraints (Ràng Buộc Đơn Biến):</strong> Chỉ liên quan đến một biến. Ví dụ: "Quốc gia A phải có màu đỏ."</li>
+<li><strong>Binary Constraints (Ràng Buộc Nhị Biến):</strong> Liên quan đến hai biến. Ví dụ: "Quốc gia A và quốc gia B không được có cùng màu."</li>
+<li><strong>Global Constraints (Ràng Buộc Toàn Cục):</strong> Liên quan đến một số lượng lớn các biến, thường là tất cả các biến. Ví dụ: <code>alldiff</code> (tất cả các biến phải có giá trị khác nhau).</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p><strong>Bài toán tô màu bản đồ Australia:</strong></p>
+<ul>
+<li><strong>Variables:</strong> WA, NT, Q, NSW, V, SA, T (các bang và vùng lãnh thổ của Australia)</li>
+<li><strong>Domains:</strong> {đỏ, xanh, vàng}</li>
+<li><strong>Constraints:</strong> Các bang/vùng lãnh thổ lân cận không được có cùng màu. Ví dụ: WA != NT (WA khác NT), WA != SA, NT != SA, NT != Q, Q != NSW, NSW != V, NSW != SA, V != SA.</li>
+</ul>
+<h4 id="12-constraint-graph">1.2. Constraint Graph</h4>
+<p>Constraint graph là một biểu đồ trong đó:</p>
+<ul>
+<li>Các nút đại diện cho các biến.</li>
+<li>Các cạnh nối các nút đại diện cho các ràng buộc giữa các biến tương ứng.</li>
+</ul>
+<p>Constraint graph giúp chúng ta hình dung cấu trúc của bài toán CSP và có thể được sử dụng để cải thiện hiệu quả của các thuật toán giải CSP.</p>
+<p><strong>Ví dụ:</strong> Constraint graph cho bài toán tô màu bản đồ Australia sẽ có 7 nút (WA, NT, Q, NSW, V, SA, T) và các cạnh nối các cặp bang/vùng lãnh thổ lân cận.</p>
+<h4 id="13-backtracking-search-systematic">1.3. Backtracking Search (Systematic)</h4>
+<p>Backtracking search là một thuật toán tìm kiếm vét cạn (brute-force) có hệ thống để giải CSP. Thuật toán hoạt động như sau:</p>
+<ol>
+<li>Chọn một biến chưa được gán giá trị.</li>
+<li>Chọn một giá trị từ miền giá trị của biến đó.</li>
+<li>Gán giá trị cho biến.</li>
+<li>Kiểm tra xem việc gán giá trị này có vi phạm bất kỳ ràng buộc nào không.</li>
+</ol>
+<ul>
+<li>Nếu có, hủy gán giá trị và thử một giá trị khác.</li>
+<li>Nếu không, tiếp tục với biến tiếp theo.</li>
+</ul>
+<ol>
+<li>Nếu tất cả các biến đã được gán giá trị và không có ràng buộc nào bị vi phạm, thì chúng ta đã tìm thấy một giải pháp.</li>
+<li>Nếu không còn giá trị nào để thử cho một biến, thì quay lui (backtrack) đến biến trước đó và thử một giá trị khác.</li>
+</ol>
+<p><strong>Ví dụ:</strong></p>
+<p>Trong bài toán tô màu bản đồ Australia, chúng ta có thể bắt đầu bằng cách chọn biến WA và gán cho nó giá trị "đỏ". Sau đó, chúng ta chọn biến NT và gán cho nó giá trị "xanh". Tiếp tục như vậy cho đến khi tất cả các biến đã được gán giá trị. Nếu tại một thời điểm nào đó, chúng ta không thể tìm thấy một giá trị hợp lệ cho một biến, thì chúng ta quay lui và thử một giá trị khác cho biến trước đó.</p>
+<p><strong>Tips:</strong></p>
+<ul>
+<li>Thứ tự chọn biến và giá trị có thể ảnh hưởng lớn đến hiệu suất của backtracking search.</li>
+<li>Các heuristic (xem bên dưới) có thể được sử dụng để cải thiện hiệu suất của backtracking search.</li>
+</ul>
+<h4 id="14-heuristics">1.4. Heuristics</h4>
+<p>Heuristics là các quy tắc hướng dẫn giúp chúng ta đưa ra các quyết định tốt hơn trong quá trình tìm kiếm, từ đó cải thiện hiệu suất của thuật toán. Một số heuristics phổ biến cho CSP bao gồm:</p>
+<ul>
+<li><strong>MRV (Minimum Remaining Values):</strong> Chọn biến có số lượng giá trị còn lại nhỏ nhất trong miền giá trị của nó. Điều này giúp chúng ta tránh chọn các biến có khả năng cao dẫn đến vi phạm ràng buộc.</li>
+<li><strong>Degree Heuristic:</strong> Chọn biến liên quan đến nhiều ràng buộc nhất. Điều này giúp chúng ta hạn chế ảnh hưởng của các ràng buộc sớm hơn.</li>
+<li><strong>LCV (Least Constraining Value):</strong> Chọn giá trị cho biến sao cho số lượng giá trị còn lại trong miền giá trị của các biến lân cận là lớn nhất. Điều này giúp chúng ta duy trì tính linh hoạt trong quá trình tìm kiếm.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p>Trong bài toán tô màu bản đồ Australia, nếu biến SA chỉ còn 2 giá trị có thể (ví dụ: xanh và vàng), trong khi các biến khác có 3 giá trị, thì MRV heuristic sẽ khuyên chúng ta chọn SA trước.</p>
+<h4 id="15-inference-forward-checking-arc-consistency-ac-3">1.5. Inference: Forward Checking, Arc Consistency (AC-3)</h4>
+<p>Inference là quá trình suy luận để loại bỏ các giá trị không hợp lệ khỏi miền giá trị của các biến. Điều này giúp chúng ta giảm không gian tìm kiếm và cải thiện hiệu suất của backtracking search.</p>
+<ul>
+<li><strong>Forward Checking:</strong> Khi một biến được gán giá trị, forward checking sẽ loại bỏ các giá trị không tương thích khỏi miền giá trị của các biến lân cận.</li>
+<li><strong>Arc Consistency (AC-3):</strong> AC-3 là một thuật toán mạnh mẽ hơn forward checking. Nó đảm bảo rằng, cho mỗi cặp biến (X, Y) có một ràng buộc giữa chúng, miền giá trị của X và Y là nhất quán với ràng buộc đó. Nếu một giá trị bị loại bỏ khỏi miền giá trị của một biến, AC-3 sẽ kiểm tra lại các biến lân cận để đảm bảo tính nhất quán.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p>Trong bài toán tô màu bản đồ Australia, nếu chúng ta gán cho WA giá trị "đỏ", forward checking sẽ loại bỏ giá trị "đỏ" khỏi miền giá trị của NT và SA. AC-3 sẽ thực hiện các kiểm tra tương tự, nhưng nó sẽ lặp lại quá trình này cho đến khi không còn giá trị nào có thể bị loại bỏ.</p>
+<p><strong>Code ví dụ AC-3 (Python):</strong></p>
+<pre><code class="language-python">def revise(csp, X, Y):
+    &quot;&quot;&quot;
+    Trả về True nếu chúng ta sửa đổi miền giá trị của X.
+    &quot;&quot;&quot;
+    revised = False
+    for x in csp.domains[X][:]: # Iterate over a copy
+        consistent = False
+        for y in csp.domains[Y]:
+            if csp.constraints(X, x, Y, y):
+                consistent = True
+                break
+        if not consistent:
+            csp.domains[X].remove(x)
+            revised = True
+    return revised
+
+def ac_3(csp):
+    &quot;&quot;&quot;
+    Trả về False nếu chúng ta tìm thấy một miền giá trị trống,
+    nếu không trả về True.
+    &quot;&quot;&quot;
+    queue = [(X, Y) for X in csp.variables for Y in csp.neighbors[X]]
+    while queue:
+        (X, Y) = queue.pop(0)
+        if revise(csp, X, Y):
+            if not csp.domains[X]:
+                return False
+            for Z in csp.neighbors[X]:
+                if Z != Y:
+                    queue.append((Z, X))
+    return True</code></pre>
+<h4 id="16-local-search-for-csp-min-conflicts">1.6. Local Search for CSP: Min-Conflicts</h4>
+<p>Local search là một phương pháp tìm kiếm khác với backtracking search. Thay vì xây dựng một giải pháp từng bước, local search bắt đầu với một giải pháp hoàn chỉnh (có thể không hợp lệ) và sau đó cải thiện nó bằng cách thực hiện các thay đổi nhỏ.</p>
+<ul>
+<li><strong>Min-Conflicts:</strong> Một thuật toán local search phổ biến cho CSP. Nó hoạt động bằng cách chọn một biến vi phạm ràng buộc và sau đó gán cho nó một giá trị mới sao cho số lượng ràng buộc bị vi phạm giảm thiểu.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<p>Trong bài toán tô màu bản đồ Australia, chúng ta có thể bắt đầu bằng cách gán một màu ngẫu nhiên cho mỗi bang/vùng lãnh thổ. Sau đó, chúng ta chọn một bang vi phạm ràng buộc (ví dụ: nó có cùng màu với một bang lân cận) và gán cho nó một màu khác sao cho số lượng bang lân cận có cùng màu giảm thiểu.</p>
+<h4 id="17-tree-structured-csps">1.7. Tree-Structured CSPs</h4>
+<p>Nếu constraint graph của một CSP là một cây, thì chúng ta có thể giải bài toán đó trong thời gian tuyến tính. Điều này là do chúng ta có thể sắp xếp các biến theo một thứ tự sao cho mỗi biến chỉ phụ thuộc vào một biến trước đó. Sau đó, chúng ta có thể gán giá trị cho các biến theo thứ tự đó, đảm bảo rằng mỗi gán giá trị đều nhất quán với các gán giá trị trước đó.</p>
+<h4 id="18-global-constraints-alldiff-atmost">1.8. Global Constraints: alldiff, atmost</h4>
+<p>Global constraints là các ràng buộc liên quan đến một số lượng lớn các biến. Chúng thường khó xử lý hơn các ràng buộc nhị biến, nhưng chúng có thể được sử dụng để mô hình hóa các bài toán phức tạp hơn.</p>
+<ul>
+<li><strong>alldiff:</strong> Ràng buộc này yêu cầu tất cả các biến phải có giá trị khác nhau. Ví dụ: trong bài toán N-Queens, ràng buộc <code>alldiff</code> có thể được sử dụng để đảm bảo rằng không có hai quân hậu nào nằm trên cùng một hàng hoặc cột.</li>
+<li><strong>atmost:</strong> Ràng buộc này giới hạn số lượng biến có thể có một giá trị nhất định. Ví dụ: trong một bài toán lập lịch, ràng buộc <code>atmost</code> có thể được sử dụng để giới hạn số lượng nhiệm vụ có thể được thực hiện đồng thời.</li>
+</ul>
+<h3 id="2-code-python-hoàn-chỉnh">2. CODE PYTHON Hoàn Chỉnh</h3>
+<h4 id="21-n-queens-solver-backtracking-mrv-ac-3">2.1. N-Queens Solver (Backtracking + MRV + AC-3)</h4>
+<pre><code class="language-python">import copy
+
+class NQueensCSP:
+    def __init__(self, n):
+        self.n = n
+        self.variables = list(range(n))  # Columns
+        self.domains = {i: list(range(n)) for i in self.variables}  # Rows
+        self.neighbors = {i: [j for j in self.variables if j != i] for i in self.variables}
+
+    def constraints(self, A, a, B, b):
+        &quot;&quot;&quot;
+        Kiểm tra xem hai quân hậu có tấn công nhau không.
+        &quot;&quot;&quot;
+        if A == B:
+            return False  # Cùng cột
+        if a == b:
+            return False  # Cùng hàng
+        if abs(A - B) == abs(a - b):
+            return False  # Cùng đường chéo
+        return True
+
+    def display(self, assignment):
+        &quot;&quot;&quot;
+        In ra bàn cờ.
+        &quot;&quot;&quot;
+        for row in range(self.n):
+            line = &quot;&quot;
+            for col in range(self.n):
+                if col in assignment and assignment[col] == row:
+                    line += &quot;Q &quot;
+                else:
+                    line += &quot;. &quot;
+            print(line)
+
+def revise(csp, X, Y):
+    &quot;&quot;&quot;
+    Trả về True nếu chúng ta sửa đổi miền giá trị của X.
+    &quot;&quot;&quot;
+    revised = False
+    for x in csp.domains[X][:]: # Iterate over a copy
+        consistent = False
+        for y in csp.domains[Y]:
+            if csp.constraints(X, x, Y, y):
+                consistent = True
+                break
+        if not consistent:
+            csp.domains[X].remove(x)
+            revised = True
+    return revised
+
+def ac_3(csp):
+    &quot;&quot;&quot;
+    Trả về False nếu chúng ta tìm thấy một miền giá trị trống,
+    nếu không trả về True.
+    &quot;&quot;&quot;
+    queue = [(X, Y) for X in csp.variables for Y in csp.neighbors[X]]
+    while queue:
+        (X, Y) = queue.pop(0)
+        if revise(csp, X, Y):
+            if not csp.domains[X]:
+                return False
+            for Z in csp.neighbors[X]:
+                if Z != Y:
+                    queue.append((Z, X))
+    return True
+
+def min_remaining_values(csp, assignment):
+    &quot;&quot;&quot;
+    Chọn biến có số lượng giá trị còn lại nhỏ nhất.
+    &quot;&quot;&quot;
+    unassigned = [v for v in csp.variables if v not in assignment]
+    return min(unassigned, key=lambda var: len(csp.domains[var]))
+
+def backtracking_search(csp):
+    &quot;&quot;&quot;
+    Giải bài toán CSP bằng backtracking search.
+    &quot;&quot;&quot;
+    return recursive_backtracking({}, csp)
+
+def recursive_backtracking(assignment, csp):
+    &quot;&quot;&quot;
+    Hàm đệ quy cho backtracking search.
+    &quot;&quot;&quot;
+    if len(assignment) == csp.n:
+        return assignment
+
+    var = min_remaining_values(csp, assignment)
+
+    for value in csp.domains[var]:
+        # Kiểm tra ràng buộc (Forward Checking)
+        consistent = True
+        for assigned_var, assigned_value in assignment.items():
+            if not csp.constraints(var, value, assigned_var, assigned_value):
+                consistent = False
+                break
+
+        if consistent:
+            assignment[var] = value
+            result = recursive_backtracking(assignment, csp)
+            if result is not None:
+                return result
+            del assignment[var] # Backtrack
+    return None
+
+# Ví dụ sử dụng
+n = 8
+csp = NQueensCSP(n)
+
+# AC-3 trước khi bắt đầu tìm kiếm
+ac_3(csp)
+
+solution = backtracking_search(csp)
+
+if solution:
+    print(&quot;Solution found:&quot;)
+    csp.display(solution)
+else:
+    print(&quot;No solution found.&quot;)</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li>**<code>NQueensCSP</code> Class:**</li>
+</ol>
+<ul>
+<li>Khởi tạo các biến, miền giá trị và ràng buộc cho bài toán N-Queens.</li>
+<li><code>constraints(A, a, B, b)</code>: Kiểm tra xem hai quân hậu ở cột A hàng a và cột B hàng b có tấn công nhau không.</li>
+<li><code>display(assignment)</code>: Hiển thị bàn cờ với vị trí các quân hậu.</li>
+</ul>
+<ol>
+<li>**<code>revise(csp, X, Y)</code>:** Hàm này kiểm tra tính nhất quán giữa biến X và Y, loại bỏ các giá trị không hợp lệ khỏi miền giá trị của X.</li>
+<li>**<code>ac_3(csp)</code>:** Hàm này thực hiện thuật toán AC-3 để đảm bảo tính nhất quán cung cho tất cả các ràng buộc.</li>
+<li>**<code>min_remaining_values(csp, assignment)</code>:** Heuristic MRV, chọn biến có số lượng giá trị còn lại ít nhất.</li>
+<li>**<code>backtracking_search(csp)</code>:** Hàm chính để bắt đầu quá trình tìm kiếm bằng backtracking.</li>
+<li>**<code>recursive_backtracking(assignment, csp)</code>:** Hàm đệ quy thực hiện thuật toán backtracking.</li>
+</ol>
+<p><strong>Cách chạy code:</strong></p>
+<ol>
+<li>Copy đoạn code trên vào một file Python (ví dụ: <code>nqueens.py</code>).</li>
+<li>Chạy file Python đó: <code>python nqueens.py</code>.</li>
+</ol>
+<p><strong>Output:</strong></p>
+<p>Đoạn code sẽ in ra một giải pháp cho bài toán N-Queens (nếu tìm thấy).</p>
+<h4 id="22-sudoku-solver-with-constraint-propagation">2.2. Sudoku Solver (with Constraint Propagation)</h4>
+<pre><code class="language-python">def find_empty_location(board):
+    &quot;&quot;&quot;
+    Tìm một ô trống trên bàn cờ Sudoku.
+    &quot;&quot;&quot;
+    for row in range(9):
+        for col in range(9):
+            if board[row][col] == 0:
+                return (row, col)
+    return None
+
+def is_valid(board, num, pos):
+    &quot;&quot;&quot;
+    Kiểm tra xem việc đặt `num` vào vị trí `pos` có hợp lệ không.
+    &quot;&quot;&quot;
+    # Kiểm tra hàng
+    for i in range(9):
+        if board[pos[0]][i] == num and pos[1] != i:
+            return False
+
+    # Kiểm tra cột
+    for i in range(9):
+        if board[i][pos[1]] == num and pos[0] != i:
+            return False
+
+    # Kiểm tra ô 3x3
+    box_x = pos[1] // 3
+    box_y = pos[0] // 3
+
+    for i in range(box_y * 3, box_y * 3 + 3):
+        for j in range(box_x * 3, box_x * 3 + 3):
+            if board[i][j] == num and (i,j) != pos:
+                return False
+
+    return True
+
+def solve_sudoku(board):
+    &quot;&quot;&quot;
+    Giải bài toán Sudoku bằng backtracking.
+    &quot;&quot;&quot;
+    find = find_empty_location(board)
+    if not find:
+        return True
+    else:
+        row, col = find
+
+    for i in range(1,10):
+        if is_valid(board, i, (row, col)):
+            board[row][col] = i
+
+            if solve_sudoku(board):
+                return True
+
+            board[row][col] = 0 # Backtrack
+
+    return False
+
+def print_board(board):
+    &quot;&quot;&quot;
+    In ra bàn cờ Sudoku.
+    &quot;&quot;&quot;
+    for i in range(9):
+        if i % 3 == 0 and i != 0:
+            print(&quot;- - - - - - - - - - - - - &quot;)
+
+        for j in range(9):
+            if j % 3 == 0 and j != 0:
+                print(&quot; | &quot;, end=&quot;&quot;)
+
+            if j == 8:
+                print(board[i][j])
+            else:
+                print(str(board[i][j]) + &quot; &quot;, end=&quot;&quot;)
+
+# Ví dụ sử dụng
+board = [
+    [5,3,0,0,7,0,0,0,0],
+    [6,0,0,1,9,5,0,0,0],
+    [0,9,8,0,0,0,0,6,0],
+    [8,0,0,0,6,0,0,0,3],
+    [4,0,0,8,0,3,0,0,1],
+    [7,0,0,0,2,0,0,0,6],
+    [0,6,0,0,0,0,2,8,0],
+    [0,0,0,4,1,9,0,0,5],
+    [0,0,0,0,8,0,0,7,9]
+]
+
+print(&quot;Unsolved Sudoku:&quot;)
+print_board(board)
+
+if solve_sudoku(board):
+    print(&quot;\nSolved Sudoku:&quot;)
+    print_board(board)
+else:
+    print(&quot;No solution exists.&quot;)</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li>**<code>find_empty_location(board)</code>:** Tìm ô trống đầu tiên trên bàn cờ.</li>
+<li>**<code>is_valid(board, num, pos)</code>:** Kiểm tra xem việc đặt số <code>num</code> vào vị trí <code>pos</code> có thỏa mãn luật chơi Sudoku không.</li>
+<li>**<code>solve_sudoku(board)</code>:** Hàm đệ quy giải Sudoku bằng backtracking.</li>
+<li>**<code>print_board(board)</code>:** In bàn cờ Sudoku ra màn hình.</li>
+</ol>
+<p><strong>Cách chạy code:</strong></p>
+<ol>
+<li>Copy đoạn code trên vào một file Python (ví dụ: <code>sudoku.py</code>).</li>
+<li>Chạy file Python đó: <code>python sudoku.py</code>.</li>
+</ol>
+<p><strong>Output:</strong></p>
+<p>Đoạn code sẽ in ra bàn cờ Sudoku chưa giải và bàn cờ đã giải (nếu tìm thấy).</p>
+<h4 id="23-map-coloring-australia-custom-maps">2.3. Map Coloring (Australia, Custom Maps)</h4>
+<pre><code class="language-python">class MapColoringCSP:
+    def __init__(self, variables, domains, neighbors):
+        self.variables = variables
+        self.domains = domains
+        self.neighbors = neighbors
+
+    def constraints(self, A, a, B, b):
+        &quot;&quot;&quot;
+        Kiểm tra xem hai vùng lân cận có cùng màu không.
+        &quot;&quot;&quot;
+        return a != b
+
+    def display(self, assignment):
+        &quot;&quot;&quot;
+        In ra kết quả tô màu.
+        &quot;&quot;&quot;
+        for var, color in assignment.items():
+            print(f&quot;{var}: {color}&quot;)
+
+def backtracking_search(csp):
+    &quot;&quot;&quot;
+    Giải bài toán tô màu bản đồ bằng backtracking search.
+    &quot;&quot;&quot;
+    return recursive_backtracking({}, csp)
+
+def recursive_backtracking(assignment, csp):
+    &quot;&quot;&quot;
+    Hàm đệ quy cho backtracking search.
+    &quot;&quot;&quot;
+    if len(assignment) == len(csp.variables):
+        return assignment
+
+    unassigned = [v for v in csp.variables if v not in assignment]
+    var = unassigned[0] # Chọn biến đầu tiên chưa được gán
+
+    for value in csp.domains[var]:
+        consistent = True
+        for neighbor in csp.neighbors[var]:
+            if neighbor in assignment:
+                if not csp.constraints(var, value, neighbor, assignment[neighbor]):
+                    consistent = False
+                    break
+
+        if consistent:
+            assignment[var] = value
+            result = recursive_backtracking(assignment, csp)
+            if result is not None:
+                return result
+            del assignment[var] # Backtrack
+
+    return None
+
+# Ví dụ sử dụng (Australia)
+variables = [&#x27;WA&#x27;, &#x27;NT&#x27;, &#x27;Q&#x27;, &#x27;NSW&#x27;, &#x27;V&#x27;, &#x27;SA&#x27;, &#x27;T&#x27;]
+domains = {var: [&#x27;red&#x27;, &#x27;green&#x27;, &#x27;blue&#x27;] for var in variables}
+neighbors = {
+    &#x27;WA&#x27;: [&#x27;NT&#x27;, &#x27;SA&#x27;],
+    &#x27;NT&#x27;: [&#x27;WA&#x27;, &#x27;Q&#x27;, &#x27;SA&#x27;],
+    &#x27;Q&#x27;: [&#x27;NT&#x27;, &#x27;NSW&#x27;, &#x27;SA&#x27;],
+    &#x27;NSW&#x27;: [&#x27;Q&#x27;, &#x27;V&#x27;, &#x27;SA&#x27;],
+    &#x27;V&#x27;: [&#x27;NSW&#x27;, &#x27;SA&#x27;],
+    &#x27;SA&#x27;: [&#x27;WA&#x27;, &#x27;NT&#x27;, &#x27;Q&#x27;, &#x27;NSW&#x27;, &#x27;V&#x27;],
+    &#x27;T&#x27;: []
+}
+
+csp = MapColoringCSP(variables, domains, neighbors)
+solution = backtracking_search(csp)
+
+if solution:
+    print(&quot;Solution found:&quot;)
+    csp.display(solution)
+else:
+    print(&quot;No solution found.&quot;)
+
+# Ví dụ sử dụng (Custom Map)
+variables2 = [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;D&#x27;]
+domains2 = {var: [&#x27;red&#x27;, &#x27;green&#x27;] for var in variables2}
+neighbors2 = {
+    &#x27;A&#x27;: [&#x27;B&#x27;, &#x27;C&#x27;],
+    &#x27;B&#x27;: [&#x27;A&#x27;, &#x27;C&#x27;, &#x27;D&#x27;],
+    &#x27;C&#x27;: [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;D&#x27;],
+    &#x27;D&#x27;: [&#x27;B&#x27;, &#x27;C&#x27;]
+}
+
+csp2 = MapColoringCSP(variables2, domains2, neighbors2)
+solution2 = backtracking_search(csp2)
+
+if solution2:
+    print(&quot;Solution found (Custom Map):&quot;)
+    csp2.display(solution2)
+else:
+    print(&quot;No solution found (Custom Map).&quot;)</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li>**<code>MapColoringCSP</code> Class:**</li>
+</ol>
+<ul>
+<li>Khởi tạo các biến, miền giá trị và ràng buộc cho bài toán tô màu bản đồ.</li>
+<li><code>constraints(A, a, B, b)</code>: Kiểm tra xem hai vùng lân cận A và B có cùng màu a và b không.</li>
+<li><code>display(assignment)</code>: In ra kết quả tô màu.</li>
+</ul>
+<ol>
+<li>**<code>backtracking_search(csp)</code>:** Hàm chính để bắt đầu quá trình tìm kiếm bằng backtracking.</li>
+<li>**<code>recursive_backtracking(assignment, csp)</code>:** Hàm đệ quy thực hiện thuật toán backtracking.</li>
+</ol>
+<p><strong>Cách chạy code:</strong></p>
+<ol>
+<li>Copy đoạn code trên vào một file Python (ví dụ: <code>map_coloring.py</code>).</li>
+<li>Chạy file Python đó: <code>python map_coloring.py</code>.</li>
+</ol>
+<p><strong>Output:</strong></p>
+<p>Đoạn code sẽ in ra kết quả tô màu cho bản đồ Australia và bản đồ tùy chỉnh (nếu tìm thấy).</p>
+<h4 id="24-cryptarithmetic-solver">2.4. Cryptarithmetic Solver</h4>
+<pre><code class="language-python">def solve_cryptarithmetic(equation):
+    &quot;&quot;&quot;
+    Giải bài toán cryptarithmetic bằng backtracking.
+    &quot;&quot;&quot;
+    # Tìm tất cả các chữ cái trong phương trình
+    letters = set()
+    for word in equation.split():
+        for char in word:
+            if char.isalpha():
+                letters.add(char)
+    letters = list(letters)
+
+    # Tạo miền giá trị cho mỗi chữ cái (0-9)
+    domains = {letter: list(range(10)) for letter in letters}
+
+    # Hàm kiểm tra ràng buộc
+    def constraints(assignment):
+        if len(assignment) != len(letters):
+            return True  # Chưa gán hết các biến
+        values = list(assignment.values())
+        if len(set(values)) != len(values):
+            return False  # Các chữ cái phải có giá trị khác nhau
+
+        # Tính toán kết quả của phương trình
+        words = equation.split()
+        num1 = int(&quot;&quot;.join(str(assignment[c]) for c in words[0]))
+        num2 = int(&quot;&quot;.join(str(assignment[c]) for c in words[2]))
+        result = int(&quot;&quot;.join(str(assignment[c]) for c in words[4]))
+
+        # Kiểm tra phép cộng
+        if num1 + num2 != result:
+            return False
+
+        # Kiểm tra chữ số đầu tiên khác 0
+        for word in [words[0], words[2], words[4]]:
+            if assignment[word[0]] == 0 and len(word) &gt; 1:
+                return False
+
+        return True
+
+    # Hàm đệ quy backtracking
+    def recursive_backtracking(assignment):
+        if len(assignment) == len(letters):
+            if constraints(assignment):
+                return assignment
+            else:
+                return None
+
+        letter = [l for l in letters if l not in assignment][0]
+        for value in domains[letter]:
+            assignment[letter] = value
+            if constraints(assignment):
+                result = recursive_backtracking(assignment)
+                if result is not None:
+                    return result
+            del assignment[letter]  # Backtrack
+        return None
+
+    # Bắt đầu tìm kiếm
+    solution = recursive_backtracking({})
+    return solution
+
+# Ví dụ sử dụng
+equation = &quot;SEND + MORE = MONEY&quot;
+solution = solve_cryptarithmetic(equation)
+
+if solution:
+    print(&quot;Solution found:&quot;)
+    for letter, value in solution.items():
+        print(f&quot;{letter} = {value}&quot;)
+
+    # Tính toán lại để kiểm tra
+    words = equation.split()
+    num1 = int(&quot;&quot;.join(str(solution[c]) for c in words[0]))
+    num2 = int(&quot;&quot;.join(str(solution[c]) for c in words[2]))
+    result = int(&quot;&quot;.join(str(solution[c]) for c in words[4]))
+    print(f&quot;{num1} + {num2} = {result}&quot;)
+else:
+    print(&quot;No solution found.&quot;)</code></pre>
+<p><strong>Giải thích:</strong></p>
+<ol>
+<li>**<code>solve_cryptarithmetic(equation)</code>:** Hàm chính để giải bài toán.</li>
+<li>Tìm tất cả các chữ cái trong phương trình.</li>
+<li>Tạo miền giá trị cho mỗi chữ cái (0-9).</li>
+<li>**<code>constraints(assignment)</code>:** Hàm kiểm tra ràng buộc:</li>
+</ol>
+<ul>
+<li>Các chữ cái phải có giá trị khác nhau.</li>
+<li>Phép cộng phải đúng.</li>
+<li>Chữ số đầu tiên không được là 0.</li>
+</ul>
+<ol>
+<li>**<code>recursive_backtracking(assignment)</code>:** Hàm đệ quy thực hiện thuật toán backtracking.</li>
+</ol>
+<p><strong>Cách chạy code:</strong></p>
+<ol>
+<li>Copy đoạn code trên vào một file Python (ví dụ: <code>cryptarithmetic.py</code>).</li>
+<li>Chạy file Python đó: <code>python cryptarithmetic.py</code>.</li>
+</ol>
+<p><strong>Output:</strong></p>
+<p>Đoạn code sẽ in ra giải pháp cho bài toán cryptarithmetic (nếu tìm thấy).</p>
+<h3 id="3-bài-tập-12-bài">3. Bài Tập (12 Bài)</h3>
+<p>Dưới đây là 12 bài tập về CSP, chia theo độ khó:</p>
+<p><strong>Level 1 (Beginner):</strong></p>
+<ol>
+<li><strong>Tô màu đơn giản:</strong> Cho một đồ thị đơn giản với 4 nút và 2 màu. Tìm cách tô màu các nút sao cho không có nút kề nhau nào có cùng màu.</li>
+<li><strong>Sudoku 4x4:</strong> Giải một bàn cờ Sudoku 4x4 (dễ hơn Sudoku 9x9).</li>
+<li><strong>Bài toán xếp lịch:</strong> Có 3 công việc và 2 người. Mỗi công việc cần 1 người. Lập lịch để hoàn thành tất cả các công việc.</li>
+</ol>
+<p><strong>Level 2 (Intermediate):</strong></p>
+<ol>
+<li><strong>N-Queens (N=5):</strong> Giải bài toán N-Queens với N=5.</li>
+<li><strong>Map Coloring (Châu Âu):</strong> Tô màu bản đồ Châu Âu với các quốc gia và màu sắc cho trước.</li>
+<li><strong>Cryptarithmetic (SIMPLE + EASY = MONEY):</strong> Giải bài toán cryptarithmetic này.</li>
+<li><strong>Job Shop Scheduling:</strong> Lập lịch cho một số công việc trên nhiều máy móc, với các ràng buộc về thứ tự công việc và thời gian hoàn thành.</li>
+<li><strong>Course Scheduling:</strong> Lập lịch cho các khóa học, đảm bảo không có sinh viên nào học 2 khóa cùng lúc, và các phòng học có đủ chỗ.</li>
+</ol>
+<p><strong>Level 3 (Advanced):</strong></p>
+<ol>
+<li><strong>Sudoku Solver (Advanced Heuristics):</strong> Cải tiến thuật toán giải Sudoku bằng cách sử dụng các heuristics nâng cao như Hidden Singles, Naked Pairs.</li>
+<li><strong>Graph Coloring (K-Colorability):</strong> Xác định xem một đồ thị có thể được tô màu bằng K màu hay không.</li>
+<li><strong>Nurse Scheduling:</strong> Lập lịch cho các y tá, đảm bảo đủ số lượng y tá cho mỗi ca, và tuân thủ các quy tắc về thời gian nghỉ ngơi.</li>
+<li><strong>Vehicle Routing Problem:</strong> Tìm đường đi tối ưu cho một số xe để giao hàng đến nhiều địa điểm, với các ràng buộc về tải trọng và thời gian.</li>
+</ol>
+<h3 id="-mô-phỏng-môi-trường-làm-việc-thực-tế">🏢 Mô phỏng Môi Trường Làm Việc Thực Tế</h3>
+<h4 id="-quy-trình-ml-pipeline-trong-công-ty-ai-google-ai-openai-samsung-ai-center">🏢 Quy trình ML Pipeline trong công ty AI (Google AI, OpenAI, Samsung AI Center...)</h4>
+<ol>
+<li><strong>Problem Definition (Xác định vấn đề):</strong> Bắt đầu bằng cách hiểu rõ vấn đề cần giải quyết. Ví dụ: "Dự đoán khách hàng nào sẽ rời bỏ dịch vụ?".</li>
+<li><strong>Data Collection (Thu thập dữ liệu):</strong> Thu thập dữ liệu liên quan từ nhiều nguồn khác nhau (CSDL, API, logs,...).</li>
+<li><strong>Data Preprocessing (Tiền xử lý dữ liệu):</strong> Làm sạch, chuyển đổi và chuẩn bị dữ liệu cho mô hình. Các bước bao gồm:</li>
+</ol>
+<ul>
+<li>Xử lý giá trị thiếu (missing values).</li>
+<li>Chuẩn hóa (normalization) hoặc chuẩn hoá (standardization) dữ liệu.</li>
+<li>Mã hóa dữ liệu categorical (one-hot encoding, label encoding).</li>
+</ul>
+<ol>
+<li><strong>Feature Engineering (Chọn lọc và tạo đặc trưng):</strong> Chọn các đặc trưng quan trọng nhất và tạo ra các đặc trưng mới từ dữ liệu hiện có.</li>
+<li><strong>Model Selection (Lựa chọn mô hình):</strong> Chọn mô hình phù hợp với bài toán (ví dụ: Logistic Regression, Random Forest, Neural Networks).</li>
+<li><strong>Model Training (Huấn luyện mô hình):</strong> Huấn luyện mô hình trên dữ liệu huấn luyện.</li>
+<li><strong>Model Evaluation (Đánh giá mô hình):</strong> Đánh giá hiệu suất của mô hình trên dữ liệu kiểm tra bằng các metrics phù hợp (ví dụ: Accuracy, Precision, Recall, F1-score, AUC).</li>
+<li><strong>Hyperparameter Tuning (Tối ưu siêu tham số):</strong> Tinh chỉnh các siêu tham số của mô hình để cải thiện hiệu suất.</li>
+<li><strong>Model Deployment (Triển khai mô hình):</strong> Triển khai mô hình lên môi trường production để sử dụng trong thực tế.</li>
+<li><strong>Monitoring and Maintenance (Giám sát và bảo trì):</strong> Theo dõi hiệu suất của mô hình và cập nhật, bảo trì khi cần thiết.</li>
+</ol>
+<h4 id="-jupyter-notebook-best-practices">📒 Jupyter Notebook Best Practices</h4>
+<ul>
+<li><strong>Rõ ràng và có tổ chức:</strong> Sử dụng headings, markdown cells để giải thích code.</li>
+<li><strong>Modular code:</strong> Chia code thành các hàm nhỏ, dễ đọc và tái sử dụng.</li>
+<li><strong>Comment đầy đủ:</strong> Giải thích mục đích của từng đoạn code.</li>
+<li><strong>Sử dụng virtual environment:</strong> Để quản lý các dependencies.</li>
+<li><strong>Version control (Git):</strong> Sử dụng Git để theo dõi các thay đổi.</li>
+</ul>
+<h4 id="-experiment-tracking-mlflow-weights-biases-concepts">📊 Experiment Tracking: MLflow, Weights & Biases Concepts</h4>
+<ul>
+<li><strong>MLflow:</strong> Một nền tảng open-source để quản lý toàn bộ lifecycle của ML experiments.</li>
+<li><strong>MLflow Tracking:</strong> Ghi lại các thông số (parameters), metrics, artifacts (mô hình, dữ liệu) của mỗi experiment.</li>
+<li><strong>MLflow Projects:</strong> Đóng gói code ML thành các projects có thể tái sử dụng.</li>
+<li><strong>MLflow Models:</strong> Quản lý và triển khai các mô hình ML.</li>
+<li><strong>Weights & Biases (W&B):</strong> Một nền tảng thương mại để theo dõi và trực quan hóa ML experiments.</li>
+</ul>
+<h4 id="-data-versioning-dvc-concepts">💾 Data Versioning: DVC Concepts</h4>
+<ul>
+<li><strong>DVC (Data Version Control):</strong> Một công cụ open-source để quản lý phiên bản dữ liệu và mô hình ML.</li>
+<li>Theo dõi các thay đổi trong dữ liệu và mô hình.</li>
+<li>Tái tạo lại các experiments cũ.</li>
+<li>Chia sẻ dữ liệu và mô hình với đồng nghiệp.</li>
+</ul>
+<h4 id="-model-deployment-workflow-training-evaluation-serving">🚀 Model Deployment Workflow: Training → Evaluation → Serving</h4>
+<ol>
+<li><strong>Training:</strong> Huấn luyện mô hình trên dữ liệu huấn luyện.</li>
+<li><strong>Evaluation:</strong> Đánh giá mô hình trên dữ liệu kiểm tra.</li>
+<li><strong>Serving:</strong> Triển khai mô hình để phục vụ các requests từ người dùng.</li>
+</ol>
+<ul>
+<li><strong>Batch Prediction:</strong> Dự đoán trên một lô dữ liệu lớn.</li>
+<li><strong>Real-time Prediction:</strong> Dự đoán theo thời gian thực.</li>
+</ul>
+<h4 id="-collaboration-how-data-scientists-work-in-teams">🤝 Collaboration: How Data Scientists Work in Teams</h4>
+<ul>
+<li><strong>Version control (Git):</strong> Sử dụng Git để quản lý code.</li>
+<li><strong>Code review:</strong> Đánh giá code của đồng nghiệp để đảm bảo chất lượng.</li>
+<li><strong>Pair programming:</strong> Hai người cùng làm việc trên một đoạn code.</li>
+<li><strong>Communication tools:</strong> Sử dụng Slack, Microsoft Teams để giao tiếp.</li>
+<li><strong>Project management tools:</strong> Sử dụng Jira, Trello để quản lý dự án.</li>
+</ul>
+<h4 id="-ai-ethics-review-process">⚖️ AI Ethics Review Process</h4>
+<ul>
+<li><strong>Fairness:</strong> Đảm bảo mô hình không phân biệt đối xử với bất kỳ nhóm người nào.</li>
+<li><strong>Transparency:</strong> Mô hình phải dễ hiểu và giải thích được.</li>
+<li><strong>Accountability:</strong> Xác định ai chịu trách nhiệm nếu mô hình gây ra lỗi.</li>
+<li><strong>Privacy:</strong> Bảo vệ dữ liệu cá nhân của người dùng.</li>
+<li><strong>Security:</strong> Đảm bảo mô hình không bị tấn công hoặc lạm dụng.</li>
+</ul>
+<h4 id="-technical-report-writing-mô-phỏng-viết-báo-cáo-nghiên-cứu">📝 Technical Report Writing (mô phỏng viết báo cáo nghiên cứu)</h4>
+<ul>
+<li><strong>Abstract:</strong> Tóm tắt nội dung chính của báo cáo.</li>
+<li><strong>Introduction:</strong> Giới thiệu vấn đề, mục tiêu và đóng góp của</li>
+</ul>
+<p>báo cáo.</p>
+<ul>
+<li><strong>Related Work:</strong> Tổng quan các nghiên cứu liên quan.</li>
+<li><strong>Methodology:</strong> Mô tả phương pháp nghiên cứu.</li>
+<li><strong>Experiments:</strong> Mô tả các thí nghiệm và kết quả.</li>
+<li><strong>Results:</strong> Trình bày kết quả thí nghiệm.</li>
+<li><strong>Discussion:</strong> Thảo luận về kết quả và ý nghĩa của chúng.</li>
+<li><strong>Conclusion:</strong> Tóm tắt các kết quả chính và đề xuất hướng nghiên cứu tiếp theo.</li>
+<li><strong>References:</strong> Liệt kê các tài liệu tham khảo.</li>
+<li><strong>Appendices:</strong> (nếu có) Các thông tin bổ sung.</li>
+</ul>
+<h4 id="-resources">📚 Resources</h4>
+<ul>
+<li><strong>Books:</strong></li>
+<li>"Artificial Intelligence: A Modern Approach" by Stuart Russell and Peter Norvig</li>
+<li>"Constraint Processing" by Rina Dechter</li>
+<li><strong>Online Courses:</strong></li>
+<li>Coursera: Constraint Satisfaction Problems</li>
+<li>edX: Artificial Intelligence</li>
+<li><strong>Websites:</strong></li>
+<li>CP Solver Libraries: Google OR-Tools, Choco Solver, MiniZinc</li>
+<li>Data Science Platforms: Kaggle, Towards Data Science</li>
+</ul>
+<h3 id="kết-luận">Kết luận</h3>
+<p>Constraint Satisfaction Problems là một lĩnh vực quan trọng trong trí tuệ nhân tạo, với nhiều ứng dụng thực tế.  Việc hiểu rõ các khái niệm, thuật toán và kỹ thuật giải quyết CSP sẽ giúp bạn giải quyết các bài toán phức tạp một cách hiệu quả. Hy vọng tài liệu này cung cấp một nền tảng vững chắc để bạn bắt đầu khám phá thế giới của CSP. Chúc bạn thành công!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week07_Xác_suất_và_Bayesian_Networks.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 7: Xác suất và Bayesian Networks</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week09_Machine_Learning_Fundamentals.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 9: Machine Learning Fundamentals</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>

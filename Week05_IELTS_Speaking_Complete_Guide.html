@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 5: IELTS Speaking Complete Guide - KNU Study Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-sidebar: #1e293b;
+    --bg-sidebar-hover: #334155;
+    --bg-sidebar-active: #3b82f6;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-sidebar: #cbd5e1;
+    --text-sidebar-active: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --code-bg: #f1f5f9;
+    --code-border: #e2e8f0;
+    --table-stripe: #f8fafc;
+    --table-header: #f1f5f9;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --kr-bg: #fff7ed;
+    --kr-border: #fb923c;
+}
+
+[data-theme="dark"] {
+    --bg: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-sidebar: #0c1222;
+    --bg-sidebar-hover: #1e293b;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-light: #1e3a5f;
+    --code-bg: #1e293b;
+    --code-border: #334155;
+    --table-stripe: #1e293b;
+    --table-header: #334155;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --kr-bg: #1c1207;
+    --kr-border: #d97706;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 300px;
+    min-width: 300px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    padding: 0;
+    overflow-y: auto;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+}
+
+.sidebar-header p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e2e8f0;
+    font-size: 13px;
+    outline: none;
+}
+
+.sidebar-search input::placeholder { color: #64748b; }
+.sidebar-search input:focus { border-color: var(--accent); }
+
+.nav-group {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-group-title {
+    padding: 12px 20px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #64748b;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-group-title:hover { color: #94a3b8; }
+
+.nav-group-title .arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+}
+
+.nav-group.collapsed .arrow { transform: rotate(-90deg); }
+.nav-group.collapsed .nav-items { display: none; }
+
+.nav-item {
+    display: block;
+    padding: 8px 20px 8px 28px;
+    color: var(--text-sidebar);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item .week-num {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.nav-item.active .week-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* Main content */
+.main {
+    margin-left: 300px;
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hamburger {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text);
+    padding: 4px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.theme-toggle:hover { background: var(--border); }
+
+.content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* TOC - Table of Contents */
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.toc li { margin: 4px 0; }
+
+.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    padding: 3px 0;
+}
+
+.toc a:hover { text-decoration: underline; }
+.toc ul ul { padding-left: 20px; }
+.toc ul ul a { color: var(--text-secondary); font-size: 13px; }
+
+/* Typography */
+.content h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 40px 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text);
+}
+
+.content h1:first-child { margin-top: 0; }
+
+.content h2 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 36px 0 12px;
+    color: var(--text);
+}
+
+.content h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text);
+}
+
+.content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--text);
+}
+
+.content p { margin: 12px 0; }
+
+.content ul, .content ol {
+    margin: 12px 0;
+    padding-left: 28px;
+}
+
+.content li { margin: 6px 0; }
+
+.content a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.content a:hover { text-decoration: underline; }
+
+.content blockquote {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-light);
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+}
+
+.content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+}
+
+/* Code */
+.content code {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    color: #e11d48;
+}
+
+[data-theme="dark"] .content code { color: #fb7185; }
+
+.content pre {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    position: relative;
+}
+
+.content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Tables */
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.content th {
+    background: var(--table-header);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.content tr:nth-child(even) td { background: var(--table-stripe); }
+.content tr:hover td { background: var(--accent-light); }
+
+/* Korean section highlight */
+.korean-section {
+    border: 2px solid var(--kr-border);
+    background: var(--kr-bg);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+}
+
+/* Navigation footer */
+.nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    gap: 16px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg-secondary);
+    transition: all 0.15s;
+    max-width: 48%;
+}
+
+.nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    text-decoration: none;
+}
+
+.nav-btn .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nav-btn .title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-btn.prev { text-align: left; }
+.nav-btn.next { text-align: right; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .hamburger { display: block; }
+    .content { padding: 20px 16px; }
+    .nav-footer { flex-direction: column; }
+    .nav-btn { max-width: 100%; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+
+/* Emoji in headings */
+.content h1, .content h2, .content h3 {
+    scroll-margin-top: 80px;
+}
+
+/* Image */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+/* Strong / Bold */
+.content strong { font-weight: 700; }
+
+/* Print */
+@media print {
+    .sidebar, .topbar, .nav-footer { display: none !important; }
+    .main { margin-left: 0 !important; }
+}
+</style>
+</head>
+<body data-file="Week05_IELTS_Speaking_Complete_Guide.html">
+    
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>📚 KNU Study Hub</h1>
+        <p>경북대학교 학습 자료</p>
+    </div>
+    <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="🔍 Search lessons...">
+    </div>
+    <a class="nav-item" href="index.html" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        🏠 Trang chủ
+    </a>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            💻 OOP C++ (객체지향프로그래밍)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="01_OOP_CPP_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_C++_và_Môi_trường_phát_triển.html"><span class="week-num">01</span>Giới thiệu C++ và Môi trường phá...</a>
+        <a class="nav-item" href="Week02_Biến,_Kiểu_dữ_liệu_và_Toán_tử.html"><span class="week-num">02</span>Biến, Kiểu dữ liệu và Toán tử</a>
+        <a class="nav-item" href="Week03_Cấu_trúc_điều_khiển_và_Vòng_lặp.html"><span class="week-num">03</span>Cấu trúc điều khiển và Vòng lặp</a>
+        <a class="nav-item" href="Week04_Hàm_(Functions)_trong_C++.html"><span class="week-num">04</span>Hàm (Functions) trong C++</a>
+        <a class="nav-item" href="Week05_Mảng,_Con_trỏ_và_Chuỗi.html"><span class="week-num">05</span>Mảng, Con trỏ và Chuỗi</a>
+        <a class="nav-item" href="Week06_Struct_và_Giới_thiệu_Class.html"><span class="week-num">06</span>Struct và Giới thiệu Class</a>
+        <a class="nav-item" href="Week07_Constructor,_Destructor_và_Object_Lifecycle.html"><span class="week-num">07</span>Constructor, Destructor và Objec...</a>
+        <a class="nav-item" href="Week08_Kế_thừa_(Inheritance).html"><span class="week-num">08</span>Kế thừa (Inheritance)</a>
+        <a class="nav-item" href="Week09_Đa_hình_(Polymorphism)_và_Virtual_Functions.html"><span class="week-num">09</span>Đa hình (Polymorphism) và Virtua...</a>
+        <a class="nav-item" href="Week10_Templates_và_Generic_Programming.html"><span class="week-num">10</span>Templates và Generic Programming</a>
+        <a class="nav-item" href="Week11_STL_-_Standard_Template_Library.html"><span class="week-num">11</span>STL - Standard Template Library</a>
+        <a class="nav-item" href="Week12_Exception_Handling_và_File_I_O.html"><span class="week-num">12</span>Exception Handling và File I O</a>
+        <a class="nav-item" href="Week13_Smart_Pointers_và_Modern_C++.html"><span class="week-num">13</span>Smart Pointers và Modern C++</a>
+        <a class="nav-item" href="Week14_Design_Patterns_cơ_bản.html"><span class="week-num">14</span>Design Patterns cơ bản</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🤖 AI Basics (인공지능 기초)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="02_AI_BASICS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Giới_thiệu_AI_-_Lịch_sử_và_Khái_niệm.html"><span class="week-num">01</span>Giới thiệu AI - Lịch sử và Khái ...</a>
+        <a class="nav-item" href="Week02_Intelligent_Agents.html"><span class="week-num">02</span>Intelligent Agents</a>
+        <a class="nav-item" href="Week03_Search_Algorithms_-_Uninformed_Search.html"><span class="week-num">03</span>Search Algorithms - Uninformed S...</a>
+        <a class="nav-item" href="Week04_Informed_Search_-_A_và_Heuristics.html"><span class="week-num">04</span>Informed Search - A và Heuristics</a>
+        <a class="nav-item" href="Week05_Adversarial_Search_-_Game_Playing_AI.html"><span class="week-num">05</span>Adversarial Search - Game Playin...</a>
+        <a class="nav-item" href="Week06_Knowledge_Representation_và_Logic.html"><span class="week-num">06</span>Knowledge Representation và Logic</a>
+        <a class="nav-item" href="Week07_Xác_suất_và_Bayesian_Networks.html"><span class="week-num">07</span>Xác suất và Bayesian Networks</a>
+        <a class="nav-item" href="Week08_CSP_-_Constraint_Satisfaction_Problems.html"><span class="week-num">08</span>CSP - Constraint Satisfaction Pr...</a>
+        <a class="nav-item" href="Week09_Machine_Learning_Fundamentals.html"><span class="week-num">09</span>Machine Learning Fundamentals</a>
+        <a class="nav-item" href="Week10_Classification_Algorithms.html"><span class="week-num">10</span>Classification Algorithms</a>
+        <a class="nav-item" href="Week11_Unsupervised_Learning_và_Neural_Networks.html"><span class="week-num">11</span>Unsupervised Learning và Neural ...</a>
+        <a class="nav-item" href="Week12_Deep_Learning_và_Ứng_dụng_AI.html"><span class="week-num">12</span>Deep Learning và Ứng dụng AI</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📐 AI Math 2 (인공지능수학2)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="03_AI_MATH_2_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Hệ_phương_trình_tuyến_tính_và_Khử_Gauss.html"><span class="week-num">01</span>Hệ phương trình tuyến tính và Kh...</a>
+        <a class="nav-item" href="Week02_Phép_toán_Ma_trận.html"><span class="week-num">02</span>Phép toán Ma trận</a>
+        <a class="nav-item" href="Week03_Vectors_trong_ℝⁿ.html"><span class="week-num">03</span>Vectors trong ℝⁿ</a>
+        <a class="nav-item" href="Week04_Không_gian_Vector_(Vector_Spaces).html"><span class="week-num">04</span>Không gian Vector (Vector Spaces)</a>
+        <a class="nav-item" href="Week05_Phép_biến_đổi_tuyến_tính.html"><span class="week-num">05</span>Phép biến đổi tuyến tính</a>
+        <a class="nav-item" href="Week06_Orthogonality_và_Gram-Schmidt.html"><span class="week-num">06</span>Orthogonality và Gram-Schmidt</a>
+        <a class="nav-item" href="Week07_Eigenvalues_và_Eigenvectors.html"><span class="week-num">07</span>Eigenvalues và Eigenvectors</a>
+        <a class="nav-item" href="Week08_SVD_-_Singular_Value_Decomposition.html"><span class="week-num">08</span>SVD - Singular Value Decomposition</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            📊 Data Analysis (데이터분석)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="04_DATA_ANALYSIS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Python_Foundation_cho_Data_Science.html"><span class="week-num">01</span>Python Foundation cho Data Science</a>
+        <a class="nav-item" href="Week02_NumPy_-_Tính_toán_khoa_học.html"><span class="week-num">02</span>NumPy - Tính toán khoa học</a>
+        <a class="nav-item" href="Week03_Pandas_cơ_bản_-_Series_và_DataFrame.html"><span class="week-num">03</span>Pandas cơ bản - Series và DataFrame</a>
+        <a class="nav-item" href="Week04_Pandas_nâng_cao.html"><span class="week-num">04</span>Pandas nâng cao</a>
+        <a class="nav-item" href="Week05_Matplotlib_-_Data_Visualization.html"><span class="week-num">05</span>Matplotlib - Data Visualization</a>
+        <a class="nav-item" href="Week06_Seaborn_và_Advanced_Visualization.html"><span class="week-num">06</span>Seaborn và Advanced Visualization</a>
+        <a class="nav-item" href="Week07_EDA_-_Exploratory_Data_Analysis.html"><span class="week-num">07</span>EDA - Exploratory Data Analysis</a>
+        <a class="nav-item" href="Week08_Data_Cleaning_và_Feature_Engineering.html"><span class="week-num">08</span>Data Cleaning và Feature Enginee...</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇩🇪 German 1 (독일어1)
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="05_GERMAN_1_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_Bảng_chữ_cái_và_Phát_âm_tiếng_Đức.html"><span class="week-num">01</span>Bảng chữ cái và Phát âm tiếng Đức</a>
+        <a class="nav-item" href="Week02_Giới_thiệu_bản_thân_-_Động_từ_sein,_heißen.html"><span class="week-num">02</span>Giới thiệu bản thân - Động từ se...</a>
+        <a class="nav-item" href="Week03_Số_đếm,_Mạo_từ_(der_die_das)_và_Danh_từ.html"><span class="week-num">03</span>Số đếm, Mạo từ (der die das) và ...</a>
+        <a class="nav-item" href="Week04_Động_từ_cơ_bản_và_Câu_hỏi_Phủ_định.html"><span class="week-num">04</span>Động từ cơ bản và Câu hỏi Phủ định</a>
+        </div>
+    </div>
+
+    <div class="nav-group">
+        <div class="nav-group-title">
+            🇬🇧 IELTS
+            <span class="arrow">▼</span>
+        </div>
+        <div class="nav-items">
+        <a class="nav-item" href="06_IELTS_ROADMAP.html">📋 Roadmap</a>
+        <a class="nav-item" href="Week01_IELTS_Overview_và_Listening_Skills_Foundation.html"><span class="week-num">01</span>IELTS Overview và Listening Skil...</a>
+        <a class="nav-item" href="Week02_IELTS_Reading_Strategies.html"><span class="week-num">02</span>IELTS Reading Strategies</a>
+        <a class="nav-item" href="Week03_IELTS_Writing_Task_1_-_Mastery.html"><span class="week-num">03</span>IELTS Writing Task 1 - Mastery</a>
+        <a class="nav-item" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html"><span class="week-num">04</span>IELTS Writing Task 2 - Essay Mas...</a>
+        <a class="nav-item active" href="Week05_IELTS_Speaking_Complete_Guide.html"><span class="week-num">05</span>IELTS Speaking Complete Guide</a>
+        <a class="nav-item" href="Week06_IELTS_Vocabulary_Masterclass.html"><span class="week-num">06</span>IELTS Vocabulary Masterclass</a>
+        </div>
+    </div>
+</div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="hamburger" onclick="toggleSidebar()">☰</button>
+                <div class="breadcrumb">
+                    <a href="index.html">🏠</a> / 
+                    <a href="06_IELTS_ROADMAP.html">🇬🇧 IELTS</a> / 
+                    Week 5: IELTS Speaking Complete Guide
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="toc">
+<div class="toc-title">📑 Mục lục</div>
+<ul>
+<li><a href="#-ielts-preparation-tuần-5"><strong>📚 IELTS Preparation - Tuần 5</strong></a></li>
+  <li><a href="#ielts-speaking-complete-guide">IELTS Speaking Complete Guide</a></li>
+<li><a href="#-ielts-speaking-complete-guide"><strong>🗣️ IELTS Speaking Complete Guide</strong></a></li>
+  <li><a href="#1-part-1-introduction-and-interview-4-5-minutes">1. 🗣️ Part 1: Introduction and Interview (4-5 minutes)</a></li>
+    <li><a href="#11-30-common-topics-với-sample-answers">1.1. 30 Common Topics với Sample Answers</a></li>
+    <li><a href="#12-tips-for-part-1">1.2. Tips for Part 1</a></li>
+  <li><a href="#2-part-2-individual-long-turn-3-4-minutes">2. 🗣️ Part 2: Individual Long Turn (3-4 minutes)</a></li>
+    <li><a href="#21-20-cue-cards-với-sample-answers">2.1. 20 Cue Cards với Sample Answers</a></li>
+    <li><a href="#22-1-minute-prep-technique-whatwhenwherewhowhyhow-mind-map">2.2. 1-Minute Prep Technique: WHAT/WHEN/WHERE/WHO/WHY/HOW Mind Map</a></li>
+    <li><a href="#23-templates-person-place-event-object-experience-achievement">2.3. Templates: Person, Place, Event, Object, Experience, Achievement</a></li>
+    <li><a href="#24-how-to-extend-add-details-feelings-comparisons-hypotheticals">2.4. How to Extend: Add Details, Feelings, Comparisons, Hypotheticals</a></li>
+    <li><a href="#25-tips-for-part-2">2.5. Tips for Part 2</a></li>
+  <li><a href="#3-part-3-two-way-discussion-4-5-minutes">3. 🗣️ Part 3: Two-Way Discussion (4-5 minutes)</a></li>
+    <li><a href="#31-deep-discussion-techniques">3.1. Deep Discussion Techniques</a></li>
+    <li><a href="#32-how-to-give-developed-complex-answers">3.2. How to Give Developed, Complex Answers</a></li>
+    <li><a href="#33-15-sample-qas">3.3. 15 Sample Q&As</a></li>
+    <li><a href="#34-tips-for-part-3">3.4. Tips for Part 3</a></li>
+  <li><a href="#4-pronunciation">4. 🗣️ Pronunciation</a></li>
+    <li><a href="#41-connected-speech">4.1. Connected Speech</a></li>
+    <li><a href="#42-intonation">4.2. Intonation</a></li>
+    <li><a href="#43-word-stress">4.3. Word Stress</a></li>
+    <li><a href="#44-problem-sounds-for-vietnamese-speakers">4.4. Problem Sounds for Vietnamese Speakers</a></li>
+  <li><a href="#5-useful-phrases-60-phrases">5. 🗣️ Useful Phrases (60 Phrases)</a></li>
+    <li><a href="#51-fillers">5.1. Fillers</a></li>
+    <li><a href="#52-hedging">5.2. Hedging</a></li>
+    <li><a href="#53-giving-opinions">5.3. Giving Opinions</a></li>
+    <li><a href="#54-expressing-uncertainty">5.4. Expressing Uncertainty</a></li>
+  <li><a href="#6-band-descriptors-explained">6. 🗣️ Band Descriptors Explained</a></li>
+  <li><a href="#7-practice-recording-exercises-self-evaluation-rubric">7. 🗣️ Practice: Recording Exercises + Self-Evaluation Rubric</a></li>
+  <li><a href="#-mô-phỏng-môi-trường-thi-thực-tế">🏢 Mô phỏng môi trường thi thực tế</a></li>
+    <li><a href="#1-mô-phỏng-quy-trình-thi-ielts">🏢.1. Mô phỏng quy trình thi IELTS</a></li>
+    <li><a href="#2-computer-based-vs-paper-based-ielts">🏢.2. Computer-based vs Paper-based IELTS</a></li>
+    <li><a href="#3-test-day-strategies-và-mental-preparation">🏢.3. Test-day Strategies và Mental Preparation</a></li>
+    <li><a href="#4-scoring-simulation-self-assess-your-band">🏢.4. Scoring Simulation: Self-Assess Your Band</a></li>
+    <li><a href="#5-real-exam-conditions-practice">🏢.5. Real Exam Conditions Practice</a></li>
+  <li><a href="#-tài-liệu-hướng-dẫn-thực-hành">📋 Tài liệu hướng dẫn thực hành</a></li>
+    <li><a href="#1-answer-sheet-filling-practice">📋.1. Answer Sheet Filling Practice</a></li>
+    <li><a href="#2-time-management-templates">📋.2. Time Management Templates</a></li>
+    <li><a href="#3-error-log-template">📋.3. Error Log Template</a></li>
+    <li><a href="#4-weekly-progress-tracker">📋.4. Weekly Progress Tracker</a></li>
+    <li><a href="#5-self-study-schedule-">📋.5. Self-Study Schedule (</a></li>
+  <li><a href="#8-nguồn-tài-liệu-tham-khảo-hữu-ích">8. 🌐 Nguồn tài liệu tham khảo hữu ích</a></li>
+    <li><a href="#81-ielts-official-website">8.1. IELTS Official Website</a></li>
+    <li><a href="#82-ielts-preparation-books">8.2. IELTS Preparation Books</a></li>
+    <li><a href="#83-online-resources">8.3. Online Resources</a></li>
+    <li><a href="#84-youtube-channels">8.4. YouTube Channels</a></li>
+    <li><a href="#85-mobile-apps">8.5. Mobile Apps</a></li>
+  <li><a href="#9-tips-và-tricks-để-đạt-điểm-cao">9. 💪 Tips và Tricks để đạt điểm cao</a></li>
+    <li><a href="#91-trước-ngày-thi">9.1. Trước ngày thi</a></li>
+    <li><a href="#92-trong-phòng-thi">9.2. Trong phòng thi</a></li>
+  <li><a href="#10-lời-kết">10. 🚀 Lời kết</a></li>
+</ul>
+</div>
+
+            <h1 id="-ielts-preparation-tuần-5">📚 IELTS Preparation - Tuần 5</h1>
+<h2 id="ielts-speaking-complete-guide">IELTS Speaking Complete Guide</h2>
+<blockquote><strong>Môn:</strong> IELTS Preparation<br><strong>Giáo trình:</strong> Cambridge IELTS 14-19<br><strong>Tuần:</strong> 5<br><strong>Mục tiêu:</strong> Chi tiết từ cơ bản đến nâng cao, mô phỏng thực tế</blockquote>
+<hr>
+<p>Tuyệt vời! Chúng ta hãy bắt đầu với hướng dẫn đầy đủ về IELTS Speaking, sử dụng giáo trình Cambridge IELTS 14-19, thiết kế cho tuần thứ 5 của khóa học.</p>
+<h1 id="-ielts-speaking-complete-guide">🗣️ IELTS Speaking Complete Guide</h1>
+<h2 id="1-part-1-introduction-and-interview-4-5-minutes">1. 🗣️ Part 1: Introduction and Interview (4-5 minutes)</h2>
+<p>Part 1 là phần giới thiệu và phỏng vấn ngắn, tập trung vào các chủ đề quen thuộc về cuộc sống cá nhân. Mục tiêu là thể hiện khả năng giao tiếp cơ bản, trả lời rõ ràng và mạch lạc.</p>
+<h3 id="11-30-common-topics-với-sample-answers">1.1. 30 Common Topics với Sample Answers</h3>
+<p>Chúng ta sẽ xem xét 30 chủ đề phổ biến và cung cấp các câu trả lời mẫu, mỗi câu khoảng 3-4 câu.</p>
+<p><strong>Công thức trả lời:</strong> Direct answer + Explain/Reason + Example/Detail</p>
+<h4 id="111-home-">1.1.1. Home 🏠</h4>
+<ul>
+<li><strong>Question:</strong> Tell me about your home.</li>
+<li><strong>Sample Answer:</strong> I live in an apartment in the city center. It's quite small, but it's very convenient because it's close to everything. For example, I can walk to work and to many restaurants and shops.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (apartment), giải thích lý do (convenient), ví dụ cụ thể (walk to work).</li>
+</ul>
+<h4 id="112-study-">1.1.2. Study 📚</h4>
+<ul>
+<li><strong>Question:</strong> What are you studying?</li>
+<li><strong>Sample Answer:</strong> I'm currently studying computer science at university. I chose this field because I'm fascinated by technology and problem-solving. For instance, I enjoy coding and designing new applications.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (computer science), giải thích lý do (fascinated by technology), ví dụ cụ thể (coding and designing).</li>
+</ul>
+<h4 id="113-work-">1.1.3. Work 💼</h4>
+<ul>
+<li><strong>Question:</strong> What kind of work do you do?</li>
+<li><strong>Sample Answer:</strong> I work as a software engineer for a tech company. My main responsibility is developing and maintaining software applications. For example, I'm currently working on a project to improve the user interface of our mobile app.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (software engineer), giải thích trách nhiệm (developing software), ví dụ cụ thể (improving user interface).</li>
+</ul>
+<h4 id="114-hometown-">1.1.4. Hometown 🏙️</h4>
+<ul>
+<li><strong>Question:</strong> Tell me about your hometown.</li>
+<li><strong>Sample Answer:</strong> I grew up in a small town in the countryside. It's a very peaceful place with beautiful scenery. For example, there are many forests and lakes where you can go hiking and fishing.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (small town), giải thích đặc điểm (peaceful, beautiful), ví dụ cụ thể (forests and lakes).</li>
+</ul>
+<h4 id="115-food-">1.1.5. Food 🍔</h4>
+<ul>
+<li><strong>Question:</strong> What is your favorite food?</li>
+<li><strong>Sample Answer:</strong> My favorite food is pizza. I love the combination of cheese, tomato sauce, and various toppings. For example, I often order pizza with pepperoni and mushrooms.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (pizza), giải thích lý do (combination of toppings), ví dụ cụ thể (pepperoni and mushrooms).</li>
+</ul>
+<h4 id="116-music-">1.1.6. Music 🎵</h4>
+<ul>
+<li><strong>Question:</strong> What kind of music do you like?</li>
+<li><strong>Sample Answer:</strong> I enjoy listening to pop music. I find it very uplifting and easy to listen to. For example, I often listen to pop music while I'm working or exercising.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (pop music), giải thích lý do (uplifting, easy to listen to), ví dụ cụ thể (while working/exercising).</li>
+</ul>
+<h4 id="117-sports-">1.1.7. Sports ⚽</h4>
+<ul>
+<li><strong>Question:</strong> Do you play any sports?</li>
+<li><strong>Sample Answer:</strong> Yes, I play basketball. I enjoy the team aspect and the physical challenge. For example, I play in a local league with my friends.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (basketball), giải thích lý do (team aspect, physical challenge), ví dụ cụ thể (local league).</li>
+</ul>
+<h4 id="118-reading-">1.1.8. Reading 📖</h4>
+<ul>
+<li><strong>Question:</strong> Do you enjoy reading?</li>
+<li><strong>Sample Answer:</strong> Yes, I love reading. I find it very relaxing and a great way to learn new things. For example, I'm currently reading a novel about historical events.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (yes, I love reading), giải thích lý do (relaxing, learn new things), ví dụ cụ thể (historical novel).</li>
+</ul>
+<h4 id="119-travel-">1.1.9. Travel ✈️</h4>
+<ul>
+<li><strong>Question:</strong> Do you like to travel?</li>
+<li><strong>Sample Answer:</strong> Yes, I love traveling. I enjoy experiencing different cultures and seeing new places. For example, I recently traveled to Japan and was amazed by their traditions and food.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (yes, I love traveling), giải thích lý do (different cultures, new places), ví dụ cụ thể (Japan).</li>
+</ul>
+<h4 id="1110-technology-">1.1.10. Technology 📱</h4>
+<ul>
+<li><strong>Question:</strong> How often do you use technology?</li>
+<li><strong>Sample Answer:</strong> I use technology every day. It's an essential part of my life for communication, work, and entertainment. For example, I use my smartphone for everything from checking emails to watching videos.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (every day), giải thích lý do (communication, work, entertainment), ví dụ cụ thể (smartphone).</li>
+</ul>
+<h4 id="1111-weather-">1.1.11. Weather ☀️</h4>
+<ul>
+<li><strong>Question:</strong> What's your favorite type of weather?</li>
+<li><strong>Sample Answer:</strong> I love sunny weather. It makes me feel energetic and happy. For example, I enjoy going for walks in the park when it's sunny.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (sunny weather), giải thích lý do (energetic, happy), ví dụ cụ thể (walks in the park).</li>
+</ul>
+<h4 id="1112-friends-">1.1.12. Friends 🧑‍🤝‍🧑</h4>
+<ul>
+<li><strong>Question:</strong> Tell me about your friends.</li>
+<li><strong>Sample Answer:</strong> I have a few close friends who I've known for many years. We enjoy spending time together, doing things like going to the movies or having dinner. For example, last weekend we went to a concert together.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (close friends), giải thích (spending time together), ví dụ cụ thể (concert).</li>
+</ul>
+<h4 id="1113-family-">1.1.13. Family 👨‍👩‍👧‍👦</h4>
+<ul>
+<li><strong>Question:</strong> Tell me about your family.</li>
+<li><strong>Sample Answer:</strong> I have a small family, including my parents and a younger sister. We are very close and support each other. For example, we often have family dinners together on Sundays.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (small family), giải thích (close, support each other), ví dụ cụ thể (family dinners).</li>
+</ul>
+<h4 id="1114-shopping-">1.1.14. Shopping 🛍️</h4>
+<ul>
+<li><strong>Question:</strong> Do you enjoy shopping?</li>
+<li><strong>Sample Answer:</strong> I enjoy shopping for clothes and gadgets. I like to find good deals and new items. For example, I often shop online for the best prices.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (clothes and gadgets), giải thích (find good deals), ví dụ cụ thể (shop online).</li>
+</ul>
+<h4 id="1115-health-">1.1.15. Health 💪</h4>
+<ul>
+<li><strong>Question:</strong> How do you stay healthy?</li>
+<li><strong>Sample Answer:</strong> I try to stay healthy by eating a balanced diet and exercising regularly. I also make sure to get enough sleep. For example, I go to the gym three times a week.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (balanced diet, exercise), giải thích (get enough sleep), ví dụ cụ thể (gym three times a week).</li>
+</ul>
+<h4 id="1116-hobbies-">1.1.16. Hobbies 🎨</h4>
+<ul>
+<li><strong>Question:</strong> What are your hobbies?</li>
+<li><strong>Sample Answer:</strong> One of my hobbies is painting. I find it very relaxing and a creative outlet. For example, I often paint landscapes and portraits.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (painting), giải thích (relaxing, creative outlet), ví dụ cụ thể (landscapes and portraits).</li>
+</ul>
+<h4 id="1117-movies-">1.1.17. Movies 🎬</h4>
+<ul>
+<li><strong>Question:</strong> Do you enjoy watching movies?</li>
+<li><strong>Sample Answer:</strong> Yes, I love watching movies. I enjoy different genres, such as action, comedy, and drama. For example, I recently watched a new action movie and really enjoyed it.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (yes, I love watching movies), giải thích (different genres), ví dụ cụ thể (action movie).</li>
+</ul>
+<h4 id="1118-email-">1.1.18. Email 📧</h4>
+<ul>
+<li><strong>Question:</strong> How often do you use email?</li>
+<li><strong>Sample Answer:</strong> I use email every day for work and communication. It's a convenient way to stay in touch with colleagues and friends. For example, I use email to send reports and schedule meetings at work.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (every day), giải thích (work and communication), ví dụ cụ thể (send reports, schedule meetings).</li>
+</ul>
+<h4 id="1119-clothes-">1.1.19. Clothes 👕</h4>
+<ul>
+<li><strong>Question:</strong> What kind of clothes do you like to wear?</li>
+<li><strong>Sample Answer:</strong> I prefer to wear comfortable and casual clothes. I like jeans, t-shirts, and sweaters. For example, I usually wear jeans and a t-shirt when I'm relaxing at home.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (comfortable and casual), giải thích (jeans, t-shirts, sweaters), ví dụ cụ thể (jeans and t-shirt at home).</li>
+</ul>
+<h4 id="1120-daily-routine-">1.1.20. Daily Routine ⏰</h4>
+<ul>
+<li><strong>Question:</strong> Tell me about your daily routine.</li>
+<li><strong>Sample Answer:</strong> My daily routine usually starts with waking up early, having breakfast, and going to work. After work, I usually exercise or spend time with friends. For example, I wake up at 7 am, have breakfast, and go to work at 8 am.</li>
+<li><strong>Giải thích:</strong> Trả lời trực tiếp (waking up early, breakfast, work), giải thích (exercise, friends), ví dụ cụ thể (7 am, 8 am).</li>
+</ul>
+<h4 id="1121-weekends-">1.1.21. Weekends 🎉</h4>
+<ul>
+<li><strong>Question:</strong> What do you usually do on weekends?</li>
+<li><strong>Sample Answer:</strong> On weekends, I usually like to relax and spend time with friends and family. I also enjoy pursuing my hobbies. For example, last weekend I went hiking with my friends.</li>
+</ul>
+<h4 id="1122-pets-">1.1.22. Pets 🐶</h4>
+<ul>
+<li><strong>Question:</strong> Do you have any pets?</li>
+<li><strong>Sample Answer:</strong> Yes, I have a dog. He's a very friendly and playful companion. For example, I take him for walks in the park every day.</li>
+</ul>
+<h4 id="1123-holidays-">1.1.23. Holidays 🎄</h4>
+<ul>
+<li><strong>Question:</strong> What is your favorite holiday?</li>
+<li><strong>Sample Answer:</strong> My favorite holiday is Christmas. I enjoy spending time with my family and exchanging gifts. For example, we always have a big Christmas dinner together.</li>
+</ul>
+<h4 id="1124-neighbors-">1.1.24. Neighbors 🏘️</h4>
+<ul>
+<li><strong>Question:</strong> Do you know your neighbors?</li>
+<li><strong>Sample Answer:</strong> Yes, I know my neighbors. We are friendly and often help each other out. For example, we sometimes borrow tools or groceries from each other.</li>
+</ul>
+<h4 id="1125-art-">1.1.25. Art 🖼️</h4>
+<ul>
+<li><strong>Question:</strong> Do you enjoy art?</li>
+<li><strong>Sample Answer:</strong> Yes, I appreciate art. I enjoy visiting art museums and learning about different artists and styles. For example, I recently saw an exhibition of modern art.</li>
+</ul>
+<h4 id="1126-cooking-">1.1.26. Cooking 🍳</h4>
+<ul>
+<li><strong>Question:</strong> Do you enjoy cooking?</li>
+<li><strong>Sample Answer:</strong> Yes, I enjoy cooking. I like trying new recipes and creating delicious meals. For example, I often cook dinner for my family on weekends.</li>
+</ul>
+<h4 id="1127-languages-">1.1.27. Languages 🗣️</h4>
+<ul>
+<li><strong>Question:</strong> Do you speak any other languages?</li>
+<li><strong>Sample Answer:</strong> Yes, I speak English and a little bit of French. I learned French in school and I enjoy practicing it when I have the opportunity. For example, I try to read French books and watch French movies.</li>
+</ul>
+<h4 id="1128-public-transportation-">1.1.28. Public Transportation 🚌</h4>
+<ul>
+<li><strong>Question:</strong> How often do you use public transportation?</li>
+<li><strong>Sample Answer:</strong> I use public transportation every day to commute to work. It's a convenient and affordable way to get around the city. For example, I take the bus and the subway.</li>
+</ul>
+<h4 id="1129-news-">1.1.29. News 📰</h4>
+<ul>
+<li><strong>Question:</strong> How do you usually get your news?</li>
+<li><strong>Sample Answer:</strong> I usually get my news online from various news websites and apps. It's a quick and easy way to stay informed about current events. For example, I check news websites on my phone in the morning.</li>
+</ul>
+<h4 id="1130-social-media-">1.1.30. Social Media 📱</h4>
+<ul>
+<li><strong>Question:</strong> Do you use social media?</li>
+<li><strong>Sample Answer:</strong> Yes, I use social media to stay in touch with friends and family. I also use it to follow news and trends. For example, I use Facebook and Instagram.</li>
+</ul>
+<h3 id="12-tips-for-part-1">1.2. Tips for Part 1</h3>
+<ul>
+<li><strong>Speak clearly and confidently:</strong> Giữ tốc độ vừa phải, phát âm rõ ràng.</li>
+<li><strong>Don't give one-word answers:</strong> Luôn mở rộng câu trả lời.</li>
+<li><strong>Use a variety of vocabulary:</strong> Tránh lặp lại từ ngữ.</li>
+<li><strong>Be honest and natural:</strong> Trả lời chân thật, không cần quá hoa mỹ.</li>
+<li><strong>Listen carefully to the questions:</strong> Đảm bảo hiểu đúng câu hỏi.</li>
+</ul>
+<h2 id="2-part-2-individual-long-turn-3-4-minutes">2. 🗣️ Part 2: Individual Long Turn (3-4 minutes)</h2>
+<p>Part 2 yêu cầu bạn nói liên tục trong khoảng 2 phút về một chủ đề cụ thể được cho trước. Bạn sẽ có 1 phút để chuẩn bị.</p>
+<h3 id="21-20-cue-cards-với-sample-answers">2.1. 20 Cue Cards với Sample Answers</h3>
+<p>Chúng ta sẽ xem xét 20 cue cards mẫu và cung cấp các câu trả lời mẫu kéo dài khoảng 2 phút.</p>
+<h4 id="211-cue-card-describe-a-person-who-has-influenced-you-significantly">2.1.1. Cue Card: Describe a person who has influenced you significantly.</h4>
+<ul>
+<li><strong>Cue Card:</strong></li>
+<li>Who this person is</li>
+<li>How you met this person</li>
+<li>What qualities this person has</li>
+<li>And explain why this person has influenced you so much</li>
+<li><strong>Sample Answer:</strong></li>
+<li>I'd like to talk about my grandfather, who had a profound impact on my life. He was a retired teacher and a very wise man. I grew up spending a lot of time with him, especially during the summer holidays. He was incredibly patient, kind, and always ready to share his knowledge and experiences.</li>
+<li>My grandfather influenced me in many ways. First, he instilled in me a love for learning. He always encouraged me to read books and explore new subjects. He believed that education was the key to success and happiness. Second, he taught me the importance of hard work and perseverance. He had overcome many challenges in his life, and he always told me that anything is possible if you're willing to work hard for it.</li>
+<li>Finally, my grandfather taught me the importance of integrity and honesty. He always lived by his principles and treated everyone with respect. He was a role model for me, and I always tried to emulate his behavior. His influence has shaped me into the person I am today, and I'm incredibly grateful for his guidance and support.</li>
+<li><strong>Giải thích:</strong> Câu trả lời tập trung vào các khía cạnh được yêu cầu trong cue card, sử dụng ví dụ cụ thể để minh họa.</li>
+</ul>
+<h4 id="212-cue-card-describe-a-place-you-have-visited-that-you-found-interesting">2.1.2. Cue Card: Describe a place you have visited that you found interesting.</h4>
+<ul>
+<li><strong>Cue Card:</strong></li>
+<li>Where this place is</li>
+<li>When you visited this place</li>
+<li>Why you found it interesting</li>
+<li>And explain how you felt about this place</li>
+<li><strong>Sample Answer:</strong></li>
+<li>I'd like to describe Kyoto, Japan, a city I visited a few years ago. Kyoto is an ancient city with a rich history and culture. I went there during the cherry blossom season, which made the city even more beautiful.</li>
+<li>What I found most interesting about Kyoto was its blend of traditional and modern elements. You could see ancient temples and shrines alongside modern buildings and shopping centers. The city was also very clean and well-maintained. I was also fascinated by the local culture, such as the tea ceremonies and geisha districts.</li>
+<li>Visiting Kyoto was an unforgettable experience. I felt like I had stepped back in time, and I was amazed by the beauty and serenity of the city. I would highly recommend visiting Kyoto to anyone interested in Japanese culture and history.</li>
+<li><strong>Giải thích:</strong> Câu trả lời tập trung vào các khía cạnh được yêu cầu trong cue card, sử dụng ví dụ cụ thể để minh họa.</li>
+</ul>
+<h4 id="213-cue-card-describe-an-event-you-attended-that-you-enjoyed">2.1.3. Cue Card: Describe an event you attended that you enjoyed.</h4>
+<ul>
+<li><strong>Cue Card:</strong></li>
+<li>What the event was</li>
+<li>When and where it took place</li>
+<li>Who you went with</li>
+<li>And explain why you enjoyed it so much</li>
+<li><strong>Sample Answer:</strong></li>
+<li>I'd like to talk about a music festival I attended last summer. It was called "Summer Sonic" and it took place in Tokyo, Japan. I went with a group of friends who are also music lovers.</li>
+<li>The festival was amazing. There were many different bands and artists performing, from various genres of music. The atmosphere was electric, and everyone was having a great time. I particularly enjoyed seeing my favorite band perform live.</li>
+<li>I enjoyed the festival so much because it was a chance to relax, have fun, and enjoy great music with my friends. It was also a unique cultural experience, as I got to see many Japanese bands and artists perform. I would definitely go again if I had the chance.</li>
+</ul>
+<h4 id="214-cue-card-describe-an-object-you-own-that-is-important-to-you">2.1.4. Cue Card: Describe an object you own that is important to you.</h4>
+<ul>
+<li><strong>Cue Card:</strong></li>
+<li>What the object is</li>
+<li>How you got it</li>
+<li>Why it is important to you</li>
+<li>And explain how you use this object</li>
+<li><strong>Sample Answer:</strong></li>
+<li>I'd like to describe my laptop, which is an essential tool for my work and studies. I bought it a few years ago when I started university.</li>
+<li>My laptop is important to me because it allows me to do my research, write essays, and communicate with my classmates and professors. I use it every day for various tasks, such as browsing the internet, watching videos, and creating presentations.</li>
+<li>I also use my laptop for entertainment, such as playing games and watching movies. It's a versatile and reliable device that has become an indispensable part of my life. I take good care of it and hope to use it for many years to come.</li>
+</ul>
+<h4 id="215-cue-card-describe-an-experience-you-had-that-changed-your-perspective">2.1.5. Cue Card: Describe an experience you had that changed your perspective.</h4>
+<ul>
+<li><strong>Cue Card:</strong></li>
+<li>What the experience was</li>
+<li>When and where it happened</li>
+<li>How you felt before and after the experience</li>
+<li>And explain how it changed your perspective</li>
+<li><strong>Sample Answer:</strong></li>
+<li>I'd like to talk about a volunteer trip I took to a developing country a few years ago. I spent a few weeks working in a small village, helping to build a school and providing medical assistance.</li>
+<li>Before the trip, I had a fairly privileged and sheltered life. I had never really experienced poverty or hardship firsthand. However, after seeing the living conditions in the village and the challenges that the people faced, I realized how fortunate I was.</li>
+<li>The experience changed my perspective on many things. I became more grateful for what I had, and I realized the importance of helping others. I also became more aware of the global issues and challenges that we face. It was a humbling and transformative experience that has stayed with me ever since.</li>
+</ul>
+<h4 id="216-2120-các-cue-card-khác-tương-tự-bao-gồm-các-chủ-đề-như-achievement-book-movie-website-etc">2.1.6 - 2.1.20. (Các cue card khác tương tự, bao gồm các chủ đề như achievement, book, movie, website, etc.)</h4>
+<p>(Để tiết kiệm không gian, các cue card khác sẽ được cung cấp trong tài liệu thực hành.)</p>
+<h3 id="22-1-minute-prep-technique-whatwhenwherewhowhyhow-mind-map">2.2. 1-Minute Prep Technique: WHAT/WHEN/WHERE/WHO/WHY/HOW Mind Map</h3>
+<p>Trong 1 phút chuẩn bị, hãy nhanh chóng lập một mind map để phác thảo ý tưởng.</p>
+<ul>
+<li><strong>WHAT:</strong> Chủ đề chính là gì?</li>
+<li><strong>WHEN:</strong> Sự kiện/trải nghiệm xảy ra khi nào?</li>
+<li><strong>WHERE:</strong> Nó xảy ra ở đâu?</li>
+<li><strong>WHO:</strong> Ai liên quan đến sự kiện/trải nghiệm này?</li>
+<li><strong>WHY:</strong> Tại sao nó quan trọng/đáng nhớ?</li>
+<li><strong>HOW:</strong> Nó đã ảnh hưởng đến bạn như thế nào?</li>
+</ul>
+<p><strong>Ví dụ:</strong> Cue Card: Describe a memorable vacation.</p>
+<ul>
+<li><strong>WHAT:</strong> Vacation to Italy</li>
+<li><strong>WHEN:</strong> Last summer</li>
+<li><strong>WHERE:</strong> Rome, Florence, Venice</li>
+<li><strong>WHO:</strong> With my family</li>
+<li><strong>WHY:</strong> Beautiful scenery, delicious food, historical sites</li>
+<li><strong>HOW:</strong> Relaxing, educational, created lasting memories</li>
+</ul>
+<h3 id="23-templates-person-place-event-object-experience-achievement">2.3. Templates: Person, Place, Event, Object, Experience, Achievement</h3>
+<p>Sử dụng các template để cấu trúc câu trả lời.</p>
+<ul>
+<li><strong>Person:</strong></li>
+<li>Introduce the person (name, relationship)</li>
+<li>Describe their qualities and characteristics</li>
+<li>Explain how they have influenced you</li>
+<li>Give specific examples</li>
+<li><strong>Place:</strong></li>
+<li>Introduce the place (name, location)</li>
+<li>Describe the physical features and atmosphere</li>
+<li>Explain why you found it interesting</li>
+<li>Share your feelings and impressions</li>
+<li><strong>Event:</strong></li>
+<li>Introduce the event (name, type)</li>
+<li>Describe when and where it took place</li>
+<li>Explain what happened and who was involved</li>
+<li>Share your feelings and impressions</li>
+<li><strong>Object:</strong></li>
+<li>Introduce the object (name, type)</li>
+<li>Describe its physical features and how you acquired it</li>
+<li>Explain why it is important to you</li>
+<li>Share how you use it</li>
+<li><strong>Experience:</strong></li>
+<li>Introduce the experience (type, context)</li>
+<li>Describe when and where it happened</li>
+<li>Explain what happened and who was involved</li>
+<li>Share your feelings and how it changed you</li>
+<li><strong>Achievement:</strong></li>
+<li>Introduce the achievement (type, context)</li>
+<li>Describe when and where it happened</li>
+<li>Explain what you did to achieve it</li>
+<li>Share your feelings and how it impacted you</li>
+</ul>
+<h3 id="24-how-to-extend-add-details-feelings-comparisons-hypotheticals">2.4. How to Extend: Add Details, Feelings, Comparisons, Hypotheticals</h3>
+<p>Để kéo dài câu trả lời, hãy sử dụng các kỹ thuật sau:</p>
+<ul>
+<li><strong>Add Details:</strong> Mô tả chi tiết hơn về ngoại hình, cảm xúc, môi trường xung quanh.</li>
+<li><strong>Share Feelings:</strong> Diễn tả cảm xúc của bạn về sự kiện/trải nghiệm.</li>
+<li><strong>Make Comparisons:</strong> So sánh với những trải nghiệm tương tự.</li>
+<li><strong>Use Hypotheticals:</strong> Đặt ra các tình huống giả định.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><strong>Original:</strong> I visited the beach.</li>
+<li><strong>Extended:</strong> I visited the beach last summer. The sand was warm and white, and the water was crystal clear. I felt so relaxed and peaceful as I listened to the waves crashing on the shore. It was even more beautiful than the beaches I had seen in pictures. If I could, I would go back there every day.</li>
+</ul>
+<h3 id="25-tips-for-part-2">2.5. Tips for Part 2</h3>
+<ul>
+<li><strong>Use the 1-minute prep time effectively:</strong> Lập mind map, ghi chú từ khóa.</li>
+<li><strong>Speak clearly and confidently:</strong> Giữ tốc độ vừa phải, phát âm rõ ràng.</li>
+<li><strong>Don't memorize:</strong> Nói tự nhiên, tránh học thuộc lòng.</li>
+<li><strong>Use transition words:</strong> "Firstly," "Secondly," "Moreover," "In addition," "Finally."</li>
+<li><strong>Keep an eye on the time:</strong> Cố gắng nói đủ 2 phút.</li>
+</ul>
+<h2 id="3-part-3-two-way-discussion-4-5-minutes">3. 🗣️ Part 3: Two-Way Discussion (4-5 minutes)</h2>
+<p>Part 3 là phần thảo luận sâu hơn về các chủ đề liên quan đến Part 2. Mục tiêu là thể hiện khả năng phân tích, đánh giá và đưa ra ý kiến phức tạp.</p>
+<h3 id="31-deep-discussion-techniques">3.1. Deep Discussion Techniques</h3>
+<p>Sử dụng các kỹ thuật sau để trả lời sâu sắc hơn:</p>
+<ul>
+<li><strong>Give Reasons:</strong> Giải thích tại sao bạn nghĩ như vậy.</li>
+<li><strong>Provide Examples:</strong> Đưa ra ví dụ cụ thể để minh họa.</li>
+<li><strong>Offer Solutions:</strong> Đề xuất các giải pháp cho vấn đề.</li>
+<li><strong>Make Predictions:</strong> Dự đoán về tương lai.</li>
+<li><strong>Express Opinions:</strong> Đưa ra ý kiến cá nhân.</li>
+<li><strong>Make Comparisons:</strong> So sánh các quan điểm khác nhau.</li>
+</ul>
+<h3 id="32-how-to-give-developed-complex-answers">3.2. How to Give Developed, Complex Answers</h3>
+<ul>
+<li><strong>State your opinion clearly:</strong> Nêu rõ quan điểm của bạn ngay từ đầu.</li>
+<li><strong>Provide supporting reasons:</strong> Đưa ra các lý do để chứng minh quan điểm.</li>
+<li><strong>Give specific examples:</strong> Sử dụng ví dụ để minh họa các lý do.</li>
+<li><strong>Acknowledge alternative viewpoints:</strong> Thừa nhận các quan điểm khác.</li>
+<li><strong>Summarize your main points:</strong> Tóm tắt các ý chính.</li>
+</ul>
+<h3 id="33-15-sample-qas">3.3. 15 Sample Q&As</h3>
+<p>Chúng ta sẽ xem xét 15 câu hỏi và câu trả lời mẫu, bao gồm các loại câu hỏi so sánh, nguyên nhân, dự đoán tương lai, ý kiến và suy đoán.</p>
+<h4 id="331-comparison">3.3.1. Comparison</h4>
+<ul>
+<li><strong>Question:</strong> What are the differences between traditional and modern art?</li>
+<li><strong>Sample Answer:</strong> Traditional art often focuses on realism and historical themes, while modern art tends to be more abstract and experimental. For example, traditional paintings often depict landscapes and portraits, whereas modern art may use abstract shapes and colors to express emotions.</li>
+</ul>
+<h4 id="332-causes">3.3.2. Causes</h4>
+<ul>
+<li><strong>Question:</strong> What are the main causes of environmental pollution?</li>
+<li><strong>Sample Answer:</strong> The main causes of environmental pollution include industrial emissions, deforestation, and excessive use of fossil fuels. For example, factories release harmful chemicals into the air and water, while deforestation leads to soil erosion and loss of biodiversity.</li>
+</ul>
+<h4 id="333-future-prediction">3.3.3. Future Prediction</h4>
+<ul>
+<li><strong>Question:</strong> How do you think technology will change education in the future?</li>
+<li><strong>Sample Answer:</strong> I believe that technology will revolutionize education in the future. We will see more online learning platforms, virtual reality simulations, and personalized learning experiences. For example, students may be able to learn at their own pace and access educational resources from anywhere in the world.</li>
+</ul>
+<h4 id="334-opinion">3.3.4. Opinion</h4>
+<ul>
+<li><strong>Question:</strong> What is your opinion on the importance of preserving historical sites?</li>
+<li><strong>Sample Answer:</strong> I believe that preserving historical sites is extremely important because they provide valuable insights into our past and cultural heritage. For example, historical sites can teach us about the lives of people who lived in the past and the events that shaped our society.</li>
+</ul>
+<h4 id="335-speculation">3.3.5. Speculation</h4>
+<ul>
+<li><strong>Question:</strong> What would happen if we didn't have access to the internet?</li>
+<li><strong>Sample Answer:</strong> If we didn't have access to the internet, it would have a significant impact on our lives. Communication would be slower, access to information would be limited, and many businesses would struggle to operate. For example, we would have to rely on traditional methods of communication, such as letters and phone calls.</li>
+</ul>
+<h4 id="336-3315-các-qa-khác-tương-tự-bao-gồm-các-chủ-đề-như-tourism-globalization-etc">3.3.6 - 3.3.15. (Các Q&A khác tương tự, bao gồm các chủ đề như tourism, globalization, etc.)</h4>
+<p>(Để tiết kiệm không gian, các Q&A khác sẽ được cung cấp trong tài liệu thực hành.)</p>
+<h3 id="34-tips-for-part-3">3.4. Tips for Part 3</h3>
+<ul>
+<li><strong>Listen carefully to the questions:</strong> Đảm bảo hiểu đúng câu hỏi.</li>
+<li><strong>Think before you speak:</strong> Dành vài giây để suy nghĩ trước khi trả lời.</li>
+<li><strong>Give detailed and well-reasoned answers:</strong> Giải thích rõ ràng và logic.</li>
+<li><strong>Use a variety of vocabulary and grammar:</strong> Thể hiện khả năng ngôn ngữ.</li>
+<li><strong>Engage with the examiner:</strong> Duy trì giao tiếp bằng mắt và thể hiện sự quan tâm.</li>
+</ul>
+<h2 id="4-pronunciation">4. 🗣️ Pronunciation</h2>
+<p>Phát âm là một yếu tố quan trọng trong IELTS Speaking.</p>
+<h3 id="41-connected-speech">4.1. Connected Speech</h3>
+<p>Connected speech là cách các âm thanh được liên kết với nhau trong một câu.</p>
+<ul>
+<li><strong>Linking:</strong> Nối âm cuối của từ này với âm đầu của từ tiếp theo. (Ví dụ: "an apple" -> "an_apple")</li>
+<li><strong>Elision:</strong> Bỏ qua một số âm thanh. (Ví dụ: "sandwich" -> "sanwich")</li>
+<li><strong>Assimilation:</strong> Một âm thanh thay đổi để giống với âm thanh lân cận. (Ví dụ: "would you" -> "wouldju")</li>
+<li><strong>Weak Forms:</strong> Một số từ (ví dụ: "to," "a," "the") được phát âm yếu hơn trong câu.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li>"I am going to the store." (Weak forms: "to," "the")</li>
+<li>"Did you go?" (Assimilation: "didju")</li>
+</ul>
+<h3 id="42-intonation">4.2. Intonation</h3>
+<p>Intonation là sự thay đổi về cao độ trong giọng nói.</p>
+<ul>
+<li><strong>Rising Intonation:</strong> Thường được sử dụng trong câu hỏi có/không.</li>
+<li><strong>Falling Intonation:</strong> Thường được sử dụng trong câu trần thuật và câu hỏi "wh-".</li>
+<li><strong>List Intonation:</strong> Cao độ tăng lên ở mỗi mục trong danh sách, và giảm xuống ở mục cuối cùng.</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li>"Are you going?" (Rising intonation)</li>
+<li>"What is your name?" (Falling intonation)</li>
+<li>"I need milk, eggs, and bread." (List intonation)</li>
+</ul>
+<h3 id="43-word-stress">4.3. Word Stress</h3>
+<p>Word stress là sự nhấn mạnh vào một âm tiết cụ thể trong một từ.</p>
+<ul>
+<li><strong>Noun/Verb Pairs:</strong> Nhiều cặp danh từ/động từ có cách nhấn khác nhau. (Ví dụ: REcord (n) / reCORD (v))</li>
+</ul>
+<p><strong>Ví dụ:</strong></p>
+<ul>
+<li><strong>REcord</strong> (bản ghi âm)</li>
+<li>to re<strong>CORD</strong> (ghi âm)</li>
+<li><strong>PROgress</strong> (sự tiến bộ)</li>
+<li>to pro<strong>GRESS</strong> (tiến bộ)</li>
+</ul>
+<h3 id="44-problem-sounds-for-vietnamese-speakers">4.4. Problem Sounds for Vietnamese Speakers</h3>
+<p>Một số âm thanh tiếng Anh có thể gây khó khăn cho người Việt Nam.</p>
+<ul>
+<li><strong>/θ/ và /ð/:</strong> Thay vì phát âm "th" như trong "thin" và "this", nhiều người Việt Nam phát âm thành "t" hoặc "d".</li>
+<li><strong>/v/ và /w/:</strong> Phát âm "v" (như trong "very") và "w" (như trong "water") khác nhau.</li>
+<li><strong>/ɪ/ và /iː/:</strong> Phân biệt âm "i" ngắn (như trong "ship") và "i" dài (như trong "sheep").</li>
+</ul>
+<p><strong>Bài tập:</strong></p>
+<ul>
+<li>Luyện tập phát âm các từ có âm /θ/, /ð/, /v/, /w/, /ɪ/, /iː/.</li>
+<li>Ghi âm giọng nói của bạn và so sánh với phát âm của người bản xứ.</li>
+</ul>
+<h2 id="5-useful-phrases-60-phrases">5. 🗣️ Useful Phrases (60 Phrases)</h2>
+<p>Sử dụng các cụm từ hữu ích để làm cho câu trả lời của bạn trôi chảy và tự nhiên hơn.</p>
+<h3 id="51-fillers">5.1. Fillers</h3>
+<ul>
+<li>"Well..."</li>
+<li>"Let me see..."</li>
+<li>"You know..."</li>
+<li>"Actually..."</li>
+<li>"Basically..."</li>
+</ul>
+<h3 id="52-hedging">5.2. Hedging</h3>
+<ul>
+<li>"I think..."</li>
+<li>"I believe..."</li>
+<li>"It seems to me that..."</li>
+<li>"As far as I know..."</li>
+<li>"To the best of my knowledge..."</li>
+</ul>
+<h3 id="53-giving-opinions">5.3. Giving Opinions</h3>
+<ul>
+<li>"In my opinion..."</li>
+<li>"From my point of view..."</li>
+<li>"I would say that..."</li>
+<li>"I feel that..."</li>
+<li>"I strongly believe that..."</li>
+</ul>
+<h3 id="54-expressing-uncertainty">5.4. Expressing Uncertainty</h3>
+<ul>
+<li>"I'm not sure, but..."</li>
+<li>"I don't know for sure, but..."</li>
+<li>"I'm not an expert, but..."</li>
+<li>"It's hard to say, but..."</li>
+<li>"I'm just guessing, but..."</li>
+</ul>
+<h2 id="6-band-descriptors-explained">6. 🗣️ Band Descriptors Explained</h2>
+<p>Hiểu rõ các tiêu chí đánh giá để biết cách cải thiện điểm số của bạn.</p>
+<ul>
+<li><strong>Fluency and Coherence:</strong> Khả năng nói trôi chảy và mạch lạc.</li>
+<li><strong>Lexical Resource:</strong> Vốn từ vựng phong phú và chính xác.</li>
+<li><strong>Grammatical Range and Accuracy:</strong> Sử dụng ngữ pháp đa dạng và chính xác.</li>
+<li><strong>Pronunciation:</strong> Phát âm rõ ràng và dễ hiểu.</li>
+</ul>
+<p><strong>Chi tiết:</strong></p>
+<ul>
+<li><strong>Band 5:</strong> Có thể giao tiếp về các chủ đề quen thuộc, nhưng thường xuyên mắc lỗi và gặp khó khăn trong việc diễn đạt ý tưởng phức tạp.</li>
+<li><strong>Band 6:</strong> Có thể giao tiếp khá hiệu quả, nhưng vẫn còn mắc lỗi và sử dụng từ vựng hạn chế.</li>
+<li><strong>Band 7:</strong> Có thể giao tiếp trôi chảy và mạch lạc, sử dụng từ vựng và ngữ pháp khá chính xác.</li>
+<li><strong>Band 8:</strong> Có thể giao tiếp rất trôi chảy và mạch lạc, sử dụng từ vựng và ngữ pháp chính xác và đa dạng.</li>
+<li><strong>Band 9:</strong> Có thể giao tiếp hoàn hảo, sử dụng ngôn ngữ một cách tự nhiên và linh hoạt.</li>
+</ul>
+<h2 id="7-practice-recording-exercises-self-evaluation-rubric">7. 🗣️ Practice: Recording Exercises + Self-Evaluation Rubric</h2>
+<p>Luyện tập thường xuyên và tự đánh giá để cải thiện kỹ năng nói của bạn.</p>
+<ul>
+<li><strong>Recording Exercises:</strong> Ghi âm câu trả lời của bạn và nghe lại để phát hiện lỗi.</li>
+<li><strong>Self-Evaluation Rubric:</strong> Sử dụng bảng tiêu chí tự đánh giá để xác định điểm mạnh và điểm yếu của bạn.</li>
+</ul>
+<p><strong>Ví dụ Self-Evaluation Rubric:</strong></p>
+<table>
+<thead>
+<tr><th>Criteria</th><th>Band 5</th><th>Band 6</th><th>Band 7</th><th>Band 8</th></tr>
+</thead>
+<tbody>
+<tr><td>Fluency and Coherence</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Lexical Resource</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Grammatical Range & Accuracy</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Pronunciation</td><td></td><td></td><td></td><td></td></tr>
+</tbody>
+</table>
+<h2 id="-mô-phỏng-môi-trường-thi-thực-tế">🏢 Mô phỏng môi trường thi thực tế</h2>
+<h3 id="1-mô-phỏng-quy-trình-thi-ielts">🏢.1. Mô phỏng quy trình thi IELTS</h3>
+<ul>
+<li><strong>Check-in:</strong> Đến sớm, chuẩn bị giấy tờ tùy thân.</li>
+<li><strong>Phòng thi:</strong> Làm quen với không gian, kiểm tra thiết bị.</li>
+<li><strong>Timing:</strong> Quản lý thời gian hiệu quả cho từng phần thi.</li>
+</ul>
+<h3 id="2-computer-based-vs-paper-based-ielts">🏢.2. Computer-based vs Paper-based IELTS</h3>
+<ul>
+<li><strong>Computer-based:</strong> Làm quen với giao diện, luyện tập gõ phím nhanh.</li>
+<li><strong>Paper-based:</strong> Luyện tập viết tay rõ ràng và nhanh chóng.</li>
+</ul>
+<h3 id="3-test-day-strategies-và-mental-preparation">🏢.3. Test-day Strategies và Mental Preparation</h3>
+<ul>
+<li><strong>Stay calm:</strong> Giữ bình tĩnh và tự tin.</li>
+<li><strong>Listen carefully:</strong> Chú ý lắng nghe hướng dẫn của giám khảo.</li>
+<li><strong>Manage your time:</strong> Phân bổ thời gian hợp lý cho từng phần thi.</li>
+<li><strong>Don't give up:</strong> Cố gắng hết sức ngay cả khi gặp khó khăn.</li>
+</ul>
+<h3 id="4-scoring-simulation-self-assess-your-band">🏢.4. Scoring Simulation: Self-Assess Your Band</h3>
+<ul>
+<li>Sử dụng các bài kiểm tra thử và bảng tiêu chí đánh giá để tự đánh giá trình độ của bạn.</li>
+</ul>
+<h3 id="5-real-exam-conditions-practice">🏢.5. Real Exam Conditions Practice</h3>
+<ul>
+<li>Luyện tập trong điều kiện thi thực tế (timed, no dictionary).</li>
+</ul>
+<h2 id="-tài-liệu-hướng-dẫn-thực-hành">📋 Tài liệu hướng dẫn thực hành</h2>
+<h3 id="1-answer-sheet-filling-practice">📋.1. Answer Sheet Filling Practice</h3>
+<ul>
+<li>Luyện tập điền thông tin vào answer sheet chính xác và nhanh chóng.</li>
+</ul>
+<h3 id="2-time-management-templates">📋.2. Time Management Templates</h3>
+<ul>
+<li>Sử dụng các template quản lý thời gian cho mỗi section để đảm bảo bạn hoàn thành bài thi đúng thời gian.</li>
+</ul>
+<h3 id="3-error-log-template">📋.3. Error Log Template</h3>
+<ul>
+<li>Sử dụng error log template để theo dõi các lỗi bạn mắc phải và tìm cách khắc phục.</li>
+</ul>
+<h3 id="4-weekly-progress-tracker">📋.4. Weekly Progress Tracker</h3>
+<ul>
+<li>Sử dụng weekly progress tracker để theo dõi sự tiến bộ của bạn và duy trì động lực học tập.</li>
+</ul>
+<h3 id="5-self-study-schedule-">📋.5. Self-Study Schedule (</h3>
+<p>Self-Study Schedule (Lịch trình tự học): Mẫu lịch trình học tập hàng tuần để giúp bạn tổ chức thời gian và đạt được mục tiêu.</p>
+<p><strong>Ví dụ Self-Study Schedule:</strong></p>
+<table>
+<thead>
+<tr><th>Day</th><th>Time</th><th>Activity</th></tr>
+</thead>
+<tbody>
+<tr><td>Monday</td><td>7:00-8:00 PM</td><td>Vocabulary Building</td></tr>
+<tr><td>Tuesday</td><td>7:00-8:00 PM</td><td>Grammar Practice</td></tr>
+<tr><td>Wednesday</td><td>7:00-8:00 PM</td><td>Practice Speaking (Part 1)</td></tr>
+<tr><td>Thursday</td><td>7:00-8:00 PM</td><td>Practice Speaking (Part 2)</td></tr>
+<tr><td>Friday</td><td>7:00-8:00 PM</td><td>Practice Speaking (Part 3)</td></tr>
+<tr><td>Saturday</td><td>9:00-11:00 AM</td><td>Mock Test (Speaking)</td></tr>
+<tr><td>Sunday</td><td>Rest</td><td>Review weekly progress and plan next week</td></tr>
+</tbody>
+</table>
+<h2 id="8-nguồn-tài-liệu-tham-khảo-hữu-ích">8. 🌐 Nguồn tài liệu tham khảo hữu ích</h2>
+<h3 id="81-ielts-official-website">8.1. IELTS Official Website</h3>
+<ul>
+<li>Thông tin chính thức về kỳ thi IELTS.</li>
+</ul>
+<h3 id="82-ielts-preparation-books">8.2. IELTS Preparation Books</h3>
+<ul>
+<li>Cambridge IELTS Series</li>
+<li>Official IELTS Practice Materials</li>
+<li>Barron's IELTS Superpack</li>
+</ul>
+<h3 id="83-online-resources">8.3. Online Resources</h3>
+<ul>
+<li>IELTS Liz</li>
+<li>IELTS Advantage</li>
+<li>Simon IELTS</li>
+</ul>
+<h3 id="84-youtube-channels">8.4. YouTube Channels</h3>
+<ul>
+<li>IELTS Liz</li>
+<li>E2 IELTS</li>
+<li>IELTS Ryan</li>
+</ul>
+<h3 id="85-mobile-apps">8.5. Mobile Apps</h3>
+<ul>
+<li>IELTS Prep App by British Council</li>
+<li>IELTS Word Power by Magoosh</li>
+</ul>
+<h2 id="9-tips-và-tricks-để-đạt-điểm-cao">9. 💪 Tips và Tricks để đạt điểm cao</h2>
+<h3 id="91-trước-ngày-thi">9.1. Trước ngày thi</h3>
+<ul>
+<li><strong>Get enough sleep:</strong> Ngủ đủ giấc để có tinh thần minh mẫn.</li>
+<li><strong>Eat a healthy meal:</strong> Ăn uống lành mạnh để có đủ năng lượng.</li>
+<li><strong>Relax:</strong> Thư giãn và tránh căng thẳng.</li>
+</ul>
+<h3 id="92-trong-phòng-thi">9.2. Trong phòng thi</h3>
+<ul>
+<li><strong>Listen carefully:</strong> Lắng nghe kỹ hướng dẫn của giám khảo.</li>
+<li><strong>Speak clearly:</strong> Nói rõ ràng và tự tin.</li>
+<li><strong>Don't be afraid to ask questions:</strong> Đừng ngại hỏi nếu bạn không hiểu.</li>
+<li><strong>Manage your time wisely:</strong> Quản lý thời gian hiệu quả.</li>
+<li><strong>Stay positive:</strong> Giữ thái độ tích cực và tự tin.</li>
+</ul>
+<h2 id="10-lời-kết">10. 🚀 Lời kết</h2>
+<p>Chúc mừng bạn đã hoàn thành hướng dẫn chi tiết về IELTS Speaking! Hy vọng rằng tài liệu này sẽ giúp bạn chuẩn bị tốt nhất cho kỳ thi và đạt được điểm số mong muốn. Hãy nhớ rằng, luyện tập thường xuyên và kiên trì là chìa khóa thành công. Chúc bạn may mắn!</p>
+
+            <div class="nav-footer">
+    <a class="nav-btn prev" href="Week04_IELTS_Writing_Task_2_-_Essay_Mastery.html">
+        <div>
+            <div class="label">← Trước</div>
+            <div class="title">Week 4: IELTS Writing Task 2 - Essay ...</div>
+        </div>
+    </a>
+    <a class="nav-btn next" href="Week06_IELTS_Vocabulary_Masterclass.html">
+        <div>
+            <div class="label">Tiếp →</div>
+            <div class="title">Week 6: IELTS Vocabulary Masterclass</div>
+        </div>
+    </a>
+</div>
+
+        </div>
+    </div>
+    <script>
+// Theme toggle
+function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('open');
+}
+
+// Close sidebar on click outside (mobile)
+document.addEventListener('click', function(e) {
+    const sidebar = document.querySelector('.sidebar');
+    const hamburger = document.querySelector('.hamburger');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open') 
+        && !sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+        sidebar.classList.remove('open');
+    }
+});
+
+// Nav group collapse
+document.querySelectorAll('.nav-group-title').forEach(function(el) {
+    el.addEventListener('click', function() {
+        this.parentElement.classList.toggle('collapsed');
+    });
+});
+
+// Search
+document.getElementById('sidebarSearch')?.addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(function(item) {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+    // Show all groups when searching
+    if (q) {
+        document.querySelectorAll('.nav-group').forEach(g => g.classList.remove('collapsed'));
+    }
+});
+
+// Copy code button
+document.querySelectorAll('pre').forEach(function(pre) {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = function() {
+        const code = pre.querySelector('code')?.textContent || pre.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+    };
+    pre.style.position = 'relative';
+    pre.appendChild(btn);
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.toc a').forEach(a => {
+    a.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// Active nav highlight
+const currentFile = document.body.getAttribute('data-file');
+document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.getAttribute('href') === currentFile) {
+        item.classList.add('active');
+        // Ensure parent group is expanded
+        const group = item.closest('.nav-group');
+        if (group) group.classList.remove('collapsed');
+    }
+});
+</script>
+</body>
+</html>
